@@ -1,0 +1,49 @@
+name: Confirmar publicación en Pages
+on:
+  workflow_run:
+    workflows: [Validar Alerta Sanitaria]
+    types: [completed]
+permissions: {}
+
+jobs:
+  comprobar:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      (github.event.workflow_run.event == 'pull_request' ||
+       github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      # No checkout, artifacts, tokens or scripts from the candidate release.
+      - name: Comprobar el commit servido por Cloudflare
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          EVENT: ${{ github.event.workflow_run.event }}
+          PR: ${{ github.event.workflow_run.pull_requests[0].number }}
+        run: |
+          set -euo pipefail
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]]
+          if [[ "$EVENT" == pull_request ]]; then
+            if [[ -z "$PR" ]]; then
+              PR=$(curl -fsS --max-time 20 "https://api.github.com/repos/$GITHUB_REPOSITORY/commits/$SHA/pulls" |
+                jq -r --arg sha "$SHA" '[.[] | select(.state=="open" and .base.ref=="main" and .head.sha==$sha)][0].number // empty')
+            fi
+            [[ "$PR" =~ ^[1-9][0-9]*$ ]] || exit 0
+            target="https://pr-$PR.alerta-sanitaria.pages.dev"
+            ref="refs/pull/$PR/head"
+          else
+            target=https://alerta-sanitaria.pages.dev
+            ref=refs/heads/main
+          fi
+          echo "[$target]($target) · $SHA" >> "$GITHUB_STEP_SUMMARY"
+          for attempt in {1..30}; do
+            if curl -fsS --max-time 10 "$target/despliegue.json?v=$SHA" | jq -e --arg sha "$SHA" '.sha == $sha'; then
+              exit 0
+            fi
+            if current=$(git ls-remote "https://github.com/$GITHUB_REPOSITORY.git" "$ref"); then
+              [[ "${current%%[[:space:]]*}" == "$SHA" ]] || { echo "Sustituido por otro cambio"; exit 0; }
+            fi
+            sleep 15
+          done
+          echo "::error::Cloudflare no confirmó la publicación de $SHA en $target"
+          exit 1

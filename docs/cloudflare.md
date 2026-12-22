@@ -40,15 +40,15 @@ journalctl -u alerta-sanitaria.service -n 50 --no-pager
 cat /var/lib/alerta-sanitaria/state/published.json
 ```
 
-La aplicación reside en `/opt/alerta-sanitaria/app`. El intérprete de Python, Node y Wrangler están en el directorio hermano `runtime`. El estado persistente reside en `/var/lib/alerta-sanitaria/state`. El proceso usa un bloqueo exclusivo, mantiene las mediciones bajo `data/` y preserva versiones en `history/`. Una compilación inicial incluye los archivos de arranque. Cada ejecución posterior conserva la serie del servidor, incluso al actualizar el código. El modo `python -m worker.pages --existing` permite publicar código con los datos ya validados sin adelantar la hora de revisión.
+La [publicación automática desde GitHub](despliegue.md) mantiene la versión activa en `/var/lib/alerta-sanitaria/releases/current`. El intérprete de Python, Node y Wrangler están en `/opt/alerta-sanitaria/runtime`. El estado persistente reside en `/var/lib/alerta-sanitaria/state`. El proceso usa un bloqueo exclusivo, mantiene las mediciones bajo `data/` y preserva versiones en `history/`. Una compilación inicial incluye los archivos de arranque. Cada ejecución posterior conserva la serie del servidor, incluso al actualizar el código. El modo `python -m worker.pages --existing` permite publicar código con los datos ya validados sin adelantar la hora de revisión.
 
 El proceso comprueba el esquema, la versión, el CSV y las páginas antes de publicar. Tras la subida compara los datos y la portada de Pages con los archivos locales. Solo después registra `pages_verified` y actualiza `published.json`. La propagación puede tardar unos segundos. Si falla la verificación posterior, comprueba el despliegue en Pages antes de repetirlo.
 
 ## Recuperación
 
-1. Si una publicación es incorrecta, detén el temporizador y espera a que termine la ejecución en curso. Detén también otras publicaciones de código durante la recuperación.
+1. Si una publicación es incorrecta, detén `alerta-sanitaria-git.timer` y `alerta-sanitaria.timer` y espera a que terminen las ejecuciones en curso.
 2. En **Workers & Pages → alerta-sanitaria → Deployments**, elige la última versión de producción válida y usa **Rollback**. Comprueba portada, CSV, fecha de revisión y la vinculación KV. El historial de mediciones en Linux y los aportes de KV son independientes del despliegue.
 3. Corrige la causa. Si el problema está en los datos, conserva la copia afectada y comprueba la versión del historial contra el esquema y el CSV antes de restaurar los tres archivos. Mantén la hora auténtica de la revisión.
-4. Ejecuta `systemctl start alerta-sanitaria.service`, verifica el resultado en el diario y vuelve a activar `systemctl enable --now alerta-sanitaria.timer`.
+4. Corrige o revierte el cambio en `main`, reactiva `alerta-sanitaria-git.timer` y comprueba el commit publicado. Luego vuelve a activar `systemctl enable --now alerta-sanitaria.timer`.
 
 Para volver provisionalmente a Netlify mientras conserve el dominio y un certificado válido, usa los dos registros CNAME en modo solo DNS con destino `alerta-sanitaria.netlify.app` para la raíz y `www`. Conserva la delegación en Cloudflare. La [guía de Netlify](operacion.md) describe el respaldo independiente.

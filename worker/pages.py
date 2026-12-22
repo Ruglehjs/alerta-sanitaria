@@ -5,6 +5,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import subprocess
 import sys
 import time
@@ -35,7 +36,10 @@ def checked(directory):
 
 
 def verify(dist):
-    for name in ('data/revision.json', 'data/snapshot.json', 'data/mediciones.csv', 'api/revisar', 'index.html'):
+    files = ['data/revision.json', 'data/snapshot.json', 'data/mediciones.csv', 'api/revisar', 'index.html']
+    if (dist / 'despliegue.json').exists():
+        files.append('despliegue.json')
+    for name in files:
         expected = (dist / name).read_bytes()
         url = SITE + '/' + ('' if name == 'index.html' else name)
         request = Request(url, headers={
@@ -56,8 +60,13 @@ def publish(data, work, state):
     dist = work / 'dist'
     check(checked(dist / 'data')[1] == revision, 'stale build')
     check('https://alertasanitaria.cl/' in (dist / 'index.html').read_text(), 'canonical domain')
-    subprocess.run(['wrangler', 'pages', 'deploy', 'dist', '--project-name', PROJECT, '--branch', 'main'],
-                   cwd=work, env=env, check=True, timeout=300)
+    command = ['wrangler', 'pages', 'deploy', 'dist', '--project-name', PROJECT, '--branch', 'main']
+    sha = os.getenv('ALERTA_COMMIT')
+    if sha:
+        check(re.fullmatch('[a-f0-9]{40}', sha), 'invalid commit')
+        atomic(dist / 'despliegue.json', encode({'sha': sha}))
+        command.extend(['--commit-hash', sha])
+    subprocess.run(command, cwd=work, env=env, check=True, timeout=300)
     # A POP may still return the preceding deployment briefly after upload.
     for delay in (0, 4, 12, 30, 60):
         time.sleep(delay)
@@ -68,7 +77,7 @@ def publish(data, work, state):
             if delay == 60:
                 raise
     atomic(state / 'published.json', encode(revision))
-    event('pages_verified', **revision)
+    event('pages_verified', sha=sha, **revision)
 
 
 def cycle(home, *, existing=False):
@@ -78,6 +87,7 @@ def cycle(home, *, existing=False):
     with (state / 'lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if not any((data / f).exists() for f in FILES):
+            check(not existing, 'refusing to replace live data with a repository snapshot')
             snap, revision = checked(PUBLIC)
             save(snap, data, state, revision['checkedAt'])
         if not existing:
