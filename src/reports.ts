@@ -1,4 +1,4 @@
-import { waterReport, gates, miningMeasures, cdeComplaint } from './sources'
+import { waterReport, gates, miningMeasures, cdeComplaint, cdeEnvironmentalAction } from './sources'
 import { siss, order, charges, criticism, response, review } from './sources'
 import { gore, health, ficha } from './data'
 const editionDate = '2026-12-22'
@@ -7,8 +7,16 @@ const reports = [
     '2026-12-22',
     'Oficial',
     'Consejo de Defensa del Estado',
+    'El CDE pide la reparación del daño ambiental por las descargas de Los Bronces',
+    'El Consejo informó de una demanda de reparación ante el Segundo Tribunal Ambiental. También pidió medidas urgentes para evitar nuevos derrames. Estas solicitudes siguen una vía distinta de la querella penal.',
+    cdeEnvironmentalAction,
+  ],
+  [
+    '2026-12-22',
+    'Oficial',
+    'Consejo de Defensa del Estado',
     'El CDE anuncia una querella penal contra dos gerentes de Los Bronces',
-    'El Consejo informó que presentó la querella ante el Cuarto Juzgado de Garantía de Santiago por presunta afectación grave del medio ambiente y presunta entrega maliciosa de información incompleta a la SMA. Las responsabilidades siguen por determinar.',
+    'El Consejo informó que el 21 de diciembre presentó la querella ante el Cuarto Juzgado de Garantía de Santiago por presunta afectación grave del medio ambiente y presunta entrega maliciosa de información incompleta a la SMA. Las responsabilidades siguen por determinar.',
     cdeComplaint,
   ],
   [

@@ -32,3 +32,4 @@ export const sit = 'https://sit.siss.gob.cl'
 
 export const cdeComplaint =
   'https://www.cde.cl/cde-presenta-querella-criminal-contra-gerentes-de-anglo-american-sur-por-el-delito-de-afectacion-grave-del-medio-ambiente/'
+export const cdeEnvironmentalAction = 'https://www.cde.cl/ofensiva-judicial-del-cde-contra-anglo-american/'

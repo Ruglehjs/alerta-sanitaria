@@ -16,6 +16,7 @@ import {
   caseTwo,
   miningMeasures,
   cdeComplaint,
+  cdeEnvironmentalAction,
 } from './sources'
 export type Event = {
   president: number
@@ -401,9 +402,9 @@ export const events: Event[] = [
     president: 4,
     date: '22 dic 2026',
     title: 'El CDE anuncia una querella penal por las descargas de Los Bronces',
-    text: 'El Consejo de Defensa del Estado informó que presentó una querella contra dos gerentes ante el Cuarto Juzgado de Garantía de Santiago.',
+    text: 'El Consejo de Defensa del Estado informó que el 21 de diciembre presentó una querella contra dos gerentes ante el Cuarto Juzgado de Garantía de Santiago.',
     scope:
-      'La querella busca establecer eventuales responsabilidades penales. El procedimiento sancionatorio de la SMA sigue su propio trámite.',
+      'La querella busca establecer eventuales responsabilidades penales. El CDE también informó de una demanda de reparación ante el Segundo Tribunal Ambiental. La SMA sigue su propio procedimiento sancionatorio.',
     place: 2,
     company: {
       name: 'Anglo American Sur S.A.',
@@ -412,6 +413,9 @@ export const events: Event[] = [
         'La acción informada por el CDE se dirige contra el gerente general de Los Bronces, la gerenta de Medio Ambiente y quienes resulten responsables.',
       source: ['Comunicado del CDE · 22 dic 2026', cdeComplaint],
     },
-    refs: [['Comunicado del CDE', cdeComplaint]],
+    refs: [
+      ['Querella penal · CDE', cdeComplaint],
+      ['Acciones penales y ambientales · CDE', cdeEnvironmentalAction],
+    ],
   },
 ]
