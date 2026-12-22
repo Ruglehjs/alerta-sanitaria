@@ -94,7 +94,7 @@ export default function River({
       last?.op === '=' && r.op === '=' ? (r.value / last.value - 1) * 100 : null
   return (
     <>
-      <section className="station">
+      <section className="station" id="mediciones" tabIndex={-1}>
         <div>
           <h2>Río y afluentes</h2>
           <p>Agua superficial cruda</p>

@@ -104,7 +104,37 @@ test('El menú incluye todos sus destinos antes de cargar JavaScript', () => {
   ])
 })
 
-test('La primera hoja de estilo trae las dos tipografías sin intercambios tardíos', () => {
+test('La portada conserva los días sin muestra y no compara cifras sin cuantificar', () => {
+  const source = snapshot.batches.find((batch) =>
+    batch.samples.some((s) => s.station === 'RM-LA'),
+  )
+  const batches = Array.from({ length: 7 }, (_, i) => {
+    const sample = structuredClone(
+      source.samples.find((s) => s.station === 'RM-LA'),
+    )
+    sample.results.mn = { ...sample.results.mn, op: '=', value: 0.51 }
+    return { ...source, day: `2026-12-${14 + i}`, samples: [sample] }
+  })
+  const data = { ...snapshot, batches, checkedAt: revision.checkedAt }
+  const cover = () =>
+    render(origin + '/', data, template).match(/class="hero"[^]*?<\/figure>/)[0]
+  const sample = data.batches.at(-1).samples[0]
+  sample.results.mn = { ...sample.results.mn, op: '<', value: 0.01 }
+  // Omitir la muestra de hace dos días corta otros dos segmentos.
+  data.batches.splice(-3, 1)
+  const partial = cover()
+  assert.match(partial, /&lt; 0,01 mg\/L/)
+  assert(!partial.includes('×'))
+  assert(partial.includes('Sin muestra'))
+  assert.equal(partial.match(/class="weekDay"/g).length, 7)
+  assert.equal(partial.match(/url\(#weekFill\)/g).length, 3)
+  sample.results.mn = { ...sample.results.mn, op: '=', value: 0.2 }
+  assert(!cover().includes('×'))
+  sample.results.mn.value = 0.51
+  assert.match(cover(), /2,55<span aria-hidden="true">×/)
+})
+
+test('El HTML precarga las dos tipografías locales sin intercambios tardíos', () => {
   const links = [
     ...template.matchAll(/<link rel="stylesheet"[^>]+href="([^"]+)"/g),
   ]
@@ -112,9 +142,14 @@ test('La primera hoja de estilo trae las dos tipografías sin intercambios tard�
     .map(([, href]) => readFileSync('dist' + href, 'utf8'))
     .join('')
   const faces = styles.match(/@font-face\{[^}]+\}/g)
+  const preloads = template.match(/<link\s+rel="preload"[^>]+as="font"[^>]+>/g)
   for (const family of ['Public Sans', 'Source Serif 4']) {
     const face = faces.find((rule) => rule.includes(family))
     assert.match(face, /font-display:optional/)
-    assert.match(face, /data:font\/woff2;base64,/)
+    const url = face.match(/url\(["']?(\/assets\/[^"')]+\.woff2)/)[1]
+    const link = preloads.find((tag) => tag.includes(`href="${url}"`))
+    assert.match(link, /crossorigin/)
+    assert(template.indexOf(link) < links[0].index)
+    assert.equal(readFileSync('dist' + url, 'ascii').slice(0, 4), 'wOF2')
   }
 })

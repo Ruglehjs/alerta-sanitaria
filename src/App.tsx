@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { Repository } from './Repository'
 import { Header } from './components/Header'
 import { RiverHero } from './components/RiverHero'
@@ -10,6 +11,7 @@ import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Separator } from '@/components/ui/separator'
 import { date, hour, health, ficha } from './data'
+import { riverReport } from './riverReport'
 import './index.css'
 
 function Loading() {
@@ -38,6 +40,11 @@ export function App({
 }) {
   const { page, station } = route(initial.path)
   const { data, error, mounted, clock } = useSnapshot(initial, page)
+  const pending = data && clock - Date.parse(data.checkedAt) > 12 * 3600000
+  const report = useMemo(
+    () => (page === 'rio' ? riverReport(station, data) : undefined),
+    [page, station, data],
+  )
   const content = (
     <Page
       data={data ?? { batches: [], checkedAt: '' }}
@@ -58,40 +65,39 @@ export function App({
       >
         Saltar al contenido
       </a>
-      <Header page={page} />
+      <Header page={page} report={report} />
       <main
-        className={page === 'rio' ? '' : 'sectionPage'}
+        className={page === 'rio' ? 'riverPage' : 'sectionPage'}
         id="contenido"
         tabIndex={-1}
       >
-        {page === 'rio' ? (
-          <RiverHero
-            station={station}
-            checkedAt={data?.checkedAt}
-            error={error}
-          />
+        {report ? (
+          <RiverHero report={report} loading={!data && !error} />
         ) : (
           <h1 className="sr-only">
             {links.find((l) => l[0] === page)?.[1]} · Río Mapocho
           </h1>
         )}
         <div className="wrap">
-          {data && clock - Date.parse(data.checkedAt) > 12 * 3600000 && (
+          {page !== 'rio' && pending && (
             <Alert className="mt-4" role="note">
               <Clock3 />
               <AlertTitle>Revisión pendiente</AlertTitle>
               <AlertDescription>
-                Última consulta guardada de SNIFA el {date(data.checkedAt)} a
-                las {hour(data.checkedAt)} h. Puede haber nuevos informes en el{' '}
-                <a
-                  className="link"
-                  href={ficha}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  expediente
-                </a>
-                .
+                <p>
+                  Última consulta guardada de SNIFA el {date(data.checkedAt)} a
+                  las {hour(data.checkedAt)} h. Puede haber nuevos informes en
+                  el{' '}
+                  <a
+                    className="link"
+                    href={ficha}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    expediente
+                  </a>
+                  .
+                </p>
               </AlertDescription>
             </Alert>
           )}
@@ -108,6 +114,20 @@ export function App({
                 </a>
               </Button>
             </Alert>
+          )}
+          {page === 'rio' && data && (
+            <div className="review" role="note">
+              <Clock3 size={15} />
+              <p>
+                {pending && <strong>Revisión pendiente · </strong>}
+                Última consulta a SNIFA el {date(data.checkedAt)} a las{' '}
+                {hour(data.checkedAt)} h.{' '}
+                {pending && 'Puede haber nuevos informes. '}
+                <a href={ficha} target="_blank" rel="noreferrer">
+                  Ver expediente <ExternalLink size={13} />
+                </a>
+              </p>
+            </div>
           )}
 
           {page === 'zona' && !mounted ? (

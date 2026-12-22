@@ -1,4 +1,10 @@
-import { ArrowRight, Camera, Clock3, ExternalLink } from 'lucide-react'
+import {
+  ArrowDown,
+  ArrowRight,
+  Camera,
+  ExternalLink,
+  MapPin,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Popover,
@@ -6,40 +12,11 @@ import {
   PopoverContent,
 } from '@/components/ui/popover'
 import { Skeleton } from '@/components/ui/skeleton'
-import { date, hour, photos, type Station } from '@/data'
+import { ficha, photos } from '@/data'
+import type { RiverReport } from '@/riverReport'
+import { RiverWeek } from './RiverWeek'
 
-const riverTitles = {
-  mapocho: 'Río Mapocho',
-  'yerba-loca': 'Estero Yerba Loca',
-  'san-francisco': 'Estero San Francisco',
-}
-function RiverHeading({ id }: { id: keyof typeof riverTitles }) {
-  return (
-    <div className="riverHeading">
-      {Object.entries(riverTitles).map(([key, title]) => {
-        const active = key === id
-        const Title = active ? 'h1' : 'div'
-        return (
-          <div key={key} aria-hidden={!active}>
-            <Title
-              className={
-                key === 'mapocho' ? 'heroTitle' : 'heroTitle longTitle'
-              }
-            >
-              {title}
-            </Title>
-            <p>
-              {key === 'mapocho'
-                ? '¿Qué muestran las mediciones del agua tras las descargas de la mina Los Bronces?'
-                : 'Mediciones de agua superficial en la cuenca alta del Mapocho.'}
-            </p>
-          </div>
-        )
-      })}
-    </div>
-  )
-}
-function Photo({ id }: { id: keyof typeof riverTitles }) {
+function Photo({ id }: { id: keyof typeof photos }) {
   const photo = photos[id]
   return (
     <div className="picture" key={id}>
@@ -48,7 +25,7 @@ function Photo({ id }: { id: keyof typeof riverTitles }) {
           <source
             type="image/webp"
             srcSet="/photos/mapocho-680.webp 680w, /photos/mapocho.webp 1159w"
-            sizes="(max-width: 640px) 100vw, 72vw"
+            sizes="(max-width: 819px) 100vw, 57vw"
           />
         )}
         {id === 'yerba-loca' && (
@@ -95,45 +72,96 @@ function Photo({ id }: { id: keyof typeof riverTitles }) {
 }
 
 export function RiverHero({
-  station,
-  checkedAt,
-  error,
+  report,
+  loading,
 }: {
-  station: Station
-  checkedAt?: string
-  error: boolean
+  report: RiverReport
+  loading: boolean
 }) {
-  const river =
-    station === 'RM-LA'
-      ? 'mapocho'
-      : station === 'YL-ASF'
-        ? 'yerba-loca'
-        : 'san-francisco'
-
+  const { river, title, place, result } = report
+  const length = result ? (result.factor ?? result.measured).length : 0
   return (
     <div className="hero" data-river={river}>
       <Photo id={river} />
       <div className="wrap">
-        <div className="eyebrow">Monitoreo ciudadano · Santiago, Chile</div>
-        <RiverHeading id={river} />
-        <div className="heroActions">
-          <a className="caseLink" href="/cronologia">
-            Ver cronología <ArrowRight size={17} />
-          </a>
-          <div className="time">
-            <Clock3 />{' '}
-            {checkedAt ? (
-              'Revisión de SNIFA · ' +
-              date(checkedAt) +
-              ' · ' +
-              hour(checkedAt) +
-              ' h'
-            ) : error ? (
-              'Revisión no disponible'
-            ) : (
-              <Skeleton className="w-48 h-4" />
-            )}
+        <div className="riverHeading">
+          <div className="samplePlace">
+            <MapPin aria-hidden="true" />
+            {place}
+            {result && <time dateTime={result.day}>{result.date}</time>}
           </div>
+          <h1
+            className={
+              river === 'mapocho' ? 'heroTitle' : 'heroTitle longTitle'
+            }
+          >
+            {title}
+          </h1>
+        </div>
+        {result ? (
+          <>
+            <div className="heroReading">
+              <strong
+                className="heroNumber"
+                style={
+                  length > 6
+                    ? { fontSize: `calc(var(--reading-size) * 6 / ${length})` }
+                    : undefined
+                }
+              >
+                {result.factor ? (
+                  <>
+                    {result.factor}
+                    <span aria-hidden="true">×</span>
+                    <span className="sr-only"> veces </span>
+                  </>
+                ) : (
+                  result.measured
+                )}
+              </strong>
+              <div className="heroCaption">{result.caption}</div>
+              <div className="heroReference">
+                {result.factor && (
+                  <>
+                    {river === 'mapocho' ? 'En el río' : 'Muestra'}{' '}
+                    <b>{result.measured}</b>
+                    <i />
+                  </>
+                )}
+                Límite de riego <b>{result.limit}</b>
+              </div>
+            </div>
+            <RiverWeek week={result.week} />
+          </>
+        ) : loading ? (
+          <>
+            <Skeleton className="coverLoading" />
+            <Skeleton className="weekLoading" />
+          </>
+        ) : (
+          <div className="heroMessage">
+            Consulta los informes de agua superficial de esta estación en la
+            SMA.
+          </div>
+        )}
+        <div className="heroActions">
+          {result || loading ? (
+            <a className="dataLink" href="#mediciones">
+              Ver mediciones <ArrowDown />
+            </a>
+          ) : (
+            <a
+              className="dataLink"
+              href={ficha}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Consultar SMA <ExternalLink />
+            </a>
+          )}
+          <a className="caseLink" href="/cronologia">
+            Cronología del caso <ArrowRight />
+          </a>
         </div>
       </div>
     </div>

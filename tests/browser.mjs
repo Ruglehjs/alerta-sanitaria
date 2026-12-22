@@ -90,6 +90,18 @@ try {
     )
     await p.locator('.recharts-area-curve').waitFor()
     await shot('rio')
+    const sampleDay = await p
+      .locator('.samplePlace time')
+      .getAttribute('datetime')
+    const amount = await p.locator('.reading strong').innerText()
+    const headline = p.locator('.heroNumber')
+    const status = await p.locator('.evolution .statusTag').innerText()
+    const factor = status.match(/^([\d.,]+) veces/)?.[1]
+    assert((await headline.innerText()).includes(factor ?? amount))
+    assert.equal(await p.locator('.weekDay').count(), 7)
+    assert.equal(await p.locator('.weekDay b').last().innerText(), amount)
+    const lastDay = await p.locator('.weekDay').last().boundingBox()
+    assert(lastDay.y + lastDay.height < height)
     if (process.env.PAGES_TEST && width === 390) {
       const scripts = await p.evaluate(() =>
         performance
@@ -151,6 +163,33 @@ try {
       await btn(/Fuente de la fotografía/).click()
       await p.getByRole('link', { name: /Deensel/ }).waitFor()
       await p.keyboard.press('Escape')
+      const share = btn('Compartir medición')
+      await share.focus()
+      await p.keyboard.press('Enter')
+      const image = p.locator('img.sharePreview')
+      await image.evaluate((img) => img.decode())
+      assert.deepEqual(
+        await image.evaluate((img) => [img.naturalWidth, img.naturalHeight]),
+        [1080, 1350],
+      )
+      await shot('compartir')
+      if (width === 390) await audit('compartir')
+      const imageDownload = p.waitForEvent('download')
+      await p.getByRole('link', { name: 'Guardar imagen' }).click()
+      assert.equal(
+        (await imageDownload).suggestedFilename(),
+        `alertasanitaria-RM-LA-${sampleDay}.png`,
+      )
+      await p.keyboard.press('Escape')
+      assert(await share.evaluate((el) => el === document.activeElement))
+      await p.locator('button.weekDay').last().click()
+      await p
+        .getByRole('dialog')
+        .getByRole('heading', { name: `Manganeso total · ${amount} mg/L` })
+        .waitFor()
+      await p.keyboard.press('Escape')
+      await p.getByRole('link', { name: 'Ver mediciones', exact: true }).click()
+      assert.equal(new URL(p.url()).hash, '#mediciones')
       await btn(/^20 dic 2026/).click()
       await p
         .getByRole('dialog')
@@ -200,6 +239,7 @@ try {
       await station.click()
       await p.getByRole('option', { name: /SF-PMS/ }).click()
       await p.locator('img[src*="san-francisco"]').waitFor()
+      assert.match(await p.locator('.samplePlace').innerText(), /SF-PMS/)
       assert.equal(
         await p.locator('main').evaluate((e) => e.getAnimations().length),
         0,
@@ -527,6 +567,28 @@ try {
     await p.getByText('Recibimos tu aporte').waitFor()
     await nav('Río y afluentes')
     await p.locator('.reading').waitFor()
+    if (width === 390 || width === 1440) {
+      const hero = p.locator('.hero')
+      const countAnimations = () =>
+        hero.evaluate((el) => el.getAnimations({ subtree: true }).length)
+      assert.equal(await countAnimations(), 0)
+      const position = await p.locator('.weekPlot').boundingBox()
+      await p.emulateMedia({ reducedMotion: 'no-preference' })
+      const entry = await hero.evaluate(async (el) => {
+        const reading = el.querySelector('.heroReading')
+        const start = Number(getComputedStyle(reading).opacity)
+        const items = el.getAnimations({ subtree: true })
+        const durations = items.map((a) => a.effect.getComputedTiming().endTime)
+        if (durations.every(Number.isFinite))
+          await Promise.all(items.map((a) => a.finished))
+        return { start, durations }
+      })
+      assert(entry.start >= 0.8)
+      assert(entry.durations.length && entry.durations.every(Number.isFinite))
+      assert.equal(await countAnimations(), 0)
+      assert.deepEqual(await p.locator('.weekPlot').boundingBox(), position)
+      await overflow('portada animada')
+    }
     console.log('OK', width)
     await ctx.close()
   }

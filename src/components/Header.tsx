@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Download, Check, ChevronDown, Sun, Moon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Switch } from '@/components/ui/switch'
-import { Label } from '@/components/ui/label'
 import { groups, directLinks } from '@/navigation'
+import type { RiverReport } from '@/riverReport'
+import { RiverShare } from './RiverShare'
 
 function Sections({ page }: { page: string }) {
   const nav = useRef<HTMLElement>(null)
@@ -90,7 +90,13 @@ function Sections({ page }: { page: string }) {
   )
 }
 
-export function Header({ page }: { page: string }) {
+export function Header({
+  page,
+  report,
+}: {
+  page: string
+  report?: RiverReport
+}) {
   const [dark, setDark] = useState(false)
   const potable = page === 'potable'
   const downloadLabel = potable
@@ -110,22 +116,27 @@ export function Header({ page }: { page: string }) {
     }
   }
   return (
-    <header>
+    <header className={page === 'rio' ? 'riverHeader' : undefined}>
       <div className="wrap bar">
         <a className="brand" href="/">
           <img src="/gota.svg?v=2" width="32" height="32" alt="" />
-          Alerta Sanitaria
+          <span>
+            Alerta Sanitaria<small>Monitoreo ciudadano</small>
+          </span>
         </a>
         <Sections page={page} />
-        <div className="flex items-center gap-3">
-          <Label className="theme" title="Modo oscuro">
-            {dark ? <Moon /> : <Sun />}
-            <Switch
-              aria-label="Modo oscuro"
-              checked={dark}
-              onCheckedChange={theme}
-            />
-          </Label>
+        <div className="barActions">
+          <button
+            className="theme"
+            role="switch"
+            aria-label="Modo oscuro"
+            aria-checked={dark}
+            title={dark ? 'Modo claro' : 'Modo oscuro'}
+            onClick={() => theme(!dark)}
+          >
+            <Sun />
+            <Moon />
+          </button>
           <Button variant="outline" asChild className="download">
             <a
               href={
@@ -139,6 +150,7 @@ export function Header({ page }: { page: string }) {
               <span>{potable ? 'Resumen JSON' : 'CSV del río'}</span>
             </a>
           </Button>
+          {report && <RiverShare key={report.station} report={report} />}
         </div>
       </div>
     </header>

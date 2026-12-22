@@ -18,6 +18,20 @@
   --color-border: var(--rule);
   --serif: 'Source Serif 4', Georgia, serif;
 }
+/* La portada y la cronología comparten estas entradas. El texto se puede
+   leer desde el primer cuadro, incluso antes de hidratar la página. */
+@keyframes panorama {
+  from {
+    opacity: 0.78;
+    transform: scale(1.03);
+  }
+}
+@keyframes surface {
+  from {
+    opacity: 0.82;
+    transform: translateY(7px);
+  }
+}
 .dark {
   --paper: #10171d;
   --ink: #eff3f5;

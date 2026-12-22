@@ -83,8 +83,9 @@ export const series = (data: Snapshot, key: Station): Point[] =>
     samples.filter((s) => s.station === key).map((s) => ({ ...b, ...s })),
   )
 
+export const manganeseLimit = 0.2
 export const limits: Partial<Record<Metal, number>> = {
-  mn: 0.2,
+  mn: manganeseLimit,
   cu: 0.2,
   cd: 0.01,
   as: 0.1,
@@ -102,12 +103,10 @@ export function compare(m: Metal, r: Reading) {
           ? 'Bajo el límite de cuantificación'
           : 'Sin referencia para esta fracción',
     }
-  return r.value > max
-    ? {
-        state: 'high',
-        text: num(+(r.value / max).toFixed(2)) + ' veces el límite de riego',
-      }
-    : { state: 'within', text: 'Dentro del límite de riego' }
+  if (r.value <= max)
+    return { state: 'within', text: 'Dentro del límite de riego' }
+  const factor = num(+(r.value / max).toFixed(2))
+  return { state: 'high', factor, text: factor + ' veces el límite de riego' }
 }
 
 export const photos = {
