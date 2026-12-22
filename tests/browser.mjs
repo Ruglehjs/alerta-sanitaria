@@ -389,6 +389,8 @@ try {
         )
         const company = p.getByRole('tab', { name: 'Empresa' })
         await company.click()
+        await p.waitForURL('**/noticias?tipo=empresa')
+        await p.getByRole('tab', { name: 'Empresa', selected: true }).waitFor()
         await p.getByText('Anglo American vía Reuters').waitFor()
         assert(await company.evaluate((e) => e === document.activeElement))
         assert.equal(
@@ -406,7 +408,7 @@ try {
     )
     await nav('Cronología')
     const atStep = async (index, date) => {
-      await p.getByText('Hito ' + index + ' de 15').waitFor()
+      await p.getByText('Hito ' + index + ' de 16').waitFor()
       assert.equal(await p.locator('.story time').innerText(), date)
       assert.equal(
         await p
@@ -457,6 +459,12 @@ try {
     await btn('Siguiente').click()
     await atStep(15, '21 dic 2026')
     await shot('kst')
+    await btn('Siguiente').click()
+    await atStep(16, '22 dic 2026')
+    assert.match(
+      await p.locator('.story').innerText(),
+      /Cuarto Juzgado de Garantía/,
+    )
     if (width === 390) await audit('cronologia')
     await btn('Reiniciar').click()
     await atStep(1, '30 may 2000')
@@ -493,7 +501,7 @@ try {
     await shot('contacto')
     if (width === 390) {
       await p.goBack()
-      await p.getByText('Hito 1 de 15').waitFor()
+      await p.getByText('Hito 1 de 16').waitFor()
       await p.goForward()
       await p.locator('#email').waitFor()
       assert.equal(

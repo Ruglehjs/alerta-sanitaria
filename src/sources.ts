@@ -29,3 +29,6 @@ export const miningMeasures =
 
 export const catastro = 'https://www.sernageomin.cl/catastro-relaves.html'
 export const sit = 'https://sit.siss.gob.cl'
+
+export const cdeComplaint =
+  'https://www.cde.cl/cde-presenta-querella-criminal-contra-gerentes-de-anglo-american-sur-por-el-delito-de-afectacion-grave-del-medio-ambiente/'

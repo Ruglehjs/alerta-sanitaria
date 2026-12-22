@@ -1,8 +1,16 @@
-import { waterReport, gates, miningMeasures } from './sources'
+import { waterReport, gates, miningMeasures, cdeComplaint } from './sources'
 import { siss, order, charges, criticism, response, review } from './sources'
 import { gore, health, ficha } from './data'
 const editionDate = '2026-12-22'
 const reports = [
+  [
+    '2026-12-22',
+    'Oficial',
+    'Consejo de Defensa del Estado',
+    'El CDE anuncia una querella penal contra dos gerentes de Los Bronces',
+    'El Consejo informó que presentó la querella ante el Cuarto Juzgado de Garantía de Santiago por presunta afectación grave del medio ambiente y presunta entrega maliciosa de información incompleta a la SMA. Las responsabilidades siguen por determinar.',
+    cdeComplaint,
+  ],
   [
     '2026-12-21',
     'Oficial',
