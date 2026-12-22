@@ -563,8 +563,24 @@ try {
     })
     await p.locator('#email').fill('prueba@example.org')
     await p.locator('#mensaje').fill('Prueba local con envío simulado')
+    if (process.env.PAGES_TEST && width === 390) {
+      // A 200 without an acknowledgement must leave the form ready to retry.
+      await p.route(
+        '**/api/aportes',
+        (r) => r.fulfill({ status: 200, json: { received: false } }),
+        { times: 1 },
+      )
+      await btn('Enviar aporte').click()
+      await p.getByText('No pudimos confirmar el envío.').waitFor()
+      assert.equal(await p.locator('#email').inputValue(), 'prueba@example.org')
+      assert.equal(
+        await p.locator('#mensaje').inputValue(),
+        'Prueba local con envío simulado',
+      )
+    }
     await btn('Enviar aporte').click()
     await p.getByText('Recibimos tu aporte').waitFor()
+    assert.equal(await p.locator('#mensaje').inputValue(), '')
     await nav('Río y afluentes')
     await p.locator('.reading').waitFor()
     if (width === 390 || width === 1440) {

@@ -11,6 +11,32 @@ const reply = (status) =>
     },
   )
 
+// The existing Netlify form owns the verified email notification. Only pass
+// validated fields, never arbitrary client headers or a recipient.
+async function notify({ email, mensaje, fuente }) {
+  const response = await fetch(
+    'https://alerta-sanitaria.netlify.app/aportes.html',
+    {
+      method: 'POST',
+      redirect: 'error',
+      signal: AbortSignal.timeout(8000),
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        'form-name': 'aportes',
+        'bot-field': '',
+        email,
+        mensaje,
+        fuente,
+      }),
+    },
+  )
+  // The static form can also return HTTP 200 if form handling is off.
+  return (
+    response.status === 200 &&
+    (await response.text()).includes('Your form submission has been received')
+  )
+}
+
 async function submit(request, env) {
   if (request.method !== 'POST') return reply(405)
   if (request.headers.get('origin') !== new URL(request.url).origin)
@@ -47,7 +73,7 @@ async function submit(request, env) {
     field('form-name') !== 'aportes' ||
     field('bot-field') ||
     email.length > 254 ||
-    !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ||
+    !/^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$/.test(email) ||
     mensaje.length < 10 ||
     mensaje.length > 3500 ||
     fuente.length > 1500 ||
@@ -57,12 +83,10 @@ async function submit(request, env) {
   if (!env.APORTES) return reply(503)
   const createdAt = new Date().toISOString()
   const key = 'aporte:' + createdAt + ':' + crypto.randomUUID()
+  const aporte = { createdAt, email, mensaje, fuente }
   try {
-    await env.APORTES.put(
-      key,
-      JSON.stringify({ createdAt, email, mensaje, fuente }),
-    )
-    return reply(201)
+    await env.APORTES.put(key, JSON.stringify(aporte))
+    return reply((await notify(aporte)) ? 201 : 502)
   } catch {
     return reply(503)
   }

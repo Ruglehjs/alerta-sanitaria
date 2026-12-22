@@ -25,6 +25,10 @@ Abre [el sitio local](http://127.0.0.1:4297/). Puedes explorar la interfaz con l
 - Las [páginas](src/pages) utilizan [componentes compartidos](src/components). Para añadir una sección, revisa los enlaces de [navegación](src/navigation.ts) y prueba tanto la entrada directa como el recorrido desde la portada.
 - Para corregir una medición, parte del [registro de fuentes](docs/fuentes.md). Conserva la relación entre la muestra, el documento original y el resultado en la descarga.
 
+## Contacto en producción
+
+Cloudflare Pages guarda cada aporte en KV y lo remite al formulario `aportes` de Netlify. Mantén activo el [formulario de Netlify](public/aportes.html) con su notificación de correo verificada. El destinatario se configura en Netlify y queda fuera del código público. El sitio confirma el envío cuando Netlify acepta el aporte. Las pruebas locales simulan esa respuesta y no envían correos.
+
 ## Antes de enviar el pull request
 
 Ejecuta el análisis estático y la compilación con sus pruebas. Para el recorrido de la interfaz necesitas Google Chrome.

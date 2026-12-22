@@ -101,7 +101,7 @@ export default function Contact() {
         />
         <p className="note">
           {pages
-            ? 'El equipo guarda tu aporte y tu correo en Cloudflare KV para revisarlos y poder responderte.'
+            ? 'Guardamos tu aporte y tu correo en Cloudflare KV. Netlify los envía al equipo para que podamos responderte.'
             : 'Netlify recibirá el aporte y tu correo para que podamos responderte.'}{' '}
           Este canal no atiende emergencias.
         </p>
