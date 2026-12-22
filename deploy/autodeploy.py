@@ -1,4 +1,5 @@
 """Pull tested commits from public GitHub. Install this file outside the checkout."""
+from enum import Enum
 import fcntl
 import json
 import os
@@ -52,14 +53,25 @@ def heads():
     return found
 
 
+class Validation(Enum):
+    PENDING = 'pendiente'
+    RUNNING = 'en curso'
+    PASSED = 'aprobada'
+    FAILED = 'fallida'
+
+
 def api(endpoint):
-    req = Request(f'https://api.github.com/repos/{REPO}/{endpoint}',
-                  headers={'User-Agent': AGENT, 'Accept': 'application/vnd.github+json'})
+    # Public responses can outlive a whole build, even with Cache-Control: no-cache.
+    # Vary only pending lookups, in 10-second buckets. Idle ticks never call REST.
+    separator = '&' if '?' in endpoint else '?'
+    url = f'https://api.github.com/repos/{REPO}/{endpoint}{separator}ts={int(time.time()) // 10}'
+    req = Request(url, headers={'User-Agent': AGENT, 'Accept': 'application/vnd.github+json',
+                                'Cache-Control': 'no-cache'})
     with urlopen(req, timeout=20) as response:
         return json.load(response)
 
 
-def approved(ref, sha):
+def validation(ref, sha):
     """Check the actual branch, event and head, never the candidate workflow's output."""
     runs = api(f'actions/workflows/pages.yml/runs?head_sha={sha}&per_page=30')['workflow_runs']
     for run in runs:
@@ -76,12 +88,34 @@ def approved(ref, sha):
             number = int(ref.split('/')[2])
             if run['pull_requests'] and not any(pr['number'] == number for pr in run['pull_requests']):
                 continue
+            if run['status'] != 'completed':
+                return Validation.PENDING
             pr = api(f'pulls/{number}')
             if (pr['state'] != 'open' or pr['base']['ref'] != 'main' or pr['head']['sha'] != sha
                     or pr['head']['ref'] != run['head_branch'] or not source
                     or (pr['head']['repo'] or {}).get('full_name') != source):
                 continue
-        return run['status'] == 'completed' and run['conclusion'] == 'success'
+        if run['status'] == 'completed':
+            return Validation.PASSED if run['conclusion'] == 'success' else Validation.FAILED
+        if run['status'] == 'in_progress' and run['event'] == 'push':
+            return Validation.RUNNING
+        return Validation.PENDING
+    return Validation.PENDING
+
+
+def ready_to_promote(sha):
+    # The isolated build can finish seconds before Actions. Keep it briefly instead
+    # of installing and compiling it all over again. A failed run is terminal.
+    for delay in (0, 12, 15, 20, 25):
+        if delay:
+            time.sleep(delay)
+        if heads().get(MAIN) != sha:
+            print('Cambio sustituido en main', sha, flush=True)
+            return False
+        status = validation(MAIN, sha)
+        print('Validación final', status.value, sha, flush=True)
+        if status in (Validation.PASSED, Validation.FAILED):
+            return status is Validation.PASSED
     return False
 
 
@@ -268,6 +302,8 @@ def deploy(ref, sha, *, rehearsal=False):
         if rehearsal:
             preview(app, 'ensayo', sha)
         elif ref == MAIN:
+            if not ready_to_promote(sha):
+                return False
             promote(app, sha)
         else:
             number = ref.split('/')[2]
@@ -275,13 +311,14 @@ def deploy(ref, sha, *, rehearsal=False):
             require(pr['state'] == 'open' and pr['head']['sha'] == sha and pr['base']['ref'] == 'main',
                     'El PR cambió o se cerró durante la compilación')
             preview(app, 'pr-' + number, sha)
+    return True
 
 
 def poll():
     path = STATE / 'git.json'
     records = json.loads(path.read_text()) if path.exists() else {}
     refs = heads()
-    # Idle ticks only use the public Git protocol. Back off failed or pending Actions runs.
+    # Reserve exponential backoff for failures and long-running or unapproved runs.
     records = {ref: row for ref, row in records.items() if refs.get(ref) == row['sha']}
     for ref in sorted(refs, key=lambda r: (r != MAIN, r)):
         sha = refs[ref]
@@ -294,11 +331,22 @@ def poll():
         row['retry'] = time.time() + delays[min(row['attempts'], len(delays) - 1)]
         row['attempts'] += 1
         write(path, records)
-        if not approved(ref, sha):
-            print('Sin validación aprobada', ref, sha, flush=True)
+        status = validation(ref, sha)
+        print('Validación', status.value, ref, sha, flush=True)
+        # Only a matching push to the trusted main branch can overlap its build
+        # with CI. Forks and PRs still require a green run before any checkout.
+        start_early = ref == MAIN and status is Validation.RUNNING and not row.get('prepared')
+        if status is not Validation.PASSED and not start_early:
+            if status in (Validation.PENDING, Validation.RUNNING) and row['attempts'] <= 4:
+                row['retry'] = time.time() + 25
+                write(path, records)
             continue
-        print('Publicando', ref, sha, flush=True)
-        deploy(ref, sha)
+        if start_early:
+            row['prepared'] = True
+            write(path, records)
+        print('Compilando en aislamiento', ref, sha, flush=True)
+        if not deploy(ref, sha):
+            continue
         row['deployed'] = True
         write(path, records)
         print('Publicación verificada', ref, sha, flush=True)

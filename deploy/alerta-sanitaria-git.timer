@@ -3,8 +3,8 @@ Description=Comprobar si hay un cambio validado en GitHub
 
 [Timer]
 OnBootSec=1min
-OnUnitInactiveSec=45s
-AccuracySec=5s
+OnUnitInactiveSec=30s
+AccuracySec=2s
 Unit=alerta-sanitaria-git.service
 
 [Install]

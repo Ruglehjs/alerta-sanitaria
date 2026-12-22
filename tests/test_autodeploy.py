@@ -5,6 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from deploy import autodeploy as release
+from deploy.autodeploy import Validation
 from worker import pages
 
 
@@ -28,21 +29,44 @@ class Permissions(unittest.TestCase):
                         {'head_sha': OLD}, {'head_repository': {'full_name': 'fork/demo'}},
                         {'status': 'queued'}, {'event': 'schedule'}):
             with self.subTest(changes), patch.object(release, 'api', return_value={'workflow_runs': [run(**changes)]}):
-                self.assertFalse(release.approved(release.MAIN, SHA))
+                self.assertIsNot(release.validation(release.MAIN, SHA), Validation.PASSED)
         with patch.object(release, 'api', return_value={'workflow_runs': [run(conclusion='failure'), run()]}):
-            self.assertFalse(release.approved(release.MAIN, SHA))
+            self.assertIsNot(release.validation(release.MAIN, SHA), Validation.PASSED)
         with patch.object(release, 'api', return_value={'workflow_runs': [run()]}):
-            self.assertTrue(release.approved(release.MAIN, SHA))
+            self.assertIs(release.validation(release.MAIN, SHA), Validation.PASSED)
 
     def test_pr_must_match_open_head(self):
         workflow = run(event='pull_request', head_branch='web', pull_requests=[{'number': 14}])
         pr = {'state': 'open', 'base': {'ref': 'main'},
               'head': {'ref': 'web', 'sha': SHA, 'repo': {'full_name': release.REPO}}}
         with patch.object(release, 'api', side_effect=[{'workflow_runs': [workflow]}, pr]):
-            self.assertTrue(release.approved(PR, SHA))
+            self.assertIs(release.validation(PR, SHA), Validation.PASSED)
         for change in ({'state': 'closed'}, {'base': {'ref': 'test'}}, {'head': {**pr['head'], 'sha': OLD}}):
             with patch.object(release, 'api', side_effect=[{'workflow_runs': [workflow]}, {**pr, **change}]):
-                self.assertFalse(release.approved(PR, SHA))
+                self.assertIsNot(release.validation(PR, SHA), Validation.PASSED)
+
+    def test_only_exact_main_push_can_start_early(self):
+        running = run(status='in_progress', conclusion=None)
+        with patch.object(release, 'api', return_value={'workflow_runs': [running]}):
+            self.assertIs(release.validation(release.MAIN, SHA), Validation.RUNNING)
+        for changes in ({'event': 'pull_request'}, {'event': 'workflow_dispatch'},
+                        {'head_repository': {'full_name': 'fork/demo'}},
+                        {'head_branch': 'feature'}, {'head_sha': OLD}, {'status': 'queued'}):
+            candidate = {**running, **changes}
+            with self.subTest(changes), patch.object(release, 'api', return_value={'workflow_runs': [candidate]}):
+                self.assertIs(release.validation(release.MAIN, SHA), Validation.PENDING)
+        with patch.object(release, 'api', return_value={'workflow_runs': [{**running, 'event': 'pull_request'}]}):
+            self.assertIs(release.validation(PR, SHA), Validation.PENDING)
+
+    def test_recent_status_query_changes_with_time(self):
+        with patch.object(release, 'urlopen') as opening, patch.object(release.time, 'time', side_effect=[110, 122]):
+            opening.return_value.__enter__.return_value.read.return_value = b'{}'
+            release.api('actions/workflows/pages.yml/runs?head_sha=' + SHA)
+            release.api('actions/workflows/pages.yml/runs?head_sha=' + SHA)
+            first, second = [call.args[0] for call in opening.call_args_list]
+            self.assertIn('?head_sha=' + SHA + '&ts=', first.full_url)
+            self.assertNotEqual(first.full_url, second.full_url)
+            self.assertEqual(first.get_header('Cache-control'), 'no-cache')
 
     def test_forks_cannot_target_production(self):
         for branch in ('main', 'pr-1/main', 'main\n', 'pr-1.other', 'pr-0'):
@@ -94,12 +118,62 @@ class Deployment(unittest.TestCase):
             deploy.assert_not_called()
 
     def test_ci_failure_and_new_sha(self):
-        with patch.object(release, 'approved', side_effect=[False, True]), patch.object(release, 'deploy') as deploy:
+        with patch.object(release, 'validation', side_effect=[Validation.FAILED, Validation.PASSED]), patch.object(release, 'deploy') as deploy:
             release.poll()
             deploy.assert_not_called()
             self.heads.return_value[release.MAIN] = 'c' * 40
             release.poll()
             deploy.assert_called_once_with(release.MAIN, 'c' * 40)
+
+    def test_build_overlaps_ci_but_upload_waits_for_success(self):
+        statuses = [Validation.RUNNING, Validation.RUNNING, Validation.PASSED]
+        with patch.object(release, 'validation', side_effect=statuses) as ci, \
+                patch.object(release, 'checkout') as checkout, patch.object(release, 'build') as build, \
+                patch.object(release.time, 'sleep') as sleep:
+            build.side_effect = lambda app: self.assertEqual(ci.call_count, 1)
+            self.publish.side_effect = lambda app: self.assertEqual(ci.call_count, 3)
+            release.poll()
+            sleep.assert_called_once_with(12)
+            checkout.assert_called_once()
+            build.assert_called_once()
+            self.publish.assert_called_once()
+            self.assertEqual(release.current().name, SHA)
+
+    def test_failed_or_pending_build_is_never_promoted(self):
+        for final in (Validation.FAILED, Validation.PENDING, Validation.RUNNING):
+            with self.subTest(final), patch.object(release, 'validation', return_value=final), \
+                    patch.object(release, 'checkout'), patch.object(release, 'build'), \
+                    patch.object(release.time, 'sleep') as sleep:
+                self.assertFalse(release.deploy(release.MAIN, SHA))
+                self.assertEqual(sleep.call_count, 0 if final is Validation.FAILED else 4)
+                self.publish.assert_not_called()
+                self.assertEqual(release.current().name, OLD)
+
+    def test_new_head_discards_in_progress_build(self):
+        self.heads.side_effect = [{release.MAIN: SHA}, {release.MAIN: OLD}]
+        with patch.object(release, 'validation', return_value=Validation.RUNNING), \
+                patch.object(release, 'checkout'), patch.object(release, 'build') as build:
+            release.poll()
+            build.assert_called_once()
+            self.publish.assert_not_called()
+            self.assertEqual(release.current().name, OLD)
+
+    def test_pending_validation_retries_next_tick_without_rebuilding(self):
+        states = [Validation.PENDING, Validation.PENDING, Validation.RUNNING,
+                  Validation.RUNNING, Validation.PASSED]
+        with patch.object(release.time, 'time') as now, patch.object(release, 'validation', side_effect=states), \
+                patch.object(release, 'deploy', side_effect=[False, True]) as deploy:
+            for tick, expected in [(0, 0), (30, 0), (60, 1), (250, 1), (280, 2)]:
+                now.return_value = 1000 + tick
+                release.poll()
+                self.assertEqual(deploy.call_count, expected)
+
+    def test_pr_never_builds_until_approved(self):
+        self.heads.return_value = {release.MAIN: OLD, PR: SHA}
+        with patch.object(release, 'validation', return_value=Validation.RUNNING), \
+                patch.object(release, 'deploy') as deploy:
+            release.poll()
+            deploy.assert_not_called()
 
     def test_missing_live_data_never_uses_old_checkout(self):
         with patch.object(pages, 'publish') as upload, self.assertRaises(ValueError):
