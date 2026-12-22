@@ -83,6 +83,9 @@ try {
       )
       await p.getByRole('switch').click()
       await p.reload()
+      await p.evaluate(() => {
+        window.navigationProbe = 'same-document'
+      })
       await p.locator('.reading').waitFor()
       assert(await p.getByRole('switch').isChecked())
       await p.locator('.recharts-area-curve').waitFor()
@@ -184,6 +187,17 @@ try {
         .waitFor({ state: 'hidden' })
       await shot(name.split(' ')[0])
       if (width === 390) await audit(name)
+      if (name === 'Agua potable' && [390, 1440].includes(width)) {
+        await p.getByRole('combobox', { name: 'Comuna de la red' }).click()
+        await p.getByRole('option', { name: 'Vitacura' }).click()
+        await btn(/Cobre total/).click()
+        await p.getByRole('link', { name: 'Página siguiente' }).click()
+        assert(
+          (await p.locator('.tapTable tbody tr').allTextContents()).every((t) =>
+            t.includes('Vitacura'),
+          ),
+        )
+      }
       if (name === 'Noticias') {
         await p.getByRole('link', { name: 'Página siguiente' }).click()
         await p.getByText(/Página 2 de/).waitFor()
@@ -207,6 +221,7 @@ try {
     await shot('kst')
     if (width === 390) await audit('cronologia')
     await nav('Contacto')
+    await p.locator('#email').waitFor()
     assert.equal(
       await p.evaluate(() => window.navigationProbe),
       'same-document',
@@ -218,12 +233,25 @@ try {
       await p.locator('footer a[href*=github]').getAttribute('target'),
       '_blank',
     )
-    await p.locator('#email').waitFor()
     await shot('contacto')
+    if (width === 390) {
+      await p.goBack()
+      await p.getByText('Hito 1 de 11').waitFor()
+      await p.goForward()
+      await p.locator('#email').waitFor()
+      assert.equal(
+        await p.evaluate(() => window.navigationProbe),
+        'same-document',
+      )
+    }
     if (width === 390) await audit('contacto')
-    await p.route('**/aportes.html', async (r) =>
-      r.fulfill({ status: 200, body: 'Gracias' }),
-    )
+    await p.route('**/aportes.html', async (r) => {
+      const body = new URLSearchParams(r.request().postData())
+      assert.equal(body.get('form-name'), 'aportes')
+      assert.equal(body.get('email'), 'prueba@example.org')
+      assert(body.get('mensaje').includes('simulado'))
+      await r.fulfill({ status: 200, body: 'Gracias' })
+    })
     await p.locator('#email').fill('prueba@example.org')
     await p.locator('#mensaje').fill('Prueba local con envío simulado')
     await btn('Enviar aporte').click()

@@ -27,12 +27,15 @@ En otra terminal, con Google Chrome instalado, se puede usar el servidor anterio
 ```sh
 npm run qa
 PREVIEW_URL=https://revision--alerta-sanitaria.netlify.app/ npm run qa
+PREVIEW_URL=https://revision--alerta-sanitaria.netlify.app/ node --test tests/published.mjs
 python3 -m venv .venv
 .venv/bin/python -m pip install -r worker/requirements.txt
 SNIFA_INTEGRATION=1 .venv/bin/python -m unittest discover -s tests -v
 ```
 
 El build valida el esquema, el identificador de versión, la correspondencia del CSV, la cobertura geográfica y el informe regional. Las pruebas del navegador recorren las ocho secciones en cinco anchos. Las capturas y el resultado de axe quedan en `qa/`, fuera de la publicación. Las pruebas oficiales usan los ZIP 2071200009398 y 2071200009400 en `SNIFA_ARCHIVES` o `.cache/` si están presentes. De lo contrario los descargan de la SMA.
+
+Para comprobar la publicación en producción, ejecuta `node --test tests/published.mjs` sin definir `PREVIEW_URL`. Esta prueba solo lee datos. Comprueba el HTML inicial, los filtros y la paginación de noticias, la versión de las mediciones y los enlaces públicos. La prueba de navegador simula el envío del formulario sin generar correos.
 
 ## Alcance
 
