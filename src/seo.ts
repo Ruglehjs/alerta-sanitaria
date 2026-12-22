@@ -139,8 +139,14 @@ export function head({ path, news, data }: Initial) {
       : page === 'rio'
         ? stationPath(station)
         : '/' + page)
-  const image = origin + '/social/v2/' + key.toLowerCase()
-  const alt = cards[key].join(' · ') + '. Ilustración del Mapocho en Santiago.'
+  const cover = key === 'RM-LA'
+  const image =
+    origin + (cover ? '/social/v3/' : '/social/v2/') + key.toLowerCase()
+  const alt =
+    cards[key].join(' · ') +
+    (cover
+      ? '. Fotografía del río Mapocho en Santiago por Deensel (CC BY 2.0).'
+      : '. Ilustración del Mapocho en Santiago.')
   const graph = {
     '@context': 'https://schema.org',
     '@graph': [

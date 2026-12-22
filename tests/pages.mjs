@@ -68,6 +68,24 @@ test('Cada URL pública conserva HTML, datos, tarjeta y dominio canónico', asyn
   }
 })
 
+test('La portada comparte la fotografía del Mapocho con el dominio en ambos formatos', () => {
+  const head = file('index.html').split('</head>')[0]
+  const og = head.match(/property="og:image" content="([^"]+)"/)[1]
+  const twitter = head.match(/name="twitter:image" content="([^"]+)"/)[1]
+  const alt = head.match(/property="og:image:alt" content="([^"]+)"/)[1]
+  assert.match(alt, /Río Mapocho · alertasanitaria\.cl\. Fotografía/)
+  assert(head.includes(`name="twitter:image:alt" content="${alt}"`))
+  assert.equal(og, origin + '/social/v3/rm-la-630.jpg')
+  assert.equal(twitter, origin + '/social/v3/rm-la-600.jpg')
+  assert(existsSync(join(dist, new URL(twitter).pathname)))
+  const graph = JSON.parse(
+    head.match(/type="application\/ld\+json"[^>]*>([^<]+)/)[1],
+  )
+  const photo = graph['@graph'][1].primaryImageOfPage
+  assert.equal(photo.url, og)
+  assert.equal(photo.caption, alt)
+})
+
 test('Los filtros, parámetros inválidos y límites de paginación coinciden con React', async () => {
   for (const query of [
     'tipo=oficial&pagina=2',
