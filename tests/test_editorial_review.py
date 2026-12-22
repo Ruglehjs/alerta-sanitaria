@@ -26,9 +26,10 @@ class TestReview(unittest.TestCase):
         self.assertIn("Sin enlace", result["failures"])
         self.assertIn("inválidos", result["failures"])
 
+    @patch.object(review.editorial_repo, "snapshot", return_value={"main": "a" * 40})
     @patch.object(review.editorial, "scan", return_value=STATE)
     @patch.object(review.codex, "execute")
-    def test_no_news_and_failure_preserve_drafts_and_last_review(self, execute, scan):
+    def test_no_news_and_failure_preserve_drafts_and_last_review(self, execute, scan, snapshot):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             execute.side_effect = [(EVENT, {**EMPTY, "proposals": [NEWS]}), (EVENT, EMPTY), ("", EMPTY)]
@@ -40,4 +41,5 @@ class TestReview(unittest.TestCase):
             self.assertEqual(review.run(root), 1)
             self.assertEqual((root / "revision.json").read_bytes(), last)
             self.assertEqual(json.loads((root / "intento.json").read_text())["status"], "fallo")
+            self.assertEqual(snapshot.call_count, 3)
             self.assertEqual(len(list((root / "propuestas").glob("*.json"))), 1)

@@ -9,10 +9,11 @@ from urllib.parse import parse_qsl, urlencode, urlsplit
 from zoneinfo import ZoneInfo
 
 if __package__:
-    from . import editorial, editorial_codex_probe as codex
+    from . import editorial, editorial_repo, editorial_codex_probe as codex
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import editorial
+    import editorial_repo
     import editorial_codex_probe as codex
 
 MODEL = "gpt-6.3-astra"
@@ -33,6 +34,8 @@ SCHEMA = record({
     })},
 })
 PROMPT = """Revisa noticias de Los Bronces, estero San Francisco, Yerba Loca y Mapocho, Chile.
+Lee primero las noticias, hitos y referencias de repositorio, la versión actual de main. Prioriza
+esos cambios frente a la edición web si está atrasada. Evita proponer hechos ya incorporados.
 Usa búsqueda web nativa en vivo aunque el monitor no tenga cambios. Haz hasta 4 consultas enfocadas
 en español e inglés. Prioriza resoluciones, CDE y tribunales, SMA/SNIFA, DGA, SISS, Salud RM, SAG,
 municipios, Aguas Andinas y Anglo American. Contrasta con prensa chilena, Reuters o AP.
@@ -121,11 +124,15 @@ def run(root):
 
     report()
     try:
+        repository = editorial_repo.snapshot()
+        status.update(main=repository["main"], syncedAt=editorial.stamp())
+        report()
         state = editorial.scan(load("estado.json"))
         editorial.save(root / "estado.json", state)
         status.update(sources=state["ok"], total=state["total"], lastNewsDate=state["publicEdition"].get("lastNewsDate"))
         now = datetime.now(ZONE)
         data = context(state, previous, now)
+        data["repositorio"] = repository
         events, result = codex.execute(BINARY, MODEL, PROMPT + json.dumps(data, ensure_ascii=False), SCHEMA, 540)
         count = validate(events, result, state, now.date())
         for line in events.splitlines():
@@ -144,9 +151,11 @@ def run(root):
         status.update(lastSuccessAt=reviewed, finishedAt=reviewed)
         report()
         return 0 if state["ok"] else 1
-    except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired) as error:
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
         status.update(status="fallo", finishedAt=editorial.stamp(), error=type(error).__name__)
-        if type(error) is ValueError:
+        if "syncedAt" not in status:
+            status["detail"] = "No se pudo sincronizar main. No se consultaron fuentes"
+        elif type(error) is ValueError:
             status["detail"] = str(error)[:150]
         report()
         return 1
