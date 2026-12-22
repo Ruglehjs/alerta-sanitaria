@@ -7,10 +7,13 @@ export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 unset SSH_AUTH_SOCK GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY
 export GIT_SSH_COMMAND='ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ForwardAgent=no -o IdentitiesOnly=yes -o ConnectTimeout=10 -i /root/.ssh/id_rsa'
 repo=git@github.com:Ruglehjs/alerta-sanitaria.git
+publish=false
 if [[ ${1:-} == --validated ]]; then
   read -r branch base main tree extra < "$CREDENTIALS_DIRECTORY/meta"
   if [[ $branch == skip ]]; then echo "Sin propuestas nuevas"; exit 0; fi
   [[ -z $extra && "$branch" == "noticias/linux-${tree:0:16}" && "$base" == "$main" ]] || exit 2
+  [[ $(cat "$CREDENTIALS_DIRECTORY/approval") == "$branch $base $main $tree" ]] || { echo "Falta dictamen de Astra para este árbol" >&2; exit 1; }
+  publish=true
   set -- "$branch" "$base" "$main" "$tree"
   exec < "$CREDENTIALS_DIRECTORY/delta"
 fi
@@ -58,3 +61,9 @@ commit=$(git -c user.name=Ruglehjs -c user.email=98336104+Ruglehjs@users.noreply
 git push origin "$commit:$ref"
 [[ $(git ls-remote --heads origin "$ref" | cut -f1) == "$commit" ]]
 git log -1 --format='%H %an %T' "$commit"
+if [[ "$publish" == true ]]; then
+  # Only a fast-forward of the exact reviewed tree, with existing GitHub protections.
+  [[ $(git ls-remote origin refs/heads/main | cut -f1) == "$base" ]] || { echo "main cambió, se conserva $ref" >&2; exit 1; }
+  git push origin "$commit:refs/heads/main" || { echo "GitHub bloqueó main, se conserva $ref" >&2; exit 1; }
+  [[ $(git ls-remote origin refs/heads/main | cut -f1) == "$commit" ]]
+fi

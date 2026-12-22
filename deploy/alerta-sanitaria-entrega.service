@@ -1,10 +1,11 @@
 [Unit]
-Description=Enviar la rama editorial validada a GitHub con Ruglehjs
+Description=Publicar noticias aprobadas por Astra desde Linux con Ruglehjs
 
 [Service]
 Type=oneshot
 LoadCredential=meta:/var/lib/alerta-sanitaria-pruebas/meta
 LoadCredential=delta:/var/lib/alerta-sanitaria-pruebas/delta
+LoadCredential=approval:/var/lib/alerta-sanitaria-editorial/visto-bueno
 ProtectHome=tmpfs
 BindReadOnlyPaths=/root/.ssh/id_rsa /root/.ssh/known_hosts
 ProtectSystem=strict

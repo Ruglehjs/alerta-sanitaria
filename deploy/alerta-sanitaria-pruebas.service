@@ -1,6 +1,6 @@
 [Unit]
 Description=Validar las propuestas editoriales con Node y Chromium
-OnSuccess=alerta-sanitaria-entrega.service
+OnSuccess=alerta-sanitaria-dictamen.service
 
 [Service]
 Type=oneshot
