@@ -1,0 +1,10 @@
+[Unit]
+Description=Actualizar Alerta Sanitaria cada seis horas
+
+[Timer]
+OnCalendar=*-*-* 00,06,12,18:17:00 UTC
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

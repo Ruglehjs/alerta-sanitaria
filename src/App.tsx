@@ -1,11 +1,16 @@
 import { Repository } from './Repository'
 import type { NewsPage } from './reports'
-import { useEffect, useState, lazy, Suspense } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  lazy,
+  Suspense,
+  type KeyboardEvent,
+} from 'react'
 import {
   Sprout,
   History,
-  Mail,
-  BookOpen,
   Camera,
   Clock3,
   Download,
@@ -13,7 +18,10 @@ import {
   GlassWater,
   MapPinned,
   Newspaper,
-  TriangleAlert,
+  ArrowRight,
+  Check,
+  CircleAlert,
+  ChevronDown,
   Waves,
   Sun,
   Moon,
@@ -21,12 +29,6 @@ import {
 import { Button } from '@/components/ui/button'
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
 import { Card } from '@/components/ui/card'
-import {
-  NavigationMenu,
-  NavigationMenuItem,
-  NavigationMenuList,
-  NavigationMenuLink,
-} from '@/components/ui/navigation-menu'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
 import {
@@ -54,19 +56,128 @@ import InfoPage from './Info'
 import Timeline from './Timeline'
 import Contact from './Contact'
 const Zone = lazy(() => import('./Zone'))
-const links = [
-  ['rio', 'Río y afluentes', 'Río', Waves],
-  ['zona', 'Mi zona', 'Mi zona', MapPinned],
-  ['potable', 'Agua potable', 'Potable', GlassWater],
-  ['alimentos', 'Alimentos', 'Alimentos', Sprout],
-  ['cronologia', 'Cronología', 'Cronología', History],
-  ['noticias', 'Noticias', 'Noticias', Newspaper],
-  ['fuentes', 'Fuentes', 'Fuentes', BookOpen],
-  ['contacto', 'Contacto', 'Contacto', Mail],
+const groups = [
+  {
+    title: 'Agua y territorio',
+    short: 'Agua',
+    items: [
+      ['rio', 'Río y afluentes', 'Metales por estación', Waves],
+      ['zona', 'Mi zona', 'Mapa de comunas y sanitarias', MapPinned],
+      ['potable', 'Agua potable', 'Controles de la red', GlassWater],
+      ['alimentos', 'Alimentos', 'Riego y captaciones', Sprout],
+    ],
+  },
+  {
+    title: 'Caso Los Bronces',
+    short: 'Los Bronces',
+    items: [
+      [
+        'cronologia',
+        'Cronología',
+        'Permisos, descargas y autoridades',
+        History,
+      ],
+      ['noticias', 'Noticias', 'Comunicados y prensa', Newspaper],
+    ],
+  },
 ] as const
+const directLinks = [
+  ['fuentes', 'Fuentes'],
+  ['contacto', 'Contacto'],
+] as const
+const links = [...groups[0].items, ...groups[1].items, ...directLinks]
+
+function Sections({ page }: { page: string }) {
+  const nav = useRef<HTMLElement>(null)
+  useEffect(() => {
+    function dismiss(event: Event) {
+      const open =
+        nav.current?.querySelector<HTMLDetailsElement>('details[open]')
+      if (open && event.target instanceof Node && !open.contains(event.target))
+        open.open = false
+    }
+    document.addEventListener('pointerdown', dismiss)
+    document.addEventListener('focusin', dismiss)
+    return () => {
+      document.removeEventListener('pointerdown', dismiss)
+      document.removeEventListener('focusin', dismiss)
+    }
+  }, [])
+  function keyboard(event: KeyboardEvent<HTMLDetailsElement>) {
+    const group = event.currentTarget
+    if (event.key === 'Escape' && group.open) {
+      group.open = false
+      group.querySelector('summary')?.focus()
+      return
+    }
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+    event.preventDefault()
+    group.open = true
+    const links = Array.from(group.querySelectorAll('a'))
+    const index = links.findIndex((link) => link === event.target)
+    const next = event.key === 'ArrowDown' ? index + 1 : Math.max(index, 0) - 1
+    links[(next + links.length) % links.length].focus()
+  }
+  // El menú y sus enlaces ya funcionan en el HTML previo a la hidratación.
+  return (
+    <nav ref={nav} aria-label="Secciones" className="sections">
+      <ul>
+        {groups.map(({ title, short, items }) => (
+          <li key={title}>
+            <details name="secciones" onKeyDown={keyboard}>
+              <summary
+                role="button"
+                aria-label={title}
+                data-current={items.some(([key]) => page === key)}
+              >
+                <span className="long">{title}</span>
+                <span className="short">{short}</span>
+                <ChevronDown />
+              </summary>
+              <div className="sectionMenu">
+                {items.map(([key, label, detail, Icon]) => (
+                  <a
+                    key={key}
+                    href={key === 'rio' ? '/' : '/' + key}
+                    aria-label={label}
+                    aria-current={page === key ? 'page' : undefined}
+                    onClick={(e) => {
+                      e.currentTarget.closest('details')!.open = false
+                    }}
+                  >
+                    <Icon />
+                    <span>
+                      {label}
+                      <small>{detail}</small>
+                    </span>
+                    {page === key && <Check />}
+                  </a>
+                ))}
+              </div>
+            </details>
+          </li>
+        ))}
+        {directLinks.map(([key, label]) => (
+          <li key={key}>
+            <a
+              href={'/' + key}
+              aria-current={page === key ? 'page' : undefined}
+            >
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
 
 function Header({ page }: { page: string }) {
   const [dark, setDark] = useState(false)
+  const potable = page === 'potable'
+  const downloadLabel = potable
+    ? 'Descargar resumen de agua potable de las tres comunas (JSON)'
+    : 'Descargar mediciones CSV del río y sus afluentes'
   useEffect(
     () => setDark(document.documentElement.classList.contains('dark')),
     [],
@@ -84,24 +195,10 @@ function Header({ page }: { page: string }) {
     <header>
       <div className="wrap bar">
         <a className="brand" href="/">
-          <img src="/gota.svg" alt="" />
+          <img src="/gota.svg?v=2" width="32" height="32" alt="" />
           Alerta Sanitaria
         </a>
-        <NavigationMenu aria-label="Secciones" viewport={false}>
-          <NavigationMenuList>
-            {links.map(([key, label, short, Icon]) => (
-              <NavigationMenuItem key={key}>
-                <NavigationMenuLink asChild active={page === key}>
-                  <a href={key === 'rio' ? '/' : '/' + key} aria-label={label}>
-                    <Icon />
-                    <span className="long">{label}</span>
-                    <span className="short">{short}</span>
-                  </a>
-                </NavigationMenuLink>
-              </NavigationMenuItem>
-            ))}
-          </NavigationMenuList>
-        </NavigationMenu>
+        <Sections page={page} />
         <div className="flex items-center gap-3">
           <Label className="theme" title="Modo oscuro">
             {dark ? <Moon /> : <Sun />}
@@ -113,12 +210,15 @@ function Header({ page }: { page: string }) {
           </Label>
           <Button variant="outline" asChild className="download">
             <a
-              href="/data/mediciones.csv"
+              href={
+                potable ? '/data/resumen-potable.json' : '/data/mediciones.csv'
+              }
               download
-              aria-label="Descargar mediciones CSV"
+              aria-label={downloadLabel}
+              title={downloadLabel}
             >
               <Download />
-              <span>Datos CSV</span>
+              <span>{potable ? 'Resumen JSON' : 'CSV del río'}</span>
             </a>
           </Button>
         </div>
@@ -126,21 +226,58 @@ function Header({ page }: { page: string }) {
     </header>
   )
 }
-function Photo({ station }: { station: Station }) {
-  const id =
-    station === 'RM-LA'
-      ? 'mapocho'
-      : station === 'YL-ASF'
-        ? 'yerba-loca'
-        : 'san-francisco'
+const riverTitles = {
+  mapocho: 'Río Mapocho',
+  'yerba-loca': 'Estero Yerba Loca',
+  'san-francisco': 'Estero San Francisco',
+}
+function RiverHeading({ id }: { id: keyof typeof riverTitles }) {
+  return (
+    <div className="riverHeading">
+      {Object.entries(riverTitles).map(([key, title]) => {
+        const active = key === id
+        const Title = active ? 'h1' : 'div'
+        return (
+          <div key={key} aria-hidden={!active}>
+            <Title
+              className={
+                key === 'mapocho' ? 'heroTitle' : 'heroTitle longTitle'
+              }
+            >
+              {title}
+            </Title>
+            <p>
+              {key === 'mapocho'
+                ? '¿Qué muestran las mediciones del agua tras las descargas de la mina Los Bronces?'
+                : 'Mediciones de agua superficial en la cuenca alta del Mapocho.'}
+            </p>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+function Photo({ id }: { id: keyof typeof riverTitles }) {
   const photo = photos[id]
   return (
     <div className="picture" key={id}>
-      <img
-        src={'/photos/' + id + '.jpg'}
-        alt={photo.name}
-        fetchPriority="high"
-      />
+      <picture>
+        {id === 'mapocho' && (
+          <source
+            type="image/webp"
+            srcSet="/photos/mapocho-680.webp 680w, /photos/mapocho.webp 1159w"
+            sizes="(max-width: 640px) 100vw, 72vw"
+          />
+        )}
+        {id === 'yerba-loca' && (
+          <source type="image/webp" srcSet="/photos/yerba-loca.webp" />
+        )}
+        <img
+          src={'/photos/' + id + '.jpg'}
+          alt={photo.name}
+          fetchPriority="high"
+        />
+      </picture>
       <Popover>
         <PopoverTrigger asChild>
           <Button
@@ -205,6 +342,12 @@ export type Initial = {
 }
 export function App({ initial }: { initial: Initial }) {
   const { page, station } = route(initial.path)
+  const river =
+    station === 'RM-LA'
+      ? 'mapocho'
+      : station === 'YL-ASF'
+        ? 'yerba-loca'
+        : 'san-francisco'
   const [fallback, receive] = useState<Snapshot>()
   const data = initial.data ?? fallback
   const [error, fail] = useState(false)
@@ -212,6 +355,8 @@ export function App({ initial }: { initial: Initial }) {
   const [clock, tick] = useState(initial.clock)
   useEffect(() => {
     mount(true)
+    // The HTML may have been generated several hours before hydration.
+    tick(Date.now())
     const timer = setInterval(() => tick(Date.now()), 60000)
     if (initial.data || fallback || !['rio', 'zona', 'fuentes'].includes(page))
       return () => clearInterval(timer)
@@ -267,35 +412,31 @@ export function App({ initial }: { initial: Initial }) {
         tabIndex={-1}
       >
         {page === 'rio' ? (
-          <div className="hero">
-            <Photo station={station} />
+          <div className="hero" data-river={river}>
+            <Photo id={river} />
             <div className="wrap">
-              <div className="eyebrow">Investigación ciudadana</div>
-              <h1 className={station === 'RM-LA' ? '' : 'longTitle'}>
-                {station === 'RM-LA'
-                  ? 'Río Mapocho'
-                  : station === 'YL-ASF'
-                    ? 'Estero Yerba Loca'
-                    : 'Estero San Francisco'}
-              </h1>
-              <p>
-                {station === 'RM-LA'
-                  ? 'Las descargas de Los Bronces y la calidad del agua en la cuenca de Santiago.'
-                  : 'Cuenca del Mapocho · Seguimiento de Los Bronces'}
-              </p>
-              <div className="time">
-                <Clock3 />{' '}
-                {data ? (
-                  'Revisión de SNIFA · ' +
-                  date(data.checkedAt) +
-                  ' · ' +
-                  hour(data.checkedAt) +
-                  ' h'
-                ) : error ? (
-                  'Revisión no disponible'
-                ) : (
-                  <Skeleton className="w-48 h-4" />
-                )}
+              <div className="eyebrow">
+                Monitoreo ciudadano · Santiago, Chile
+              </div>
+              <RiverHeading id={river} />
+              <div className="heroActions">
+                <a className="caseLink" href="/cronologia">
+                  Ver cronología <ArrowRight size={17} />
+                </a>
+                <div className="time">
+                  <Clock3 />{' '}
+                  {data ? (
+                    'Revisión de SNIFA · ' +
+                    date(data.checkedAt) +
+                    ' · ' +
+                    hour(data.checkedAt) +
+                    ' h'
+                  ) : error ? (
+                    'Revisión no disponible'
+                  ) : (
+                    <Skeleton className="w-48 h-4" />
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -326,7 +467,7 @@ export function App({ initial }: { initial: Initial }) {
           )}
           {page !== 'contacto' && (
             <Alert className="alert" role="note">
-              <TriangleAlert />
+              <CircleAlert />
               <AlertTitle>
                 Alerta sanitaria en la Región Metropolitana
               </AlertTitle>
@@ -342,7 +483,15 @@ export function App({ initial }: { initial: Initial }) {
             <Timeline />
           ) : page === 'contacto' ? (
             <Contact />
-          ) : !['rio', 'zona', 'fuentes'].includes(page) ? (
+          ) : page === 'zona' ? (
+            mounted ? (
+              <Suspense fallback={<Loading />}>
+                <Zone data={data ?? { batches: [], checkedAt: '' }} />
+              </Suspense>
+            ) : (
+              <Loading />
+            )
+          ) : !['rio', 'fuentes'].includes(page) ? (
             <InfoPage
               page={page}
               news={initial.news}
@@ -366,17 +515,27 @@ export function App({ initial }: { initial: Initial }) {
               <Suspense fallback={<Loading />}>
                 {page === 'rio' ? (
                   <River station={station} data={data} clock={clock} />
-                ) : page === 'zona' ? (
-                  mounted ? (
-                    <Zone data={data} />
-                  ) : (
-                    <Loading />
-                  )
                 ) : (
                   <InfoPage page={page} data={data} clock={clock} />
                 )}
               </Suspense>
             </div>
+          )}
+          {page === 'zona' && !mounted && (
+            <section className="sectionIntro">
+              <h2>¿Qué sanitaria abastece mi comuna?</h2>
+              <p>
+                El mapa muestra los territorios de las empresas de agua potable
+                en las 52 comunas de la Región Metropolitana. Para identificar
+                tu sanitaria, busca tu dirección y confirma el nombre en tu
+                boleta. La cercanía a un tranque no indica de dónde viene el
+                agua de tu llave. Consulta los{' '}
+                <a className="link" href="/potable">
+                  controles de la red de agua potable
+                </a>
+                .
+              </p>
+            </section>
           )}
         </div>
       </main>

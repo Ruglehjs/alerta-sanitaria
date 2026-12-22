@@ -1,4 +1,4 @@
-import { visit } from './navigation'
+import { visit, stationPath } from './navigation'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -173,7 +173,7 @@ export function River({
         <Select
           value={station}
           onValueChange={(v) => {
-            visit('/rio/' + v)
+            visit(stationPath(v))
           }}
         >
           <SelectTrigger aria-label="Estación de monitoreo" className="choose">
@@ -316,9 +316,9 @@ export function River({
               />
             </div>
           ) : !mounted ? (
-            <Skeleton className="my-6 min-h-52 flex-1" />
+            <Skeleton className="chart" />
           ) : (
-            <Suspense fallback={<Skeleton className="my-6 min-h-52 flex-1" />}>
+            <Suspense fallback={<Skeleton className="chart" />}>
               <Chart
                 key={station + metal}
                 points={shown}
@@ -371,13 +371,7 @@ export function River({
                 variant="ghost"
                 key={k}
                 aria-pressed={k === metal}
-                onClick={() => {
-                  setMetal(k)
-                  if (innerWidth < 900)
-                    document
-                      .querySelector('.evolution')
-                      ?.scrollIntoView({ block: 'start' })
-                }}
+                onClick={() => setMetal(k)}
               >
                 <span>{metals[k][0]}</span>
                 {metals[k][1]}
@@ -422,6 +416,40 @@ export function River({
         />
       )}
       <Regional />
+      <section className="sectionIntro">
+        <h2>¿Cuánto manganeso se midió en esta estación?</h2>
+        <p>
+          El <time dateTime={latest.day}>{date(latest.day)}</time>, la muestra
+          de agua superficial de {stations[station]} registró{' '}
+          <strong>{value(latest.results.mn)} mg/L de manganeso total</strong>.{' '}
+          <a className="link" href={sma + latest.document}>
+            Ver anexo de la SMA (ZIP)
+          </a>
+        </p>
+        <p>
+          El límite de referencia es para riego. Los análisis de la red de{' '}
+          <a className="link" href="/potable">
+            agua potable
+          </a>{' '}
+          y la información sobre{' '}
+          <a className="link" href="/alimentos">
+            riego y alimentos
+          </a>{' '}
+          se publican por separado.
+        </p>
+        <h3 className="mt-5 mb-3">Otras estaciones de la cuenca</h3>
+        <ul className="flex flex-wrap gap-x-5 gap-y-3 text-sm">
+          {Object.entries(stations).map(([key, name]) =>
+            key === station ? null : (
+              <li key={key}>
+                <a className="link" href={stationPath(key)}>
+                  {name}
+                </a>
+              </li>
+            ),
+          )}
+        </ul>
+      </section>
       <Dialog open={!!detail} onOpenChange={(open) => !open && setDetail(null)}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto">
           {detail && <Detail p={detail} metal={metal} />}

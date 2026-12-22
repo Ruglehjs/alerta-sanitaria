@@ -1,5 +1,12 @@
 import { sma, health } from './data'
 import {
+  acquisition,
+  announcement,
+  interim,
+  representative,
+  type CompanyRecord,
+} from './company'
+import {
   rca,
   charges,
   review,
@@ -14,16 +21,27 @@ export type Event = {
   title: string
   text: string
   scope: string
-  place: number
+  place: 0 | 1 | 2 | 3
+  company: CompanyRecord
+  anchor?: 'spill' | 'charges'
+  charges?: { severity: 'Grave' | 'Gravísimo' | 'Leve'; detail: string }[]
   refs: [string, string][]
 }
 const sea =
   'https://recursos.sea.gob.cl/storage/documents/2023/11/08/181859_537_2156268657_Acuerdo_Comit_de_Ministros.pdf#page=4'
+const sanctions = 'https://snifa.sma.gob.cl/Sancionatorio/Ficha/4797'
 const norma = 'https://www.bcn.cl/leychile/N?i=182637'
 export const events: Event[] = [
   {
     president: 0,
     date: '30 may 2000',
+    company: {
+      name: 'Disputada de Las Condes',
+      role: 'Propietaria de Los Bronces en 2000',
+      context:
+        'Filiales de Anglo American adquirieron la compañía en noviembre de 2002, dos años después de que se dictara la norma.',
+      source: ['Cierre de la compra · 13 nov 2002', acquisition],
+    },
     title: 'Se dicta la norma para las descargas de residuos líquidos',
     text: 'El Decreto Supremo 90 fijó límites de emisión para fuentes que descargan residuos líquidos en aguas superficiales. Se publicó el 7 de marzo de 2001.',
     scope:
@@ -38,8 +56,47 @@ export const events: Event[] = [
     ],
   },
   {
+    president: 0,
+    date: '13 nov 2002',
+    title: 'Anglo American adquiere Los Bronces',
+    text: 'Filiales de Anglo American compraron a filiales de ExxonMobil el 100 % de Disputada de Las Condes. La operación incluyó las minas Los Bronces y El Soldado y la fundición Chagres.',
+    scope:
+      'El cambio de propiedad ocurrió cinco años antes de la aprobación ambiental del proyecto Desarrollo Los Bronces.',
+    place: 1,
+    company: {
+      name: 'Tony Trahar',
+      archive: [
+        'Retrato de Trahar · Memoria 2001, p. 4',
+        'https://www.sharedata.co.za/Data/000238/pdfs/ANGLO_areview_01.pdf#page=6',
+      ],
+      role: 'Presidente ejecutivo del grupo Anglo American',
+      context:
+        'En el anuncio de mayo, Trahar explicó el interés del grupo en ampliar su negocio del cobre en Chile. La compra se cerró en noviembre.',
+      source: [
+        'Anglo American · 2 may 2002',
+        'https://www.angloamerican.com/media/press-releases/archive/2002/2002-05-02a',
+      ],
+    },
+    refs: [['Anglo American · Cierre de la compra', acquisition]],
+  },
+  {
     president: 1,
     date: '26 nov 2007',
+    company: {
+      name: 'Ignacio Quiñones Sotomayor',
+      role: 'Representante en la evaluación ambiental',
+      context:
+        'Según la resolución, Quiñones y Lorenzo Menéndez Pagliotti representaron a Anglo American Sur S.A. al presentar el estudio de impacto ambiental.',
+      source: [
+        'Conama · RCA 3159/2007, p. 1',
+        'https://www.ciperchile.cl/wp-content/uploads/6481_2007_11_26_RE.pdf#page=1',
+      ],
+      photo: 'quinones',
+      archive: [
+        'Foto de Menéndez · Reporte 2007, p. 68',
+        'https://chile.angloamerican.com/~/media/Files/A/Anglo-American-Group-v9/Chile/medios/reportes/chile-sd-report-2007-sp.pdf#page=68',
+      ],
+    },
     title: 'La Conama aprueba Desarrollo Los Bronces',
     text: 'La Dirección Ejecutiva de la Comisión Nacional del Medio Ambiente calificó favorablemente el proyecto de Anglo American mediante la resolución ambiental 3159/2007.',
     scope:
@@ -53,6 +110,17 @@ export const events: Event[] = [
   {
     president: 2,
     date: '19 jul 2019',
+    company: {
+      name: 'Juan Carlos Román Yáñez',
+      role: 'Representante legal de Anglo American Sur S.A.',
+      context:
+        'El aviso radial que el SEA aprobó el 26 de julio lo identifica al informar del ingreso del estudio de Los Bronces Integrado.',
+      source: [
+        'SEA · Carta 190826, aviso radial',
+        'https://infofirma.sea.gob.cl/DocumentosSEA/MostrarDocumento?docId=6c%2F3a%2Fcce63059afb139ec8f7dab6657460c2caa19',
+      ],
+      photo: 'roman',
+    },
     title: 'Anglo American presenta Los Bronces Integrado',
     text: 'La empresa ingresó el estudio de impacto ambiental del nuevo proyecto al Servicio de Evaluación Ambiental. El SEA lo admitió a trámite el 26 de julio.',
     scope:
@@ -63,6 +131,17 @@ export const events: Event[] = [
   {
     president: 3,
     date: '2 may 2022',
+    company: {
+      name: 'Rodrigo Benjamín Subiabre Valdés',
+      role: 'Representante legal de Anglo American Sur S.A.',
+      context:
+        'Su nombre figura en la identificación del titular de la resolución que rechazó Los Bronces Integrado.',
+      source: [
+        'SEA · RCA 20229900122, p. 1',
+        'https://firma.sea.gob.cl/publicaciones/a2/56/2155784408#page=1',
+      ],
+      photo: 'subiabre',
+    },
     title: 'El SEA rechaza Los Bronces Integrado',
     text: 'La Dirección Ejecutiva del SEA calificó desfavorablemente el proyecto. El informe de evaluación consideró insuficientes los antecedentes para descartar riesgos para la salud de la población.',
     scope:
@@ -79,6 +158,14 @@ export const events: Event[] = [
   {
     president: 3,
     date: '17 abr 2023',
+    company: {
+      name: 'Patricio Hidalgo',
+      role: 'Presidente ejecutivo de Anglo American en Chile',
+      context:
+        'Al día siguiente, Hidalgo valoró la decisión del Comité y presentó la postura de la compañía sobre la continuidad de la mina.',
+      source: ['Anglo American · 18 abr 2023', announcement('2023-04-18')],
+      photo: 'hidalgo',
+    },
     title: 'El Comité de Ministros aprueba el proyecto integrado',
     text: 'Tras revisar las reclamaciones, el Comité de Ministros aprobó por unanimidad Los Bronces Integrado con exigencias ambientales adicionales.',
     scope:
@@ -95,6 +182,17 @@ export const events: Event[] = [
   {
     president: 4,
     date: '12 mar 2026',
+    company: {
+      name: 'Patricio Hidalgo',
+      role: 'Presidente ejecutivo de Anglo American en Chile',
+      context:
+        'Hidalgo dirigía la compañía en Chile en marzo. El retiro de la norma fue una decisión del Ministerio del Medio Ambiente.',
+      source: [
+        'Anglo American · Cambio de dirección',
+        announcement('2026-06-03'),
+      ],
+      photo: 'hidalgo',
+    },
     title: 'El Ministerio retira la actualización de la norma de descargas',
     text: 'Mediante el oficio 1707, el Ministerio del Medio Ambiente retiró de la Contraloría instrumentos pendientes de toma de razón. Entre ellos figuraba el decreto 6 de 2026, que revisaba el DS 90.',
     scope:
@@ -118,6 +216,8 @@ export const events: Event[] = [
   {
     president: 4,
     date: '25 nov 2026',
+    anchor: 'spill',
+    company: representative,
     title: 'Una falla eléctrica detiene las bombas de recirculación',
     text: 'Según los antecedentes de la SMA, una falla a las 02:24 detuvo las bombas del muro Cut Off 2800. La solución ácida rebalsó hacia el San Francisco, afluente del Mapocho.',
     scope:
@@ -134,6 +234,13 @@ export const events: Event[] = [
   {
     president: 4,
     date: '7 dic 2026',
+    company: {
+      name: 'Carla Carreño Ramos',
+      role: 'Gerenta de Seguridad, Salud Ocupacional y Medio Ambiente de Los Bronces',
+      context:
+        'Firmó en representación de Anglo American Sur S.A. la carta del 6 de diciembre que la SMA registró el día 7.',
+      source: ['Carta a la SMA · 6 dic 2026', sma + '2072200009372'],
+    },
     title: 'La SMA exige prolongar el monitoreo diario',
     text: 'La autoridad ordenó mantener mediciones en cinco puntos del San Francisco por al menos siete días consecutivos después del cese total de las descargas.',
     scope:
@@ -146,49 +253,143 @@ export const events: Event[] = [
   },
   {
     president: 4,
-    date: '17 dic 2026',
-    title: 'La SMA formula cargos y los municipios piden una alerta',
-    text: 'La Superintendencia formuló cargos por las descargas y por el reporte tardío e incompleto de la contingencia. El Gobierno de Santiago y municipios pidieron declarar una alerta sanitaria.',
+    date: '12 dic 2026',
+    title: 'Anglo American designa un coordinador para la emergencia',
+    text: 'La compañía anunció un plan para estabilizar el manejo de aguas de Los Bronces y la formación de un grupo asesor externo.',
     scope:
-      'El procedimiento sancionatorio debe resolver si corresponde absolver o sancionar a la empresa.',
+      'El comunicado describe las medidas anunciadas por la empresa. La SMA mantenía la fiscalización de las descargas.',
+    place: 1,
+    company: {
+      name: 'Benjamín Martinich',
+      role: 'Vicepresidente de Anglo American',
+      context:
+        'La compañía le encargó coordinar a los equipos técnicos y operativos que trabajaban en la emergencia.',
+      source: [
+        'Anglo American · Plan del 12 dic, punto 1',
+        announcement('2026-12-12'),
+      ],
+      photo: 'martinich',
+    },
+    refs: [
+      ['Medidas vigentes · SMA', order],
+      ['Plan de la empresa', announcement('2026-12-12')],
+    ],
+  },
+  {
+    president: 4,
+    date: '14 dic 2026',
+    title: 'El gerente de Los Bronces comparece ante el Senado',
+    text: 'Felipe Rau expuso ante la Comisión de Medio Ambiente del Senado. Atribuyó la emergencia a la acumulación de nieve y a la rapidez del deshielo.',
+    scope:
+      'Esa fue la explicación de la empresa. Tres días después, la SMA cuestionó las medidas de prevención adoptadas ante los deshielos.',
+    place: 1,
+    company: {
+      name: 'Felipe Rau',
+      role: 'Gerente general de Los Bronces',
+      context:
+        'Anglo American anunció en junio que Rau asumiría la gerencia el 15 de julio. El Senado lo registra como representante de la empresa en esta sesión.',
+      source: ['Anglo American · Nombramiento', announcement('2026-06-19')],
+      photo: 'rau',
+    },
+    refs: [
+      [
+        'Senado · Sesión del 14 dic',
+        'https://www.senado.cl/actividad-legislativa/comisiones/193/23279',
+      ],
+      ['Versión de la empresa', announcement('2026-12-14')],
+      ['Cargos de la SMA', charges],
+    ],
+  },
+  {
+    president: 4,
+    date: '17 dic 2026',
+    anchor: 'charges',
+    company: representative,
+    title: 'La SMA formula tres cargos contra Anglo American Sur',
+    text: 'La Superintendencia del Medio Ambiente atribuyó a la empresa tres incumplimientos del permiso ambiental de 2007.',
+    charges: [
+      {
+        severity: 'Grave',
+        detail:
+          'Medidas insuficientes ante los deshielos y descargas que habrían dañado la calidad del agua del San Francisco.',
+      },
+      {
+        severity: 'Gravísimo',
+        detail:
+          'Entrega tardía e incompleta del reporte de la contingencia del 27 de noviembre.',
+      },
+      {
+        severity: 'Leve',
+        detail:
+          'Falta de activación de la transmisión en línea de los datos de monitoreo del tranque Pérez Caldera.',
+      },
+    ],
+    scope:
+      'Anglo American sostuvo que entregó información completa y a tiempo. Al 22 de diciembre, el expediente D-310-2026 seguía abierto, sin sanción definitiva.',
     place: 2,
     refs: [
       ['Formulación de cargos', charges],
-      [
-        'Petición regional',
-        'https://www.gobiernosantiago.cl/2026/12/17/gobierno-de-santiago-y-municipios-plantean-decretar-alerta-sanitaria-por-contaminacion-del-rio-mapocho/',
-      ],
+      ['Respuesta de la empresa', announcement('2026-12-17')],
+      ['Expediente D-310-2026', sanctions],
     ],
   },
   {
     president: 4,
     date: '19 dic 2026',
+    company: interim,
     title: 'Salud anuncia la alerta y Orrego cuestiona la demora',
     text: 'Tras una nueva descarga, el Ministerio de Salud anunció la alerta sanitaria para la Región Metropolitana. El gobernador Claudio Orrego calificó de tardía la respuesta del Gobierno y pidió revisar el permiso de la faena.',
     scope:
-      'La crítica corresponde al gobernador. El comunicado de Salud describe la vigilancia de la red potable y la evaluación de alimentos.',
+      'El Gobierno de Santiago y los municipios habían pedido la alerta el 17 de diciembre. Salud anunció vigilancia de la red potable y evaluación de alimentos.',
     place: 3,
     refs: [
       ['Comunicado de Minsal', health],
+      [
+        'Petición regional del 17 dic',
+        'https://www.gobiernosantiago.cl/2026/12/17/gobierno-de-santiago-y-municipios-plantean-decretar-alerta-sanitaria-por-contaminacion-del-rio-mapocho/',
+      ],
       ['Declaraciones de Orrego · La Tercera', criticism],
       ['Medidas · MP-018-2026', caseTwo],
+      ['Declaración de la empresa', announcement('2026-12-19')],
+    ],
+  },
+  {
+    president: 4,
+    date: '20 dic 2026',
+    title: 'Los Bronces remite su reporte diario a la SMA',
+    text: 'Anglo American Sur entregó una carta y anexos sobre el manejo de aguas y los controles en el San Francisco. El reporte corresponde al 20 de diciembre y se publicó en el expediente el día 21.',
+    scope:
+      'Las cifras del tablero provienen de la planilla y los certificados del anexo de calidad de agua. La carta identifica a la persona que presentó el reporte.',
+    place: 2,
+    company: {
+      name: 'Carla Carreño Ramos',
+      role: 'Gerenta de Seguridad, Salud Ocupacional y Medio Ambiente de Los Bronces',
+      context:
+        'Carreño firmó la entrega del reporte diario en representación de Anglo American Sur S.A. ante la Superintendencia del Medio Ambiente.',
+      source: ['Carta a la SMA · 20 dic 2026', sma + '2071300009399'],
+    },
+    refs: [
+      [
+        'SMA · Medidas y anexos',
+        'https://snifa.sma.gob.cl/MedidaProvisional/Ficha/536',
+      ],
+      ['Mediciones del río', '/'],
     ],
   },
   {
     president: 4,
     date: '21 dic 2026',
+    company: interim,
     title: 'Kast pide sanciones y los alcaldes exigen revisar el permiso',
     text: 'El presidente pidió a los organismos fiscalizadores actuar con rapidez y rigor. En paralelo, el gobernador y alcaldes de 17 comunas solicitaron al Ejecutivo evaluar la revisión de la resolución de 2007.',
     scope:
-      'Quedan abiertas la revisión del permiso y la decisión sancionatoria. Para evaluar la recuperación del río se necesitan mediciones posteriores al cese de las descargas.',
+      'Anglo American informó que detuvo las descargas a las 23:51 del día 20. Para evaluar la recuperación del río se necesitan mediciones posteriores.',
     place: 3,
     refs: [
       ['Gobierno de Santiago', review],
       ['Declaraciones de Kast · AP', response],
-      [
-        'Expediente sancionatorio',
-        'https://snifa.sma.gob.cl/Sancionatorio/Ficha/4797',
-      ],
+      ['Comunicado de la empresa', announcement('2026-12-21')],
+      ['Expediente sancionatorio', sanctions],
     ],
   },
 ]

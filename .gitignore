@@ -11,4 +11,7 @@ worker/state/
 qa/
 .pm2/
 .server/
+.pages/
+.wrangler/
+.dev.vars*
 docs/mapocho-brief-2026-12-21.md

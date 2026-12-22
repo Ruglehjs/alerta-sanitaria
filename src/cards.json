@@ -1,0 +1,14 @@
+{
+  "RM-LA": ["Río Mapocho", "Calidad del agua en Los Almendros"],
+  "SF-AYL": ["San Francisco", "Antes de Yerba Loca · SF-AYL"],
+  "SF-PMS": ["San Francisco", "Calidad del agua · SF-PMS"],
+  "SF-VTO": ["San Francisco", "Calidad del agua · SF-VTO"],
+  "YL-ASF": ["Yerba Loca", "Calidad del agua · YL-ASF"],
+  "zona": ["Mi zona", "Agua potable y relaves en la RM"],
+  "potable": ["Agua potable", "Controles en Santiago oriente"],
+  "alimentos": ["Alimentos", "Riego en la cuenca del Mapocho"],
+  "cronologia": ["Los Bronces", "Cronología del caso Mapocho"],
+  "noticias": ["Noticias", "Los Bronces y el río Mapocho"],
+  "fuentes": ["Fuentes", "Datos y metodología del monitoreo"],
+  "contacto": ["Contacto", "Comparte una fuente o corrección"]
+}

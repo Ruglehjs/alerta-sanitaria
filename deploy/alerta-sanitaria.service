@@ -1,0 +1,36 @@
+[Unit]
+Description=Revisar mediciones de la SMA y publicar Alerta Sanitaria en Cloudflare Pages
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=1h
+StartLimitBurst=2
+
+[Service]
+Type=oneshot
+User=alerta-sanitaria
+Group=alerta-sanitaria
+WorkingDirectory=/opt/alerta-sanitaria/app
+Environment=HOME=/var/lib/alerta-sanitaria
+Environment=PATH=/opt/alerta-sanitaria/runtime/node_modules/node-linux-x64/bin:/opt/alerta-sanitaria/runtime/node_modules/.bin:/usr/bin:/bin
+Environment=ALERTA_PAGES_PROJECT=alerta-sanitaria
+Environment=WRANGLER_SEND_METRICS=false WRANGLER_HIDE_BANNER=true PYTHONDONTWRITEBYTECODE=1
+EnvironmentFile=/etc/alerta-sanitaria/pages.env
+ExecStart=/opt/alerta-sanitaria/runtime/python/bin/python -m worker.pages
+UMask=0077
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/alerta-sanitaria
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+MemoryMax=1536M
+CPUQuota=150%
+TasksMax=128
+TimeoutStartSec=25min
+Restart=on-failure
+RestartSec=10min

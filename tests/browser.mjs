@@ -10,7 +10,8 @@ const browser = await chromium.launch({
 })
 const issues = [],
   audits = []
-await mkdir('qa', { recursive: true })
+const qa = process.env.PAGES_TEST ? 'qa/pages' : 'qa'
+await mkdir(qa, { recursive: true })
 try {
   for (const [width, height] of [
     [390, 844],
@@ -36,8 +37,21 @@ try {
       if (r.status() >= 400) issues.push([r.status(), r.url()])
     })
     const btn = (name) => p.getByRole('button', { name })
-    const nav = async (name) =>
-      p.getByRole('navigation').getByRole('link', { name, exact: true }).click()
+    const sections = p.getByRole('navigation', { name: 'Secciones' })
+    const nav = async (name) => {
+      if (
+        ['Río y afluentes', 'Agua potable', 'Alimentos', 'Mi zona'].includes(
+          name,
+        )
+      )
+        await sections
+          .getByRole('button', { name: 'Agua y territorio' })
+          .click()
+      if (['Cronología', 'Noticias'].includes(name))
+        await sections.getByRole('button', { name: 'Caso Los Bronces' }).click()
+      await sections.getByRole('link', { name, exact: true }).click()
+      await sections.locator('details[open]').waitFor({ state: 'hidden' })
+    }
     const overflow = async (step) => {
       const extra = await p.evaluate(
         () => document.documentElement.scrollWidth - innerWidth,
@@ -47,7 +61,7 @@ try {
     async function shot(step) {
       await p.evaluate(() => document.fonts.ready)
       await overflow(step)
-      await p.screenshot({ path: 'qa/' + step + width + '.png' })
+      await p.screenshot({ path: qa + '/' + step + width + '.png' })
     }
     async function audit(title) {
       const { violations } = await new AxeBuilder({ page: p })
@@ -76,11 +90,38 @@ try {
     )
     await p.locator('.recharts-area-curve').waitFor()
     await shot('rio')
+    assert.equal(await sections.locator('ul > li').count(), 4)
+    assert.equal(await p.locator('.alert .lucide-circle-alert').count(), 1)
+    assert(
+      await p.evaluate(() =>
+        ['Public Sans', 'Source Serif 4'].every((name) =>
+          [...document.fonts].some(
+            (face) => face.family.includes(name) && face.status === 'loaded',
+          ),
+        ),
+      ),
+    )
     if (width === 390 || width === 1440) {
       await p.keyboard.press('Tab')
       assert(
         await p.locator('.skip').evaluate((e) => document.activeElement === e),
       )
+      const water = btn('Agua y territorio')
+      await water.focus()
+      await p.keyboard.press('Enter')
+      await sections.getByRole('link', { name: 'Mi zona' }).waitFor()
+      await p.keyboard.press('ArrowDown')
+      assert.equal(await sections.locator('a:focus').getAttribute('href'), '/')
+      await shot('secciones')
+      if (width === 390) await audit('menú')
+      await p.keyboard.press('ArrowUp')
+      assert.equal(
+        await sections.locator('a:focus').getAttribute('href'),
+        '/alimentos',
+      )
+      await p.keyboard.press('Escape')
+      assert.equal(await sections.locator('details[open]').count(), 0)
+      assert(await water.evaluate((el) => document.activeElement === el))
       await p.getByRole('switch').click()
       await p.reload()
       await p.evaluate(() => {
@@ -131,14 +172,34 @@ try {
       await p.locator('.archive').scrollIntoViewIfNeeded()
       await shot('archivo')
       if (width === 390) await audit('archivo')
-      await btn(/Molibdeno total/).click()
+      const metal = btn(/Molibdeno total/)
+      await metal.evaluate((e) => e.scrollIntoView({ block: 'center' }))
+      const metalTop = (await metal.boundingBox()).y
+      await metal.click()
       assert((await p.locator('.reading strong').innerText()).includes('<'))
-      await p.getByRole('combobox', { name: 'Estación de monitoreo' }).click()
+      if (width === 390)
+        assert(Math.abs((await metal.boundingBox()).y - metalTop) < 1)
+      await p.emulateMedia({ reducedMotion: 'no-preference' })
+      const station = p.getByRole('combobox', { name: 'Estación de monitoreo' })
+      await p.evaluate(() => scrollTo(0, 200))
+      const stationBox = await station.boundingBox()
+      await station.click()
       await p.getByRole('option', { name: /SF-PMS/ }).click()
       await p.locator('img[src*="san-francisco"]').waitFor()
-      await p.getByRole('combobox', { name: 'Estación de monitoreo' }).click()
+      assert.equal(
+        await p.locator('main').evaluate((e) => e.getAnimations().length),
+        0,
+      )
+      await p.getByRole('listbox').waitFor({ state: 'hidden' })
+      assert.deepEqual(await station.boundingBox(), stationBox)
+      assert(await station.evaluate((e) => e === document.activeElement))
+      await station.click()
       await p.getByRole('option', { name: /YL-ASF/ }).click()
       await p.locator('img[src*="yerba-loca"]').waitFor()
+      await p.getByRole('listbox').waitFor({ state: 'hidden' })
+      assert.deepEqual(await station.boundingBox(), stationBox)
+      assert.equal(await p.evaluate(() => scrollY), 200)
+      await p.emulateMedia({ reducedMotion: 'reduce' })
       const dl = p.waitForEvent('download')
       await p.getByRole('link', { name: 'Descargar mediciones CSV' }).click()
       assert.equal((await dl).suggestedFilename(), 'mediciones.csv')
@@ -147,6 +208,47 @@ try {
     await p.locator('#address').waitFor()
     await shot('zona-final')
     if (width === 390 || width === 1440) {
+      await p.locator('.providers i').first().waitFor()
+      assert.match(
+        await p.locator('.answer').innerText(),
+        /no incluye resultados de Santiago/,
+      )
+      assert.equal(await p.locator('.mapMarker').count(), 0)
+      await p.locator('.zoneMap .currentTown').click()
+      await p.getByText('Punto elegido en el mapa').waitFor()
+      await btn('Volver a la comuna').click()
+      await p.getByRole('tab', { name: 'Río y relaves' }).click()
+      const groups = p.locator('.mapMarker')
+      await p.locator('.cluster').first().waitFor()
+      const markers = await groups.evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const { x, y } = node.getBoundingClientRect()
+          return { x, y, count: Number(node.textContent) || 1 }
+        }),
+      )
+      assert.equal(
+        markers.reduce((n, m) => n + m.count, 0),
+        7,
+      )
+      for (const [i, a] of markers.entries())
+        for (const b of markers.slice(i + 1))
+          assert(
+            Math.hypot(a.x - b.x, a.y - b.y) >= 47,
+            JSON.stringify(markers),
+          )
+      await p.locator('.cluster.active').click()
+      await p
+        .locator('.zonePopup')
+        .getByRole('button', { name: /Yerba Loca/ })
+        .first()
+        .click()
+      await p.locator('.zonePopup').waitFor({ state: 'hidden' })
+      assert.match(
+        await p.getByRole('combobox', { name: 'Estación en mapa' }).innerText(),
+        /Yerba Loca/,
+      )
+      await btn('Restablecer mapa').click()
+      await p.getByRole('tab', { name: 'Agua potable' }).click()
       await p.locator('#address').fill('Moneda 1137')
       await btn('Buscar dirección').click()
       await p.getByText('Sanitaria según la SISS').waitFor()
@@ -171,12 +273,17 @@ try {
         accuracy: 25,
       })
       await btn('Usar mi ubicación').click()
-      await p.getByText(/Ubicación aproximada/).waitFor()
+      await p.getByText('Ubicación aproximada · ±25 m').waitFor()
       assert.match(await p.locator('.answer').innerText(), /Aguas Andinas/)
       await p.getByRole('switch').click()
       await shot('zone-dark')
       if (width === 390) await audit('zone-dark')
       await p.getByRole('switch').click()
+      await p.locator('#town').click()
+      await p.getByRole('option', { name: 'Las Condes', exact: true }).click()
+      await p.getByText(/menos de 0,016 mg\/L/).waitFor()
+      assert.match(await p.locator('.answer').innerText(), /4 resultados/)
+      assert.equal(await p.locator('.answer a[href*=".xlsx"]').count(), 1)
     }
     for (const name of ['Agua potable', 'Alimentos', 'Noticias', 'Fuentes']) {
       await nav(name)
@@ -187,39 +294,175 @@ try {
         .waitFor({ state: 'hidden' })
       await shot(name.split(' ')[0])
       if (width === 390) await audit(name)
+      if (name === 'Agua potable' && width >= 740) {
+        const bars = await p
+          .locator('.tapMetals .track')
+          .evaluateAll((items) =>
+            items.map((item) => item.getBoundingClientRect().top),
+          )
+        assert.equal(bars.length, 3)
+        assert(Math.max(...bars) - Math.min(...bars) < 1)
+      }
       if (name === 'Agua potable' && [390, 1440].includes(width)) {
+        assert.match(
+          await p.locator('.waterCutoff').innerText(),
+          /Metales hasta el 19 de diciembre/,
+        )
+        assert.match(
+          await p.locator('.waterCutoff').innerText(),
+          /20 de diciembre solo hay mediciones en terreno/,
+        )
+        assert.match(
+          await p.locator('.waterScope').innerText(),
+          /2\.063 resultados de 541 muestras/,
+        )
+        assert.deepEqual(
+          await p.locator('.tapMetals strong').allTextContents(),
+          ['0,078 mg/L', '0,00752 mg/L', '0,147 mg/L'],
+        )
+        assert.match(await btn(/Manganeso total/).innerText(), /232 con «<»/)
+        assert.match(await p.locator('.tapTable tbody').innerText(), /< 0,016/)
+        const download = p.waitForEvent('download')
+        await p
+          .getByRole('link', { name: /Descargar resumen de agua potable/ })
+          .click()
+        assert.equal(
+          (await download).suggestedFilename(),
+          'resumen-potable.json',
+        )
         await p.getByRole('combobox', { name: 'Comuna de la red' }).click()
         await p.getByRole('option', { name: 'Vitacura' }).click()
+        const manganese = btn(/Manganeso total/)
+        assert.match(await manganese.innerText(), /Sin máximo cuantificado/)
+        assert.equal(await manganese.locator('.track').count(), 0)
         await btn(/Cobre total/).click()
         await p.getByRole('link', { name: 'Página siguiente' }).click()
+        assert.equal(await p.locator('.tapTable tbody tr').count(), 8)
         assert(
           (await p.locator('.tapTable tbody tr').allTextContents()).every((t) =>
             t.includes('Vitacura'),
           ),
         )
       }
+      if (name === 'Alimentos') {
+        await p.getByText('Sin resultados públicos verificados').waitFor()
+        const capture = p
+          .locator('[data-slot=card]')
+          .filter({ hasText: 'Riego y captaciones' })
+        assert.match(await capture.innerText(), /19 de diciembre de 2026/)
+        assert.equal(
+          await capture.locator('a[href$="Res-ex-2425-1.pdf"]').count(),
+          1,
+        )
+        assert.equal(await p.locator('main table, .tapMetals').count(), 0)
+      }
+      if (name === 'Fuentes' && [390, 1440].includes(width)) {
+        await btn('Agua potable, riego y alimentos').click()
+        await p
+          .getByRole('link', { name: 'SISS · Planilla original XLSX' })
+          .waitFor()
+        await p
+          .getByRole('link', { name: /DGA RMS · Resolución exenta/ })
+          .waitFor()
+      }
       if (name === 'Noticias') {
+        await p.emulateMedia({ reducedMotion: 'no-preference' })
         await p.getByRole('link', { name: 'Página siguiente' }).click()
         await p.getByText(/Página 2 de/).waitFor()
-        await p.getByRole('tab', { name: 'Empresa' }).click()
+        assert.equal(
+          await p.locator('main').evaluate((e) => e.getAnimations().length),
+          0,
+        )
+        const company = p.getByRole('tab', { name: 'Empresa' })
+        await company.click()
         await p.getByText('Anglo American vía Reuters').waitFor()
+        assert(await company.evaluate((e) => e === document.activeElement))
+        assert.equal(
+          await p.locator('main').evaluate((e) => e.getAnimations().length),
+          0,
+        )
+        await p.emulateMedia({ reducedMotion: 'reduce' })
         assert.equal(await p.locator('.articles [data-slot=card]').count(), 1)
       }
     }
+    // Simula un origen externo sin conexión. La ficha y su crédito deben seguir disponibles.
+    await p.route(
+      /^https:\/\/(?:chile\.angloamerican|www\.timining|consejominero|www\.enel|i0\.wp)\./,
+      (route) => route.abort(),
+    )
     await nav('Cronología')
-    await p.getByText('Hito 1 de 11').waitFor()
+    const atStep = async (index, date) => {
+      await p.getByText('Hito ' + index + ' de 15').waitFor()
+      assert.equal(await p.locator('.story time').innerText(), date)
+      assert.equal(
+        await p
+          .locator('.eventIndex button[aria-pressed=true] span')
+          .innerText(),
+        date,
+      )
+      const portraits = await p
+        .locator('.presidents button')
+        .evaluateAll((nodes) =>
+          nodes.map((node) => ({
+            active: node.getAttribute('aria-pressed') === 'true',
+            width: node.querySelector('.portrait').getBoundingClientRect()
+              .width,
+            x: node.getBoundingClientRect().x,
+          })),
+        )
+      assert.equal(portraits.filter((p) => p.active).length, 1)
+      const active = portraits.find((p) => p.active)
+      assert(
+        portraits.every(
+          (item, i) =>
+            (item.active || item.width < active.width * 0.85) &&
+            (!i || item.x > portraits[i - 1].x),
+        ),
+      )
+      return portraits
+    }
+    const firstPositions = await atStep(1, '30 may 2000')
     await shot('historia')
+    await btn(/Michelle Bachelet/).click()
+    await atStep(3, '26 nov 2007')
+    assert.match(await p.locator('.company').innerText(), /Lorenzo Menéndez/)
+    await p.keyboard.press('ArrowRight')
+    await atStep(4, '19 jul 2019')
+    await p.getByText(/Ver retrato en TIMining/).waitFor()
     await btn(/José Antonio Kast/).click()
-    await p.getByText('Hito 6 de 11').waitFor()
+    const lastPositions = await atStep(7, '12 mar 2026')
+    assert(lastPositions[2].x < firstPositions[2].x)
     await btn('Siguiente').click()
-    await p.getByText('Hito 7 de 11').waitFor()
+    await atStep(8, '25 nov 2026')
+    assert.match(await p.locator('.company').innerText(), /Arman Singh Barha/)
     await btn('Ir al hito de Los Almendros').click()
-    await p.getByText('Hito 10 de 11').waitFor()
+    await atStep(13, '19 dic 2026')
     await btn('Siguiente').click()
-    await p.getByText('Hito 11 de 11').waitFor()
-    await p.locator('.storyControls').evaluate((e) => e.scrollIntoView())
+    await atStep(14, '20 dic 2026')
+    assert.match(await p.locator('.company').innerText(), /Carla Carreño Ramos/)
+    await btn('Siguiente').click()
+    await atStep(15, '21 dic 2026')
     await shot('kst')
     if (width === 390) await audit('cronologia')
+    await btn('Reiniciar').click()
+    await atStep(1, '30 may 2000')
+    await btn('Ir al derrame de 2026').click()
+    await atStep(8, '25 nov 2026')
+    await btn('Ver los tres cargos').click()
+    await atStep(12, '17 dic 2026')
+    assert.deepEqual(await p.locator('.charges dt').allTextContents(), [
+      'Grave',
+      'Gravísimo',
+      'Leve',
+    ])
+    assert.match(
+      await p.locator('.story .scope').innerText(),
+      /sin sanción definitiva/,
+    )
+    assert.equal(
+      await p.locator('.story a[href$="/Sancionatorio/Ficha/4797"]').count(),
+      1,
+    )
     await nav('Contacto')
     await p.locator('#email').waitFor()
     assert.equal(
@@ -236,7 +479,7 @@ try {
     await shot('contacto')
     if (width === 390) {
       await p.goBack()
-      await p.getByText('Hito 1 de 11').waitFor()
+      await p.getByText('Hito 1 de 15').waitFor()
       await p.goForward()
       await p.locator('#email').waitFor()
       assert.equal(
@@ -245,12 +488,16 @@ try {
       )
     }
     if (width === 390) await audit('contacto')
-    await p.route('**/aportes.html', async (r) => {
+    await p.route(/\/(aportes\.html|api\/aportes)$/, async (r) => {
       const body = new URLSearchParams(r.request().postData())
       assert.equal(body.get('form-name'), 'aportes')
       assert.equal(body.get('email'), 'prueba@example.org')
       assert(body.get('mensaje').includes('simulado'))
-      await r.fulfill({ status: 200, body: 'Gracias' })
+      await r.fulfill(
+        r.request().url().endsWith('/api/aportes')
+          ? { status: 201, json: { received: true } }
+          : { status: 200, body: 'Gracias' },
+      )
     })
     await p.locator('#email').fill('prueba@example.org')
     await p.locator('#mensaje').fill('Prueba local con envío simulado')
@@ -273,7 +520,12 @@ try {
   })
   // Exercise the static fallback without the embedded SSR bootstrap.
   await p.route('**/prueba-carga', async (r) =>
-    r.fulfill({ path: 'dist/index.html', contentType: 'text/html' }),
+    r.fulfill({
+      path: process.env.PAGES_TEST
+        ? '.pages/public/index.html'
+        : 'dist/index.html',
+      contentType: 'text/html',
+    }),
   )
   await p.goto(new URL('prueba-carga', base).href, {
     waitUntil: 'domcontentloaded',
@@ -293,7 +545,7 @@ try {
 } finally {
   await browser.close()
   await writeFile(
-    'qa/validation.json',
+    qa + '/validation.json',
     JSON.stringify({ issues, audits }, null, 2),
   )
   console.log(

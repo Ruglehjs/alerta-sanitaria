@@ -1,7 +1,6 @@
 import { Potable } from './Potable'
-import { waterReport, gates } from './sources'
-import { visit } from './navigation'
-import { ArrowUpRight, BookOpen, Apple, Info } from 'lucide-react'
+import { visit, newsPath } from './navigation'
+import { ArrowUpRight, Dam, Apple, Info } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardTitle, CardHeader, CardContent } from '@/components/ui/card'
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
@@ -26,9 +25,21 @@ import {
   type Snapshot,
 } from './data'
 
-import { siss, order, charges, caseTwo, sag } from './sources'
+import {
+  siss,
+  order,
+  charges,
+  caseTwo,
+  sag,
+  waterReport,
+  waterSheet,
+  waterCharts,
+  gates,
+  gatesResolution,
+} from './sources'
 import type { NewsPage } from './reports'
 import { presidents } from './portraits'
+import { companyPhotos, minePhoto } from './company'
 import { Pages } from './Pages'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import {
@@ -61,8 +72,6 @@ function Source({
 function News({ news }: { news: NewsPage }) {
   const { filter, current, pages, total, rows } = news
   const tabs = ['Todas', 'Oficial', 'Prensa', 'Empresa']
-  const url = (category: string, n = 1) =>
-    '/noticias?tipo=' + category.toLowerCase() + '&pagina=' + n
   return (
     <>
       <section className="station sectionIntro">
@@ -74,7 +83,7 @@ function News({ news }: { news: NewsPage }) {
       <Tabs
         value={filter}
         activationMode="manual"
-        onValueChange={(t) => visit(url(t))}
+        onValueChange={(t) => visit(newsPath(t))}
         className="newsTabs"
       >
         <TabsList aria-label="Tipo de fuente" variant="line">
@@ -120,7 +129,7 @@ function News({ news }: { news: NewsPage }) {
             <Pages
               current={current}
               total={pages}
-              href={(n) => url(filter, n)}
+              href={(n) => newsPath(filter, n)}
               label="Páginas de noticias"
             />
           </TabsContent>
@@ -148,43 +157,49 @@ function Supply({ food }: { food: boolean }) {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p>
-              El Ministerio de Salud informó que evaluaba los alimentos regados
-              con agua del Mapocho. La concentración de un metal en el agua de
-              riego no indica cuánto hay en un alimento.
-            </p>
-            <Source href={health}>Minsal · 19 dic 2026</Source>
-            <p>
-              El 19 de diciembre, la DGA ordenó cerrar bocatomas en el San
-              Francisco y sistemas que reciben sus aportes. La orden por sí sola
-              no identifica los cultivos que recibieron esa agua.
-            </p>
-            <Source href={gates}>DGA · Resolución 2425</Source>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <BookOpen className="text-primary mb-2" />
-            <CardTitle>
-              <h3>Resultados por producto y origen</h3>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Alert>
+            <Alert role="note">
               <Info />
-              <AlertTitle>Sin resultados públicos verificados</AlertTitle>
+              <AlertTitle className="line-clamp-none">
+                Sin resultados públicos verificados
+              </AlertTitle>
               <AlertDescription>
                 Este tablero no dispone de análisis por producto, lote y lugar
                 de origen.
               </AlertDescription>
             </Alert>
             <p>
-              Este vacío de datos impide calificar un alimento concreto. Para
-              recomendaciones actualizadas consulta a la autoridad sanitaria.
+              El Ministerio de Salud informó que evaluaba los alimentos regados
+              con agua del Mapocho. La concentración de un metal en el agua de
+              riego no indica cuánto hay en un alimento.
             </p>
             <Source href={health}>Alerta Minsal · 19 dic 2026</Source>
             <br />
             <Source href={sag}>Servicio Agrícola y Ganadero</Source>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <Dam className="text-primary mb-2" />
+            <CardTitle>
+              <h3>Riego y captaciones</h3>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p>
+              El 19 de diciembre de 2026, la Dirección General de Aguas (DGA)
+              ordenó cerrar las bocatomas del río San Francisco y de los cauces,
+              canales y sistemas que reciben sus aguas. La medida rige desde la
+              notificación de la resolución.
+            </p>
+            <p>
+              La orden no identifica qué cultivos recibieron esa agua ni
+              determina la calidad del agua potable de la red.
+            </p>
+            <Source href={gatesResolution}>
+              Res. Ex. DGA RMS N.º 2425 · PDF
+            </Source>
+            <br />
+            <Source href={gates}>Comunicado de la DGA · 20 dic 2026</Source>
           </CardContent>
         </Card>
       </div>
@@ -328,8 +343,36 @@ function Sources({ data, clock }: { data: Snapshot; clock: number }) {
       </>,
     ],
     [
-      'Agua potable, alimentos y otras redes',
+      'Agua potable, riego y alimentos',
       <>
+        <h3 className="mt-2">Agua potable de la red</h3>
+        <p>
+          La SISS revisó los controles de la sanitaria realizados por
+          laboratorios acreditados en tres comunas. La hoja Detalle contiene
+          resultados de metales hasta el 19 de diciembre de 2026. El día 20 solo
+          incluye mediciones en terreno. Los máximos se calculan con valores
+          cuantificados y se comparan con las referencias de la hoja Resumen.
+          Los registros con «&lt;» conservan ese signo. La serie del río se
+          mantiene aparte.
+        </p>
+        <Source href={waterReport}>SISS · Comunicado del 21 dic 2026</Source>
+        <br />
+        <Source href={waterSheet}>SISS · Planilla original XLSX</Source>
+        <br />
+        <Source href={waterCharts}>SISS · Gráficos PDF</Source>
+        <br />
+        <Source href={siss}>SISS · Captaciones del 14 dic 2026</Source>
+        <h3 className="mt-5">Riego y captaciones</h3>
+        <p>
+          La orden de cierre de bocatomas se refiere al San Francisco y los
+          sistemas que reciben sus aguas. No aporta análisis de alimentos.
+        </p>
+        <Source href={gatesResolution}>
+          DGA RMS · Resolución exenta N.º 2425 del 19 dic 2026
+        </Source>
+        <br />
+        <Source href={gates}>DGA · Comunicado del 20 dic 2026</Source>
+        <h3 className="mt-5">Alimentos y otras redes de monitoreo</h3>
         <p>
           El pH, caudal y color no sustituyen los análisis de metales. La
           telemetría hidrométrica no se presenta como medición horaria de
@@ -337,9 +380,6 @@ function Sources({ data, clock }: { data: Snapshot; clock: number }) {
         </p>
         {[
           [health, 'Minsal · Alerta del 19 dic'],
-          [waterReport, 'SISS · Tabla de agua potable del 21 dic'],
-          [gates, 'DGA · Bocatomas'],
-          [siss, 'SISS · Red de distribución'],
           [sag, 'SAG'],
           ['https://mapas2.mop.gob.cl/', 'Mapas del MOP'],
           [
@@ -399,15 +439,39 @@ function Sources({ data, clock }: { data: Snapshot; clock: number }) {
         <p>
           El{' '}
           <a className="link" href="/cronologia">
-            cronograma
+            recorrido por la cronología
           </a>{' '}
-          reúne los documentos de cada decisión. Los retratos son recortes en
-          blanco y negro de las siguientes fotografías.
+          reúne los documentos de cada decisión. Los retratos presidenciales son
+          recortes en blanco y negro de las siguientes fotografías.
         </p>
         {presidents.map((p) => (
           <div key={p.id}>
             <Source href={p.url}>
               {p.name} · {p.author}
+            </Source>
+          </div>
+        ))}
+        <p>
+          La imagen del campamento de Los Bronces es de {minePhoto.year}. Se
+          adaptaron el tamaño y el encuadre bajo licencia{' '}
+          <a className="link" href={minePhoto.license}>
+            CC BY-SA 3.0
+          </a>
+          .
+        </p>
+        <Source href={minePhoto.page}>
+          {minePhoto.name} · {minePhoto.author}
+        </Source>
+        <p>
+          Los retratos de representantes y ejecutivos se cargan desde sus
+          fuentes originales. Son imágenes de referencia. Cada hito identifica
+          por separado el documento que acredita la función de la persona en esa
+          fecha.
+        </p>
+        {Object.values(companyPhotos).map((photo) => (
+          <div key={photo.name}>
+            <Source href={photo.page}>
+              {photo.name} · {photo.source}
             </Source>
           </div>
         ))}

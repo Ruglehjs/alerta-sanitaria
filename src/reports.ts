@@ -7,15 +7,15 @@ const reports = [
     'Oficial',
     'SISS',
     'La SISS publica resultados de la red de agua potable',
-    'Los datos de Las Condes, Lo Barnechea y Vitacura incluyen mediciones de metales hasta el 19 de diciembre. La SISS informó que las plantas de captación del Mapocho continuaban cerradas.',
+    'En Las Condes, Lo Barnechea y Vitacura hay resultados de metales hasta el 19 de diciembre. Para el día 20, la planilla solo incluye mediciones en terreno. Los análisis de laboratorio de ese día estaban pendientes.',
     waterReport,
   ],
   [
-    '19',
+    '20',
     'Oficial',
     'DGA',
     'Cierre de bocatomas del San Francisco y cauces conectados',
-    'La orden de la DGA abarca captaciones de sistemas que reciben aportes de este río.',
+    'La DGA comunicó que el 19 de diciembre ordenó el cierre de las bocatomas del San Francisco y de los sistemas que reciben sus aguas. La resolución exenta N.º 2425 rige desde su notificación.',
     gates,
   ],
   [

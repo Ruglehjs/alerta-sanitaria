@@ -3,14 +3,29 @@ import { App, route, type Initial } from './App'
 import { selectNews } from './reports'
 import { type Snapshot, stations } from './data'
 
-const titles: Record<string, string> = {
-  fuentes: 'Fuentes y metodología',
-  zona: 'Mi zona',
-  contacto: 'Contacto',
-  cronologia: 'Cronología de Los Bronces',
-  alimentos: 'Alimentos',
-  potable: 'Agua potable',
-  noticias: 'Noticias',
+import { head, origin, sectionPaths } from './seo'
+import { newsPath, stationPath } from './navigation'
+
+export { origin }
+export { categories, selectNews } from './reports'
+export { newsPath }
+export const paths = [
+  ...Object.keys(stations).map(stationPath),
+  ...sectionPaths,
+  ...Array.from(
+    { length: selectNews(new URLSearchParams()).pages - 1 },
+    (_, i) => newsPath('Todas', i + 2),
+  ),
+]
+export function validStation(path: string) {
+  const match = /^\/rio\/([^/]+)/.exec(path)
+  return !match || Object.hasOwn(stations, match[1])
+}
+
+export function addHead(template: string, initial: Initial) {
+  return template.replace('<title data-seo>Alerta Sanitaria</title>', () =>
+    head(initial),
+  )
 }
 export function render(url: string, snapshot: Snapshot, template: string) {
   const { pathname, searchParams } = new URL(url)
@@ -32,18 +47,13 @@ export function render(url: string, snapshot: Snapshot, template: string) {
   }
   const html = renderToString(<App initial={props} />)
   const state = JSON.stringify(props).replaceAll('<', '\\u003c')
-  return template
-    .replace(
-      '<title>Río Mapocho ·',
-      '<title>' + (titles[page] ?? stations[station]) + ' ·',
-    )
-    .replace(
-      '<div id="root"></div>',
-      () =>
-        '<div id="root">' +
-        html +
-        '</div><script id="initial" type="application/json">' +
-        state +
-        '</script>',
-    )
+  return addHead(template, props).replace(
+    '<div id="root"></div>',
+    () =>
+      '<div id="root">' +
+      html +
+      '</div><script id="initial" type="application/json">' +
+      state +
+      '</script>',
+  )
 }

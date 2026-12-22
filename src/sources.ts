@@ -1,4 +1,5 @@
 import { sma } from './data'
+import potable from '../public/data/resumen-potable.json'
 export const siss = 'https://www.siss.gob.cl/589/w3-article-24071.html'
 export const order =
   'https://portal.sma.gob.cl/index.php/sma-dicta-nuevas-medidas-urgentes-a-anglo-american-por-contingencia-en-los-bronces-y-avanza-con-expediente-de-investigacion/'
@@ -15,7 +16,10 @@ export const rca = sma + '2070300009338#page=6'
 export const review =
   'https://www.gobiernosantiago.cl/2026/12/21/gobernador-orrego-y-alcaldes-de-la-cuenca-del-mapocho-solicitan-revisar-permiso-ambiental-de-los-bronces-ante-reiteradas-descargas/'
 export const waterReport = 'https://www.siss.gob.cl/589/w3-article-24075.html'
-export const waterSheet =
-  'https://www.siss.gob.cl/589/articles-24075_Tabla.xlsx?ts=1797889586'
+export const waterSheet = potable.fuente
+export const waterCharts =
+  'https://www.siss.gob.cl/589/articles-24075_grafico.pdf?ts=1797889915'
 export const gates =
   'https://dga.mop.gob.cl/dga-ordena-el-cierre-de-bocatomas-del-rio-san-francisco-y-de-cauces-canales-o-sistemas-que-reciben-sus-aportes/'
+export const gatesResolution =
+  'https://dga.mop.gob.cl/uploads/sites/13/2026/12/Res-ex-2425-1.pdf'

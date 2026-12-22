@@ -1,4 +1,4 @@
-// Read-only checks against Netlify. Never submit the contact form from this test.
+// Read-only checks against Pages or the legacy site. Never submit the contact form.
 import test from 'node:test'
 import { strict as assert } from 'node:assert'
 import { createHash } from 'node:crypto'
@@ -12,7 +12,10 @@ async function read(path) {
 }
 async function page(path) {
   const response = await read(path)
-  assert.equal(response.headers.get('x-alerta-render'), 'server')
+  assert.equal(
+    response.headers.get('x-alerta-render'),
+    process.env.PAGES_TEST ? 'static' : 'server',
+  )
   const html = await response.text()
   const state = JSON.parse(
     html.match(
@@ -50,6 +53,32 @@ test('News filtering and pagination happen on the server', async () => {
     c.news.rows.length > 0 && c.news.rows.every((row) => row[1] === 'Empresa'),
   )
 })
+test('Drinking water has its own summary and download before JavaScript loads', async () => {
+  const [{ html, state }, response, food] = await Promise.all([
+    page('/potable'),
+    read('/data/resumen-potable.json'),
+    page('/alimentos'),
+  ])
+  const report = await response.json()
+  assert.equal(report.ultimoMuestreoMetales, '2026-12-19')
+  assert.equal(report.soloTerreno, '2026-12-20')
+  assert.equal(report.muestras, 541)
+  assert.equal(report.resultados, 2063)
+  assert.equal(state.data, undefined)
+  assert(!html.includes('mediciones.csv'))
+  assert(html.includes('href="/data/resumen-potable.json"'))
+  const text = html.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ')
+  assert.match(text, /Metales hasta el 19 de diciembre/)
+  assert.match(text, /20 de diciembre solo hay mediciones en terreno/)
+  assert.match(text, /2\.063 resultados de 541 muestras/)
+  for (const n of ['0,078', '0,00752', '0,147']) {
+    assert(text.includes(n + ' mg/L'))
+  }
+  assert(food.html.includes('Riego y captaciones'))
+  assert(food.html.includes('Res-ex-2425-1.pdf'))
+  assert(food.html.includes('Sin resultados públicos verificados'))
+  assert(!food.html.includes('mg/L'))
+})
 test('Data endpoints and worker point to the same checked snapshot', async () => {
   const [live, snap, metadata, csv] = await Promise.all(
     [
@@ -73,10 +102,9 @@ test('Data endpoints and worker point to the same checked snapshot', async () =>
   )
 })
 test('Contact registration, repository links and public timeline', async () => {
-  const [contact, timeline, form] = await Promise.all([
+  const [contact, timeline] = await Promise.all([
     page('/contacto'),
     page('/cronologia'),
-    read('/aportes.html'),
   ])
   assert(contact.html.includes('name="aportes"'))
   assert.equal(
@@ -89,7 +117,15 @@ test('Contact registration, repository links and public timeline', async () => {
   assert(
     timeline.html.includes('Hito') && timeline.html.includes('Los Bronces'),
   )
-  assert(
-    (await form.text()).match(/name=['"]form-name['"] value=['"]aportes['"]/),
-  )
+  if (process.env.PAGES_TEST) {
+    assert(contact.html.includes('action="/api/aportes"'))
+    const reply = await fetch(new URL('/api/aportes', base))
+    assert.equal(reply.status, 405)
+    assert.deepEqual(await reply.json(), { received: false })
+  } else {
+    const form = await read('/aportes.html')
+    assert(
+      (await form.text()).match(/name=['"]form-name['"] value=['"]aportes['"]/),
+    )
+  }
 })

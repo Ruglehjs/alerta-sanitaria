@@ -1,0 +1,148 @@
+import test from 'node:test'
+import { strict as assert } from 'node:assert'
+import { createHash } from 'node:crypto'
+import { readFileSync, existsSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { origin, paths, selectNews } from '../.pages/server/entry-server.js'
+
+const dist = resolve(process.env.ALERTA_WORK || '.pages/site', 'dist')
+const file = (name) => readFileSync(join(dist, name), 'utf8')
+const parse = (name) => JSON.parse(file(name))
+const { default: worker } = await import(
+  pathToFileURL(join(dist, '_worker.js'))
+)
+const state = (text) =>
+  JSON.parse(text.match(/id="initial" type="application\/json">([^<]+)</)[1])
+const assets = {
+  fetch(req) {
+    const path = new URL(req.url).pathname
+    return new Response(
+      file(path === '/' ? 'index.html' : path.slice(1) + '.html'),
+    )
+  },
+}
+
+test('Solo las noticias directas y los aportes pasan por la función', () => {
+  assert.deepEqual(parse('_routes.json'), {
+    version: 1,
+    include: ['/api/aportes', '/noticias', '/noticias/'],
+    exclude: [],
+  })
+  assert(!existsSync(join(dist, 'aportes.html')))
+  assert(file('contacto.html').includes('action="/api/aportes"'))
+  assert(!file('contacto.html').includes('Netlify'))
+  assert(!existsSync(join(dist, 'wrangler.json')))
+})
+
+test('Cada URL pública conserva HTML, datos, tarjeta y dominio canónico', async () => {
+  const raw = file('data/snapshot.json')
+  const revision = parse('data/revision.json')
+  assert.deepEqual(parse('api/revisar'), { snapshot: raw, revision })
+  assert.equal(createHash('sha256').update(raw).digest('hex'), revision.version)
+  assert.equal(
+    file('data/mediciones.csv').trim().split('\n').length,
+    JSON.parse(raw).batches.length * 35 + 1,
+  )
+  assert(file('robots.txt').includes(origin + '/sitemap.xml'))
+  for (const path of paths) {
+    const url = origin + path
+    const html = await (
+      await worker.fetch(new Request(url), { ASSETS: assets })
+    ).text()
+    assert(file('sitemap.xml').includes('<loc>' + url + '</loc>'))
+    assert(html.includes('rel="canonical" href="' + url + '"'), path)
+    const img = new URL(html.match(/property="og:image" content="([^"]+)"/)[1])
+    assert.equal(img.origin, origin)
+    assert(existsSync(join(dist, img.pathname)))
+    const initial = state(html)
+    if (initial.data) assert.equal(initial.data.checkedAt, revision.checkedAt)
+    if (path === '/' || path.startsWith('/rio/')) {
+      const key = path === '/' ? 'RM-LA' : path.split('/').at(-1)
+      assert(
+        initial.data.batches.every(
+          (b) => b.samples.length === 1 && b.samples[0].station === key,
+        ),
+      )
+    }
+  }
+})
+
+test('Los filtros, parámetros inválidos y límites de paginación coinciden con React', async () => {
+  for (const query of [
+    'tipo=oficial&pagina=2',
+    'tipo=empresa',
+    'tipo=prensa&pagina=77',
+    'tipo=constructor',
+    'pagina=-5',
+    'pagina=2.1',
+    'tipo=oficial&pagina=NaN',
+  ]) {
+    const req = new Request(origin + '/noticias?' + query)
+    const html = await (await worker.fetch(req, { ASSETS: assets })).text()
+    assert.deepEqual(state(html).news, selectNews(new URLSearchParams(query)))
+  }
+})
+
+test('KV solo recibe campos válidos. No lee mensajes ni confirma una escritura fallida', async () => {
+  const messages = []
+  const env = {
+    APORTES: {
+      put: async (key, value) =>
+        messages.push({ key, value: JSON.parse(value) }),
+    },
+  }
+  const url = origin + '/api/aportes'
+  const valid = {
+    'form-name': 'aportes',
+    mensaje: 'Mensaje simulado de prueba',
+    email: 'prueba@example.org',
+    fuente: 'https://example.org/',
+  }
+  const post = (overrides = {}, source = origin) =>
+    new Request(url, {
+      method: 'POST',
+      headers: { Origin: source },
+      body: new URLSearchParams({ ...valid, ...overrides }),
+    })
+  assert.equal((await worker.fetch(new Request(url), env)).status, 405)
+  assert.equal(
+    (await worker.fetch(post({}, 'https://example.org'), env)).status,
+    403,
+  )
+  for (const invalid of [
+    { mensaje: 'Hola' },
+    { 'bot-field': 'sí' },
+    { email: 'mal' },
+    { fuente: 'file:///tmp/x' },
+    { mensaje: 'a'.repeat(3501) },
+  ])
+    assert.equal((await worker.fetch(post(invalid), env)).status, 422)
+  assert.equal(
+    (await worker.fetch(post({ mensaje: 'x'.repeat(66000) }), env)).status,
+    413,
+  )
+  assert.equal((await worker.fetch(post(), {})).status, 503)
+  const failure = await worker.fetch(post(), {
+    APORTES: {
+      put: async () => {
+        throw new Error('KV')
+      },
+    },
+  })
+  assert.equal(failure.status, 503)
+  assert.equal((await failure.json()).received, false)
+  assert.equal(messages.length, 0)
+  const response = await worker.fetch(post({ other: 'omit' }), env)
+  assert.equal(response.status, 201)
+  assert.deepEqual(await response.json(), { received: true })
+  assert.equal(messages.length, 1)
+  assert.match(messages[0].key, /^aporte:/)
+  assert.deepEqual(Object.keys(messages[0].value).sort(), [
+    'createdAt',
+    'email',
+    'fuente',
+    'mensaje',
+  ])
+  assert.equal(messages[0].value.mensaje, valid.mensaje)
+})

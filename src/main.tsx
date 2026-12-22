@@ -1,7 +1,10 @@
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
-import { App, type Initial } from './App'
+import { App, route, type Initial } from './App'
+import { head } from './seo'
 import './edition.css'
+import './cover.css'
+import './timeline.css'
 
 const root = document.getElementById('root')!
 const embedded = document.getElementById('initial')
@@ -13,8 +16,19 @@ async function local(url: URL): Promise<Initial> {
     : undefined
   return { path: url.pathname, news, clock: Date.now() }
 }
-async function prepare(url: URL) {
-  if (!embedded) return { initial: await local(url), title: 'Alerta Sanitaria' }
+function updateHead(initial: Initial) {
+  const tags = document.createElement('template')
+  tags.innerHTML = head(initial)
+  document.head.querySelectorAll('[data-seo]').forEach((node) => node.remove())
+  document.head.append(tags.content)
+}
+async function prepare(url: URL): Promise<Initial> {
+  // On Pages the in-app filters use the same news selection as the static export.
+  if (
+    !embedded ||
+    (import.meta.env.MODE === 'pages' && url.pathname === '/noticias')
+  )
+    return local(url)
   const response = await fetch(url, { signal: AbortSignal.timeout(12000) })
   if (!response.ok) throw Error('Página no disponible')
   const html = await response.text()
@@ -22,10 +36,7 @@ async function prepare(url: URL) {
     /<script id="initial" type="application\/json">([^<]+)<\/script>/,
   )?.[1]
   if (!payload) throw Error('Falta el estado del servidor')
-  return {
-    initial: JSON.parse(payload) as Initial,
-    title: html.match(/<title>([^<]+)<\/title>/)?.[1] ?? 'Alerta Sanitaria',
-  }
+  return JSON.parse(payload) as Initial
 }
 async function start() {
   if (
@@ -42,9 +53,13 @@ async function start() {
   const app = embedded
     ? hydrateRoot(root, <App initial={first} />)
     : createRoot(root)
-  if (!embedded) app.render(<App initial={first} />)
+  if (!embedded) {
+    updateHead(first)
+    app.render(<App initial={first} />)
+  }
   let serial = 0
   let current = location.pathname + location.search
+  let currentPage = route(first.path).page
   const cache = new Map<
     string,
     { at: number; result: ReturnType<typeof prepare> }
@@ -65,24 +80,29 @@ async function start() {
     const key = url.pathname + url.search
     if (key === current) {
       document.body.removeAttribute('aria-busy')
-      if (!pop) scrollTo(0, 0)
       return
     }
     document.body.setAttribute('aria-busy', 'true')
     try {
-      const { initial, title } = await preload(url)
+      const initial = await preload(url)
       if (id !== serial) return
       if (!pop) history.pushState(null, '', key)
       current = key
-      document.title = title
+      const page = route(initial.path).page
+      const changedPage = page !== currentPage
+      currentPage = page
+      updateHead(initial)
       flushSync(() => app.render(<App initial={initial} />))
+      if (!changedPage) return
       const main = document.querySelector('main')!
       main.focus({ preventScroll: true })
       window.scrollTo({ top: 0, behavior: 'instant' })
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const target = initial.path.startsWith('/cronologia')
-          ? main.querySelector('.sectionIntro')
-          : main
+      if (
+        page !== 'rio' &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        const target =
+          page === 'cronologia' ? main.querySelector('.sectionIntro') : main
         target?.animate(
           [
             { transform: 'translateX(12px)', opacity: 0.84 },

@@ -7,6 +7,9 @@ import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
 
+const pages = import.meta.env.MODE === 'pages'
+const endpoint = pages ? '/api/aportes' : '/aportes.html'
+
 export default function Contact() {
   const [state, set] = useState<
     'idle' | 'sending' | 'sent' | 'error' | 'invalid'
@@ -23,7 +26,7 @@ export default function Contact() {
     }
     set('sending')
     try {
-      const result = await fetch('/aportes.html', {
+      const result = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams(fields as unknown as Record<string, string>),
@@ -31,8 +34,10 @@ export default function Contact() {
       })
       if (
         !result.ok ||
-        (!result.redirected &&
-          (await result.text()).includes('name="bot-field"'))
+        (pages
+          ? result.status !== 201 || !(await result.json()).received
+          : !result.redirected &&
+            (await result.text()).includes('name="bot-field"'))
       )
         throw Error()
       set('sent')
@@ -64,12 +69,7 @@ export default function Contact() {
         </p>
         <Repository />
       </div>
-      <form
-        name="aportes"
-        method="POST"
-        action="/aportes.html"
-        onSubmit={submit}
-      >
+      <form name="aportes" method="POST" action={endpoint} onSubmit={submit}>
         <input type="hidden" name="form-name" value="aportes" />
         <input type="hidden" name="bot-field" />
         <Label htmlFor="email">Tu correo</Label>
@@ -100,7 +100,9 @@ export default function Contact() {
           className="min-h-32"
         />
         <p className="note">
-          Netlify recibirá el aporte y tu correo para que podamos responderte.
+          {pages
+            ? 'El equipo guarda tu aporte y tu correo en Cloudflare KV para revisarlos y poder responderte.'
+            : 'Netlify recibirá el aporte y tu correo para que podamos responderte.'}{' '}
           Este canal no atiende emergencias.
         </p>
         <Button type="submit" disabled={state === 'sending'}>

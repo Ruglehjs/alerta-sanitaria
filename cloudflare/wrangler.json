@@ -1,0 +1,12 @@
+{
+  "name": "alerta-sanitaria",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-12-01",
+  "env": {
+    "production": {
+      "kv_namespaces": [
+        { "binding": "APORTES", "id": "cceae2a8d8bd4403b367449608f4cfc6" }
+      ]
+    }
+  }
+}

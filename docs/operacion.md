@@ -1,4 +1,6 @@
-# Operación de Alerta Sanitaria
+# Respaldo de Alerta Sanitaria en Netlify
+
+La publicación principal usa [Cloudflare Pages y Linux](cloudflare.md). Esta guía describe el entorno anterior, que mantiene su propio almacén y flujo de recuperación.
 
 ## Actualización programada
 

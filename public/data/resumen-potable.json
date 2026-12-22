@@ -1,0 +1,35 @@
+{
+  "fuente": "https://www.siss.gob.cl/589/articles-24075_Tabla.xlsx?ts=1797889586",
+  "hoja": "Detalle",
+  "publicacion": "2026-12-21",
+  "comunas": ["Las Condes", "Lo Barnechea", "Vitacura"],
+  "inicio": "2026-11-01",
+  "soloTerreno": "2026-12-20",
+  "resultados": 2063,
+  "muestras": 541,
+  "ultimoMuestreoMetales": "2026-12-19",
+  "unidad": "mg/L",
+  "metales": {
+    "mn": {
+      "nombre": "Manganeso total",
+      "resultados": 233,
+      "conSignoMenor": 232,
+      "maximoCuantificado": 0.078,
+      "referencia": 0.10
+    },
+    "as": {
+      "nombre": "Arsénico total",
+      "resultados": 219,
+      "conSignoMenor": 4,
+      "maximoCuantificado": 0.00752,
+      "referencia": 0.01
+    },
+    "cu": {
+      "nombre": "Cobre total",
+      "resultados": 170,
+      "conSignoMenor": 2,
+      "maximoCuantificado": 0.147,
+      "referencia": 2
+    }
+  }
+}

@@ -6,10 +6,13 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir .server && node scripts/template.mjs",
+    "build:pages": "npm test && tsc --noEmit && vite build --mode pages --outDir .pages/public && vite build --mode pages --ssr src/entry-server.tsx --outDir .pages/server && node scripts/pages.mjs && node --test tests/pages.mjs",
     "preview": "vite preview",
     "test": "node --test tests/*.test.mjs",
     "qa": "node tests/browser.mjs",
-    "prebuild": "npm test"
+    "prebuild": "npm test",
+    "cards": "node scripts/cards.mjs",
+    "postbuild": "node --test tests/seo.mjs"
   },
   "dependencies": {
     "@fontsource-variable/public-sans": "^5.3.1",

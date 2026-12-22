@@ -2,7 +2,7 @@
 
 Tablero ciudadano independiente para seguir el episodio de Los Bronces en la cuenca del Mapocho. Las alertas enlazan a la autoridad que las emitió. El estado de una vivienda o alimento no se deduce de una medición del río.
 
-[Sitio](https://alerta-sanitaria.netlify.app/) · [Cómo contribuir](CONTRIBUTING.md) · [Preview de revisión](https://revision--alerta-sanitaria.netlify.app/) · [Mi zona](https://revision--alerta-sanitaria.netlify.app/zona) · [Fuentes](docs/fuentes.md) · [Operación y recuperación](docs/operacion.md)
+[Sitio](https://alertasanitaria.cl/) · [Cómo contribuir](CONTRIBUTING.md) · [Cloudflare Pages](https://alerta-sanitaria.pages.dev/) · [Mi zona](https://alertasanitaria.cl/zona) · [Fuentes](docs/fuentes.md) · [Operación y recuperación](docs/cloudflare.md)
 
 ## Desarrollo
 
@@ -18,16 +18,16 @@ El sitio se sirve en http://localhost:4297/. React, TypeScript, Vite, shadcn/ui 
 ## Verificación
 
 ```sh
-npm run build
-npm run preview -- --host 127.0.0.1 --port 4298 --strictPort
+npm run build:pages
+cd .pages/site
+npx wrangler@4.176.2 pages dev dist --ip 127.0.0.1 --port 4793 --kv APORTES
 ```
 
-En otra terminal, con Google Chrome instalado, se puede usar el servidor anterior o el preview remoto.
+En otra terminal desde la raíz, con Google Chrome instalado, se puede verificar el sitio local y consultar la publicación de Pages.
 
 ```sh
-npm run qa
-PREVIEW_URL=https://revision--alerta-sanitaria.netlify.app/ npm run qa
-PREVIEW_URL=https://revision--alerta-sanitaria.netlify.app/ node --test tests/published.mjs
+PAGES_TEST=1 PREVIEW_URL=http://127.0.0.1:4793/ npm run qa
+PAGES_TEST=1 PREVIEW_URL=https://alerta-sanitaria.pages.dev/ node --test tests/published.mjs
 python3 -m venv .venv
 .venv/bin/python -m pip install -r worker/requirements.txt
 SNIFA_INTEGRATION=1 .venv/bin/python -m unittest discover -s tests -v
@@ -35,8 +35,14 @@ SNIFA_INTEGRATION=1 .venv/bin/python -m unittest discover -s tests -v
 
 El build valida el esquema, el identificador de versión, la correspondencia del CSV, la cobertura geográfica y el informe regional. Las pruebas del navegador recorren las ocho secciones en cinco anchos. Las capturas y el resultado de axe quedan en `qa/`, fuera de la publicación. Las pruebas oficiales usan los ZIP 2071200009398 y 2071200009400 en `SNIFA_ARCHIVES` o `.cache/` si están presentes. De lo contrario los descargan de la SMA.
 
-Para comprobar la publicación en producción, ejecuta `node --test tests/published.mjs` sin definir `PREVIEW_URL`. Esta prueba solo lee datos. Comprueba el HTML inicial, los filtros y la paginación de noticias, la versión de las mediciones y los enlaces públicos. La prueba de navegador simula el envío del formulario sin generar correos.
+Para comprobar el dominio principal, usa `PAGES_TEST=1 PREVIEW_URL=https://alertasanitaria.cl/ node --test tests/published.mjs`. Esta prueba solo lee datos. Comprueba el HTML inicial, los filtros y la paginación de noticias, la versión de las mediciones y los enlaces públicos. La prueba de navegador simula el envío del formulario sin generar correos.
 
 ## Alcance
 
-La revisión automática cubre la ficha 536 y los archivos de una serie concreta del titular. Noticias, alerta, mapas, fotos e informe del GORE se revisan manualmente. El flujo de GitHub Actions comprueba cada seis horas los anexos de la SMA en Linux. El sitio usa Netlify Functions para generar el HTML y Netlify Blobs para conservar el último conjunto validado. El servidor de desarrollo de Vite permite probar también la interfaz estática.
+La revisión automática cubre la ficha 536 y los archivos de una serie concreta del titular. Noticias, alerta, mapas, fotos e informe del GORE se revisan manualmente. Linux revisa los anexos de la SMA cada seis horas, valida el conjunto, genera el HTML y lo publica en Cloudflare Pages. Los aportes nuevos se guardan en Cloudflare KV. Se conserva una [guía del respaldo de Netlify](docs/operacion.md). El servidor de desarrollo de Vite permite probar también la interfaz estática.
+
+## Buscadores y vistas previas
+
+Cloudflare Pages entrega las etiquetas de cada página en el HTML inicial. La navegación interna actualiza esas mismas etiquetas. La compilación genera `robots.txt` y `sitemap.xml` y comprueba las URL, los datos estructurados y las dimensiones reales de los JPEG. El dominio canónico de la compilación de Pages es `https://alertasanitaria.cl`. Si cambia, configura `VITE_SITE_URL` con el nuevo origen HTTPS antes de compilar.
+
+Las tarjetas usan el fondo de `assets/cuenca.jpg`, los textos de `src/cards.json` y las fuentes locales del sitio. Ejecuta `npm run cards` con Chrome instalado cuando cambie el diseño. Guarda los JPEG generados en el repositorio. Al sustituir tarjetas ya publicadas, cambia la carpeta de versión en `scripts/cards.mjs` y `src/seo.ts` para renovar sus URL. El formato de Open Graph es 1200 × 630 y el de X es 1200 × 600. La información esencial queda en el cuadrado central.

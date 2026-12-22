@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react'
-import { ArrowUpRight, MapPin } from 'lucide-react'
+import { useState } from 'react'
+import { ArrowUpRight, CalendarClock, MapPin } from 'lucide-react'
 import {
   Select,
   SelectTrigger,
@@ -14,142 +14,185 @@ import {
   TableHead,
   TableBody,
   TableCell,
+  TableCaption,
 } from '@/components/ui/table'
+import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
 import { Pages } from './Pages'
-import { waterReport, waterSheet, siss } from './sources'
-import { date, num, metals } from './data'
-const keys = ['mn', 'as', 'cu'] as const
-const refs = { mn: 0.1, as: 0.01, cu: 2 }
-type Row = {
-  town: string
-  date: string
-  metal: (typeof keys)[number]
-  op: string
-  value: number
-  row: number
+import { waterReport, waterSheet, waterCharts, siss } from './sources'
+import { date, num } from './data'
+import report from '../public/data/resumen-potable.json'
+
+import {
+  usePotableRows,
+  type Row,
+  type Metal,
+  keys,
+  total,
+} from './usePotableRows'
+
+const allTowns = 'Las tres comunas'
+
+// El resumen revisado está en el HTML inicial. Solo el filtro por comuna
+// necesita recalcular máximos a partir del detalle sin domicilios.
+function forTown(rows: Row[], metal: Metal) {
+  const entries = rows.filter((r) => r.metal === metal)
+  const values = entries.filter((r) => r.op === '=').map((r) => r.value)
+  return {
+    resultados: entries.length,
+    conSignoMenor: entries.length - values.length,
+    maximoCuantificado: values.length ? Math.max(...values) : null,
+  }
 }
+
 export function Potable() {
-  const [rows, setRows] = useState<Row[]>()
-  const [town, change] = useState('Las tres comunas')
-  const [metal, select] = useState<(typeof keys)[number]>('mn')
+  const rows = usePotableRows()
+  const [town, change] = useState(allTowns)
+  const [metal, select] = useState<Metal>('mn')
   const [page, move] = useState(1)
-  useEffect(() => {
-    const controller = new AbortController()
-    fetch('/data/potable.json', { signal: controller.signal })
-      .then((r) => r.json())
-      .then((d) => {
-        if (d.source !== waterSheet || d.readings?.length !== 622) throw Error()
-        setRows(d.readings)
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setRows([])
-      })
-    return () => controller.abort()
-  }, [])
-  const filtered = rows?.filter(
-    (r) => town === 'Las tres comunas' || r.town === town,
-  )
+  const filtered =
+    town === allTowns ? rows : rows?.filter((r) => r.town === town)
   const entries = filtered?.filter((r) => r.metal === metal)
   return (
     <section className="drinking">
-      <div className="sectionIntro">
-        <h2>Agua potable</h2>
-        <p>
-          El 21 de diciembre, la SISS informó que el agua distribuida en
-          Santiago cumplía los estándares y que seguían cerradas las plantas que
-          captan agua del Mapocho. La planilla publicada cubre Las Condes, Lo
-          Barnechea y Vitacura.
-        </p>
-        <a className="link" href={waterReport} target="_blank" rel="noreferrer">
-          Comunicado de la SISS · 21 dic 2026 <ArrowUpRight />
-        </a>
+      <div className="sectionIntro potableIntro">
+        <div>
+          <h2>Agua potable</h2>
+          <p>
+            La SISS revisó los controles que laboratorios acreditados realizaron
+            para la sanitaria en Las Condes, Lo Barnechea y Vitacura. Informó
+            que los resultados disponibles cumplían la norma de agua potable.
+          </p>
+          <a
+            className="link"
+            href={waterReport}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Comunicado de la SISS · {date(report.publicacion)} <ArrowUpRight />
+          </a>
+        </div>
+        <Alert role="note" className="waterCutoff">
+          <CalendarClock />
+          <AlertTitle className="line-clamp-none">
+            Metales hasta el 19 de diciembre
+          </AlertTitle>
+          <AlertDescription>
+            El 20 de diciembre solo hay mediciones en terreno. Al publicarse la
+            planilla, los análisis de laboratorio de ese día seguían pendientes.
+          </AlertDescription>
+        </Alert>
       </div>
       <div className="station">
         <h3>Metales en el agua de la red</h3>
         <Select
           value={town}
+          disabled={!rows?.length}
           onValueChange={(v) => {
             change(v)
             move(1)
           }}
         >
           <SelectTrigger className="choose" aria-label="Comuna de la red">
-            <SelectValue />
+            <SelectValue>{town}</SelectValue>
           </SelectTrigger>
           <SelectContent>
-            {['Las tres comunas', 'Las Condes', 'Lo Barnechea', 'Vitacura'].map(
-              (t) => (
-                <SelectItem key={t} value={t}>
-                  {t}
-                </SelectItem>
-              ),
-            )}
+            {[allTowns, ...report.comunas].map((t) => (
+              <SelectItem key={t} value={t}>
+                {t}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>
-      <p className="note">
-        La sanitaria encargó los controles a laboratorios acreditados y la SISS
-        revisó los resultados. De 2.063 resultados en 541 muestras, aquí se
-        muestran los 622 de estos tres metales. Se midieron entre noviembre y el
-        19 de diciembre. El día 20 aún faltaban resultados de laboratorio.
+      <p className="note waterScope">
+        Del 1 de noviembre al 20 de diciembre de 2026, la planilla de las tres
+        comunas reúne <strong>{num(report.resultados)} resultados</strong> de{' '}
+        <strong>{num(report.muestras)} muestras</strong>. De ellos, {total}{' '}
+        corresponden a estos tres metales.
       </p>
-      {!rows ? (
+      <div className="tapMetals">
+        {keys.map((k) => {
+          const item = report.metales[k]
+          const stats =
+            town === allTowns || !filtered ? item : forTown(filtered, k)
+          const max = stats.maximoCuantificado
+          return (
+            <Button
+              key={k}
+              variant="ghost"
+              aria-pressed={metal === k}
+              onClick={() => {
+                select(k)
+                move(1)
+              }}
+            >
+              <b>{item.nombre}</b>
+              <span className="tapMeta">
+                {stats.resultados} resultados ·{' '}
+                <span className="whitespace-nowrap">
+                  {stats.conSignoMenor} con «&lt;»
+                </span>
+              </span>
+              {max === null ? (
+                <strong className="noMax">Sin máximo cuantificado</strong>
+              ) : (
+                <>
+                  <strong>{num(max)} mg/L</strong>
+                  <span className="tapMeta">Máximo cuantificado</span>
+                  <span className="track" aria-hidden="true">
+                    <i
+                      style={{
+                        width:
+                          Math.min(100, (max / item.referencia) * 100) + '%',
+                      }}
+                    />
+                  </span>
+                </>
+              )}
+              <span className="col-span-full">
+                Referencia XLSX ·{' '}
+                <span className="whitespace-nowrap">
+                  {num(item.referencia, k === 'mn' ? 2 : 0)} mg/L
+                </span>
+              </span>
+            </Button>
+          )
+        })}
+      </div>
+      <p className="note">
+        Elige un metal para ver el detalle. Cada barra compara su máximo con la
+        referencia de agua potable. «&lt;» significa «menor que». Esos
+        resultados se conservan y se excluyen del cálculo del máximo.
+      </p>
+      <div className="citations">
+        <a className="link" href={waterSheet}>
+          SISS · Planilla XLSX <ArrowUpRight />
+        </a>
+        <a className="link" href={waterCharts} target="_blank" rel="noreferrer">
+          Gráficos de la SISS · PDF <ArrowUpRight />
+        </a>
+      </div>
+      {!entries ? (
         <Skeleton className="my-5 h-60" />
-      ) : !rows.length ? (
-        <p role="alert">
-          No se pudo cargar la tabla. Consulta la fuente de la SISS.
+      ) : !entries.length ? (
+        <p role="alert" className="my-5">
+          No se pudo cargar el detalle. Consulta la planilla de la SISS.
         </p>
       ) : (
         <>
-          <div className="tapMetals">
-            {keys.map((k) => {
-              const all = filtered!.filter((r) => r.metal === k)
-              const values = all.filter((r) => r.op === '=').map((r) => r.value)
-              const max = values.length ? Math.max(...values) : null
-              return (
-                <Button
-                  key={k}
-                  variant="ghost"
-                  aria-pressed={metal === k}
-                  onClick={() => {
-                    select(k)
-                    move(1)
-                  }}
-                >
-                  <b>{metals[k][1]}</b>
-                  <span>
-                    {all.length} resultados · {all.length - values.length} con
-                    «&lt;»
-                  </span>
-                  <strong>
-                    {max === null
-                      ? 'Sin valor cuantificado'
-                      : num(max) + ' mg/L'}
-                  </strong>
-                  <span>Máximo cuantificado</span>
-                  <span className="track">
-                    {max !== null && (
-                      <i
-                        style={{
-                          width: Math.min(100, (max / refs[k]) * 100) + '%',
-                        }}
-                      />
-                    )}
-                  </span>
-                  <span>Referencia SISS · {num(refs[k])} mg/L</span>
-                </Button>
-              )
-            })}
-          </div>
-          <p className="note">
-            Elige un metal para ver cada resultado. «&lt;» indica una cota
-            superior. Los máximos solo consideran valores cuantificados. Cada
-            barra tiene su propia referencia de agua potable. Estas muestras no
-            identifican la calidad de una vivienda.
+          <h3 className="mt-6" aria-live="polite">
+            {report.metales[metal].nombre} · {town}
+          </h3>
+          <p className="note mt-2">
+            Cada fila remite a la hoja Detalle. Estas muestras no permiten
+            determinar la calidad del agua de una vivienda en particular.
           </p>
           <Table className="tapTable">
+            <TableCaption className="sr-only">
+              {report.metales[metal].nombre} en la red de agua potable · {town}
+            </TableCaption>
             <TableHeader>
               <TableRow>
                 <TableHead>Comuna</TableHead>
@@ -159,7 +202,7 @@ export function Potable() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {entries!.slice((page - 1) * 8, page * 8).map((r) => (
+              {entries.slice((page - 1) * 8, page * 8).map((r) => (
                 <TableRow key={r.row}>
                   <TableCell>{r.town}</TableCell>
                   <TableCell>
@@ -185,28 +228,37 @@ export function Potable() {
           <Pages
             label="Resultados de la red"
             current={page}
-            total={Math.ceil(entries!.length / 8)}
+            total={Math.ceil(entries.length / 8)}
             change={move}
           />
         </>
       )}
       <div className="citations">
-        <a className="link" href={waterSheet}>
-          SISS · Planilla, hoja Detalle <ArrowUpRight />
+        <a className="link" href="/data/resumen-potable.json">
+          Resumen de las tres comunas · JSON
         </a>
         <a className="link" href="/data/potable.json">
-          Datos sin domicilios
+          Detalle sin domicilios · JSON
         </a>
       </div>
       <div className="sectionIntro">
         <h3>¿De dónde viene el agua de mi casa?</h3>
         <p>
-          La SISS informó el 14 de diciembre que Aguas Andinas usaba
-          alternativas como el Maipo, aguas subterráneas y el estero Arrayán.
-          Las fuentes pueden cambiar. Verifica la sanitaria en tu boleta y
-          consulta con ella las captaciones en uso.
+          El 21 de diciembre la SISS informó que las plantas que tratan agua del
+          Mapocho seguían cerradas. El 14 de diciembre había indicado que Aguas
+          Andinas usaba alternativas como el Maipo, aguas subterráneas y el
+          estero Arrayán. Las captaciones pueden cambiar. Verifica la sanitaria
+          en tu boleta y consulta con ella cuáles están en uso.
         </p>
         <div className="citations">
+          <a
+            className="link"
+            href={waterReport}
+            target="_blank"
+            rel="noreferrer"
+          >
+            SISS · 21 dic 2026 <ArrowUpRight />
+          </a>
           <a className="link" href={siss} target="_blank" rel="noreferrer">
             SISS · 14 dic 2026 <ArrowUpRight />
           </a>

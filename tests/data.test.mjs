@@ -61,10 +61,14 @@ test('The map covers all RM communes and the matching address indexes', () => {
     'boric.jpg',
     'kast.jpg',
     'lagos.jpg',
+    'los-bronces.webp',
+    'mapocho-680.webp',
     'mapocho.jpg',
+    'mapocho.webp',
     'pinera.jpg',
     'san-francisco.jpg',
     'yerba-loca.jpg',
+    'yerba-loca.webp',
   ])
 })
 test('Separate GORE data has no invented time or fraction', () => {
@@ -104,6 +108,15 @@ test('Separate archive preserves qualifiers, unit and individual rows and exclud
 })
 test('SISS potable data is anonymized and separate from the river', () => {
   const file = json('data/potable')
+  assert.deepEqual(Object.keys(file).sort(), [
+    'method',
+    'published',
+    'readings',
+    'sheet',
+    'source',
+    'timeZone',
+    'unit',
+  ])
   assert.equal(file.readings.length, 622)
   assert.equal(new Set(file.readings.map((r) => r.row)).size, 622)
   for (const r of file.readings) {
@@ -116,22 +129,51 @@ test('SISS potable data is anonymized and separate from the river', () => {
       'value',
     ])
     assert(['Las Condes', 'Lo Barnechea', 'Vitacura'].includes(r.town))
+    assert(['<', '='].includes(r.op))
+    assert.match(r.date, /^2026-(11|12)-\d{2}T\d{2}:\d{2}$/)
     assert(r.date < '2026-12-20' && r.value > 0)
   }
-  for (const [key, n, max] of [
-    ['mn', 233, 0.078],
-    ['as', 219, 0.00752],
-    ['cu', 170, 0.147],
+})
+test('SISS summary matches Detalle, preserving censored results and the field-only cutoff', () => {
+  const file = json('data/potable')
+  const { metales, ...metadata } = json('data/resumen-potable')
+  assert.deepEqual(metadata, {
+    fuente: file.source,
+    hoja: 'Detalle',
+    publicacion: '2026-12-21',
+    comunas: ['Las Condes', 'Lo Barnechea', 'Vitacura'],
+    inicio: '2026-11-01',
+    soloTerreno: '2026-12-20',
+    resultados: 2063,
+    muestras: 541,
+    ultimoMuestreoMetales: '2026-12-19',
+    unidad: 'mg/L',
+  })
+  assert.equal(file.published, metadata.publicacion)
+  assert.equal(file.sheet, metadata.hoja)
+  assert.equal(file.unit, metadata.unidad)
+  assert.deepEqual(Object.keys(metales), ['mn', 'as', 'cu'])
+  for (const [key, name, n, lt, max, ref] of [
+    ['mn', 'Manganeso total', 233, 232, 0.078, 0.1],
+    ['as', 'Arsénico total', 219, 4, 0.00752, 0.01],
+    ['cu', 'Cobre total', 170, 2, 0.147, 2],
   ]) {
+    assert.deepEqual(metales[key], {
+      nombre: name,
+      resultados: n,
+      conSignoMenor: lt,
+      maximoCuantificado: max,
+      referencia: ref,
+    })
     const rows = file.readings.filter((r) => r.metal === key)
     assert.equal(rows.length, n)
+    assert.equal(rows.filter((r) => r.op === '<').length, lt)
+    const days = rows.map((r) => r.date.slice(0, 10)).sort()
+    assert.equal(days.at(0), metadata.inicio)
+    assert.equal(days.at(-1), metadata.ultimoMuestreoMetales)
     assert.equal(
       Math.max(...rows.filter((r) => r.op === '=').map((r) => r.value)),
       max,
     )
   }
-  assert.equal(
-    file.readings.filter((r) => r.metal === 'mn' && r.op === '<').length,
-    232,
-  )
 })

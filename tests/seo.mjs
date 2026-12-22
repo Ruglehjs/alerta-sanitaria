@@ -1,0 +1,120 @@
+// Se ejecuta después de compilar, sin red, con la misma plantilla que usa Netlify.
+import { strict as assert } from 'node:assert'
+import { readFileSync } from 'node:fs'
+import test from 'node:test'
+import { origin, paths, render } from '../.server/entry-server.js'
+import template from '../.server/template.js'
+import page from '../netlify/functions/pagina.mjs'
+import snapshot from '../public/data/snapshot.json' with { type: 'json' }
+import revision from '../public/data/revision.json' with { type: 'json' }
+
+function html(path) {
+  return render(
+    origin + path,
+    { ...snapshot, checkedAt: revision.checkedAt },
+    template,
+  )
+}
+
+function checkCard(url, height) {
+  assert.equal(new URL(url).origin, origin)
+  const jpeg = readFileSync('dist' + new URL(url).pathname)
+  assert(jpeg.length < 300000, url)
+  assert.equal(jpeg.readUInt16BE(), 0xffd8)
+  const frame = jpeg.indexOf(Buffer.from([0xff, 0xc0]))
+  assert(frame > 0, url)
+  assert.equal(jpeg.readUInt16BE(frame + 5), height, url)
+  assert.equal(jpeg.readUInt16BE(frame + 7), 1200, url)
+}
+
+test('Cada URL del sitemap entrega metadatos y tarjetas sin JavaScript', () => {
+  const sitemap = readFileSync('dist/sitemap.xml', 'utf8')
+  const robots = readFileSync('dist/robots.txt', 'utf8')
+  assert(robots.includes('Sitemap: ' + origin + '/sitemap.xml'))
+  const titles = new Set()
+  const images = new Set()
+  for (const path of paths) {
+    const url = origin + path
+    assert(sitemap.includes('<loc>' + url + '</loc>'))
+    const text = html(path)
+    const head = text.split('</head>')[0]
+    assert.equal(text.match(/<h1\b/g)?.length, 1, path)
+    assert.equal(head.match(/rel="canonical"/g)?.length, 1)
+    assert(head.includes('rel="canonical" href="' + url + '"'))
+    assert(head.includes('property="og:url" content="' + url + '"'))
+    assert(!head.includes('noindex'))
+    const title = head.match(/<title[^>]*>([^<]+)</)[1]
+    assert(!titles.has(title), title)
+    titles.add(title)
+    const image = head.match(/property="og:image" content="([^"]+)"/)[1]
+    const twitter = head.match(/name="twitter:image" content="([^"]+)"/)[1]
+    if (!path.includes('?')) {
+      assert(!images.has(image), image)
+      images.add(image)
+    }
+    checkCard(image, 630)
+    checkCard(twitter, 600)
+    const graph = JSON.parse(
+      head.match(/type="application\/ld\+json"[^>]*>([^<]+)/)[1],
+    )
+    const web = graph['@graph'][1]
+    assert.equal(web.url, url)
+    assert.equal(web.primaryImageOfPage.url, image)
+    if (path === '/' || path.startsWith('/rio/') || path === '/potable') {
+      assert.equal(web.mainEntity['@type'], 'Dataset')
+      assert(
+        text.includes(
+          'href="' +
+            new URL(web.mainEntity.distribution.contentUrl).pathname +
+            '"',
+        ),
+      )
+    }
+  }
+})
+
+test('Los alias y parámetros no duplican la portada ni la paginación', async () => {
+  for (const path of ['/rio', '/rio/RM-LA/', '/?utm_source=test'])
+    assert(html(path).includes('rel="canonical" href="' + origin + '/"'))
+  const news = html('/noticias?pagina=2&tipo=oficial&utm_source=test')
+  assert(news.includes('noindex,follow'))
+  assert(news.includes('/noticias?tipo=oficial&amp;pagina=2'))
+  assert(!news.includes('utm_source'))
+  const missing = await page(new Request(origin + '/rio/NO-EXISTE'))
+  assert.equal(missing.status, 404)
+})
+
+test('El menú incluye todos sus destinos antes de cargar JavaScript', () => {
+  const nav = html('/').match(
+    /<nav aria-label="Secciones"[^>]*>(.*?)<\/nav>/s,
+  )[1]
+  assert.equal(nav.match(/<details\b/g)?.length, 2)
+  const destinations = [...nav.matchAll(/<a href="([^"]+)"/g)].map(
+    ([, path]) => path,
+  )
+  assert.deepEqual(destinations, [
+    '/',
+    '/zona',
+    '/potable',
+    '/alimentos',
+    '/cronologia',
+    '/noticias',
+    '/fuentes',
+    '/contacto',
+  ])
+})
+
+test('La primera hoja de estilo trae las dos tipografías sin intercambios tardíos', () => {
+  const links = [
+    ...template.matchAll(/<link rel="stylesheet"[^>]+href="([^"]+)"/g),
+  ]
+  const styles = links
+    .map(([, href]) => readFileSync('dist' + href, 'utf8'))
+    .join('')
+  const faces = styles.match(/@font-face\{[^}]+\}/g)
+  for (const family of ['Public Sans', 'Source Serif 4']) {
+    const face = faces.find((rule) => rule.includes(family))
+    assert.match(face, /font-display:optional/)
+    assert.match(face, /data:font\/woff2;base64,/)
+  }
+})

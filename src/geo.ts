@@ -75,3 +75,32 @@ export async function layer<T>(name: string): Promise<T> {
   if (!res.ok) throw new Error('Capa no disponible')
   return res.json()
 }
+
+export type Marker = {
+  id: 'home' | 'dam' | Station
+  name: string
+  point: Coord
+}
+type Group = { x: number; y: number; markers: Marker[] }
+
+// Regroup in screen pixels after every resize or zoom. Recheck the centroid
+// after each merge so even the final hit targets cannot overlap.
+export function groupMarkers(markers: Marker[], project: (p: Coord) => Coord) {
+  const groups: Group[] = []
+  for (const marker of markers) {
+    let [x, y] = project(marker.point)
+    const members = [marker]
+    while (true) {
+      const i = groups.findIndex((g) => Math.hypot(g.x - x, g.y - y) < 48)
+      if (i < 0) break
+      const [other] = groups.splice(i, 1)
+      const share =
+        other.markers.length / (members.length + other.markers.length)
+      x += (other.x - x) * share
+      y += (other.y - y) * share
+      members.push(...other.markers)
+    }
+    groups.push({ x, y, markers: members })
+  }
+  return groups
+}

@@ -1,11 +1,13 @@
 import { latest } from '../store.mjs'
-import { render } from '../../.server/entry-server.js'
+import { render, validStation } from '../../.server/entry-server.js'
 import template from '../../.server/template.js'
 
 export default async function page(request) {
   if (!['GET', 'HEAD'].includes(request.method))
     return new Response(null, { status: 405 })
   const path = new URL(request.url).pathname
+  if (!validStation(path))
+    return new Response('Estación no encontrada', { status: 404 })
   const live = /^\/(rio|zona|fuentes|$)/.test(path) ? await latest() : null
   const html = render(
     request.url,

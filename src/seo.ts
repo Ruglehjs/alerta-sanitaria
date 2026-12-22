@@ -1,0 +1,223 @@
+import { ficha, metals, stations, type Station } from './data'
+import { gauges } from './geo'
+import cards from './cards.json'
+import potable from '../public/data/resumen-potable.json'
+import { route, type Initial } from './App'
+import { newsPath, stationPath } from './navigation'
+
+export const origin = new URL(
+  import.meta.env.VITE_SITE_URL ||
+    (import.meta.env.MODE === 'pages'
+      ? 'https://alertasanitaria.cl'
+      : 'https://alerta-sanitaria.netlify.app'),
+).origin
+const brand = 'Alerta Sanitaria'
+const siteId = origin + '/#sitio'
+const sections = {
+  zona: [
+    '¿Qué sanitaria abastece mi comuna en Santiago?',
+    'Consulta las empresas de agua potable de las 52 comunas de la Región Metropolitana y ubica las estaciones del río y el tranque de relaves más cercano.',
+  ],
+  potable: [
+    'Agua potable en Santiago oriente según la SISS',
+    'Revisa los análisis de manganeso, arsénico y cobre en la red de Las Condes, Lo Barnechea y Vitacura. Consulta fechas, muestras y la planilla de la SISS.',
+  ],
+  alimentos: [
+    'Riego y alimentos en la cuenca del Mapocho',
+    'Qué se sabe sobre frutas y hortalizas regadas con agua del Mapocho. Consulta los comunicados del Minsal y la resolución de la DGA sobre bocatomas.',
+  ],
+  cronologia: [
+    'Cronología de Los Bronces y el río Mapocho',
+    'Revisa los permisos de Los Bronces, los representantes de Anglo American y la respuesta de las autoridades ante las descargas. Documentos de 2000 a 2026.',
+  ],
+  fuentes: [
+    'Fuentes y metodología del monitoreo del Mapocho',
+    'Cómo se obtienen y verifican las mediciones de metales en la cuenca del río Mapocho. Consulta los informes de laboratorio y los expedientes de la SMA.',
+  ],
+  contacto: [
+    'Contacto y correcciones del monitoreo del Mapocho',
+    'Envía una medición, una fuente o una corrección al equipo ciudadano de Alerta Sanitaria. Cada aporte se revisa antes de publicarse.',
+  ],
+  noticias: [
+    'Noticias del río Mapocho y Los Bronces',
+    'Sigue las novedades sobre Los Bronces y la cuenca del Mapocho. Encuentra comunicados oficiales, cobertura de prensa y declaraciones de la empresa.',
+  ],
+}
+export const sectionPaths = Object.keys(sections).map((key) => '/' + key)
+
+function river(station: Station) {
+  const name = stations[station]
+  return [
+    station === 'RM-LA'
+      ? 'Calidad del agua del río Mapocho en Santiago'
+      : 'Metales en ' + name,
+    `Estación ${name}. Compara el manganeso, cobre y otros metales en agua superficial. Consulta los informes de Los Bronces en la SMA.`,
+  ]
+}
+
+function dataset(
+  station: Station | undefined,
+  url: string,
+  description: string,
+  data: Initial['data'],
+) {
+  const location = station
+    ? {
+        '@type': 'Place',
+        name: stations[station],
+        geo: {
+          '@type': 'GeoCoordinates',
+          longitude: gauges[station][0],
+          latitude: gauges[station][1],
+        },
+      }
+    : potable.comunas.map((name) => ({ '@type': 'Place', name }))
+  const variables = station
+    ? Object.values(metals).map(([, name]) => name)
+    : Object.values(potable.metales).map((m) => m.nombre)
+  const first = data?.batches[0]
+  const last = data?.batches.at(-1)
+  return {
+    '@type': 'Dataset',
+    '@id': url + '#datos',
+    name: station
+      ? 'Metales en agua superficial · ' + stations[station]
+      : 'Metales en agua potable · ' + potable.comunas.join(', '),
+    description,
+    url,
+    spatialCoverage: location,
+    variableMeasured: variables.map((name) => ({
+      '@type': 'PropertyValue',
+      name,
+      unitText: 'mg/L',
+    })),
+    isBasedOn: station ? ficha : potable.fuente,
+    temporalCoverage: station
+      ? first && last && first.day + '/' + last.day
+      : potable.inicio + '/' + potable.ultimoMuestreoMetales,
+    datePublished: station ? undefined : potable.publicacion,
+    distribution: {
+      '@type': 'DataDownload',
+      name: station
+        ? 'Mediciones de las cinco estaciones'
+        : 'Resumen de las tres comunas',
+      encodingFormat: station ? 'text/csv' : 'application/json',
+      contentUrl:
+        origin +
+        (station ? '/data/mediciones.csv' : '/data/resumen-potable.json'),
+    },
+  }
+}
+
+function escapeHtml(value: string) {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+}
+
+// El servidor y la navegación sin recarga usan los mismos datos y etiquetas.
+export function head({ path, news, data }: Initial) {
+  const { page, station } = route(path)
+  const section = page as keyof typeof sections
+  const key = page === 'rio' ? station : section
+  let [title, description] = page === 'rio' ? river(station) : sections[section]
+  const filtered = news && news.filter !== 'Todas'
+  if (news) {
+    if (filtered) title += ' · ' + news.filter
+    if (news.current > 1) title += ' · Página ' + news.current
+    if ((filtered || news.current > 1) && news.rows.length) {
+      const [, , source, headline] = news.rows[0]
+      description = `Noticias de la cuenca del Mapocho y Los Bronces. En esta página, «${headline}» (${source}).`
+    }
+  }
+  const url =
+    origin +
+    (news
+      ? newsPath(news.filter, news.current)
+      : page === 'rio'
+        ? stationPath(station)
+        : '/' + page)
+  const image = origin + '/social/v2/' + key.toLowerCase()
+  const alt = cards[key].join(' · ') + '. Ilustración del Mapocho en Santiago.'
+  const graph = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        '@id': siteId,
+        name: brand,
+        url: origin + '/',
+        inLanguage: 'es-CL',
+        description:
+          'Proyecto ciudadano independiente de seguimiento de la cuenca del Mapocho en Santiago de Chile.',
+      },
+      {
+        '@type': news
+          ? 'CollectionPage'
+          : page === 'contacto'
+            ? 'ContactPage'
+            : 'WebPage',
+        '@id': url + '#pagina',
+        url,
+        name: title,
+        description,
+        inLanguage: 'es-CL',
+        isPartOf: { '@id': siteId },
+        primaryImageOfPage: {
+          '@type': 'ImageObject',
+          url: image + '-630.jpg',
+          width: 1200,
+          height: 630,
+          caption: alt,
+        },
+        ...(page === 'rio' || page === 'potable'
+          ? {
+              mainEntity: dataset(
+                page === 'rio' ? station : undefined,
+                url,
+                description,
+                data,
+              ),
+            }
+          : {}),
+      },
+    ],
+  }
+  const summary = { title, description }
+  const og = {
+    ...summary,
+    type: 'website',
+    site_name: brand,
+    locale: 'es_CL',
+    url,
+    image: image + '-630.jpg',
+    'image:secure_url': image + '-630.jpg',
+    'image:type': 'image/jpeg',
+    'image:width': '1200',
+    'image:height': '630',
+    'image:alt': alt,
+  }
+  const twitter = {
+    ...summary,
+    card: 'summary_large_image',
+    image: image + '-600.jpg',
+    'image:alt': alt,
+  }
+  return [
+    `<title data-seo>${escapeHtml(title)} · ${brand}</title>`,
+    `<meta name="description" data-seo content="${escapeHtml(description)}">`,
+    `<link rel="canonical" href="${escapeHtml(url)}" data-seo>`,
+    `<meta name="robots" data-seo content="${filtered ? 'noindex,follow' : 'max-image-preview:large'}">`,
+    ...Object.entries(og).map(
+      ([k, v]) =>
+        `<meta property="og:${k}" content="${escapeHtml(v)}" data-seo>`,
+    ),
+    ...Object.entries(twitter).map(
+      ([k, v]) =>
+        `<meta name="twitter:${k}" content="${escapeHtml(v)}" data-seo>`,
+    ),
+    `<script type="application/ld+json" data-seo>${JSON.stringify(graph).replaceAll('<', '\\u003c')}</script>`,
+  ].join('\n')
+}
