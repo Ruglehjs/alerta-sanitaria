@@ -198,7 +198,7 @@ try {
       if (width === 390) await audit('detail')
       await p.keyboard.press('Escape')
       await btn(/^Tabla$/).click()
-      assert.equal(await p.locator('tbody tr').count(), 7)
+      assert.equal(await p.locator('.tablewrap tbody tr').count(), 7)
       await p
         .getByRole('row')
         .filter({ hasText: '17 dic' })
@@ -214,7 +214,7 @@ try {
         .getByRole('navigation', { name: 'Muestras certificadas' })
         .getByLabel('Página siguiente')
         .click()
-      assert.equal(await p.locator('tbody tr').count(), 5)
+      assert.equal(await p.locator('.tablewrap tbody tr').count(), 5)
       await btn('Gráfico').click()
       await p.getByRole('radio', { name: '1 año', exact: true }).click()
       await p.getByRole('combobox', { name: 'Laboratorio histórico' }).click()
@@ -225,6 +225,28 @@ try {
       await p.locator('.archive').scrollIntoViewIfNeeded()
       await shot('archivo')
       if (width === 390) await audit('archivo')
+      const dga = p.locator('#dga')
+      await dga.locator('summary').click()
+      assert.equal(await dga.locator('tbody a').count(), 7)
+      assert.equal(await dga.locator('tbody tr td:first-child').count(), 25)
+      const param = dga.getByRole('combobox', { name: 'Parámetro de la DGA' })
+      await param.selectOption('As')
+      assert.equal(await dga.getByText('Sin cifra').count(), 7)
+      await param.selectOption('ph')
+      assert.equal(await dga.locator('tbody td').nth(2).innerText(), '7,20')
+      assert.equal(await p.locator('.reading strong').innerText(), amount)
+      await dga.evaluate((el) => el.scrollIntoView({ block: 'start' }))
+      await shot('dga')
+      if (width === 390) await audit('dga')
+      await dga.locator('summary').click()
+      const municipal = p.locator('#lo-barnechea')
+      await municipal.locator('summary').click()
+      assert.equal(await municipal.locator('tbody td').count(), 27)
+      assert.match(await municipal.locator('tbody').innerText(), /<0,200/)
+      await municipal.evaluate((el) => el.scrollIntoView({ block: 'start' }))
+      await shot('municipal')
+      if (width === 390) await audit('municipio')
+      await municipal.locator('summary').click()
       const metal = btn(/Molibdeno total/)
       await metal.evaluate((e) => e.scrollIntoView({ block: 'center' }))
       const metalTop = (await metal.boundingBox()).y
@@ -360,22 +382,26 @@ try {
       if (name === 'Agua potable' && [390, 1440].includes(width)) {
         assert.match(
           await p.locator('.waterCutoff').innerText(),
-          /Metales hasta el 19 de diciembre/,
+          /Metales hasta el 21 de diciembre/,
         )
         assert.match(
           await p.locator('.waterCutoff').innerText(),
-          /20 de diciembre solo hay mediciones en terreno/,
+          /siete resultados de manganeso total/,
         )
         assert.match(
           await p.locator('.waterScope').innerText(),
-          /2\.063 resultados de 541 muestras/,
+          /2\.402 resultados de 556 muestras/,
         )
         assert.deepEqual(
           await p.locator('.tapMetals strong').allTextContents(),
           ['0,078 mg/L', '0,00752 mg/L', '0,147 mg/L'],
         )
-        assert.match(await btn(/Manganeso total/).innerText(), /232 con «<»/)
+        assert.match(await btn(/Manganeso total/).innerText(), /246 con «<»/)
         assert.match(await p.locator('.tapTable tbody').innerText(), /< 0,016/)
+        assert.match(
+          await p.locator('.tapTable tbody tr').first().innerText(),
+          /21 dic/,
+        )
         const download = p.waitForEvent('download')
         await p
           .getByRole('link', { name: /Descargar resumen de agua potable/ })

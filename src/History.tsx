@@ -16,6 +16,7 @@ import {
   SelectItem,
 } from '@/components/ui/select'
 import { Pages } from './Pages'
+import municipal from '../public/data/lo-barnechea.json'
 import {
   date,
   num,
@@ -252,6 +253,72 @@ export function Regional() {
             </a>
           </figure>
         ))}
+      </div>
+      <div id="lo-barnechea" className="border-t pt-4">
+        <h4>Monitoreo de Lo Barnechea · {date(municipal.day)}</h4>
+        <p>
+          El municipio encargó a {municipal.lab} el análisis de dos muestras del
+          río San Francisco y una del Mapocho. El anexo municipal identifica
+          cada punto y su informe, pero no indica el método de análisis.
+        </p>
+        <details className="mb-4 border-b">
+          <summary className="cursor-pointer py-3 font-semibold">
+            Ver ocho metales y pH en los tres puntos
+          </summary>
+          <ol className="space-y-2 py-2 text-sm">
+            {municipal.points.map((p) => (
+              <li key={p.report}>
+                <b>
+                  P{p.point} · {p.stream}
+                </b>{' '}
+                · {p.location}
+                <br />
+                {p.time} h · Informe {p.report}
+              </li>
+            ))}
+          </ol>
+          <table className="tabular-nums">
+            <caption className="py-2 text-left">
+              Metales totales en mg/L y pH sin unidad
+            </caption>
+            <thead className="bg-muted">
+              <tr>
+                <th scope="col">Parámetro</th>
+                {municipal.points.map((p) => (
+                  <th key={p.point} scope="col" className="text-right">
+                    P{p.point}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {municipal.results.map(({ parameter, values }) => (
+                <tr key={parameter} className="border-b">
+                  <th scope="row">{parameter}</th>
+                  {values.map((v, index) => (
+                    <td className="text-right" key={index}>
+                      {v}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="note">«&lt;» significa menor que el límite indicado.</p>
+        </details>
+        <div className="flex flex-wrap gap-x-5 gap-y-2">
+          <a
+            className="link"
+            href={municipal.source}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Anexo municipal · {date(municipal.published)} <ExternalLink />
+          </a>
+          <a className="link" href="/data/lo-barnechea.json">
+            Datos de Lo Barnechea · JSON
+          </a>
+        </div>
       </div>
     </section>
   )

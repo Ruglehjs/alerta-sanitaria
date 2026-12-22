@@ -18,7 +18,11 @@ export const review =
 export const waterReport = 'https://www.siss.gob.cl/589/w3-article-24075.html'
 export const waterSheet = potable.fuente
 export const waterCharts =
-  'https://www.siss.gob.cl/589/articles-24075_grafico.pdf?ts=1797889915'
+  'https://www.siss.gob.cl/589/articles-24075_grafico.pdf?ts=1797946030'
+export const dgaCampaigns =
+  'https://dga.mop.gob.cl/direccion-general-de-aguas-del-mop-ha-estado-desplegada-en-terreno-por-contingencia-de-los-bronces/'
+export const dgaLab = 'https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/'
+export const letter21 = sma + '2071300009408'
 export const gates =
   'https://dga.mop.gob.cl/dga-ordena-el-cierre-de-bocatomas-del-rio-san-francisco-y-de-cauces-canales-o-sistemas-que-reciben-sus-aportes/'
 export const gatesResolution =

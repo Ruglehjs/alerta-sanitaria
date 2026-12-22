@@ -1,0 +1,476 @@
+{
+  "source": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/datos/informes.json",
+  "generated": "2026-12-18T16:41:26+00:00",
+  "lab": "Laboratorio Ambiental DGA",
+  "metalUnit": "mg/L",
+  "methods": {
+    "metalsExceptAs": "SM 3120 B",
+    "As": "LADGA-ITM-17",
+    "ph": "Terreno a 25 °C"
+  },
+  "reports": [
+    {
+      "report": "411-A/26",
+      "day": "2026-12-10",
+      "issued": "2026-12-17",
+      "pdf": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/informes/Informe%20de%20ensayo%20411-A-26.pdf",
+      "sha256": "aa440c2157bad8e49b9dc3a23c42a803147bddbc3937e30b2d1d6ac058a84fc3",
+      "samples": [
+        {
+          "number": 1,
+          "station": "RIO MAPOCHO EN LOS ALMENDROS",
+          "time": "11:35",
+          "values": {
+            "Mn": "1,460",
+            "Mn-d": "1,340",
+            "Cu": "1,570",
+            "Cu-d": "0,155",
+            "Cd": "<0,007",
+            "As": "0,006",
+            "Fe": "3,580",
+            "Mo": "<0,007",
+            "ph": "7,20"
+          }
+        }
+      ]
+    },
+    {
+      "report": "412-A/26",
+      "day": "2026-12-10",
+      "issued": "2026-12-17",
+      "pdf": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/informes/Informe%20de%20ensayo%20412-A-26.pdf",
+      "sha256": "e8a2993b87bdaf6c3c8f0c32b5e6ae638ba78265742b1548bce26df3732353ba",
+      "samples": [
+        {
+          "number": 1,
+          "station": "Río San Francisco antes de Estero Yerba Loca",
+          "time": "10:30",
+          "values": {
+            "Mn": "5,550",
+            "Mn-d": "5,430",
+            "Cu": "5,520",
+            "Cu-d": "4,880",
+            "Cd": "0,009",
+            "As": "0,006",
+            "Fe": "2,370",
+            "Mo": "<0,007",
+            "ph": "5,10"
+          }
+        },
+        {
+          "number": 2,
+          "station": "Estero Yerba Loca antes de junta Río San Francisco",
+          "time": "10:50",
+          "values": {
+            "Mn": "0,541",
+            "Mn-d": "0,493",
+            "Cu": "3,000",
+            "Cu-d": "2,110",
+            "Cd": "<0,007",
+            "As": "0,004",
+            "Fe": "2,400",
+            "Mo": "<0,007",
+            "ph": "6,20"
+          }
+        },
+        {
+          "number": 3,
+          "station": "Rio Molina antes de Junta Río San Francisco",
+          "time": "09:55",
+          "values": {
+            "Mn": "0,113",
+            "Mn-d": "0,011",
+            "Cu": "0,007",
+            "Cu-d": "<0,007",
+            "Cd": "<0,007",
+            "As": "0,004",
+            "Fe": "2,730",
+            "Mo": "<0,007",
+            "ph": "7,40"
+          }
+        }
+      ]
+    },
+    {
+      "report": "408/26",
+      "day": "2026-12-09",
+      "issued": "2026-12-16",
+      "pdf": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/informes/Informe%20de%20ensayo%20408-26.pdf",
+      "sha256": "bd0637c03ecfdd93cce262875a43726b8b9ba4ac91ed02d32aa176e53abf020e",
+      "samples": [
+        {
+          "number": 1,
+          "station": "P1- Canal Chinihue (Bidón 9)",
+          "time": "10:23",
+          "values": {
+            "Mn": "0,409",
+            "Mn-d": "0,225",
+            "Cu": "0,166",
+            "Cu-d": "0,026",
+            "Cd": "<0,007",
+            "As": "0,007",
+            "Fe": "4,640",
+            "Mo": "<0,007",
+            "ph": "7,70"
+          }
+        },
+        {
+          "number": 2,
+          "station": "P2-Canal Manresa (Bidón 99)",
+          "time": "10:38",
+          "values": {
+            "Mn": "0,156",
+            "Mn-d": "0,057",
+            "Cu": "0,031",
+            "Cu-d": "<0,007",
+            "Cd": "<0,007",
+            "As": "0,005",
+            "Fe": "3,460",
+            "Mo": "<0,007",
+            "ph": "7,80"
+          }
+        },
+        {
+          "number": 3,
+          "station": "P3- Canal San José (Bidón 16)",
+          "time": "10:45",
+          "values": {
+            "Mn": "0,688",
+            "Mn-d": "0,406",
+            "Cu": "0,363",
+            "Cu-d": "0,038",
+            "Cd": "<0,007",
+            "As": "0,008",
+            "Fe": "6,610",
+            "Mo": "<0,007",
+            "ph": "8,00"
+          }
+        },
+        {
+          "number": 4,
+          "station": "P4- Canal Lo Aguirre (Bidón 5)",
+          "time": "11:21",
+          "values": {
+            "Mn": "0,756",
+            "Mn-d": "0,454",
+            "Cu": "0,384",
+            "Cu-d": "0,041",
+            "Cd": "<0,007",
+            "As": "0,008",
+            "Fe": "7,080",
+            "Mo": "<0,007",
+            "ph": "7,90"
+          }
+        },
+        {
+          "number": 5,
+          "station": "P5- Canal Paico (Bidón 2)",
+          "time": "11:42",
+          "values": {
+            "Mn": "1,130",
+            "Mn-d": "0,580",
+            "Cu": "0,598",
+            "Cu-d": "0,035",
+            "Cd": "<0,007",
+            "As": "0,013",
+            "Fe": "12,300",
+            "Mo": "<0,007",
+            "ph": "7,80"
+          }
+        },
+        {
+          "number": 6,
+          "station": "P6- Canal San Miguel (Bidón 10)",
+          "time": "11:56",
+          "values": {
+            "Mn": "1,050",
+            "Mn-d": "0,577",
+            "Cu": "0,532",
+            "Cu-d": "0,033",
+            "Cd": "<0,007",
+            "As": "0,011",
+            "Fe": "11,100",
+            "Mo": "<0,007",
+            "ph": "8,00"
+          }
+        },
+        {
+          "number": 7,
+          "station": "P7 - Canal Romero (Bidón 18)",
+          "time": "12:27",
+          "values": {
+            "Mn": "1,190",
+            "Mn-d": "0,633",
+            "Cu": "0,622",
+            "Cu-d": "0,036",
+            "Cd": "<0,007",
+            "As": "0,013",
+            "Fe": "13,500",
+            "Mo": "<0,007",
+            "ph": "8,00"
+          }
+        }
+      ]
+    },
+    {
+      "report": "407/26",
+      "day": "2026-12-07",
+      "issued": "2026-12-11",
+      "pdf": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/informes/Informe%20de%20ensayo%20407-26.pdf",
+      "sha256": "d66838771cd9bb2e08a656708affb4aa02ab26387d4f12889a30cd8731a4f70b",
+      "samples": [
+        {
+          "number": 1,
+          "station": "P1 Canal Las Mercedes (Bidón 1)",
+          "time": "11:54",
+          "values": {
+            "Mn": "6,020",
+            "Mn-d": "5,740",
+            "Cu": "0,218",
+            "Cu-d": "0,032",
+            "Cd": "<0,007",
+            "As": null,
+            "Fe": "1,540",
+            "Mo": "<0,007",
+            "ph": "7,16"
+          }
+        },
+        {
+          "number": 2,
+          "station": "P3 Canal Esperanza Alto (Bidón 3)",
+          "time": "13:46",
+          "values": {
+            "Mn": "2,370",
+            "Mn-d": "1,280",
+            "Cu": "1,460",
+            "Cu-d": "0,039",
+            "Cd": "<0,007",
+            "As": null,
+            "Fe": "12,000",
+            "Mo": "<0,007",
+            "ph": "7,82"
+          }
+        },
+        {
+          "number": 3,
+          "station": "P4 Canal Esperanza Bajo (Bidón 4)",
+          "time": "14:26",
+          "values": {
+            "Mn": "2,590",
+            "Mn-d": "1,700",
+            "Cu": "1,230",
+            "Cu-d": "0,030",
+            "Cd": "<0,007",
+            "As": null,
+            "Fe": "11,900",
+            "Mo": "<0,007",
+            "ph": "7,92"
+          }
+        },
+        {
+          "number": 4,
+          "station": "P5 Canal Bombilla (Bidón 5)",
+          "time": "14:56",
+          "values": {
+            "Mn": "3,870",
+            "Mn-d": "2,120",
+            "Cu": "2,110",
+            "Cu-d": "0,079",
+            "Cd": "<0,007",
+            "As": null,
+            "Fe": "14,500",
+            "Mo": "<0,007",
+            "ph": "7,87"
+          }
+        },
+        {
+          "number": 5,
+          "station": "P6 Canal TUC Castillo y Santa Cruz (Bidón 6)",
+          "time": "15:24",
+          "values": {
+            "Mn": "2,030",
+            "Mn-d": "1,320",
+            "Cu": "0,875",
+            "Cu-d": "0,029",
+            "Cd": "<0,007",
+            "As": null,
+            "Fe": "11,100",
+            "Mo": "<0,007",
+            "ph": "8,05"
+          }
+        }
+      ]
+    },
+    {
+      "report": "405/26",
+      "day": "2026-12-04",
+      "issued": "2026-12-11",
+      "pdf": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/informes/Informe%20de%20ensayo%20405-26.pdf",
+      "sha256": "270f81e02c5e7043b9a94dacdb36ec9a170786a17d6d1912a5e61c04ed53d67d",
+      "samples": [
+        {
+          "number": 1,
+          "station": "P1- Confluencia La Disputada",
+          "time": "10:38",
+          "values": {
+            "Mn": "152,000",
+            "Mn-d": "149,000",
+            "Cu": "17,700",
+            "Cu-d": "12,700",
+            "Cd": "0,157",
+            "As": "0,003",
+            "Fe": "1,690",
+            "Mo": "<0,007",
+            "ph": "5,50"
+          }
+        },
+        {
+          "number": 2,
+          "station": "P2- Río San Francisco antes de Estero Yerba Loca",
+          "time": "11:43",
+          "values": {
+            "Mn": "82,300",
+            "Mn-d": "82,200",
+            "Cu": "11,400",
+            "Cu-d": "7,290",
+            "Cd": "0,082",
+            "As": "0,004",
+            "Fe": "2,570",
+            "Mo": "<0,007",
+            "ph": "6,01"
+          }
+        },
+        {
+          "number": 3,
+          "station": "P3- Estero Yerba Loca antes de Junta Río San Francisco",
+          "time": "12:06",
+          "values": {
+            "Mn": "0,656",
+            "Mn-d": "0,413",
+            "Cu": "1,500",
+            "Cu-d": "0,068",
+            "Cd": "<0,007",
+            "As": "0,009",
+            "Fe": "9,820",
+            "Mo": "<0,007",
+            "ph": "6,75"
+          }
+        },
+        {
+          "number": 4,
+          "station": "P4- Río Molina antes de Junta Río San Francisco",
+          "time": "12:29",
+          "values": {
+            "Mn": "0,242",
+            "Mn-d": "0,043",
+            "Cu": "0,012",
+            "Cu-d": "0,001",
+            "Cd": "<0,007",
+            "As": "0,004",
+            "Fe": "5,620",
+            "Mo": "<0,007",
+            "ph": "7,25"
+          }
+        },
+        {
+          "number": 5,
+          "station": "P5- Río Mapocho en Los Almendros",
+          "time": "12:58",
+          "values": {
+            "Mn": "15,900",
+            "Mn-d": "15,400",
+            "Cu": "4,200",
+            "Cu-d": "2,110",
+            "Cd": "0,021",
+            "As": "0,004",
+            "Fe": "4,220",
+            "Mo": "<0,007",
+            "ph": "6,39"
+          }
+        }
+      ]
+    },
+    {
+      "report": "397/26",
+      "day": "2026-12-01",
+      "issued": "2026-12-14",
+      "pdf": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/informes/Informe%20de%20ensayo%20397-26.pdf",
+      "sha256": "5c29a12e3b215d84bd05ca41845f97e476bb60869b9364d9583402bdb6809c0b",
+      "samples": [
+        {
+          "number": 1,
+          "station": "P1 – Estero Plomito-Dolores, afluente Río San Francisco, aguas arriba del derrame (B. N° 26)",
+          "time": "16:12",
+          "values": {
+            "Mn": "0,887",
+            "Mn-d": "0,562",
+            "Cu": "0,742",
+            "Cu-d": "0,085",
+            "Cd": "<0,007",
+            "As": "0,011",
+            "Fe": "7,100",
+            "Mo": "<0,007",
+            "ph": "6,57"
+          }
+        },
+        {
+          "number": 2,
+          "station": "P2 – Confluencia estero La Disputada aguas abajo del derrame (B. N° 12)",
+          "time": "16:41",
+          "values": {
+            "Mn": "91,500",
+            "Mn-d": "87,700",
+            "Cu": "112,000",
+            "Cu-d": "1,020",
+            "Cd": "0,103",
+            "As": null,
+            "Fe": "25,200",
+            "Mo": "0,019",
+            "ph": "6,34"
+          }
+        },
+        {
+          "number": 3,
+          "station": "P3 – FRA NSCA OBS- Río San Francisco antes Estero Yerba Loca (Código BNA 05721002-8) (B. N° 38)",
+          "time": "19:24",
+          "values": {
+            "Mn": "49,200",
+            "Mn-d": "46,600",
+            "Cu": "59,000",
+            "Cu-d": "5,020",
+            "Cd": "0,058",
+            "As": null,
+            "Fe": "24,500",
+            "Mo": "0,012",
+            "ph": "6,26"
+          }
+        }
+      ]
+    },
+    {
+      "report": "391/26",
+      "day": "2026-11-26",
+      "issued": "2026-12-03",
+      "pdf": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/informes/Informe%20de%20ensayo%20391-26.pdf",
+      "sha256": "317d321873855520c75948306509232402b4a7bb7247b4728a05dd55368a6279",
+      "samples": [
+        {
+          "number": 1,
+          "station": "P3 - Río San Francisco en FRA NSCA Obs. (antes junta estero Yerba Loca)",
+          "time": "15:21",
+          "values": {
+            "Mn": "16,000",
+            "Mn-d": "16,000",
+            "Cu": "12,700",
+            "Cu-d": "11,900",
+            "Cd": "0,024",
+            "As": "0,026",
+            "Fe": "12,400",
+            "Mo": "0,024",
+            "ph": "5,00"
+          }
+        }
+      ]
+    }
+  ]
+}

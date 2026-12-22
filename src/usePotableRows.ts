@@ -31,7 +31,10 @@ export function usePotableRows() {
           d.sheet !== report.hoja ||
           !Array.isArray(d.readings) ||
           d.readings.length !== total ||
-          d.readings.some((r: Row) => r.date >= report.soloTerreno)
+          d.readings.some((r: Row) => {
+            const day = r.date.slice(0, 10)
+            return day < report.inicio || day > report.ultimoMuestreoMetales
+          })
         )
           throw Error()
         setRows(d.readings)

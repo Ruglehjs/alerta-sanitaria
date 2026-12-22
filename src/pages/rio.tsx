@@ -1,4 +1,6 @@
 import { SampleDetail } from '@/components/SampleDetail'
+import { Dga } from '@/components/Dga'
+import { letter21 } from '@/sources'
 import { visit, stationPath } from '@/navigation'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Badge } from '@/components/ui/badge'
@@ -334,6 +336,21 @@ export default function River({
           <a href={ficha} className="link" target="_blank" rel="noreferrer">
             Ver expediente <ExternalLink />
           </a>
+          {latest.day === '2026-12-20' && (
+            <span className="mt-2 block">
+              La{' '}
+              <a
+                className="link"
+                href={letter21}
+                target="_blank"
+                rel="noreferrer"
+              >
+                carta del 21 de diciembre
+              </a>{' '}
+              menciona los anexos, pero no incluye cifras. Para actualizar la
+              serie necesitamos la planilla y los certificados de ese día.
+            </span>
+          )}
         </p>
       </div>
       {start < '2026-12-09' && (
@@ -344,6 +361,7 @@ export default function River({
           start={start}
         />
       )}
+      <Dga />
       <Regional />
       <section className="sectionIntro">
         <h2>

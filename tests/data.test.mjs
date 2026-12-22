@@ -117,8 +117,8 @@ test('SISS potable data is anonymized and separate from the river', () => {
     'timeZone',
     'unit',
   ])
-  assert.equal(file.readings.length, 622)
-  assert.equal(new Set(file.readings.map((r) => r.row)).size, 622)
+  assert.equal(file.readings.length, 669)
+  assert.equal(new Set(file.readings.map((r) => r.row)).size, 669)
   for (const r of file.readings) {
     assert.deepEqual(Object.keys(r).sort(), [
       'date',
@@ -131,22 +131,22 @@ test('SISS potable data is anonymized and separate from the river', () => {
     assert(['Las Condes', 'Lo Barnechea', 'Vitacura'].includes(r.town))
     assert(['<', '='].includes(r.op))
     assert.match(r.date, /^2026-(11|12)-\d{2}T\d{2}:\d{2}$/)
-    assert(r.date < '2026-12-20' && r.value > 0)
+    assert(r.date < '2026-12-22' && r.value > 0)
   }
 })
-test('SISS summary matches Detalle, preserving censored results and the field-only cutoff', () => {
+test('SISS summary matches Hoja1, including laboratory results from Dec 20 and 21', () => {
   const file = json('data/potable')
   const { metales, ...metadata } = json('data/resumen-potable')
   assert.deepEqual(metadata, {
     fuente: file.source,
-    hoja: 'Detalle',
-    publicacion: '2026-12-21',
+    hoja: 'Hoja1',
+    publicacion: '2026-12-22',
     comunas: ['Las Condes', 'Lo Barnechea', 'Vitacura'],
     inicio: '2026-11-01',
-    soloTerreno: '2026-12-20',
-    resultados: 2063,
-    muestras: 541,
-    ultimoMuestreoMetales: '2026-12-19',
+    soloTerreno: null,
+    resultados: 2402,
+    muestras: 556,
+    ultimoMuestreoMetales: '2026-12-21',
     unidad: 'mg/L',
   })
   assert.equal(file.published, metadata.publicacion)
@@ -154,9 +154,9 @@ test('SISS summary matches Detalle, preserving censored results and the field-on
   assert.equal(file.unit, metadata.unidad)
   assert.deepEqual(Object.keys(metales), ['mn', 'as', 'cu'])
   for (const [key, name, n, lt, max, ref] of [
-    ['mn', 'Manganeso total', 233, 232, 0.078, 0.1],
-    ['as', 'Arsénico total', 219, 4, 0.00752, 0.01],
-    ['cu', 'Cobre total', 170, 2, 0.147, 2],
+    ['mn', 'Manganeso total', 248, 246, 0.078, 0.1],
+    ['as', 'Arsénico total', 235, 6, 0.00752, 0.01],
+    ['cu', 'Cobre total', 186, 2, 0.147, 2],
   ]) {
     assert.deepEqual(metales[key], {
       nombre: name,
@@ -176,4 +176,80 @@ test('SISS summary matches Detalle, preserving censored results and the field-on
       max,
     )
   }
+})
+
+test('SISS results of Dec 20 and 21 retain the original limits and sample dates', () => {
+  const { readings } = json('data/potable')
+  for (const day of ['2026-12-20', '2026-12-21']) {
+    const subset = readings.filter((r) => r.date.startsWith(day))
+    assert.equal(subset.length, 21)
+    const mn = subset.filter((r) => r.metal === 'mn')
+    assert.equal(mn.length, 7)
+    assert.equal(new Set(mn.map((r) => r.town)).size, 3)
+    assert(mn.every((r) => r.op === '<' && r.value === 0.016))
+  }
+})
+
+test('DGA field and lab data remain separate from the daily SNIFA series', () => {
+  const { reports } = json('data/dga')
+  assert.equal(new Set(reports.map((r) => r.report)).size, 7)
+  assert.equal(reports.flatMap((r) => r.samples).length, 25)
+  for (const report of reports) {
+    assert(report.day <= report.issued && report.day <= '2026-12-10')
+    assert.equal(new URL(report.pdf).hostname, 'sniaqa.mop.gob.cl')
+    assert.match(report.sha256, /^[a-f0-9]{64}$/)
+    for (const sample of report.samples) {
+      assert.match(sample.time, /^\d\d:\d\d$/)
+      assert.deepEqual(Object.keys(sample.values), [
+        'Mn',
+        'Mn-d',
+        'Cu',
+        'Cu-d',
+        'Cd',
+        'As',
+        'Fe',
+        'Mo',
+        'ph',
+      ])
+      for (const [key, value] of Object.entries(sample.values)) {
+        if (
+          key === 'As' &&
+          (report.report === '407/26' ||
+            (report.report === '397/26' && sample.number !== 1))
+        ) {
+          assert.equal(value, null)
+        } else {
+          assert.match(value, /^<?\d+,\d+$/)
+        }
+      }
+    }
+  }
+  const latest = reports[0]
+  assert.equal(latest.report, '411-A/26')
+  assert.equal(latest.day, '2026-12-10')
+  const [point] = latest.samples
+  assert.match(point.station, /Los Almendros/i)
+  assert.equal(point.time, '11:35')
+  assert.equal(point.values.Mn, '1,460')
+  assert.equal(point.values['Mn-d'], '1,340')
+  assert.equal(point.values.Cd, '<0,007')
+  assert.equal(point.values.ph, '7,20')
+})
+
+test('AirTestLab municipal results match the order of the three sampling points', () => {
+  const data = json('data/lo-barnechea')
+  assert.equal(data.day, '2026-11-26')
+  assert.equal(data.published, '2026-12-16')
+  assert.deepEqual(
+    data.points.map((p) => p.report),
+    ['15539-2026', '15547-2026', '15537-2026'],
+  )
+  assert.equal(data.results.length, 9)
+  assert(data.results.every((r) => r.values.length === data.points.length))
+  const rows = Object.fromEntries(
+    data.results.map((r) => [r.parameter, r.values]),
+  )
+  assert.deepEqual(rows.Manganeso, ['10,900', '7,254', '1,542'])
+  assert.deepEqual(rows.pH, ['3,81', '6,92', '6,83'])
+  assert.equal(rows.Níquel[2], '<0,200')
 })

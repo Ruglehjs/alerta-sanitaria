@@ -1,4 +1,5 @@
 import { Source } from '@/components/Source'
+import municipal from '../../public/data/lo-barnechea.json'
 import { Card } from '@/components/ui/card'
 import {
   LibraryBig,
@@ -40,6 +41,9 @@ import {
   waterCharts,
   gates,
   gatesResolution,
+  dgaLab,
+  dgaCampaigns,
+  letter21,
 } from '@/sources'
 import { presidents } from '@/portraits'
 import { companyPhotos, minePhoto } from '@/company'
@@ -75,7 +79,21 @@ export default function Sources({
             </Source>
           </div>
         ))}
+        <Source href={letter21}>Carta del 21 dic 2026</Source>
+        <br />
         <Source href={sma + '2071300009399'}>Carta del 20 dic 2026</Source>
+        <h3 className="mt-5">Laboratorio Ambiental de la DGA</h3>
+        <p>
+          La DGA informó de 13 campañas. Identificamos siete informes de la
+          emergencia con 25 muestras de ríos, esteros y canales del 26 de
+          noviembre al 10 de diciembre. Comprobamos los datos del portal con
+          cada PDF. Se consultan aparte de la serie que entregó la empresa.
+        </p>
+        <Source href={dgaCampaigns}>DGA · Comunicado del 22 dic 2026</Source>
+        <br />
+        <Source href={dgaLab}>DGA · Informes de laboratorio</Source>
+        <br />
+        <Source href="/data/dga.json">Muestras de la DGA · JSON</Source>
       </>,
     ],
     [
@@ -109,6 +127,10 @@ export default function Sources({
         </Source>
         <br />
         <Source href={gore}>GORE · Muestras separadas del 4 dic</Source>
+        <br />
+        <Source href={municipal.source}>
+          Lo Barnechea · Muestras del 26 nov
+        </Source>
         <br />
         <Source href={sma + '2071200009393'}>
           Archivo 2026 · Anexo 2, planilla complementaria
@@ -147,6 +169,8 @@ export default function Sources({
         <Source href="/data/schema.json">Esquema</Source> ·{' '}
         <Source href="/data/mediciones.csv">CSV</Source> ·{' '}
         <Source href="/data/gore.json">Datos GORE</Source>
+        <br />
+        <Source href="/data/lo-barnechea.json">Datos de Lo Barnechea</Source>
       </>,
     ],
     [
@@ -191,14 +215,13 @@ export default function Sources({
         <h3 className="mt-2">Agua potable de la red</h3>
         <p>
           La SISS revisó los controles de la sanitaria realizados por
-          laboratorios acreditados en tres comunas. La hoja Detalle contiene
-          resultados de metales hasta el 19 de diciembre de 2026. El día 20 solo
-          incluye mediciones en terreno. Los máximos se calculan con valores
-          cuantificados y se comparan con las referencias de la hoja Resumen.
-          Los registros con «&lt;» conservan ese signo. La serie del río se
-          mantiene aparte.
+          laboratorios acreditados en tres comunas. La pestaña Hoja1 contiene
+          resultados de metales hasta el 21 de diciembre de 2026. Los máximos se
+          calculan con valores cuantificados y se comparan con las referencias
+          de los gráficos de la SISS. Los registros con «&lt;» conservan ese
+          signo. La serie del río se mantiene aparte.
         </p>
-        <Source href={waterReport}>SISS · Comunicado del 21 dic 2026</Source>
+        <Source href={waterReport}>SISS · Comunicado del 22 dic 2026</Source>
         <br />
         <Source href={waterSheet}>SISS · Planilla original XLSX</Source>
         <br />

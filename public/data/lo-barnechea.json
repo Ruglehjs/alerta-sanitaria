@@ -1,0 +1,107 @@
+{
+  "source": "https://lobarnechea.cl/Noticias/estudio-encargado-por-la-municipalidad-detecta-siete-metales-por-sobre-los-limites-para-aguas-de-riego-en-la-cuenca-del-rio-mapocho/",
+  "published": "2026-12-16",
+  "day": "2026-11-26",
+  "lab": "AirTestLab",
+  "custody": "M563/2026",
+  "metalUnit": "mg/L",
+  "fraction": "Total",
+  "method": null,
+  "points": [
+    {
+      "point": 1,
+      "stream": "Río San Francisco",
+      "location": "Camino La Disputada",
+      "time": "15:21",
+      "report": "15539-2026"
+    },
+    {
+      "point": 2,
+      "stream": "Río San Francisco",
+      "location": "Camino a Farellones 40601",
+      "time": "16:09",
+      "report": "15547-2026"
+    },
+    {
+      "point": 3,
+      "stream": "Río Mapocho",
+      "location": "Camino El Bajo 17300",
+      "time": "16:51",
+      "report": "15537-2026"
+    }
+  ],
+  "results": [
+    {
+      "parameter": "Manganeso",
+      "values": [
+        "10,900",
+        "7,254",
+        "1,542"
+      ]
+    },
+    {
+      "parameter": "Cobre",
+      "values": [
+        "8,416",
+        "5,882",
+        "1,806"
+      ]
+    },
+    {
+      "parameter": "Cadmio",
+      "values": [
+        "0,101",
+        "0,096",
+        "0,088"
+      ]
+    },
+    {
+      "parameter": "Hierro",
+      "values": [
+        "36,600",
+        "38,490",
+        "42,070"
+      ]
+    },
+    {
+      "parameter": "Cobalto",
+      "values": [
+        "0,315",
+        "0,236",
+        "0,112"
+      ]
+    },
+    {
+      "parameter": "Aluminio",
+      "values": [
+        "15,090",
+        "9,542",
+        "7,095"
+      ]
+    },
+    {
+      "parameter": "Zinc",
+      "values": [
+        "3,570",
+        "3,964",
+        "2,955"
+      ]
+    },
+    {
+      "parameter": "Níquel",
+      "values": [
+        "0,253",
+        "0,225",
+        "<0,200"
+      ]
+    },
+    {
+      "parameter": "pH",
+      "values": [
+        "3,81",
+        "6,92",
+        "6,83"
+      ]
+    }
+  ]
+}

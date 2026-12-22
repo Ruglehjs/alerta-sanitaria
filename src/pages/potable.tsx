@@ -76,11 +76,11 @@ export default function Potable() {
         <Alert role="note" className="waterCutoff">
           <CalendarClock />
           <AlertTitle className="line-clamp-none">
-            Metales hasta el 19 de diciembre
+            Metales hasta el 21 de diciembre
           </AlertTitle>
           <AlertDescription>
-            El 20 de diciembre solo hay mediciones en terreno. Al publicarse la
-            planilla, los análisis de laboratorio de ese día seguían pendientes.
+            El 21 de diciembre, los siete resultados de manganeso total en la
+            red de las tres comunas fueron inferiores a 0,016 mg/L.
           </AlertDescription>
         </Alert>
       </div>
@@ -107,7 +107,7 @@ export default function Potable() {
         </Select>
       </div>
       <p className="note waterScope">
-        Del 1 de noviembre al 20 de diciembre de 2026, la planilla de las tres
+        Del 1 de noviembre al 21 de diciembre de 2026, la planilla de las tres
         comunas reúne <strong>{num(report.resultados)} resultados</strong> de{' '}
         <strong>{num(report.muestras)} muestras</strong>. De ellos, {total}{' '}
         corresponden a estos tres metales.
@@ -152,7 +152,7 @@ export default function Potable() {
                 </>
               )}
               <span className="col-span-full">
-                Referencia XLSX ·{' '}
+                Referencia SISS ·{' '}
                 <span className="whitespace-nowrap">
                   {num(item.referencia, k === 'mn' ? 2 : 0)} mg/L
                 </span>
@@ -186,8 +186,9 @@ export default function Potable() {
             {report.metales[metal].nombre} · {town}
           </h3>
           <p className="note mt-2">
-            Cada fila remite a la hoja Detalle. Estas muestras no permiten
-            determinar la calidad del agua de una vivienda en particular.
+            Las filas corresponden a {report.hoja} de la planilla publicada el{' '}
+            {date(report.publicacion)}. Estas muestras no permiten determinar la
+            calidad del agua de una vivienda en particular.
           </p>
           <Table className="tapTable">
             <TableCaption className="sr-only">
@@ -215,7 +216,7 @@ export default function Potable() {
                   <TableCell>
                     <a
                       className="link"
-                      aria-label={'Detalle, fila ' + r.row}
+                      aria-label={report.hoja + ', fila ' + r.row}
                       href={waterSheet}
                     >
                       {r.row}
@@ -244,7 +245,7 @@ export default function Potable() {
       <div className="sectionIntro">
         <h3>¿De dónde viene el agua de mi casa?</h3>
         <p>
-          El 21 de diciembre la SISS informó que las plantas que tratan agua del
+          El 22 de diciembre la SISS informó que las plantas que tratan agua del
           Mapocho seguían cerradas. El 14 de diciembre había indicado que Aguas
           Andinas usaba alternativas como el Maipo, aguas subterráneas y el
           estero Arrayán. Las captaciones pueden cambiar. Verifica la sanitaria
@@ -257,7 +258,7 @@ export default function Potable() {
             target="_blank"
             rel="noreferrer"
           >
-            SISS · 21 dic 2026 <ArrowUpRight />
+            SISS · {date(report.publicacion)} <ArrowUpRight />
           </a>
           <a className="link" href={siss} target="_blank" rel="noreferrer">
             SISS · 14 dic 2026 <ArrowUpRight />

@@ -1,8 +1,40 @@
-import { waterReport, gates, miningMeasures, cdeComplaint, cdeEnvironmentalAction } from './sources'
+import { waterReport, dgaCampaigns, gates, miningMeasures, cdeComplaint, cdeEnvironmentalAction } from './sources'
 import { siss, order, charges, criticism, response, review } from './sources'
 import { gore, health, ficha } from './data'
 const editionDate = '2026-12-22'
 const reports = [
+  [
+    '2026-12-22',
+    'Oficial',
+    'SISS',
+    'La SISS publica análisis de agua potable del 20 y 21 de diciembre',
+    'La planilla actualizada incluye 556 muestras de Las Condes, Lo Barnechea y Vitacura. El día 21, los siete resultados de manganeso total en la red fueron inferiores a 0,016 mg/L.',
+    waterReport,
+  ],
+  [
+    '2026-12-22',
+    'Oficial',
+    'Dirección General de Aguas',
+    'La DGA informa de 13 campañas de muestreo por la emergencia',
+    'La DGA indicó dónde consultar los análisis de su laboratorio. Al 22 de diciembre encontramos siete informes de la emergencia con muestras de ríos, esteros y canales tomadas entre el 26 de noviembre y el 10 de diciembre.',
+    dgaCampaigns,
+  ],
+  [
+    '2026-12-22',
+    'Prensa',
+    '24 Horas · TVN',
+    'TVN reporta un pH de 4,9 en el Mapocho cerca de su unión con el Maipo',
+    'El equipo realizó una medición exploratoria de acidez. La nota no precisa el día ni la hora de la toma. El pH por sí solo no permite conocer la concentración de metales.',
+    'https://www.24horas.cl/actualidad/nacional/mapocho-maipo-agua-acidez-los-bronces',
+  ],
+  [
+    '2026-12-22',
+    'Prensa',
+    'La Tercera',
+    'La SMA informa de un caudal de descarga de 10 litros por segundo el lunes 21',
+    'Según La Tercera, el superintendente informó al Senado que los fiscalizadores observaron ese flujo la mañana del lunes. Anglo American sostiene que la descarga terminó la noche del domingo. El caudal indica volumen por tiempo y no permite calcular la concentración de metales.',
+    'https://www.latercera.com/nacional/noticia/sma-realiza-tercera-denuncia-contra-anglo-american-por-presunta-informacion-falsa-derrame-del-sabado-continuo-hasta-el-lunes/',
+  ],
   [
     '2026-12-22',
     'Oficial',
@@ -25,7 +57,7 @@ const reports = [
     'Expediente de la SMA · SNIFA',
     'Piden verificar la descarga informada el 19 de diciembre y analizar sedimentos',
     'Un interesado pidió a la SMA que verifique el caudal y el volumen de la descarga reportada. También solicitó estudiar los sedimentos del lecho y las riberas del estero San Francisco y el río Mapocho y publicar los resultados.',
-    'https://snifa.sma.gob.cl/General/Descargar/2061200101779',
+    'https://snifa.sma.gob.cl/General/Descargar/2061200101820',
   ],
   [
     '2026-12-21',
@@ -34,14 +66,6 @@ const reports = [
     'María Pinto pide monitoreo de aguas y sedimentos en la cuenca baja',
     'El municipio pidió ser reconocido como interesado en el procedimiento sancionatorio y solicitó que se monitoreen el tramo bajo del río Mapocho y bocatomas de riego como la del canal Las Mercedes.',
     'https://snifa.sma.gob.cl/General/Descargar/2061200101778',
-  ],
-  [
-    '2026-12-21',
-    'Oficial',
-    'SISS',
-    'La SISS publica resultados de la red de agua potable',
-    'En Las Condes, Lo Barnechea y Vitacura hay resultados de metales hasta el 19 de diciembre. Para el día 20, la planilla solo incluye mediciones en terreno. Los análisis de laboratorio de ese día estaban pendientes.',
-    waterReport,
   ],
   [
     '2026-12-20',

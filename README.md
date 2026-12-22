@@ -44,8 +44,10 @@ Anglo American entregó los informes de la serie diaria a la Superintendencia de
 | --- | --- |
 | [Serie publicada en CSV](https://alertasanitaria.cl/data/mediciones.csv) | Una fila por parámetro, estación y muestra, con unidades, límites y enlace al anexo. |
 | [Mediciones en JSON](https://alertasanitaria.cl/data/snapshot.json) · [Esquema](public/data/schema.json) | Resultados agrupados por fecha y estación para reproducir análisis. |
+| [Laboratorio Ambiental de la DGA](https://alertasanitaria.cl/#dga) · [JSON](https://alertasanitaria.cl/data/dga.json) | 25 muestras de ríos, esteros y canales con enlace al informe correspondiente. |
+| [Lo Barnechea](https://alertasanitaria.cl/#lo-barnechea) · [JSON](https://alertasanitaria.cl/data/lo-barnechea.json) | Ocho metales y pH en tres puntos de la cuenca el 26 de noviembre. |
 | [Revisión de la serie](https://alertasanitaria.cl/data/revision.json) | Fecha de consulta y versión para identificar la descarga utilizada. |
-| [Agua potable](docs/siss-agua-potable-2026-12-21.md) | Cobertura, fechas y límites de los controles revisados por la SISS en tres comunas. |
+| [Agua potable](docs/fuentes.md#agua-potable--22-de-diciembre) | Cobertura, fechas y límites de los controles revisados por la SISS en tres comunas. |
 
 ## Cómo aportar
 
