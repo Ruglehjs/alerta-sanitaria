@@ -9,14 +9,17 @@ import type { NewsPage } from '@/reports'
 
 export default function News({ news }: { news?: NewsPage }) {
   if (!news) throw Error('Faltan las noticias de la edición')
-  const { filter, current, pages, total, rows } = news
+  const { editionDate, filter, current, pages, total, rows } = news
   const tabs = ['Todas', 'Oficial', 'Prensa', 'Empresa']
   return (
     <>
       <section className="station sectionIntro">
         <div>
           <h2>Noticias</h2>
-          <p>Selección revisada el 21 dic 2026</p>
+          <p>
+            Edición del <time dateTime={editionDate}>{date(editionDate)}</time>
+          </p>
+          <p>Búsqueda asistida por IA y verificación en las fuentes enlazadas.</p>
         </div>
       </section>
       <Tabs
@@ -39,7 +42,7 @@ export default function News({ news }: { news?: NewsPage }) {
               {current} de {pages}
             </p>
             <div className="articles feed">
-              {rows.map(([day, kind, source, title, body, href]) => {
+              {rows.map(([publishedOn, kind, source, title, body, href]) => {
                 const Icon =
                   kind === 'Oficial'
                     ? Landmark
@@ -51,7 +54,7 @@ export default function News({ news }: { news?: NewsPage }) {
                     <CardHeader>
                       <div className="meta">
                         <Icon />
-                        {kind} · {date('2026-12-' + day)}
+                        {kind} · <time dateTime={publishedOn}>{date(publishedOn)}</time>
                       </div>
                       <CardTitle>
                         <h3>{title}</h3>

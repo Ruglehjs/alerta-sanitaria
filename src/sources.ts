@@ -24,5 +24,8 @@ export const gates =
 export const gatesResolution =
   'https://dga.mop.gob.cl/uploads/sites/13/2026/12/Res-ex-2425-1.pdf'
 
+export const miningMeasures =
+  'https://www.sernageomin.cl/con-equipos-permanentes-en-los-bronces-ministerio-de-mineria-y-sernageomin-dan-plazo-hasta-el-22-de-diciembre-para-cumplir-medidas/'
+
 export const catastro = 'https://www.sernageomin.cl/catastro-relaves.html'
 export const sit = 'https://sit.siss.gob.cl'

@@ -14,6 +14,7 @@ import {
   criticism,
   response,
   caseTwo,
+  miningMeasures,
 } from './sources'
 export type Event = {
   president: number
@@ -337,10 +338,10 @@ export const events: Event[] = [
     president: 4,
     date: '19 dic 2026',
     company: interim,
-    title: 'Salud anuncia la alerta y Orrego cuestiona la demora',
-    text: 'Tras una nueva descarga, el Ministerio de Salud anunció la alerta sanitaria para la Región Metropolitana. El gobernador Claudio Orrego calificó de tardía la respuesta del Gobierno y pidió revisar el permiso de la faena.',
+    title: 'Salud anuncia la alerta y se paralizan operaciones en Los Bronces',
+    text: 'Tras una nueva descarga al estero San Francisco, Salud anunció la alerta sanitaria en la Región Metropolitana. El Segundo Tribunal Ambiental autorizó por diez días corridos la paralización temporal solicitada por la SMA. Anglo American informó que suspendió las operaciones el 19 de diciembre.',
     scope:
-      'El Gobierno de Santiago y los municipios habían pedido la alerta el 17 de diciembre. Salud anunció vigilancia de la red potable y evaluación de alimentos.',
+      'El Gobierno de Santiago y los municipios habían pedido la alerta el día 17. El gobernador Claudio Orrego cuestionó la demora y pidió revisar el permiso ambiental. Salud anunció vigilancia de la red potable y evaluación de alimentos.',
     place: 3,
     refs: [
       ['Comunicado de Minsal', health],
@@ -350,6 +351,9 @@ export const events: Event[] = [
       ],
       ['Declaraciones de Orrego · La Tercera', criticism],
       ['Medidas · MP-018-2026', caseTwo],
+      ['Certificado del Segundo Tribunal Ambiental · Rol S-87-2026', 'https://snifa.sma.gob.cl/General/Descargar/2072600009404'],
+      ['Paralización y medidas · Sernageomin', miningMeasures],
+      ['Confirmación de la suspensión · Anglo American', 'https://www.angloamerican.com/media/press-releases/2026/21-12-2026'],
       ['Declaración de la empresa', announcement('2026-12-19')],
     ],
   },

@@ -1,9 +1,18 @@
-import { waterReport, gates } from './sources'
+import { waterReport, gates, miningMeasures } from './sources'
 import { siss, order, charges, criticism, response, review } from './sources'
 import { gore, health, ficha } from './data'
+const editionDate = '2026-12-22'
 const reports = [
   [
-    '21',
+    '2026-12-21',
+    'Oficial',
+    'Municipalidad de María Pinto · SNIFA',
+    'María Pinto pide monitoreo de aguas y sedimentos en la cuenca baja',
+    'El municipio pidió ser reconocido como interesado en el procedimiento sancionatorio y solicitó que se monitoreen el tramo bajo del río Mapocho y bocatomas de riego como la del canal Las Mercedes.',
+    'https://snifa.sma.gob.cl/General/Descargar/2061200101778',
+  ],
+  [
+    '2026-12-21',
     'Oficial',
     'SISS',
     'La SISS publica resultados de la red de agua potable',
@@ -11,7 +20,7 @@ const reports = [
     waterReport,
   ],
   [
-    '20',
+    '2026-12-20',
     'Oficial',
     'DGA',
     'Cierre de bocatomas del San Francisco y cauces conectados',
@@ -19,15 +28,15 @@ const reports = [
     gates,
   ],
   [
-    '21',
+    '2026-12-21',
     'Oficial',
     'Gobierno de Santiago',
     'Gobernador y alcaldes solicitan revisar el permiso de 2007',
-    'Tras reunirse con alcaldes de 17 comunas, el Gobierno Regional pidió al Ejecutivo evaluar la revisión de la autorización ambiental de la operación.',
+    'El Gobierno Regional y alcaldes de 17 comunas pidieron al Ejecutivo evaluar la revisión de la autorización ambiental de Los Bronces y acordaron iniciar acciones legales conjuntas.',
     review,
   ],
   [
-    '21',
+    '2026-12-21',
     'Prensa',
     'Associated Press',
     'Kast pidió sanciones contra Anglo American',
@@ -35,7 +44,7 @@ const reports = [
     response,
   ],
   [
-    '19',
+    '2026-12-19',
     'Prensa',
     'La Tercera',
     'Claudio Orrego cuestionó la respuesta del Gobierno',
@@ -44,7 +53,7 @@ const reports = [
   ],
 
   [
-    '21',
+    '2026-12-21',
     'Empresa',
     'Anglo American vía Reuters',
     'La empresa informó el cese de las descargas',
@@ -52,7 +61,7 @@ const reports = [
     'https://www.investing.com/news/stock-market-news/anglo-american-halts-discharges-from-los-bronces-mine-into-chiles-san-francisco-estuary-5098599',
   ],
   [
-    '21',
+    '2026-12-21',
     'Oficial',
     'SMA · SNIFA',
     'Se publicó el anexo del 20 de diciembre',
@@ -60,7 +69,39 @@ const reports = [
     ficha,
   ],
   [
-    '20',
+    '2026-12-21',
+    'Oficial',
+    'Ministerio de Minería',
+    'Comité de expertos inicia su trabajo por Los Bronces',
+    'El comité se reunió por primera vez el 21 de diciembre en Santiago para evaluar cómo controlar la contingencia en la faena y prevenir nuevos vertimientos.',
+    'https://www.minmineria.gob.cl/?noticia=ministro-daniel-mas-encabezo-comite-de-expertos-para-evaluar-y-levantar-medidas-urgentes-frente-a-emergencia-de-los-bronces',
+  ],
+  [
+    '2026-12-21',
+    'Oficial',
+    'Delegación Presidencial RM',
+    'Delegación solicita activar la emergencia agrícola',
+    'La Delegación informó que pidió al Ministerio de Agricultura una declaración para toda la Región Metropolitana, con el fin de apoyar a los productores que quedaron sin agua para riego.',
+    'https://dprmetropolitana.dpr.gob.cl/2026/12/21/delegacion-presidencial-rm-gestiona-emergencia-agricola-regional-por-restriccion-de-riego-en-el-rio-san-francisco/',
+  ],
+  [
+    '2026-12-21',
+    'Prensa',
+    'Diario Financiero',
+    'La SMA cita a cuatro ejecutivos por las descargas',
+    'Diario Financiero informó que la autoridad convocó a la presidenta ejecutiva interina de Anglo American en Chile y a tres responsables de la faena para el 22 de diciembre.',
+    'https://www.df.cl/empresas/medio-ambiente/sma-escala-investigacion-y-cita-a-declarar-por-primera-vez-a-la-ceo-de',
+  ],
+  [
+    '2026-12-21',
+    'Oficial',
+    'Cámara de Diputadas y Diputados',
+    'Comisión de Minería pide a la SISS antecedentes de abastecimiento',
+    'En un oficio del 21 de diciembre, la comisión pidió información sobre los análisis del agua captada para potabilización, la continuidad del suministro y las medidas de fiscalización.',
+    'https://www.camara.cl/verDoc.aspx?prmID=288818&prmTipo=DOCUMENTOOFICIOCOMISION#page=1',
+  ],
+  [
+    '2026-12-20',
     'Prensa',
     'Emol',
     'Cronología de la contingencia en Los Bronces',
@@ -68,7 +109,7 @@ const reports = [
     'https://www.emol.com/noticias/Economia/2026/12/20/1220427/foco-anglo-american-contaminacion-mapocho.html',
   ],
   [
-    '19',
+    '2026-12-19',
     'Oficial',
     'Minsal',
     'Alerta sanitaria en la Región Metropolitana',
@@ -76,15 +117,15 @@ const reports = [
     health,
   ],
   [
-    '19',
+    '2026-12-19',
     'Oficial',
     'Sernageomin',
-    'Medidas en faena con plazo al 22 de diciembre',
-    'El servicio informó inspecciones permanentes y exigencias para el manejo de soluciones en el tranque Pérez Caldera.',
-    'https://www.sernageomin.cl/con-equipos-permanentes-en-los-bronces-ministerio-de-mineria-y-sernageomin-dan-plazo-hasta-el-22-de-diciembre-para-cumplir-medidas/',
+    'Paralización temporal y medidas en Los Bronces',
+    'Sernageomin informó que el Segundo Tribunal Ambiental autorizó la paralización solicitada por la SMA. El servicio fijó el 22 de diciembre como plazo para medidas correctivas en Pérez Caldera.',
+    miningMeasures,
   ],
   [
-    '17',
+    '2026-12-17',
     'Oficial',
     'SMA',
     'Cargos por las descargas y por el reporte de la contingencia',
@@ -92,7 +133,7 @@ const reports = [
     charges,
   ],
   [
-    '15',
+    '2026-12-15',
     'Oficial',
     'DGA',
     'La DGA detalló el monitoreo en terreno',
@@ -100,7 +141,7 @@ const reports = [
     'https://dga.mop.gob.cl/dga-mantiene-despliegue-en-terreno-para-fiscalizacion-vigilancia-y-monitoreo-de-los-recursos-hidricos/',
   ],
   [
-    '15',
+    '2026-12-15',
     'Oficial',
     'GORE Santiago',
     'Resultados de dos puntos del río Mapocho',
@@ -108,7 +149,7 @@ const reports = [
     gore,
   ],
   [
-    '14',
+    '2026-12-14',
     'Oficial',
     'SISS',
     'Fiscalización de la red de agua potable',
@@ -116,7 +157,7 @@ const reports = [
     siss,
   ],
   [
-    '07',
+    '2026-12-07',
     'Oficial',
     'SMA',
     'Seguimiento diario del San Francisco',
@@ -124,7 +165,7 @@ const reports = [
     order,
   ],
   [
-    '04',
+    '2026-12-04',
     'Oficial',
     'Municipalidad de Lo Barnechea',
     'Municipios pidieron información y plazos',
@@ -139,13 +180,14 @@ export function selectNews(params: URLSearchParams) {
     categories.find((x) => x.toLowerCase() === params.get('tipo')) ?? 'Todas'
   const rows = reports
     .filter(([, kind]) => filter === 'Todas' || kind === filter)
-    .sort((a, b) => Number(b[0]) - Number(a[0]))
+    .sort((a, b) => b[0].localeCompare(a[0]))
   const pages = Math.ceil(rows.length / 5)
   const current = Math.min(
     pages,
     Math.max(1, Math.floor(Number(params.get('pagina')) || 1)),
   )
   return {
+    editionDate,
     filter,
     rows: rows.slice(5 * (current - 1), 5 * current),
     pages,
