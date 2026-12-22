@@ -146,6 +146,7 @@ def public_edition(opener):
     news = json.loads(state[1])["news"]
     newest = news["rows"][0]
     return {"editionDate": news["editionDate"], "lastNewsDate": newest[0],
+            "recent": [[row[0], row[3], row[5]] for row in news["rows"]],
             "lastNewsTitle": newest[3], "lastNewsUrl": newest[5], "checkedAt": stamp()}
 
 
@@ -227,9 +228,7 @@ def scan(state):
             "sources": sources, "hosts": holds, "publicEdition": edition}
 
 
-def main(path):
-    old = json.loads(path.read_text()) if path.exists() else {}
-    state = scan(old)
+def save(path, state):
     tmp = None
     try:
         with tempfile.NamedTemporaryFile(dir=path.parent, mode="w", encoding="utf-8", delete=False) as out:
@@ -242,6 +241,12 @@ def main(path):
     finally:
         if tmp is not None:
             tmp.unlink(missing_ok=True)
+
+
+def main(path):
+    old = json.loads(path.read_text()) if path.exists() else {}
+    state = scan(old)
+    save(path, state)
     print(json.dumps({
         k: state[k] for k in ("finishedAt", "status", "ok", "total", "publicEdition")
     } | {"sources": {name: {k: row[k] for k in ("status", "new", "detail")}

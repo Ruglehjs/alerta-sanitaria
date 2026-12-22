@@ -11,7 +11,7 @@ class TestCodexProbe(unittest.TestCase):
             'date': '2026-12-22',
             'finding': 'El CDE informó que presentó una querella.',
         }
-        self.events = json.dumps({'type': 'item.completed', 'item': {'type': 'web_search'}})
+        self.events = json.dumps({'type': 'item.completed', 'item': {'type': 'web_search', 'action': {'type': 'search'}}})
 
     def test_requires_recorded_completed_native_search_and_direct_source(self):
         verify(self.events, self.result)

@@ -2,7 +2,7 @@
 # Run the login or probe as the existing isolated editorial identity.
 set -eu
 mode=${1:-status}
-variant=${2:-sol}
+variant=${2:-astra}
 case "$variant" in
   sol) model=gpt-6.2-sol ;;
   astra) model=gpt-6.3-astra ;;
@@ -21,7 +21,7 @@ exec systemd-run --unit=alerta-sanitaria-editorial-codex --wait --collect "$term
   --property=StateDirectory=alerta-sanitaria-editorial --property=StateDirectoryMode=0700 \
   --property=ProtectHome=yes --property=ProtectSystem=strict --property=NoNewPrivileges=yes \
   --property=PrivateTmp=yes --property=PrivateDevices=yes --property=UMask=0077 \
-  --property=MemoryMax=512M --property=TasksMax=48 --property="RuntimeMaxSec=$limit" \
+  --property=MemoryMax=512M --property=TasksMax=96 --property="RuntimeMaxSec=$limit" \
   --property='InaccessiblePaths=-/var/lib/alerta-sanitaria -/etc/alerta-sanitaria' \
   --property='UnsetEnvironment=OPENAI_API_KEY CODEX_API_KEY OPENAI_BASE_URL OPENAI_ORG_ID OPENAI_PROJECT_ID' \
   --setenv=HOME=/var/lib/alerta-sanitaria-editorial \
@@ -35,6 +35,6 @@ exec systemd-run --unit=alerta-sanitaria-editorial-codex --wait --collect "$term
     case "$1" in
       login) exec "$bin" login --device-auth ;;
       status) exec "$bin" login status ;;
-      verify) exec /usr/bin/python3 -I /opt/alerta-sanitaria-editorial/probe.py "$bin" "$2" ;;
+      verify) exec /usr/bin/python3 -I /opt/alerta-sanitaria-editorial/editorial_codex_probe.py "$bin" "$2" ;;
     esac
   ' codex-editorial "$mode" "$model"

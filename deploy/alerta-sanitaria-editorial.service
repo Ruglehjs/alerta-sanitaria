@@ -1,5 +1,5 @@
 [Unit]
-Description=Comprobar fuentes públicas para la edición de Alerta Sanitaria
+Description=Revisar fuentes públicas con Codex para la edición de Alerta Sanitaria
 Wants=network-online.target
 After=network-online.target
 
@@ -8,7 +8,12 @@ Type=oneshot
 DynamicUser=yes
 StateDirectory=alerta-sanitaria-editorial
 StateDirectoryMode=0700
-ExecStart=/usr/bin/python3 -I /opt/alerta-sanitaria-editorial/editorial.py /var/lib/alerta-sanitaria-editorial/estado.json
+Environment=HOME=/var/lib/alerta-sanitaria-editorial
+Environment=CODEX_HOME=/var/lib/alerta-sanitaria-editorial/codex
+Environment=LC_ALL=C.UTF-8
+UnsetEnvironment=OPENAI_API_KEY CODEX_API_KEY OPENAI_BASE_URL OPENAI_ORG_ID OPENAI_PROJECT_ID
+InaccessiblePaths=-/var/lib/alerta-sanitaria -/etc/alerta-sanitaria
+ExecStart=/usr/bin/flock -n /var/lib/alerta-sanitaria-editorial/codex.lock /usr/bin/python3 -I /opt/alerta-sanitaria-editorial/editorial_review.py
 UMask=0077
 PrivateTmp=yes
 PrivateDevices=yes
@@ -19,6 +24,6 @@ ProtectKernelTunables=yes
 ProtectKernelModules=yes
 ProtectControlGroups=yes
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
-MemoryMax=192M
-TasksMax=12
-TimeoutStartSec=5min
+MemoryMax=768M
+TasksMax=96
+TimeoutStartSec=15min
