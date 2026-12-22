@@ -1,0 +1,24 @@
+[Unit]
+Description=Comprobar fuentes públicas para la edición de Alerta Sanitaria
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+StateDirectory=alerta-sanitaria-editorial
+StateDirectoryMode=0700
+ExecStart=/usr/bin/python3 -I /opt/alerta-sanitaria-editorial/editorial.py /var/lib/alerta-sanitaria-editorial/estado.json
+UMask=0077
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryMax=192M
+TasksMax=12
+TimeoutStartSec=5min
