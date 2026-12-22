@@ -1,0 +1,483 @@
+.sectionPage .hero {
+  display: none;
+}
+.zoneGrid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: 100%;
+}
+.station .locate {
+  font-size: 13px;
+  height: 40px;
+  color: #125bc1;
+  border-radius: 9px;
+}
+.searchZone {
+  font-size: 14px;
+  gap: 12px;
+  line-height: 1.55;
+}
+.searchZone label {
+  font-weight: 650;
+  font-size: 13px;
+  display: block;
+}
+.searchZone form > * + * {
+  margin-top: 14px;
+}
+.searchZone label span {
+  font-size: 12px;
+  font-weight: 450;
+  color: #53677c;
+  margin-left: 4px;
+}
+.searchZone select,
+.searchZone input {
+  width: 100%;
+  font-size: 16px;
+  background: white;
+  font-weight: 450;
+  border-radius: 9px;
+  border: 1px solid #cfdde9;
+  padding: 8px 10px;
+  height: 44px;
+}
+.searchZone select,
+.searchBox {
+  margin-top: 6px;
+}
+.searchBox {
+  display: flex;
+  gap: 8px;
+}
+.searchBox input {
+  min-width: 0;
+}
+.searchBox button {
+  width: 46px;
+  height: 44px;
+  border-radius: 9px;
+}
+.searchZone [role='status'] {
+  font-size: 12px;
+  color: #50667b;
+}
+.searchZone .warning {
+  color: #944614;
+}
+.answer {
+  border-top: 1px solid #e0e7f0;
+  padding-top: 14px;
+  overflow-wrap: anywhere;
+}
+.answer strong,
+.answer h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.answer strong {
+  color: #145bbc;
+  font-size: 13px;
+}
+.answer svg {
+  width: 17px;
+  height: 17px;
+}
+.answer h3 {
+  font-size: 16px;
+  margin: 16px 0 5px;
+}
+.answer h3 svg {
+  color: #516c88;
+}
+.answer p {
+  margin-bottom: 3px;
+}
+.answer p b {
+  white-space: nowrap;
+  margin-left: 5px;
+}
+.mapCard {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  box-shadow: 0 3px 9px #123d6710;
+  min-width: 0;
+  border-radius: 16px;
+}
+.map {
+  position: relative;
+  overflow: hidden;
+  min-height: 290px;
+  flex: 1;
+  background: #f6f8f9;
+}
+.map > svg {
+  position: absolute;
+  inset: 0;
+}
+.map > svg path {
+  fill: #e4ebf0;
+  stroke: white;
+  stroke-width: 1.5;
+  cursor: pointer;
+}
+.map > svg path.selected {
+  fill: #98c9ff;
+  stroke: #2785e2;
+}
+.map > svg path:hover {
+  fill: #bcd9f6;
+}
+.map text {
+  pointer-events: none;
+  text-anchor: middle;
+  font-size: 11px;
+  fill: #4b5f75;
+}
+.map line {
+  pointer-events: none;
+}
+.map polygon {
+  fill: #444e64;
+  stroke: white;
+  stroke-width: 1;
+}
+.myPin,
+.damPin {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow: 0 0 3px white;
+}
+.myPin {
+  color: #094eac;
+  background: white;
+  box-shadow: 0 1px 5px #1d456326;
+  padding: 2px 6px;
+  transform: translate(-50%, 3px);
+  border-radius: 6px;
+}
+.myPin svg {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translate(-50%, -95%);
+  fill: #0965e9;
+  color: white;
+  width: 30px;
+  height: 32px;
+}
+.damPin {
+  margin-top: -9px;
+  color: white;
+  background: #33435e;
+  border-radius: 6px;
+  padding: 4px 7px;
+  text-shadow: none;
+}
+.gauge {
+  position: absolute;
+  width: 24px;
+  height: 26px;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+}
+.gauge i,
+.mapKey i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: currentColor;
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px #0d264626;
+}
+.over,
+.mapKey .over i {
+  color: #bd3322;
+}
+.under,
+.mapKey .under i {
+  color: #08766c;
+}
+.gauge[aria-pressed='true'] i {
+  box-shadow:
+    0 0 0 4px #fff9,
+    0 0 0 5px currentColor;
+}
+.zoom {
+  position: absolute;
+  bottom: 24px;
+  right: 10px;
+  box-shadow: 0 2px 6px #09193121;
+  background: white;
+  border-radius: 8px;
+}
+.zoom button {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+}
+.zoom button + button {
+  border-top: 1px solid #dce6ef;
+}
+.zoom svg {
+  width: 18px;
+}
+.zoom button:disabled {
+  opacity: 0.4;
+}
+.attribution {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  background: #ffffffeb;
+  color: #455870;
+  font-size: 10px;
+  padding: 3px 6px;
+}
+.mapInfo {
+  padding: 15px;
+  font-size: 13px;
+}
+.mapKey,
+.mapKey span {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  flex-wrap: wrap;
+  color: #3b506a;
+  font-size: 12px;
+}
+.mapKey {
+  gap: 8px 18px;
+}
+.mapKey svg {
+  width: 12px;
+  height: 12px;
+  fill: #3e4c62;
+}
+.gaugeReading {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #dae6ef;
+}
+.gaugeReading select {
+  font-weight: 650;
+  max-width: 100%;
+  padding-block: 5px;
+  font-size: 14px;
+}
+.gaugeReading p {
+  margin: 4px 0;
+}
+.gaugeReading a {
+  margin-right: 14px;
+  min-height: 32px;
+}
+details.note {
+  padding: 16px;
+  background: white;
+  border: 1px solid #dbe4ef;
+  border-radius: 12px;
+}
+details.note p {
+  margin-top: 12px;
+  line-height: 1.7;
+}
+details.note a {
+  color: #105dcf;
+  text-decoration: underline;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+@media (min-width: 850px) {
+  .zoneGrid {
+    grid-template-columns: minmax(345px, 1fr) 1.72fr;
+    gap: 20px;
+  }
+  .map {
+    min-height: 345px;
+  }
+  .mapInfo {
+    padding: 18px 22px;
+  }
+  .map text {
+    font-size: 12px;
+  }
+  .damPin,
+  .myPin {
+    font-size: 13px;
+  }
+}
+.mapCard .zoom svg {
+  stroke: currentColor;
+  fill: none;
+}
+.gauge.over i,
+.mapKey .over i {
+  border-radius: 3px;
+  transform: rotate(45deg);
+}
+@media (max-width: 849px) {
+  .sectionPage .alert {
+    margin: 10px 0 16px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    padding: 9px 11px;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .sectionPage .alert a {
+    width: auto;
+    margin: 0;
+    font-size: 0;
+    gap: 0;
+    padding: 6px;
+  }
+  .sectionPage .alert span {
+    font-size: 11px;
+    margin-top: 0;
+  }
+  .sectionPage .station {
+    gap: 4px;
+  }
+
+  .zoneGrid {
+    gap: 10px;
+  }
+  .searchZone,
+  .mapCard {
+    display: contents;
+  }
+  .searchZone form,
+  .answer,
+  .mapInfo {
+    border: 0;
+    border-top: 1px solid var(--rule);
+    border-radius: 0;
+    background: var(--paper);
+    padding: 14px 0;
+  }
+  .searchZone form > * + * {
+    margin-top: 8px;
+  }
+  .searchZone [role='status'] {
+    padding-left: 3px;
+  }
+  .map {
+    border-radius: 5px;
+    border: 1px solid #dce5ef;
+    min-height: 245px;
+    grid-row: 3;
+  }
+  .mapInfo {
+    grid-row: 5;
+  }
+  .answer {
+    grid-row: 4;
+  }
+  .map text {
+    font-size: 10px;
+  }
+}
+.searchZone [data-slot='select-trigger'],
+.gaugeReading [data-slot='select-trigger'] {
+  width: 100%;
+  height: 44px;
+  margin-top: 6px;
+  font-size: 15px;
+}
+.gaugeReading [data-slot='select-trigger'] {
+  margin: 0 0 10px;
+  max-width: 350px;
+}
+.searchZone label {
+  line-height: 1.5;
+}
+.gauge,
+.zoom button {
+  padding: 0;
+}
+.gauge:hover {
+  background: transparent;
+}
+.zoom button svg {
+  color: #183859;
+}
+.mapCard .map {
+  color: #102846;
+}
+.answer .link {
+  min-height: 30px;
+}
+.note a {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+.dark :is(.searchZone form, .answer, .mapInfo, .searchZone input) {
+  background: var(--color-card);
+  border-color: var(--color-border);
+}
+.dark
+  :is(
+    .searchZone [role='status'],
+    .searchZone label span,
+    .mapKey span,
+    .answer h3 svg
+  ) {
+  color: var(--soft);
+}
+.dark :is(.station .locate, .answer strong) {
+  color: var(--color-primary);
+}
+.dark :is(.over, .mapKey .over i) {
+  color: var(--high);
+}
+.dark :is(.under, .mapKey .under i) {
+  color: var(--within);
+}
+.dark .map {
+  background: #101d2c;
+  border-color: #273e54;
+}
+.dark .map > svg path {
+  fill: #273e54;
+  stroke: #142539;
+}
+.dark .map > svg path.selected,
+.dark .map > svg path:hover {
+  fill: #326fbb;
+  stroke: #7dbaff;
+}
+.dark .map text {
+  fill: #d2e1ee;
+}
+.dark .map line {
+  stroke: #d5e3ff;
+}
+.dark .map polygon {
+  fill: #b7c6da;
+  stroke: #1a2a3f;
+}
+.dark .map .damPin {
+  background: #dceafe;
+  color: #142338;
+}
+.dark .map .attribution {
+  background: #142439ed;
+  color: #d7e8ff;
+}
+.dark .searchZone .warning {
+  color: #ffba89;
+}

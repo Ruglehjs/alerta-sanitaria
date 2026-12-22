@@ -1,0 +1,111 @@
+# Registro de fuentes y decisiones editoriales
+
+Consulta del 21 de diciembre de 2026, hora de Santiago. Las cifras de laboratorio proceden de documentos públicos del titular. La autoridad fiscalizadora aloja el expediente. El tablero es independiente.
+
+## Agua superficial
+
+[Ficha SMA MP-016-2026](https://snifa.sma.gob.cl/MedidaProvisional/Ficha/536). Cada ZIP contiene el anexo 2 de calidad de agua superficial SF. Se usa el XLSX 3.3 correspondiente al día, hoja DatosMonitoreo, y la primera página del certificado de análisis EFTA de cada muestra. Los códigos y coordenadas se contrastan con PuntosMonitoreo y con el [informe de fiscalización](https://snifa.sma.gob.cl/General/Descargar/1104458097#page=104). La [carta del día 20](https://snifa.sma.gob.cl/General/Descargar/2071300009399) no es la fuente numérica.
+
+| Muestreo, diciembre 2026 | Publicación en ficha | Anexo oficial |
+| --- | --- | --- |
+| 9 | 9 dic | [2072100009374](https://snifa.sma.gob.cl/General/Descargar/2072100009374) |
+| 10 | 10 dic | [2072100009375](https://snifa.sma.gob.cl/General/Descargar/2072100009375) |
+| 11 | 11 dic | [2072100009384](https://snifa.sma.gob.cl/General/Descargar/2072100009384) |
+| 12 | 12 dic | [2072100009379](https://snifa.sma.gob.cl/General/Descargar/2072100009379) |
+| 13 | 14 dic | [2072100009386](https://snifa.sma.gob.cl/General/Descargar/2072100009386) |
+| 14 | 14 dic | [2072100009387](https://snifa.sma.gob.cl/General/Descargar/2072100009387) |
+| 15 | 15 dic | [2072100009389](https://snifa.sma.gob.cl/General/Descargar/2072100009389) |
+| 16 | 17 dic | [2071200009391](https://snifa.sma.gob.cl/General/Descargar/2071200009391) |
+| 17 | 17 dic | [2071200009393](https://snifa.sma.gob.cl/General/Descargar/2071200009393) |
+| 18 | 18 dic | [2071200009396](https://snifa.sma.gob.cl/General/Descargar/2071200009396) |
+| 19 | 19 dic | [2071200009398](https://snifa.sma.gob.cl/General/Descargar/2071200009398) |
+| 20 | 21 dic | [2071200009400](https://snifa.sma.gob.cl/General/Descargar/2071200009400) |
+
+La [instantánea](../public/data/snapshot.json) contiene los hashes de los anexos, el número de muestra, la fila de planilla y los límites analíticos en mg/L. El [CSV](../public/data/mediciones.csv) desagrega cada resultado. Se seleccionaron RM-LA, SF-AYL, SF-PMS, SF-VTO e YL-ASF. Son cinco estaciones de la cuenca y no se afirma que equivalgan a los cinco controles del San Francisco ordenados por la SMA. El punto del día 17 usa la planilla diaria, sin mezclar la planilla complementaria histórica del mismo paquete.
+
+| Evento revisado | Planilla | Certificado y acta de terreno |
+| --- | --- | --- |
+| 17 dic, RM-LA, 71674-1/2026.0 | 10:26 | 10:48, Informe_E-IAT1580_2026.pdf |
+| 19 dic, SF-VTO, 72365-1/2026.0 | 08:25 | 08:08, Informe_E-IAT1711_2026_72365-1_2026.0.pdf |
+
+Se usa la hora coincidente del acta y certificado. Se conserva la original en sheetAt. Ninguna de las dos excepciones afecta las muestras RM-LA del 19 y 20. Los análisis pertenecen al laboratorio ETFA 017-01, método DI-212 versión 2 ICP-MS. Para «menor a» se conservan el valor de corte, LD y LQ. Las curvas no unen observaciones a través de días vacíos ni resultados censurados.
+
+La [tabla 3 reproducida en un informe público alojado por la SMA, página PDF 17](https://snifa.sma.gob.cl/General/Descargar/2061200054201#page=17) transcribe las referencias NCh 1333 de riego. El [informe de fiscalización de Los Bronces, páginas PDF 105 y 106](https://snifa.sma.gob.cl/General/Descargar/1104458097#page=105) explica su uso. Se comparan solo las fracciones totales. Los múltiplos se calculan con valores sin redondear antes de presentarlos. El porcentaje de cambio compara muestras contiguas cuantificadas, sin atribuir causalidad.
+
+| Parámetro total | Referencia para riego en mg/L |
+| --- | ---: |
+| Manganeso | 0,20 |
+| Cobre | 0,20 |
+| Cadmio | 0,010 |
+| Arsénico | 0,10 |
+| Hierro | 5 |
+| Molibdeno | 0,010 |
+
+El [informe regional publicado el 15 de diciembre](https://www.gobiernosantiago.cl/2026/12/15/informe-del-gobierno-de-santiago-revela-que-el-manganeso-en-el-rio-mapocho-alcanzo-casi-94-veces-el-limite-para-riego/) aporta las dos lecturas del 4 de diciembre. Se preservan en [un conjunto independiente](../public/data/gore.json), con hora y fracción desconocidas.
+
+## Autoridades y cobertura periodística
+
+- [Minsal, 19 dic](https://www.minsal.cl/comunicado-de-prensa-como-ministerio-de-salud-hemos-decidido-decretar-alerta-sanitaria-en-la-region-metropolitana/). La alerta se muestra como anuncio fechado. Revisar el sitio de Salud antes de cualquier lanzamiento y retirar o reemplazar el recuadro si existe un nuevo acto.
+- [SISS, 26 nov](https://www.siss.gob.cl/589/w3-article-24047.html) y [SISS, 14 dic](https://www.siss.gob.cl/589/w3-article-24071.html). Las fuentes alternativas descritas corresponden a la información de esa fecha. No se extrapolan al domicilio consultado.
+- [SAG](https://www.sag.gob.cl/). Portal para consulta. No se atribuyen al SAG resultados de alimentos que no se hayan localizado y contrastado.
+- [Fiscalización](https://snifa.sma.gob.cl/Fiscalizacion/Ficha/1079244), [cargos](https://snifa.sma.gob.cl/Sancionatorio/Ficha/4797), [MP-018-2026](https://snifa.sma.gob.cl/MedidaProvisional/Ficha/538) y [condiciones de la RCA](https://snifa.sma.gob.cl/General/Descargar/2070300009338#page=6). Los cargos no son una resolución definitiva.
+- El [registro editorial](../src/reports.ts) asocia a cada noticia un día, categoría, emisor, enlace y resumen. Incluye DGA, SMA, GORE, Sernageomin, SISS, Minsal y Lo Barnechea. La declaración de Anglo American recogida por Reuters y la cobertura de Emol se distinguen de los comunicados. No hay ingestión automática de noticias.
+
+## Fotografías
+
+Las imágenes son de contexto. No se infiere calidad del agua por su aspecto. Las fotografías se adaptan de tamaño y el encuadre se realiza en el navegador. No se publican expedientes ni certificados completos.
+
+| Curso o valle | Documento de procedencia |
+| --- | --- |
+| Mapocho | [Gran Torre Santiago, Deensel, 1 ene 2018](https://commons.wikimedia.org/wiki/File:Gran_Torre_Santiago_(39693576311).jpg). [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), tamaño y encuadre adaptados. |
+| San Francisco | [SMA, fotografía 20 del 1 dic, página PDF 48](https://snifa.sma.gob.cl/General/Descargar/1104458097#page=48), antes del estero Yerba Loca. |
+| Valle y estero Yerba Loca | [Consejo de Monumentos Nacionales, vista aérea del Santuario, página 6](https://www.monumentos.gob.cl/sites/default/files/2024-12/Apuntes%20%20para%20el%20Aula%20Yerba%20Loca%202022.pdf#page=6). |
+
+## Mi zona
+
+| Capa | Fuente y alcance |
+| --- | --- |
+| Comunas | [División político-administrativa del MINVU, capa 5](https://geoide.minvu.cl/server2/rest/services/INFORMACION_EXTERNA/DPA/MapServer/5). Se usan las 52 comunas de la RM con límites simplificados. |
+| Agua potable | [Territorios operacionales SISS 2026, capa 3 del MINVU](https://geoide.minvu.cl/server2/rest/services/INFORMACION_EXTERNA/SISS/MapServer/3) y [consulta SISS](https://sit.siss.gob.cl). Se consultaron 69 geometrías. |
+| Tranques | [Catastro Sernageomin](https://www.sernageomin.cl/catastro-relaves.html) y [capa CD_R2026](https://services1.arcgis.com/OyjvVdFTl5hfSdX3/arcgis/rest/services/Catastro_Relaves_Dashboard/FeatureServer/31). Solo instalaciones clasificadas como TRANQUE DE RELAVE, incluidos inactivos y abandonados. |
+| Calles | [© colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright), bajo [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), extracto [BBBike Santiago](https://download.bbbike.org/osm/bbbike/Santiago/) del 19 dic 2026. Los índices derivados en public/geo/streets se ofrecen bajo la misma licencia. |
+| Estaciones | [Anexo 2 del 20 dic](https://snifa.sma.gob.cl/General/Descargar/2071200009400), PuntosMonitoreo. Conversión de UTM 19 sur a coordenadas geográficas, con WGS84 como referencia para la visualización. |
+
+Se compara la distancia geodésica aproximada en línea recta entre un punto y la coordenada de cada tranque en el entorno ampliado de la RM. El mapa usa proyección local equirrectangular. El resultado no mide la distancia hasta el muro ni representa una conexión hidráulica. Sin dirección se toma un punto interior de la mayor área con servicio de la comuna. La lista comunal omite intersecciones inferiores a unas cuatro hectáreas por la imprecisión de los límites. Con punto concreto se consulta la geometría del territorio operacional. Una vivienda puede tener una fuente cambiante. Confirmar el prestador con la boleta o la SISS.
+
+La búsqueda descarga el índice de la comuna y busca la calle y el número en el dispositivo. Se ignoran acentos y prefijos habituales. No se interpolan direcciones ausentes. Coincidencias separadas por 80 metros o más se tratan como ambiguas. Hay 245.653 entradas con cobertura parcial en 43 comunas. Las otras admiten la referencia comunal y el GPS opcional. La dirección y el GPS no se guardan ni se incluyen en la URL. El servidor de archivos puede conocer el código de comuna solicitado. No hay analítica ni teselas de terceros.
+
+## Reproducción de la cartografía
+
+La cartografía se prepara aparte del worker. Para regenerarla en un entorno Python aislado se necesitan osmium 4.4.0 y Shapely 2.2.0. El conjunto de entrada cambia cuando se actualizan las fuentes. Repetir las descargas en otra fecha exige registrar el nuevo corte, revisar las diferencias en la distribución y probar de nuevo las direcciones antes de desplegar.
+
+```sh
+mkdir -p .cache
+base=https://geoide.minvu.cl/server2/rest/services/INFORMACION_EXTERNA
+curl -fsSLG "$base/DPA/MapServer/5/query" --data-urlencode "where=CUT_REG='13'" -d 'outFields=COMUNA,CUT_COM,CUT_REG&f=geojson&outSR=4326&geometryPrecision=5&maxAllowableOffset=0.00005' -o .cache/dpa.json
+curl -fsSLG "$base/SISS/MapServer/3/query" --data-urlencode 'where=REGION=13' -d 'outFields=EMPRESA,LOCALIDAD,REGION,CODIGO_SIS&f=geojson&outSR=4326&geometryPrecision=5' -o .cache/territorios.json
+curl -fsSLG 'https://services1.arcgis.com/OyjvVdFTl5hfSdX3/arcgis/rest/services/Catastro_Relaves_Dashboard/FeatureServer/31/query' -d 'where=1%3D1&outFields=ID,NOMBRE_INSTALACION,TIPO_DEPOSITO,COMUNA,LATITUD,LONGITUD,ESTADO_INSTALACION_2026&returnGeometry=false&f=json' -o .cache/relaves.json
+curl -fsSL 'https://download.bbbike.org/osm/bbbike/Santiago/Santiago.osm.pbf' -o .cache/stgo.pbf
+python3 scripts/geo.py
+npm test
+```
+
+El productor solo utiliza coordenadas y atributos necesarios para el mapa. El extracto completo y los archivos de trabajo se excluyen del repositorio y de Netlify. Consultar la fecha del extracto de BBBike al regenerar. Los nombres de fuentes y los enlaces quedan junto al mapa en la sección desplegable.
+
+## Archivo y red domiciliaria
+
+[Planilla de contexto](https://snifa.sma.gob.cl/General/Descargar/2071200009393) del 17 dic, anexo 2, FormatoSMA_Agua superficial2026_complementaria.xlsx. El importador `python -m worker.history` comprueba el hash del archivo revisado y conserva 2.899 resultados anteriores al 9 de diciembre. La columna E contiene una búsqueda de códigos. Solo se compara el valor guardado con el código conocido, sin evaluar fórmulas. Separamos cada laboratorio y no trazamos una tendencia sin método. Los días posteriores usan los anexos diarios contrastados.
+
+La [planilla SISS](siss-agua-potable-2026-12-21.md) contiene muestras distintas de las del río. Para regenerar el extracto de metales, descargar el XLSX citado en esa ficha en `.cache/research/tabla.xlsx` y ejecutar `python scripts/potable.py` con openpyxl instalado. El importador comprueba el hash y los máximos. No publica domicilios ni identificadores.
+
+## Cronología
+
+[Cada hito y sus referencias](../src/events.ts) distinguen la RCA 3159/2007 del proyecto integrado de 2019, el rechazo de 2022 y la decisión de 2023. La actualización del DS 90 retirada de tramitación en marzo de 2026 no derogó la autorización vigente. El vínculo causal con el derrame no está acreditado. La crítica sobre la demora está atribuida a Claudio Orrego. El mapa contextualiza las decisiones sin atribuir una ubicación física a la norma ni describir el transporte de contaminantes.
+
+[Retratos, autores y archivos originales](../src/portraits.tsx). Fotografías oficiales de Ricardo Lagos (Julio Donoso), Michelle Bachelet (Gobierno de Chile), Sebastián Piñera (Marcelo Segura Millar) y Gabriel Boric (Gobierno de Chile) vía Wikimedia Commons, con [CC BY 3.0 Chile](https://creativecommons.org/licenses/by/3.0/cl/). José Antonio Kast proviene de la [ficha de Presidencia](https://www.gob.cl/instituciones/presidencia/). El montaje aplica una silueta y escala de grises a cada fotografía.
+
+Los trazados en `public/geo/rios.json` provienen de [© colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright) bajo ODbL 1.0. El Mapocho usa el extracto de BBBike. Para San Francisco y Yerba Loca se consultó Overpass el 21 de diciembre. Guardar la respuesta en `.cache/waterway.json` y ejecutar `python scripts/rivers.py` con las dependencias del mapa.
+
+```text
+[out:json][timeout:20];way["waterway"~"river|stream"]["name"~"San Francisco|Yerba Loca|Mapocho"](-33.4,-70.405,-33.1,-70.2);out geom;
+```

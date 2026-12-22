@@ -1,0 +1,45 @@
+import { latest } from '../store.mjs'
+import { render } from '../../.server/entry-server.js'
+import template from '../../.server/template.js'
+
+export default async function page(request) {
+  if (!['GET', 'HEAD'].includes(request.method))
+    return new Response(null, { status: 405 })
+  const path = new URL(request.url).pathname
+  const live = /^\/(rio|zona|fuentes|$)/.test(path) ? await latest() : null
+  const html = render(
+    request.url,
+    live
+      ? { ...JSON.parse(live.snapshot), checkedAt: live.revision.checkedAt }
+      : null,
+    template,
+  )
+  return new Response(request.method === 'HEAD' ? null : html, {
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'public, max-age=0, must-revalidate',
+      'Netlify-CDN-Cache-Control':
+        'public, s-maxage=300, stale-while-revalidate=60',
+      'Netlify-Vary': 'query=pagina|tipo',
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'no-referrer',
+      'Permissions-Policy': 'geolocation=(self), camera=(), microphone=()',
+      'X-Alerta-Render': 'server',
+    },
+  })
+}
+export const config = {
+  path: [
+    '/',
+    '/rio',
+    '/rio/:station',
+    '/zona',
+    '/potable',
+    '/alimentos',
+    '/cronologia',
+    '/noticias',
+    '/fuentes',
+    '/contacto',
+  ],
+  preferStatic: false,
+}

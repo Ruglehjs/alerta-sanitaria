@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es-CL">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/gota.svg" type="image/svg+xml" />
+    <meta
+      name="description"
+      content="Seguimiento ciudadano del río Mapocho y sus afluentes. Mediciones de laboratorio por estación, fuentes, agua potable y alimentos en Santiago."
+    />
+    <script>
+      try {
+        const t = localStorage.getItem('tema')
+        document.documentElement.classList.toggle(
+          'dark',
+          t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches,
+        )
+      } catch {}
+    </script>
+    <title>Río Mapocho · Alerta Sanitaria</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript
+      >Activa JavaScript para consultar el tablero o
+      <a href="/data/mediciones.csv">descarga las mediciones en CSV</a
+      >.</noscript
+    >
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

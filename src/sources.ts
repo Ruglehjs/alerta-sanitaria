@@ -1,0 +1,21 @@
+import { sma } from './data'
+export const siss = 'https://www.siss.gob.cl/589/w3-article-24071.html'
+export const order =
+  'https://portal.sma.gob.cl/index.php/sma-dicta-nuevas-medidas-urgentes-a-anglo-american-por-contingencia-en-los-bronces-y-avanza-con-expediente-de-investigacion/'
+export const charges =
+  'https://portal.sma.gob.cl/index.php/sma-formula-cargos-a-anglo-american-los-bronces-por-descargas-al-estero-san-francisco-que-habrian-causado-dano-ambiental-y-por-el-reporte-tardio-e-incompleto-de-la-contingencia/'
+export const caseTwo = 'https://snifa.sma.gob.cl/MedidaProvisional/Ficha/538'
+export const sag = 'https://www.sag.gob.cl/'
+
+export const response =
+  'https://apnews.com/article/5de106cdb393157406f8d1440020e136'
+export const criticism =
+  'https://www.latercera.com/nacional/noticia/orrego-acusa-respuesta-tardia-del-gobierno-por-derrame-de-anglo-american-y-exige-revisar-la-rca-de-los-bronces/'
+export const rca = sma + '2070300009338#page=6'
+export const review =
+  'https://www.gobiernosantiago.cl/2026/12/21/gobernador-orrego-y-alcaldes-de-la-cuenca-del-mapocho-solicitan-revisar-permiso-ambiental-de-los-bronces-ante-reiteradas-descargas/'
+export const waterReport = 'https://www.siss.gob.cl/589/w3-article-24075.html'
+export const waterSheet =
+  'https://www.siss.gob.cl/589/articles-24075_Tabla.xlsx?ts=1797889586'
+export const gates =
+  'https://dga.mop.gob.cl/dga-ordena-el-cierre-de-bocatomas-del-rio-san-francisco-y-de-cauces-canales-o-sistemas-que-reciben-sus-aportes/'

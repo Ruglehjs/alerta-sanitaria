@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "source": "https://www.gobiernosantiago.cl/2026/12/15/informe-del-gobierno-de-santiago-revela-que-el-manganeso-en-el-rio-mapocho-alcanzo-casi-94-veces-el-limite-para-riego/",
+  "publisher": "Gobierno de Santiago",
+  "day": "2026-12-04",
+  "time": null,
+  "published": "2026-12-15",
+  "matrix": "Agua del río Mapocho",
+  "parameter": "Manganeso",
+  "fraction": null,
+  "unit": "mg/L",
+  "points": [
+    {
+      "station": "El Arrayán",
+      "value": 18.772
+    },
+    {
+      "station": "Parque de la Familia, Quinta Normal",
+      "value": 14.446
+    }
+  ]
+}

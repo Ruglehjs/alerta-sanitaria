@@ -1,0 +1,203 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "case",
+    "matrix",
+    "method",
+    "lab",
+    "unit",
+    "batches"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "case": {
+      "const": "MP-016-2026"
+    },
+    "matrix": {
+      "const": "Agua superficial cruda"
+    },
+    "lab": {
+      "const": "ETFA 017-01"
+    },
+    "method": {
+      "const": "DI-212 v2 · ICP-MS"
+    },
+    "unit": {
+      "const": "mg/L"
+    },
+    "batches": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 730,
+      "items": {
+        "$ref": "#/definitions/batch"
+      }
+    }
+  },
+  "definitions": {
+    "time": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^20[0-9]{2}-[0-9]{2}-[0-9]{2}$"
+    },
+    "batch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "day",
+        "published",
+        "document",
+        "sha256",
+        "samples"
+      ],
+      "properties": {
+        "day": {
+          "$ref": "#/definitions/date"
+        },
+        "published": {
+          "$ref": "#/definitions/date"
+        },
+        "document": {
+          "type": "string",
+          "pattern": "^207(?:12|21)[0-9]{8}$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "samples": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "$ref": "#/definitions/sample"
+          }
+        }
+      }
+    },
+    "sample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "station",
+        "sample",
+        "sampledAt",
+        "sheetAt",
+        "fieldReport",
+        "results"
+      ],
+      "properties": {
+        "station": {
+          "enum": [
+            "RM-LA",
+            "SF-AYL",
+            "SF-PMS",
+            "SF-VTO",
+            "YL-ASF"
+          ]
+        },
+        "sample": {
+          "type": "string",
+          "pattern": "^[0-9]{4,8}-1/20[0-9]{2}\\.[0-9]$"
+        },
+        "sampledAt": {
+          "$ref": "#/definitions/time"
+        },
+        "sheetAt": {
+          "$ref": "#/definitions/time"
+        },
+        "fieldReport": {
+          "enum": [
+            null,
+            "Informe_E-IAT1580_2026.pdf",
+            "Informe_E-IAT1711_2026_72365-1_2026.0.pdf"
+          ]
+        },
+        "results": {
+          "type": "object",
+          "required": [
+            "mn",
+            "mnd",
+            "cu",
+            "cd",
+            "as",
+            "fe",
+            "mo"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "mn": {
+              "$ref": "#/definitions/reading"
+            },
+            "mnd": {
+              "$ref": "#/definitions/reading"
+            },
+            "cu": {
+              "$ref": "#/definitions/reading"
+            },
+            "cd": {
+              "$ref": "#/definitions/reading"
+            },
+            "as": {
+              "$ref": "#/definitions/reading"
+            },
+            "fe": {
+              "$ref": "#/definitions/reading"
+            },
+            "mo": {
+              "$ref": "#/definitions/reading"
+            }
+          }
+        }
+      }
+    },
+    "positive": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 999999
+    },
+    "reading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "op",
+        "ld",
+        "lq",
+        "row"
+      ],
+      "properties": {
+        "value": {
+          "$ref": "#/definitions/positive"
+        },
+        "op": {
+          "enum": [
+            "=",
+            "<"
+          ]
+        },
+        "ld": {
+          "$ref": "#/definitions/positive"
+        },
+        "lq": {
+          "$ref": "#/definitions/positive"
+        },
+        "row": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 10000
+        }
+      }
+    }
+  }
+}

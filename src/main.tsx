@@ -1,0 +1,140 @@
+import { createRoot, hydrateRoot } from 'react-dom/client'
+import { flushSync } from 'react-dom'
+import { App, type Initial } from './App'
+import './edition.css'
+
+const root = document.getElementById('root')!
+const embedded = document.getElementById('initial')
+const paths =
+  /^\/(?:rio(?:\/[A-Z-]+)?|zona|alimentos|potable|cronologia|noticias|fuentes|contacto)?\/?$/
+async function local(url: URL): Promise<Initial> {
+  const news = url.pathname.startsWith('/noticias')
+    ? (await import('./reports')).selectNews(url.searchParams)
+    : undefined
+  return { path: url.pathname, news, clock: Date.now() }
+}
+async function prepare(url: URL) {
+  if (!embedded) return { initial: await local(url), title: 'Alerta Sanitaria' }
+  const response = await fetch(url, { signal: AbortSignal.timeout(12000) })
+  if (!response.ok) throw Error('Página no disponible')
+  const html = await response.text()
+  const payload = html.match(
+    /<script id="initial" type="application\/json">([^<]+)<\/script>/,
+  )?.[1]
+  if (!payload) throw Error('Falta el estado del servidor')
+  return {
+    initial: JSON.parse(payload) as Initial,
+    title: html.match(/<title>([^<]+)<\/title>/)?.[1] ?? 'Alerta Sanitaria',
+  }
+}
+async function start() {
+  if (
+    /^#(rio|zona|alimentos|potable|noticias|fuentes)(\/[A-Z-]+)?$/.test(
+      location.hash,
+    )
+  ) {
+    location.replace('/' + location.hash.slice(1))
+    return
+  }
+  const first: Initial = embedded
+    ? JSON.parse(embedded.textContent!)
+    : await local(new URL(location.href))
+  const app = embedded
+    ? hydrateRoot(root, <App initial={first} />)
+    : createRoot(root)
+  if (!embedded) app.render(<App initial={first} />)
+  let serial = 0
+  let current = location.pathname + location.search
+  const cache = new Map<
+    string,
+    { at: number; result: ReturnType<typeof prepare> }
+  >()
+  function preload(url: URL) {
+    const key = url.pathname + url.search
+    const found = cache.get(key)
+    if (found && Date.now() - found.at < 30000) return found.result
+    if (cache.size >= 8) cache.delete(cache.keys().next().value!)
+    if (url.pathname === '/zona') void import('./Zone')
+    const result = prepare(url)
+    cache.set(key, { at: Date.now(), result })
+    result.catch(() => cache.delete(key))
+    return result
+  }
+  async function navigate(url: URL, pop = false) {
+    const id = ++serial
+    const key = url.pathname + url.search
+    if (key === current) {
+      document.body.removeAttribute('aria-busy')
+      if (!pop) scrollTo(0, 0)
+      return
+    }
+    document.body.setAttribute('aria-busy', 'true')
+    try {
+      const { initial, title } = await preload(url)
+      if (id !== serial) return
+      if (!pop) history.pushState(null, '', key)
+      current = key
+      document.title = title
+      flushSync(() => app.render(<App initial={initial} />))
+      const main = document.querySelector('main')!
+      main.focus({ preventScroll: true })
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const target = initial.path.startsWith('/cronologia')
+          ? main.querySelector('.sectionIntro')
+          : main
+        target?.animate(
+          [
+            { transform: 'translateX(12px)', opacity: 0.84 },
+            { transform: 'translateX(0)', opacity: 1 },
+          ],
+          { duration: 230, easing: 'cubic-bezier(.2,.7,.25,1)' },
+        )
+      }
+    } catch {
+      if (id === serial) location.assign(url)
+    } finally {
+      if (id === serial) document.body.removeAttribute('aria-busy')
+    }
+  }
+  function destination(target: EventTarget | null) {
+    const a = target instanceof Element ? target.closest('a') : null
+    if (
+      !a ||
+      a.target ||
+      a.hasAttribute('download') ||
+      a.hash ||
+      a.origin !== location.origin ||
+      !paths.test(a.pathname)
+    )
+      return
+    return new URL(a.href)
+  }
+  document.addEventListener('click', (e) => {
+    if (
+      e.defaultPrevented ||
+      e.button !== 0 ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.shiftKey ||
+      e.altKey
+    )
+      return
+    const url = destination(e.target)
+    if (url) {
+      e.preventDefault()
+      void navigate(url)
+    }
+  })
+  document.addEventListener('pointerover', (e) => {
+    const url = destination(e.target)
+    if (url && e.pointerType === 'mouse') void preload(url)
+  })
+  window.addEventListener('popstate', () => {
+    void navigate(new URL(location.href), true)
+  })
+  window.addEventListener('alerta:visit', (e) => {
+    void navigate(new URL((e as CustomEvent<string>).detail, location.origin))
+  })
+}
+void start()

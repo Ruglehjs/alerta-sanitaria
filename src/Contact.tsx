@@ -1,0 +1,132 @@
+import { Repository } from './Repository'
+import { useState } from 'react'
+import { ContactRound, Send, ShieldCheck } from 'lucide-react'
+import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import { Button } from '@/components/ui/button'
+import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
+
+export default function Contact() {
+  const [state, set] = useState<
+    'idle' | 'sending' | 'sent' | 'error' | 'invalid'
+  >('idle')
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const form = e.currentTarget,
+      fields = new FormData(form)
+    if (state === 'sending' || fields.get('bot-field')) return
+    const message = String(fields.get('mensaje')).trim()
+    if (message.length < 10) {
+      set('invalid')
+      return
+    }
+    set('sending')
+    try {
+      const result = await fetch('/aportes.html', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams(fields as unknown as Record<string, string>),
+        signal: AbortSignal.timeout(15000),
+      })
+      if (
+        !result.ok ||
+        (!result.redirected &&
+          (await result.text()).includes('name="bot-field"'))
+      )
+        throw Error()
+      set('sent')
+      form.reset()
+    } catch {
+      set('error')
+    }
+  }
+  return (
+    <section className="contact sectionIntro">
+      <div>
+        <div className="eyebrow">
+          <ContactRound size={15} />
+          Contacto
+        </div>
+        <h2>Comparte una fuente</h2>
+        <p>
+          ¿Encontraste una medición, una resolución o un dato que debemos
+          corregir? Cuéntanos qué cambió y comparte el documento original.
+        </p>
+        <p className="note">
+          <ShieldCheck className="inline size-4" /> Revisamos los aportes antes
+          de publicarlos. Evita incluir domicilios, datos médicos o información
+          privada.
+        </p>
+        <p>
+          También puedes proponer cambios al código o a las fuentes mediante un
+          pull request. Revisamos cada propuesta antes de incorporarla.
+        </p>
+        <Repository />
+      </div>
+      <form
+        name="aportes"
+        method="POST"
+        action="/aportes.html"
+        onSubmit={submit}
+      >
+        <input type="hidden" name="form-name" value="aportes" />
+        <input type="hidden" name="bot-field" />
+        <Label htmlFor="email">Tu correo</Label>
+        <Input
+          type="email"
+          name="email"
+          id="email"
+          autoComplete="email"
+          required
+          maxLength={254}
+        />
+        <Label htmlFor="fuente">Enlace al documento o noticia (opcional)</Label>
+        <Input
+          type="url"
+          id="fuente"
+          name="fuente"
+          pattern="https?://.+"
+          placeholder="https://"
+          maxLength={1500}
+        />
+        <Label htmlFor="mensaje">Información o corrección</Label>
+        <Textarea
+          id="mensaje"
+          name="mensaje"
+          required
+          maxLength={3500}
+          minLength={10}
+          className="min-h-32"
+        />
+        <p className="note">
+          Netlify recibirá el aporte y tu correo para que podamos responderte.
+          Este canal no atiende emergencias.
+        </p>
+        <Button type="submit" disabled={state === 'sending'}>
+          <Send />
+          {state === 'sending' ? 'Enviando…' : 'Enviar aporte'}
+        </Button>
+        {state === 'sent' && (
+          <Alert role="status">
+            <AlertTitle>Recibimos tu aporte</AlertTitle>
+            <AlertDescription>
+              Gracias por compartir información para revisar.
+            </AlertDescription>
+          </Alert>
+        )}
+        {state === 'invalid' && (
+          <p role="alert">Escribe al menos 10 caracteres de información.</p>
+        )}
+        {state === 'error' && (
+          <Alert>
+            <AlertTitle>No pudimos confirmar el envío.</AlertTitle>
+            <AlertDescription>
+              Tu texto sigue en el formulario. Intenta de nuevo en unos minutos.
+            </AlertDescription>
+          </Alert>
+        )}
+      </form>
+    </section>
+  )
+}
