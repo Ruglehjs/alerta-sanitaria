@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS daily_visits (
+  day TEXT PRIMARY KEY NOT NULL,
+  visits INTEGER NOT NULL CHECK (visits >= 0)
+);

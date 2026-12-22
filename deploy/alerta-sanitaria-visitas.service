@@ -1,0 +1,25 @@
+[Unit]
+Description=Actualizar el conteo de visitas de Alerta Sanitaria para LAN Control
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+StateDirectory=alerta-sanitaria-visitas
+StateDirectoryMode=0700
+LoadCredential=visitas-read:/etc/alerta-sanitaria/visitas-read
+ExecStart=/usr/bin/python3 -I /usr/local/lib/alerta-sanitaria/visits.py
+UMask=0077
+TimeoutStartSec=25s
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryMax=96M

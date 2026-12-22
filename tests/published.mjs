@@ -122,6 +122,17 @@ test('Contact registration, repository links and public timeline', async () => {
     const reply = await fetch(new URL('/api/aportes', base))
     assert.equal(reply.status, 405)
     assert.deepEqual(await reply.json(), { received: false })
+    const visits = await fetch(new URL('/api/visitas', base))
+    assert.equal(
+      visits.status,
+      ['alertasanitaria.cl', 'www.alertasanitaria.cl'].includes(
+        new URL(base).hostname,
+      )
+        ? 403
+        : 404,
+    )
+    assert.match(visits.headers.get('cache-control'), /no-store/)
+    assert.equal(await visits.text(), '')
   } else {
     const form = await read('/aportes.html')
     assert(

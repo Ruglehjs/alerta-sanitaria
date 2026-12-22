@@ -1,4 +1,4 @@
-// Only direct news URLs and form submissions enter this function.
+// All other paths remain static in Pages.
 const reply = (status) =>
   Response.json(
     { received: status === 201 },
@@ -93,9 +93,79 @@ async function submit(request, env) {
   }
 }
 
+function canReadVisits(request, token) {
+  if (!token) return false
+  const encoder = new TextEncoder()
+  const expected = encoder.encode('Bearer ' + token)
+  const actual = encoder.encode(request.headers.get('authorization') || '')
+  return (
+    actual.length === expected.length &&
+    crypto.subtle.timingSafeEqual(actual, expected)
+  )
+}
+
+async function visits(request, url, env) {
+  const headers = { 'Cache-Control': 'private, no-store' }
+  const empty = (status) => new Response(null, { status, headers })
+  if (
+    !['https://alertasanitaria.cl', 'https://www.alertasanitaria.cl'].includes(
+      url.origin,
+    )
+  )
+    return empty(404)
+  try {
+    if (request.method === 'GET') {
+      if (!canReadVisits(request, env.VISITAS_READ_TOKEN)) return empty(403)
+      const from = url.searchParams.get('from') || '0001-01-01'
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(from)) return empty(400)
+      const { results } = await env.VISITAS.prepare(
+        'SELECT day, visits FROM daily_visits WHERE day >= ? ORDER BY day',
+      )
+        .bind(from)
+        .all()
+      return Response.json({ days: results }, { headers })
+    }
+    if (request.method !== 'POST') return empty(405)
+    const h = request.headers
+    if (
+      h.get('origin') !== url.origin ||
+      h.get('x-alerta-visita') !== '1' ||
+      (h.has('sec-fetch-site') && h.get('sec-fetch-site') !== 'same-origin')
+    )
+      return empty(403)
+    // Workers can expose an empty stream even when Content-Length is zero.
+    if (
+      url.search ||
+      Number(h.get('content-length')) !== 0 ||
+      (request.body && !(await request.body.getReader().read()).done)
+    )
+      return empty(400)
+    if (
+      h.get('dnt') === '1' ||
+      h.get('sec-gpc') === '1' ||
+      /bot|crawler|spider|headless|preview/i.test(h.get('user-agent') || '')
+    )
+      return empty(204)
+
+    const day = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'America/Santiago',
+    }).format(new Date())
+    await env.VISITAS.prepare(
+      'INSERT INTO daily_visits (day, visits) VALUES (?, 1) ' +
+        'ON CONFLICT(day) DO UPDATE SET visits = visits + 1',
+    )
+      .bind(day)
+      .run()
+    return empty(204)
+  } catch {
+    return empty(503)
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url)
+    if (url.pathname === '/api/visitas') return visits(request, url, env)
     if (url.pathname === '/api/aportes') return submit(request, env)
     if (url.pathname !== '/noticias' && url.pathname !== '/noticias/')
       return env.ASSETS.fetch(request)

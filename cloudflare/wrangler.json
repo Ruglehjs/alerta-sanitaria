@@ -4,6 +4,13 @@
   "compatibility_date": "2026-12-01",
   "env": {
     "production": {
+      "d1_databases": [
+        {
+          "binding": "VISITAS",
+          "database_name": "alerta-sanitaria-visitas",
+          "database_id": "9ca216ec-8195-4234-a508-cffc375a9efb"
+        }
+      ],
       "kv_namespaces": [
         { "binding": "APORTES", "id": "cceae2a8d8bd4403b367449608f4cfc6" }
       ]

@@ -4,6 +4,7 @@ import { App } from './App'
 import { route, type Initial, type PageComponent } from './navigation'
 import River from './pages/rio'
 import { head } from './seo'
+import { countVisit } from './visits'
 import './edition.css'
 import './cover.css'
 import './timeline.css'
@@ -69,6 +70,10 @@ async function start() {
     updateHead(first)
     app.render(initialView)
   }
+  if (import.meta.env.MODE === 'pages') {
+    void countVisit()
+    document.addEventListener('visibilitychange', countVisit)
+  }
   let serial = 0
   let current = location.pathname + location.search
   let currentPage = route(first.path).page
@@ -107,6 +112,7 @@ async function start() {
       currentPage = page
       updateHead(initial)
       flushSync(() => app.render(<App initial={initial} Page={Page} />))
+      if (import.meta.env.MODE === 'pages') void countVisit()
       if (!changedPage) return
       const main = document.querySelector('main')!
       main.focus({ preventScroll: true })

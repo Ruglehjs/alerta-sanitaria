@@ -1,0 +1,10 @@
+[Unit]
+Description=Sincronizar las visitas de Alerta Sanitaria cada minuto
+
+[Timer]
+OnBootSec=30s
+OnUnitInactiveSec=60s
+AccuracySec=2s
+
+[Install]
+WantedBy=timers.target

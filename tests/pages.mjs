@@ -46,10 +46,10 @@ test('La portada mantiene acotado el JS inicial y la cronología conserva sus fu
   assert.match(timeline, /class="citations"><a [^>]*href="https:\/\//)
 })
 
-test('Solo las noticias directas y los aportes pasan por la función', () => {
+test('Solo las noticias directas, los aportes y las visitas pasan por la función', () => {
   assert.deepEqual(parse('_routes.json'), {
     version: 1,
-    include: ['/api/aportes', '/noticias', '/noticias/'],
+    include: ['/api/aportes', '/api/visitas', '/noticias', '/noticias/'],
     exclude: [],
   })
   assert(!existsSync(join(dist, 'aportes.html')))

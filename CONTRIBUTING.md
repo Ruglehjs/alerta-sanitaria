@@ -29,6 +29,16 @@ Abre [el sitio local](http://127.0.0.1:4297/). Puedes explorar la interfaz con l
 
 Cloudflare Pages guarda cada aporte en KV y lo remite al formulario `aportes` de Netlify. Mantén activo el [formulario de Netlify](public/aportes.html) con su notificación de correo verificada. El destinatario se configura en Netlify y queda fuera del código público. El sitio confirma el envío cuando Netlify acepta el aporte. Las pruebas locales simulan esa respuesta y no envían correos.
 
+## Conteo de visitas
+
+En el dominio principal y en `www`, una visita comienza al ver el sitio después de 30 minutos de inactividad. Cada origen conserva en el navegador solo la hora de la última actividad. El [contador](src/visits.ts) respeta Do Not Track y Global Privacy Control. Las vistas previas, las precargas y el sitio de desarrollo quedan fuera. El resultado es una estimación de sesiones y puede omitir navegadores sin JavaScript o almacenamiento local.
+
+El navegador envía un POST vacío a `/api/visitas`. [Pages](cloudflare/worker.mjs) suma uno al día de Santiago en [D1](cloudflare/visits.sql). La tabla solo contiene la fecha y el total diario. La lectura requiere el secreto de producción `VISITAS_READ_TOKEN`, que nunca debe incluirse en el repositorio, el cliente ni las URL.
+
+El [servicio de Linux](deploy/alerta-sanitaria-visitas.service) ejecuta [visits.py](deploy/visits.py) cada minuto mediante su [temporizador](deploy/alerta-sanitaria-visitas.timer). Usa la credencial local `/etc/alerta-sanitaria/visitas-read` y conserva el historial en `/var/lib/alerta-sanitaria-visitas/daily.json`. LAN Control lee por SSH solo `summary.json`. Si falla una consulta, conserva la última lectura y su fecha. Para comprobar el estado usa `systemctl status alerta-sanitaria-visitas.timer` y `journalctl -u alerta-sanitaria-visitas.service -n 12`.
+
+Mantén el plan gratuito. Las [solicitudes de Pages Functions](https://developers.cloudflare.com/pages/functions/pricing/) comparten el cupo de Workers. Si se agota ese cupo o el de [D1](https://developers.cloudflare.com/d1/platform/pricing/), el contador puede perder visitas hasta que se restablezca el servicio.
+
 ## Antes de enviar el pull request
 
 Ejecuta el análisis estático y la compilación con sus pruebas. Para el recorrido de la interfaz necesitas Google Chrome.
