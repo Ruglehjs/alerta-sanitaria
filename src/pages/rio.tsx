@@ -346,10 +346,14 @@ export default function River({
       )}
       <Regional />
       <section className="sectionIntro">
-        <h2>¿Cuánto manganeso se midió en esta estación?</h2>
+        <h2>
+          {station === 'RM-LA'
+            ? '¿Cuánto manganeso se midió en el río Mapocho?'
+            : '¿Cuánto manganeso se midió en esta estación?'}
+        </h2>
         <p>
           El <time dateTime={latest.day}>{date(latest.day)}</time>, la muestra
-          de agua superficial de {stations[station]} registró{' '}
+          de agua superficial de la estación {stations[station]} registró{' '}
           <strong>{value(latest.results.mn)} mg/L de manganeso total</strong>.{' '}
           <a className="link" href={sma + latest.document}>
             Ver anexo de la SMA (ZIP)
@@ -366,6 +370,20 @@ export default function River({
           </a>{' '}
           se publican por separado.
         </p>
+        {station === 'RM-LA' && (
+          <p>
+            En alertasanitaria.cl reunimos los resultados de cinco estaciones de
+            la cuenca del Mapocho. Consulta{' '}
+            <a className="link" href="/fuentes">
+              cómo verificamos las mediciones
+            </a>{' '}
+            y revisa la{' '}
+            <a className="link" href="/cronologia">
+              cronología del caso Los Bronces
+            </a>
+            .
+          </p>
+        )}
         <h3 className="mt-5 mb-3">Otras estaciones de la cuenca</h3>
         <ul className="flex flex-wrap gap-x-5 gap-y-3 text-sm">
           {Object.entries(stations).map(([key, name]) =>

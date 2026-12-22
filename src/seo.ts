@@ -13,6 +13,14 @@ export const origin = new URL(
 ).origin
 const brand = 'Alerta Sanitaria'
 const siteId = origin + '/#sitio'
+const team = {
+  '@type': 'Organization',
+  '@id': origin + '/#equipo',
+  name: brand,
+  url: origin + '/',
+  description:
+    'Proyecto ciudadano independiente que reúne y verifica datos publicados sobre el agua en la cuenca del Mapocho.',
+}
 const sections = {
   zona: [
     '¿Qué sanitaria abastece mi comuna en Santiago?',
@@ -46,11 +54,14 @@ const sections = {
 export const sectionPaths = Object.keys(sections).map((key) => '/' + key)
 
 function river(station: Station) {
+  if (station === 'RM-LA')
+    return [
+      'Calidad del agua del río Mapocho en Santiago',
+      'Compara las mediciones de manganeso y cobre en el río Mapocho, a la altura de Los Almendros. Consulta el expediente de Los Bronces en la SMA.',
+    ]
   const name = stations[station]
   return [
-    station === 'RM-LA'
-      ? 'Calidad del agua del río Mapocho en Santiago'
-      : 'Metales en ' + name,
+    'Metales en ' + name,
     `Estación ${name}. Compara el manganeso, cobre y otros metales en agua superficial. Consulta los informes de Los Bronces en la SMA.`,
   ]
 }
@@ -85,6 +96,8 @@ function dataset(
       : 'Metales en agua potable · ' + potable.comunas.join(', '),
     description,
     url,
+    // La autoría corresponde a la compilación descargable, no al muestreo.
+    creator: team,
     spatialCoverage: location,
     variableMeasured: variables.map((name) => ({
       '@type': 'PropertyValue',
@@ -154,7 +167,9 @@ export function head({ path, news, data }: Initial) {
         '@type': 'WebSite',
         '@id': siteId,
         name: brand,
+        alternateName: [brand + ' · Río Mapocho', new URL(origin).hostname],
         url: origin + '/',
+        publisher: team,
         inLanguage: 'es-CL',
         description:
           'Proyecto ciudadano independiente de seguimiento de la cuenca del Mapocho en Santiago de Chile.',
@@ -211,8 +226,9 @@ export function head({ path, news, data }: Initial) {
     image: image + '-600.jpg',
     'image:alt': alt,
   }
+  const pageTitle = cover ? `${brand} · ${title}` : `${title} · ${brand}`
   return [
-    `<title data-seo>${escapeHtml(title)} · ${brand}</title>`,
+    `<title data-seo>${escapeHtml(pageTitle)}</title>`,
     `<meta name="description" data-seo content="${escapeHtml(description)}">`,
     `<link rel="canonical" href="${escapeHtml(url)}" data-seo>`,
     `<meta name="robots" data-seo content="${filtered ? 'noindex,follow' : 'max-image-preview:large'}">`,

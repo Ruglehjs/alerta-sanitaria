@@ -68,14 +68,46 @@ test('Cada URL pública conserva HTML, datos, tarjeta y dominio canónico', asyn
     file('data/mediciones.csv').trim().split('\n').length,
     JSON.parse(raw).batches.length * 35 + 1,
   )
-  assert(file('robots.txt').includes(origin + '/sitemap.xml'))
+  const robots = file('robots.txt')
+  assert(robots.includes('Sitemap: ' + origin + '/sitemap.xml'))
+  assert.doesNotMatch(robots, /^Disallow:\s*\/\s*$/im)
+  const urls = [...file('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)]
+  assert.deepEqual(
+    urls.map(([, url]) => url.replaceAll('&amp;', '&')).sort(),
+    paths.map((path) => origin + path).sort(),
+  )
+  const titles = new Set()
   for (const path of paths) {
     const url = origin + path
     const html = await (
       await worker.fetch(new Request(url), { ASSETS: assets })
     ).text()
-    assert(file('sitemap.xml').includes('<loc>' + url + '</loc>'))
+    const head = html.split('</head>')[0]
+    assert.doesNotMatch(head, /noindex/i, path)
+    assert.equal(head.match(/rel="canonical"/g)?.length, 1, path)
     assert(html.includes('rel="canonical" href="' + url + '"'), path)
+    const title = head.match(/<title[^>]*>([^<]+)<\/title>/)[1]
+    assert(!titles.has(title), title)
+    titles.add(title)
+    const [site, page] = JSON.parse(
+      head.match(/type="application\/ld\+json"[^>]*>([^<]+)/)[1],
+    )['@graph']
+    assert.equal(page.url, url)
+    if (path === '/') {
+      assert.match(title, /^Alerta Sanitaria .*río Mapocho/)
+      assert(site.alternateName.includes(new URL(origin).hostname))
+      assert(html.includes('cómo verificamos las mediciones'))
+    }
+    if (path === '/' || path.startsWith('/rio/') || path === '/potable') {
+      const dataset = page.mainEntity
+      assert.equal(dataset['@type'], 'Dataset')
+      assert.equal(dataset.creator.name, 'Alerta Sanitaria')
+      assert.equal(dataset.creator['@id'], site.publisher['@id'])
+      assert.equal(
+        new URL(dataset.isBasedOn).hostname,
+        path === '/potable' ? 'www.siss.gob.cl' : 'snifa.sma.gob.cl',
+      )
+    }
     const img = new URL(html.match(/property="og:image" content="([^"]+)"/)[1])
     assert.equal(img.origin, origin)
     assert(existsSync(join(dist, img.pathname)))
