@@ -22,6 +22,14 @@ const reports = [
   [
     '2026-12-21',
     'Oficial',
+    'Expediente de la SMA · SNIFA',
+    'Piden verificar la descarga del 19 de diciembre y analizar sedimentos',
+    'Un interesado pidió a la SMA que verifique el caudal y el volumen de la descarga reportada. También solicitó estudiar los sedimentos del lecho y las riberas del estero San Francisco y el río Mapocho y publicar los resultados.',
+    'https://snifa.sma.gob.cl/General/Descargar/2061200101779',
+  ],
+  [
+    '2026-12-21',
+    'Oficial',
     'Municipalidad de María Pinto · SNIFA',
     'María Pinto pide monitoreo de aguas y sedimentos en la cuenca baja',
     'El municipio pidió ser reconocido como interesado en el procedimiento sancionatorio y solicitó que se monitoreen el tramo bajo del río Mapocho y bocatomas de riego como la del canal Las Mercedes.',
