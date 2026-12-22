@@ -2,6 +2,7 @@
 Description=Revisar fuentes públicas con Codex para la edición de Alerta Sanitaria
 Wants=network-online.target
 After=network-online.target
+OnSuccess=alerta-sanitaria-pruebas.service
 
 [Service]
 Type=oneshot
@@ -14,6 +15,7 @@ Environment=LC_ALL=C.UTF-8
 UnsetEnvironment=OPENAI_API_KEY CODEX_API_KEY OPENAI_BASE_URL OPENAI_ORG_ID OPENAI_PROJECT_ID
 InaccessiblePaths=-/var/lib/alerta-sanitaria -/etc/alerta-sanitaria
 ExecStart=/usr/bin/flock -n /var/lib/alerta-sanitaria-editorial/codex.lock /usr/bin/python3 -I /opt/alerta-sanitaria-editorial/editorial_review.py
+ExecStart=/usr/bin/flock -n /var/lib/alerta-sanitaria-editorial/codex.lock /usr/bin/python3 -I /opt/alerta-sanitaria-editorial/editorial_check.py
 UMask=0077
 PrivateTmp=yes
 PrivateDevices=yes
@@ -26,4 +28,4 @@ ProtectControlGroups=yes
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 MemoryMax=768M
 TasksMax=96
-TimeoutStartSec=15min
+TimeoutStartSec=21min

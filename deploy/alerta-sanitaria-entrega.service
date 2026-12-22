@@ -1,0 +1,20 @@
+[Unit]
+Description=Enviar la rama editorial validada a GitHub con Ruglehjs
+
+[Service]
+Type=oneshot
+LoadCredential=meta:/var/lib/alerta-sanitaria-pruebas/meta
+LoadCredential=delta:/var/lib/alerta-sanitaria-pruebas/delta
+ProtectHome=tmpfs
+BindReadOnlyPaths=/root/.ssh/id_rsa /root/.ssh/known_hosts
+ProtectSystem=strict
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+UMask=0077
+InaccessiblePaths=-/var/lib/alerta-sanitaria -/etc/alerta-sanitaria -/var/lib/alerta-sanitaria-editorial
+MemoryMax=512M
+TasksMax=32
+TimeoutStartSec=2min
+ExecStart=/opt/alerta-sanitaria-editorial/entregar-editorial --validated
