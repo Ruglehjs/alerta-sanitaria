@@ -1,10 +1,22 @@
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
-import { App, route, type Initial } from './App'
+import { App } from './App'
+import { route, type Initial, type PageComponent } from './navigation'
+import River from './pages/rio'
 import { head } from './seo'
 import './edition.css'
 import './cover.css'
 import './timeline.css'
+
+// The river dashboard ships with the entry point. Other views load alongside their data.
+const pages = import.meta.glob<PageComponent>(
+  ['./pages/*.tsx', '!./pages/rio.tsx'],
+  { import: 'default' },
+)
+function loadPage(path: string) {
+  const { page } = route(path)
+  return page === 'rio' ? River : pages['./pages/' + page + '.tsx']()
+}
 
 const root = document.getElementById('root')!
 const embedded = document.getElementById('initial')
@@ -50,27 +62,29 @@ async function start() {
   const first: Initial = embedded
     ? JSON.parse(embedded.textContent!)
     : await local(new URL(location.href))
-  const app = embedded
-    ? hydrateRoot(root, <App initial={first} />)
-    : createRoot(root)
+  const FirstPage = await loadPage(first.path)
+  const initialView = <App initial={first} Page={FirstPage} />
+  const app = embedded ? hydrateRoot(root, initialView) : createRoot(root)
   if (!embedded) {
     updateHead(first)
-    app.render(<App initial={first} />)
+    app.render(initialView)
   }
   let serial = 0
   let current = location.pathname + location.search
   let currentPage = route(first.path).page
+  function prepareView(url: URL) {
+    return Promise.all([prepare(url), loadPage(url.pathname)])
+  }
   const cache = new Map<
     string,
-    { at: number; result: ReturnType<typeof prepare> }
+    { at: number; result: ReturnType<typeof prepareView> }
   >()
   function preload(url: URL) {
     const key = url.pathname + url.search
     const found = cache.get(key)
     if (found && Date.now() - found.at < 30000) return found.result
     if (cache.size >= 8) cache.delete(cache.keys().next().value!)
-    if (url.pathname === '/zona') void import('./Zone')
-    const result = prepare(url)
+    const result = prepareView(url)
     cache.set(key, { at: Date.now(), result })
     result.catch(() => cache.delete(key))
     return result
@@ -84,7 +98,7 @@ async function start() {
     }
     document.body.setAttribute('aria-busy', 'true')
     try {
-      const initial = await preload(url)
+      const [initial, Page] = await preload(url)
       if (id !== serial) return
       if (!pop) history.pushState(null, '', key)
       current = key
@@ -92,7 +106,7 @@ async function start() {
       const changedPage = page !== currentPage
       currentPage = page
       updateHead(initial)
-      flushSync(() => app.render(<App initial={initial} />))
+      flushSync(() => app.render(<App initial={initial} Page={Page} />))
       if (!changedPage) return
       const main = document.querySelector('main')!
       main.focus({ preventScroll: true })

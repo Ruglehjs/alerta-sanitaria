@@ -1,10 +1,22 @@
 import { renderToString } from 'react-dom/server'
-import { App, route, type Initial } from './App'
+import { App } from './App'
+import {
+  newsPath,
+  stationPath,
+  route,
+  type Initial,
+  type PageComponent,
+} from './navigation'
 import { selectNews } from './reports'
 import { type Snapshot, stations } from './data'
 
 import { head, origin, sectionPaths } from './seo'
-import { newsPath, stationPath } from './navigation'
+
+// Eager on the server so every direct visit receives complete HTML.
+const pages = import.meta.glob<PageComponent>('./pages/*.tsx', {
+  eager: true,
+  import: 'default',
+})
 
 export { origin }
 export { categories, selectNews } from './reports'
@@ -45,7 +57,8 @@ export function render(url: string, snapshot: Snapshot, template: string) {
       })),
     }
   }
-  const html = renderToString(<App initial={props} />)
+  const Page = pages['./pages/' + page + '.tsx']
+  const html = renderToString(<App initial={props} Page={Page} />)
   const state = JSON.stringify(props).replaceAll('<', '\\u003c')
   return addHead(template, props).replace(
     '<div id="root"></div>',

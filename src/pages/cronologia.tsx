@@ -14,11 +14,11 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import { Portrait, presidents } from './portraits'
-import { events } from './events'
-import { companyPhotos, minePhoto, type CompanyRecord } from './company'
-import rivers from '../public/geo/rios.json'
-import { gauges } from './geo'
+import { Portrait, presidents } from '@/portraits'
+import { events } from '@/events'
+import { companyPhotos, minePhoto, type CompanyRecord } from '@/company'
+import rivers from '../../public/geo/rios.json'
+import { gauges } from '@/geo'
 
 const spill = events.findIndex((e) => e.anchor === 'spill')
 const charges = events.findIndex((e) => e.anchor === 'charges')
@@ -259,9 +259,9 @@ function Governments({
               if (next === undefined) return
               event.preventDefault()
               select(next)
-              event.currentTarget.parentElement
-                ?.querySelectorAll('button')
-                [next].focus()
+              const buttons =
+                event.currentTarget.parentElement?.querySelectorAll('button')
+              buttons?.[next]?.focus()
             }}
           >
             <span className="silhouette">

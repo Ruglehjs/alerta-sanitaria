@@ -1,9 +1,13 @@
-import { Potable } from './Potable'
-import { visit, newsPath } from './navigation'
-import { ArrowUpRight, Dam, Apple, Info } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Card, CardTitle, CardHeader, CardContent } from '@/components/ui/card'
-import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
+import { Source } from '@/components/Source'
+import { Card } from '@/components/ui/card'
+import {
+  LibraryBig,
+  ScrollText,
+  FileClock,
+  Scale,
+  Network,
+  Images,
+} from 'lucide-react'
 import {
   Accordion,
   AccordionContent,
@@ -23,7 +27,7 @@ import {
   age,
   hour,
   type Snapshot,
-} from './data'
+} from '@/data'
 
 import {
   siss,
@@ -36,177 +40,16 @@ import {
   waterCharts,
   gates,
   gatesResolution,
-} from './sources'
-import type { NewsPage } from './reports'
-import { presidents } from './portraits'
-import { companyPhotos, minePhoto } from './company'
-import { Pages } from './Pages'
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
-import {
-  Landmark,
-  Building2,
-  Newspaper,
-  LibraryBig,
-  ScrollText,
-  FileClock,
-  Scale,
-  Network,
-  Images,
-} from 'lucide-react'
-function Source({
-  href,
-  children,
+} from '@/sources'
+import { presidents } from '@/portraits'
+import { companyPhotos, minePhoto } from '@/company'
+export default function Sources({
+  data,
+  clock,
 }: {
-  href: string
-  children: React.ReactNode
+  data: Snapshot
+  clock: number
 }) {
-  return (
-    <Button asChild variant="link" className="sourceLink">
-      <a href={href} target="_blank" rel="noreferrer">
-        {children}
-        <ArrowUpRight />
-      </a>
-    </Button>
-  )
-}
-function News({ news }: { news: NewsPage }) {
-  const { filter, current, pages, total, rows } = news
-  const tabs = ['Todas', 'Oficial', 'Prensa', 'Empresa']
-  return (
-    <>
-      <section className="station sectionIntro">
-        <div>
-          <h2>Noticias</h2>
-          <p>Selección revisada el 21 dic 2026</p>
-        </div>
-      </section>
-      <Tabs
-        value={filter}
-        activationMode="manual"
-        onValueChange={(t) => visit(newsPath(t))}
-        className="newsTabs"
-      >
-        <TabsList aria-label="Tipo de fuente" variant="line">
-          {tabs.map((t) => (
-            <TabsTrigger key={t} value={t}>
-              {t}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-        {tabs.map((t) => (
-          <TabsContent key={t} value={t}>
-            <p className="newsCount">
-              {total} {total === 1 ? 'publicación' : 'publicaciones'} · Página{' '}
-              {current} de {pages}
-            </p>
-            <div className="articles feed">
-              {rows.map(([day, kind, source, title, body, href]) => {
-                const Icon =
-                  kind === 'Oficial'
-                    ? Landmark
-                    : kind === 'Empresa'
-                      ? Building2
-                      : Newspaper
-                return (
-                  <Card key={href}>
-                    <CardHeader>
-                      <div className="meta">
-                        <Icon />
-                        {kind} · {date('2026-12-' + day)}
-                      </div>
-                      <CardTitle>
-                        <h3>{title}</h3>
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <p>{body}</p>
-                      <Source href={href}>{source}</Source>
-                    </CardContent>
-                  </Card>
-                )
-              })}
-            </div>
-            <Pages
-              current={current}
-              total={pages}
-              href={(n) => newsPath(filter, n)}
-              label="Páginas de noticias"
-            />
-          </TabsContent>
-        ))}
-      </Tabs>
-    </>
-  )
-}
-function Supply({ food }: { food: boolean }) {
-  if (!food) return <Potable />
-  return (
-    <>
-      <section className="station">
-        <div>
-          <h2>Alimentos</h2>
-          <p>Revisión editorial del 21 dic 2026</p>
-        </div>
-      </section>
-      <div className="articles">
-        <Card>
-          <CardHeader>
-            <Apple className="text-primary mb-2" />
-            <CardTitle>
-              <h3>Frutas y hortalizas</h3>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Alert role="note">
-              <Info />
-              <AlertTitle className="line-clamp-none">
-                Sin resultados públicos verificados
-              </AlertTitle>
-              <AlertDescription>
-                Este tablero no dispone de análisis por producto, lote y lugar
-                de origen.
-              </AlertDescription>
-            </Alert>
-            <p>
-              El Ministerio de Salud informó que evaluaba los alimentos regados
-              con agua del Mapocho. La concentración de un metal en el agua de
-              riego no indica cuánto hay en un alimento.
-            </p>
-            <Source href={health}>Alerta Minsal · 19 dic 2026</Source>
-            <br />
-            <Source href={sag}>Servicio Agrícola y Ganadero</Source>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <Dam className="text-primary mb-2" />
-            <CardTitle>
-              <h3>Riego y captaciones</h3>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p>
-              El 19 de diciembre de 2026, la Dirección General de Aguas (DGA)
-              ordenó cerrar las bocatomas del río San Francisco y de los cauces,
-              canales y sistemas que reciben sus aguas. La medida rige desde la
-              notificación de la resolución.
-            </p>
-            <p>
-              La orden no identifica qué cultivos recibieron esa agua ni
-              determina la calidad del agua potable de la red.
-            </p>
-            <Source href={gatesResolution}>
-              Res. Ex. DGA RMS N.º 2425 · PDF
-            </Source>
-            <br />
-            <Source href={gates}>Comunicado de la DGA · 20 dic 2026</Source>
-          </CardContent>
-        </Card>
-      </div>
-    </>
-  )
-}
-function Sources({ data, clock }: { data: Snapshot; clock: number }) {
   const items: [string, React.ReactNode][] = [
     [
       'Mediciones y certificados',
@@ -528,19 +371,4 @@ function Sources({ data, clock }: { data: Snapshot; clock: number }) {
       </Card>
     </>
   )
-}
-export default function InfoPage({
-  page,
-  data,
-  clock,
-  news,
-}: {
-  news?: NewsPage
-  page: string
-  data: Snapshot
-  clock: number
-}) {
-  if (page === 'noticias' && news) return <News news={news} />
-  if (page === 'fuentes') return <Sources data={data} clock={clock} />
-  return <Supply food={page === 'alimentos'} />
 }

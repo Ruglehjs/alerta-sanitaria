@@ -90,6 +90,20 @@ try {
     )
     await p.locator('.recharts-area-curve').waitFor()
     await shot('rio')
+    if (process.env.PAGES_TEST && width === 390) {
+      const scripts = await p.evaluate(() =>
+        performance
+          .getEntriesByType('resource')
+          .map((r) => new URL(r.name).pathname),
+      )
+      assert(
+        !scripts.some((path) =>
+          /\/(cronologia|fuentes|noticias|potable|zona|contacto|alimentos)-.*\.js$/.test(
+            path,
+          ),
+        ),
+      )
+    }
     assert.equal(await sections.locator('ul > li').count(), 4)
     assert.equal(await p.locator('.alert .lucide-circle-alert').count(), 1)
     assert(

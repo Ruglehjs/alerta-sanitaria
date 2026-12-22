@@ -19,10 +19,10 @@ import {
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
-import { Pages } from './Pages'
-import { waterReport, waterSheet, waterCharts, siss } from './sources'
-import { date, num } from './data'
-import report from '../public/data/resumen-potable.json'
+import { Pages } from '@/Pages'
+import { waterReport, waterSheet, waterCharts, siss } from '@/sources'
+import { date, num } from '@/data'
+import report from '../../public/data/resumen-potable.json'
 
 import {
   usePotableRows,
@@ -30,7 +30,7 @@ import {
   type Metal,
   keys,
   total,
-} from './usePotableRows'
+} from '@/usePotableRows'
 
 const allTowns = 'Las tres comunas'
 
@@ -46,7 +46,7 @@ function forTown(rows: Row[], metal: Metal) {
   }
 }
 
-export function Potable() {
+export default function Potable() {
   const rows = usePotableRows()
   const [town, change] = useState(allTowns)
   const [metal, select] = useState<Metal>('mn')

@@ -94,7 +94,7 @@ python3 scripts/geo.py
 npm test
 ```
 
-El productor solo utiliza coordenadas y atributos necesarios para el mapa. El extracto completo y los archivos de trabajo se excluyen del repositorio y de Netlify. Consultar la fecha del extracto de BBBike al regenerar. Los nombres de fuentes y los enlaces quedan junto al mapa en la sección desplegable.
+El productor solo utiliza coordenadas y atributos necesarios para el mapa. El extracto completo y los archivos de trabajo se excluyen del repositorio y del sitio público. Consultar la fecha del extracto de BBBike al regenerar. Los nombres de fuentes y los enlaces quedan junto al mapa en la sección desplegable.
 
 ## Archivo y red domiciliaria
 

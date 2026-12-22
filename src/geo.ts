@@ -104,3 +104,12 @@ export function groupMarkers(markers: Marker[], project: (p: Coord) => Coord) {
   }
   return groups
 }
+
+export type ZoneResult = { point: Coord; label: string; providers: string[] }
+
+export type Place = {
+  geo: Geo
+  town: string
+  select: (town: string) => void
+  found?: ZoneResult
+}

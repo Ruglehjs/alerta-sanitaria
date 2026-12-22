@@ -1,0 +1,61 @@
+// Capturas del tablero local. No se modifican fechas, muestras ni resultados.
+import { chromium } from 'playwright'
+import { mkdir } from 'node:fs/promises'
+
+const base = new URL(process.env.PREVIEW_URL || 'http://127.0.0.1:4793/')
+if (!['127.0.0.1', 'localhost'].includes(base.hostname))
+  throw Error('Usa el sitio local para generar las capturas')
+const dir = 'docs/imagenes'
+await mkdir(dir, { recursive: true })
+const browser = await chromium.launch({
+  channel: process.env.CHROME_CHANNEL || 'chrome',
+})
+try {
+  const page = await browser.newPage({
+    viewport: { width: 1200, height: 2800 },
+    locale: 'es-CL',
+    timezoneId: 'America/Santiago',
+    colorScheme: 'light',
+    reducedMotion: 'reduce',
+  })
+  page.setDefaultTimeout(12000)
+  async function shot(name, start, end = start) {
+    await page.evaluate(() => document.fonts.ready)
+    const first = await page.locator(start).boundingBox()
+    const last = await page.locator(end).boundingBox()
+    const margin = name === 'mapocho' ? 0 : 16
+    const clip = {
+      x: 0,
+      y: first.y - margin,
+      width: page.viewportSize().width,
+      height: last.y + last.height - first.y + margin,
+    }
+    await page.screenshot({
+      path: dir + '/' + name + '.png',
+      clip,
+      animations: 'disabled',
+    })
+  }
+  await page.goto(base.href)
+  await page.locator('.recharts-area-curve').waitFor()
+  await page.locator('.picture img').evaluate((img) => img.decode())
+  await shot('mapocho', '.hero')
+  await shot('mediciones', '.station', '.dashboard')
+  await page.goto(new URL('/zona', base).href)
+  await page.getByRole('tab', { name: 'Río y relaves' }).click()
+  await page.locator('.waterway').first().waitFor()
+  await page.locator('.mapMarker').first().waitFor()
+  await page.locator('.zoneScope').click()
+  await shot('estaciones', '.zoneViews')
+  await page.route('https://**', (route) => route.abort())
+  await page.goto(new URL('/cronologia', base).href)
+  await page.getByRole('button', { name: 'Ir al derrame de 2026' }).click()
+  await page
+    .locator('.eventIndex [aria-pressed="true"]')
+    .getByText('25 nov 2026')
+    .waitFor()
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await shot('cronologia', '.caseArchive')
+} finally {
+  await browser.close()
+}

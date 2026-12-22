@@ -12,7 +12,10 @@
     "qa": "node tests/browser.mjs",
     "prebuild": "npm test",
     "cards": "node scripts/cards.mjs",
-    "postbuild": "node --test tests/seo.mjs"
+    "postbuild": "node --test tests/seo.mjs",
+    "lint": "eslint . --max-warnings 0",
+    "qa:local": "node scripts/local-site.mjs",
+    "docs:images": "node scripts/local-site.mjs readme"
   },
   "dependencies": {
     "@fontsource-variable/public-sans": "^5.3.1",
@@ -34,15 +37,21 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^5.2.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
     "playwright": "^1.66.1",
     "prettier": "^3.10.3",
     "tailwindcss": "^4.3.5",
     "typescript": "5.9",
+    "typescript-eslint": "^8.77.0",
     "vite": "^7.3.8"
-  }
+  },
+  "license": "MIT"
 }

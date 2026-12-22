@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { LocateFixed, Minus, Plus, Triangle, Waves } from 'lucide-react'
 import { Popover as Popup } from 'radix-ui'
 import { Button } from '@/components/ui/button'
@@ -128,12 +128,13 @@ export function ZoneMap({ geo, town, select, point, water, river }: Props) {
     obs.observe(ref.current!)
     return () => obs.disconnect()
   }, [])
+  const showRivers = Boolean(river)
   useEffect(() => {
-    if (river)
+    if (showRivers)
       layer<Rivers>('rios')
         .then(setRivers)
         .catch(() => setRivers([]))
-  }, [Boolean(river)])
+  }, [showRivers])
   const zone = geo.zones[town]
   const fit = bounds(
     (river ? river.markers.map((m) => m.point) : zone.polygons.flat(2)).map(
@@ -187,8 +188,12 @@ export function ZoneMap({ geo, town, select, point, water, river }: Props) {
   }
   const gauge = river?.gauge
   const selected = river?.markers.find((m) => m.id === gauge)?.point
-  useEffect(() => {
+  // Only a station change should recenter the map. Panning must stay free.
+  const revealStation = useEffectEvent(() => {
     if (selected && !visible(selected)) move(undefined)
+  })
+  useEffect(() => {
+    revealStation()
   }, [gauge])
   const names = Object.keys(geo.zones).filter((n) => n !== town)
   const drag = useRef<{ x: number; y: number; center: Coord; moved: boolean }>(

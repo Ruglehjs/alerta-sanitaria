@@ -1,50 +1,60 @@
-# Alerta Sanitaria
+# Alerta Sanitaria · Río Mapocho
 
-Tablero ciudadano independiente para seguir el episodio de Los Bronces en la cuenca del Mapocho. Las alertas enlazan a la autoridad que las emitió. El estado de una vivienda o alimento no se deduce de una medición del río.
+**Investigación ciudadana independiente sobre la cuenca del Mapocho, en Santiago de Chile.** Reunimos las mediciones del río y los documentos del caso Los Bronces para que cualquier persona pueda seguir los cambios en el agua, reconstruir qué ocurrió y comprobar las fuentes.
 
-[Sitio](https://alertasanitaria.cl/) · [Cómo contribuir](CONTRIBUTING.md) · [Cloudflare Pages](https://alerta-sanitaria.pages.dev/) · [Mi zona](https://alertasanitaria.cl/zona) · [Fuentes](docs/fuentes.md) · [Operación y recuperación](docs/cloudflare.md)
+[**Explorar el tablero**](https://alertasanitaria.cl/) · [**Ver la cronología**](https://alertasanitaria.cl/cronologia) · [Descargar CSV](https://alertasanitaria.cl/data/mediciones.csv) · [Compartir una fuente](https://alertasanitaria.cl/contacto)
 
-## Desarrollo
+[![Portada del tablero ciudadano con una fotografía del río Mapocho en Santiago](docs/imagenes/mapocho.png)](https://alertasanitaria.cl/)
 
-Usa Node 22.19 o posterior de la rama 22, npm y Python 3.12 o superior con datos de zona horaria.
+*Las capturas muestran la edición revisada el 21 de diciembre de 2026, hora de Santiago. El [sitio](https://alertasanitaria.cl/) indica cuándo se consultó el expediente por última vez.*
 
-```sh
-npm ci
-npm run dev -- --host 127.0.0.1 --port 4297
-```
+## Cronología de Los Bronces y el Mapocho
 
-El sitio se sirve en http://localhost:4297/. React, TypeScript, Vite, shadcn/ui estilo New York, Tailwind CSS v4 y Public Sans y Source Serif 4 locales. Los gráficos usan Chart de shadcn/ui y Recharts. La geometría de los mapas se dibuja a partir de datos geográficos documentados. El mapa y los gráficos se descargan por separado. No se requiere una clave de mapas.
+La [cronología interactiva](https://alertasanitaria.cl/cronologia) reúne **15 hitos entre 2000 y 2026**. Puedes recorrer los permisos ambientales, el episodio del 25 de noviembre de 2026 y las medidas de las autoridades. Selecciona una fecha para leer qué se documentó, qué queda por aclarar y consultar el documento original.
 
-## Verificación
+[![Quince hitos del caso y mapa de la cuenca alta. El hito del 25 de noviembre de 2026 está asociado a Pérez Caldera 2.](docs/imagenes/cronologia.png)](https://alertasanitaria.cl/cronologia)
 
-```sh
-npm run build:pages
-cd .pages/site
-npx wrangler@4.176.2 pages dev dist --ip 127.0.0.1 --port 4793 --kv APORTES
-```
+El mapa ubica lugares mencionados en los documentos. La línea azul representa los cauces, sin simular el recorrido de una descarga. En [Noticias](https://alertasanitaria.cl/noticias) puedes filtrar por comunicados oficiales, prensa y declaraciones de la empresa.
 
-En otra terminal desde la raíz, con Google Chrome instalado, se puede verificar el sitio local y consultar la publicación de Pages.
+## Qué se midió en el río
 
-```sh
-PAGES_TEST=1 PREVIEW_URL=http://127.0.0.1:4793/ npm run qa
-PAGES_TEST=1 PREVIEW_URL=https://alerta-sanitaria.pages.dev/ node --test tests/published.mjs
-python3 -m venv .venv
-.venv/bin/python -m pip install -r worker/requirements.txt
-SNIFA_INTEGRATION=1 .venv/bin/python -m unittest discover -s tests -v
-```
+Compara **cinco estaciones** del Mapocho, el San Francisco y el estero Yerba Loca. La serie incluye manganeso total y disuelto, cobre, cadmio, arsénico, hierro y molibdeno. Cada punto del gráfico abre una ficha con la hora de muestreo, el método, la fila de la planilla y el certificado correspondiente.
 
-El build valida el esquema, el identificador de versión, la correspondencia del CSV, la cobertura geográfica y el informe regional. Las pruebas del navegador recorren las ocho secciones en cinco anchos. Las capturas y el resultado de axe quedan en `qa/`, fuera de la publicación. Las pruebas oficiales usan los ZIP 2071200009398 y 2071200009400 en `SNIFA_ARCHIVES` o `.cache/` si están presentes. De lo contrario los descargan de la SMA.
+[![Serie de manganeso total en Los Almendros del 14 al 20 de diciembre de 2026 y resultados de los siete parámetros de la última muestra de ese período.](docs/imagenes/mediciones.png)](https://alertasanitaria.cl/)
 
-Para comprobar el dominio principal, usa `PAGES_TEST=1 PREVIEW_URL=https://alertasanitaria.cl/ node --test tests/published.mjs`. Esta prueba solo lee datos. Comprueba el HTML inicial, los filtros y la paginación de noticias, la versión de las mediciones y los enlaces públicos. La prueba de navegador simula el envío del formulario sin generar correos.
+**Cómo comprobar una cifra.** En el [CSV de esta edición](public/data/mediciones.csv), busca la muestra `72604-1/2026.0` de Los Almendros (`RM-LA`). El registro de manganeso total del 20 de diciembre apunta a la fila 211 de la hoja `DatosMonitoreo`. Puedes contrastarlo con el anexo 2 del [expediente MP-016-2026 de la SMA](https://snifa.sma.gob.cl/MedidaProvisional/Ficha/536).
 
-## Alcance
+- La fecha de muestreo indica cuándo se tomó el agua. La fecha de publicación indica cuándo apareció el informe en el expediente.
+- El signo `<` indica un resultado inferior al límite de cuantificación. Conservamos ese límite y dejamos los datos ausentes sin rellenar.
+- La referencia de riego se usa para comparar determinados parámetros de agua superficial. **Una muestra del río no determina si el agua de una vivienda es potable o si un alimento es seguro.**
 
-La revisión automática cubre la ficha 536 y los archivos de una serie concreta del titular. Noticias, alerta, mapas, fotos e informe del GORE se revisan manualmente. Linux revisa los anexos de la SMA cada seis horas, valida el conjunto, genera el HTML y lo publica en Cloudflare Pages. Los aportes nuevos se guardan en Cloudflare KV. Se conserva una [guía del respaldo de Netlify](docs/operacion.md). El servidor de desarrollo de Vite permite probar también la interfaz estática.
+## El río y tu comuna
 
-## Buscadores y vistas previas
+En [Mi zona](https://alertasanitaria.cl/zona) puedes ubicar estaciones y consultar qué empresas sanitarias operan en tu comuna. La cercanía a una estación o a un tranque no demuestra una conexión con la red de agua potable.
 
-Cloudflare Pages entrega las etiquetas de cada página en el HTML inicial. La navegación interna actualiza esas mismas etiquetas. La compilación genera `robots.txt` y `sitemap.xml` y comprueba las URL, los datos estructurados y las dimensiones reales de los JPEG. El dominio canónico de la compilación de Pages es `https://alertasanitaria.cl`. Si cambia, configura `VITE_SITE_URL` con el nuevo origen HTTPS antes de compilar.
+[![Mapa de estaciones en la cuenca y distancias desde un punto de referencia de la comuna de Santiago.](docs/imagenes/estaciones.png)](https://alertasanitaria.cl/zona)
 
-La tarjeta de portada usa la misma [fotografía de Deensel](https://commons.wikimedia.org/wiki/File:Gran_Torre_Santiago_(39693576311).jpg) que el sitio, con encuadre adaptado y texto superpuesto ([CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)). Las demás tarjetas conservan la ilustración de `assets/cuenca.jpg`. Todas usan los textos de `src/cards.json` y las fuentes locales del sitio.
+Los [controles de agua potable](https://alertasanitaria.cl/potable) y los antecedentes sobre [riego y alimentos](https://alertasanitaria.cl/alimentos) se presentan por separado, con sus propias fuentes y fechas.
 
-Ejecuta `npm run cards` con Chrome instalado cuando cambie el diseño. Guarda los JPEG generados en el repositorio. Al sustituir tarjetas ya publicadas, cambia la carpeta de versión en `scripts/cards.mjs` y `src/seo.ts` para renovar sus URL. El formato de Open Graph es 1200 × 630 y el de X es 1200 × 600. La información esencial queda en el cuadrado central.
+## Datos para investigar
+
+Anglo American entregó los informes de la serie diaria a la Superintendencia del Medio Ambiente (SMA), que publicó el expediente. El equipo contrasta las planillas con los certificados de laboratorio y documenta las discrepancias en el [registro de fuentes](docs/fuentes.md).
+
+| Recurso | Qué contiene |
+| --- | --- |
+| [Serie publicada en CSV](https://alertasanitaria.cl/data/mediciones.csv) | Una fila por parámetro, estación y muestra, con unidades, límites y enlace al anexo. |
+| [Mediciones en JSON](https://alertasanitaria.cl/data/snapshot.json) · [Esquema](public/data/schema.json) | Resultados agrupados por fecha y estación para reproducir análisis. |
+| [Revisión de la serie](https://alertasanitaria.cl/data/revision.json) | Fecha de consulta y versión para identificar la descarga utilizada. |
+| [Agua potable](docs/siss-agua-potable-2026-12-21.md) | Cobertura, fechas y límites de los controles revisados por la SISS en tres comunas. |
+
+## Cómo aportar
+
+Si encontraste un error o un documento nuevo, [envíanos la fuente](https://alertasanitaria.cl/contacto). Indica quién la publicó, la fecha y la página o fila donde aparece el dato. Evita compartir domicilios, datos médicos o información privada.
+
+También puedes [proponer una corrección o mejora en GitHub](CONTRIBUTING.md). Son bienvenidos los aportes de periodismo, análisis de datos, cartografía, accesibilidad y programación.
+
+## Licencia y créditos
+
+El código propio se distribuye bajo la [licencia MIT](LICENSE). Los datos, documentos, fotografías y mapas de terceros conservan sus condiciones de uso. Consulta las [fuentes y atribuciones](docs/fuentes.md).
+
+[Fotografía del Mapocho](https://commons.wikimedia.org/wiki/File:Gran_Torre_Santiago_(39693576311).jpg) de Deensel, con encuadre adaptado ([CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)). Cartografía y trazados de [© colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright), MINVU y otras fuentes indicadas en el mapa.

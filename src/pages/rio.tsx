@@ -1,4 +1,5 @@
-import { visit, stationPath } from './navigation'
+import { SampleDetail } from '@/components/SampleDetail'
+import { visit, stationPath } from '@/navigation'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -9,8 +10,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { History, Regional, startDay } from './History'
-import { Pages } from './Pages'
+import { History, Regional, startDay } from '@/History'
+import { Pages } from '@/Pages'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useState, useEffect, lazy, Suspense } from 'react'
 import {
@@ -28,12 +29,7 @@ import {
 } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/dialog'
+import { Dialog, DialogContent } from '@/components/ui/dialog'
 import {
   Select,
   SelectTrigger,
@@ -59,78 +55,11 @@ import {
   type Station,
   type Metal,
   type Point,
-} from './data'
+} from '@/data'
 
-const Chart = lazy(() => import('./Chart'))
+const Chart = lazy(() => import('@/Chart'))
 
-function Detail({ p, metal }: { p: Point; metal: Metal }) {
-  const r = p.results[metal]
-  return (
-    <>
-      <DialogTitle>
-        {metals[metal][1]} · {value(r)} mg/L
-      </DialogTitle>
-      <DialogDescription>
-        {stations[p.station]} ({p.station}) · Agua superficial cruda
-      </DialogDescription>
-      <Badge
-        variant="secondary"
-        data-level={compare(metal, r).state}
-        className="statusTag"
-      >
-        {compare(metal, r).text}
-      </Badge>
-      <dl className="rows">
-        {[
-          ['Muestreo en Chile', date(p.day) + ' · ' + hour(p.sampledAt) + ' h'],
-          ['Publicación en SMA', date(p.published)],
-          ['Muestra', p.sample],
-          ['Método', 'DI-212 v2 · ICP-MS'],
-          ['Límite de detección', num(r.ld) + ' mg/L'],
-          ['Límite de cuantificación', num(r.lq) + ' mg/L'],
-          ['Planilla 3.3 · Anexo 2', 'DatosMonitoreo · fila ' + r.row],
-        ].map(([k, v]) => (
-          <div key={k}>
-            <dt>{k}</dt>
-            <dd>{v}</dd>
-          </div>
-        ))}
-      </dl>
-      {p.fieldReport && (
-        <p className="note">
-          La planilla indica {hour(p.sheetAt)} h. El certificado y el informe de
-          terreno {p.fieldReport} coinciden en las {hour(p.sampledAt)} h.
-        </p>
-      )}
-      {limits[metal] !== undefined && (
-        <a className="link" href={standard} target="_blank" rel="noreferrer">
-          NCh 1333 · Riego · {num(limits[metal]!)} mg/L <ExternalLink />
-        </a>
-      )}
-      <p className="text-sm">
-        Certificado en el ZIP oficial
-        <br />
-        <b className="break-words">
-          Informe de Análisis - EFTA -{' '}
-          {p.sample.replace('/', '-').replace('.', '_')}.pdf
-        </b>
-      </p>
-      <a
-        className="link"
-        href={sma + p.document}
-        target="_blank"
-        rel="noreferrer"
-      >
-        Abrir anexo de la SMA (ZIP) <ExternalLink />
-      </a>
-      <a className="link" href={ficha} target="_blank" rel="noreferrer">
-        Expediente MP-016-2026 <ExternalLink />
-      </a>
-    </>
-  )
-}
-
-export function River({
+export default function River({
   data,
   clock,
   station,
@@ -452,7 +381,7 @@ export function River({
       </section>
       <Dialog open={!!detail} onOpenChange={(open) => !open && setDetail(null)}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto">
-          {detail && <Detail p={detail} metal={metal} />}
+          {detail && <SampleDetail p={detail} metal={metal} />}
         </DialogContent>
       </Dialog>
     </>

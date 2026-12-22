@@ -23,3 +23,6 @@ export const gates =
   'https://dga.mop.gob.cl/dga-ordena-el-cierre-de-bocatomas-del-rio-san-francisco-y-de-cauces-canales-o-sistemas-que-reciben-sus-aportes/'
 export const gatesResolution =
   'https://dga.mop.gob.cl/uploads/sites/13/2026/12/Res-ex-2425-1.pdf'
+
+export const catastro = 'https://www.sernageomin.cl/catastro-relaves.html'
+export const sit = 'https://sit.siss.gob.cl'

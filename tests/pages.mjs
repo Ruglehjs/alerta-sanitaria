@@ -23,6 +23,29 @@ const assets = {
   },
 }
 
+test('La portada mantiene acotado el JS inicial y la cronología conserva sus fuentes sin JS', () => {
+  const home = file('index.html')
+  const scripts = [
+    ...home.matchAll(
+      /<(?:script type="module"|link rel="modulepreload")[^>]+(?:src|href)="\/(assets\/[^"]+\.js)"/g,
+    ),
+  ]
+  assert(scripts.length > 0)
+  const initialBytes = scripts.reduce(
+    (size, [, name]) => size + Buffer.byteLength(file(name)),
+    0,
+  )
+  assert(
+    initialBytes < 500_000,
+    'JavaScript inicial: ' + initialBytes + ' bytes',
+  )
+  const timeline = file('cronologia.html')
+  assert(timeline.includes('Los Bronces y la crisis del Mapocho'))
+  assert(timeline.includes('Todos los hitos'))
+  assert(timeline.includes('Cuenca alta del Mapocho'))
+  assert.match(timeline, /class="citations"><a [^>]*href="https:\/\//)
+})
+
 test('Solo las noticias directas y los aportes pasan por la función', () => {
   assert.deepEqual(parse('_routes.json'), {
     version: 1,

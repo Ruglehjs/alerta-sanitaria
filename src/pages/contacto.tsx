@@ -1,4 +1,4 @@
-import { Repository } from './Repository'
+import { Repository } from '@/Repository'
 import { useState } from 'react'
 import { ContactRound, Send, ShieldCheck } from 'lucide-react'
 import { Label } from '@/components/ui/label'

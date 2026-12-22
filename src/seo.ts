@@ -2,7 +2,7 @@ import { ficha, metals, stations, type Station } from './data'
 import { gauges } from './geo'
 import cards from './cards.json'
 import potable from '../public/data/resumen-potable.json'
-import { route, type Initial } from './App'
+import { route, type Initial } from './navigation'
 import { newsPath, stationPath } from './navigation'
 
 export const origin = new URL(
