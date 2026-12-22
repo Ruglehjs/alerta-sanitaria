@@ -199,13 +199,14 @@ test('Solo los aportes válidos y guardados en KV se envían al formulario de Ne
   const [target, options] = send.mock.calls[0].arguments
   assert.equal(target, 'https://alerta-sanitaria.netlify.app/aportes.html')
   assert.equal(options.method, 'POST')
-  assert.equal(options.redirect, 'error')
+  assert.equal(options.redirect, 'manual')
   assert.deepEqual(Object.fromEntries(options.body), {
     ...valid,
     'bot-field': '',
   })
 
   for (const respond of [
+    async () => Response.redirect('https://example.org/'),
     async () => new Response('<form name="aportes"></form>'),
     async () => new Response('Unavailable', { status: 503 }),
     async () => {
@@ -217,7 +218,7 @@ test('Solo los aportes válidos y guardados en KV se envían al formulario de Ne
     assert.equal(failed.ok, false)
     assert.deepEqual(await failed.json(), { received: false })
   }
-  assert.equal(messages.length, 4)
-  assert.equal(send.mock.callCount(), 4)
-  assert.equal(send.mock.calls[3].arguments[1].body.get('fuente'), '')
+  assert.equal(messages.length, 5)
+  assert.equal(send.mock.callCount(), 5)
+  assert.equal(send.mock.calls.at(-1).arguments[1].body.get('fuente'), '')
 })

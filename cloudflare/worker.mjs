@@ -18,7 +18,8 @@ async function notify({ email, mensaje, fuente }) {
     'https://alerta-sanitaria.netlify.app/aportes.html',
     {
       method: 'POST',
-      redirect: 'error',
+      // Pages supports manual redirects. Reject any 3xx below without following it.
+      redirect: 'manual',
       signal: AbortSignal.timeout(8000),
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
