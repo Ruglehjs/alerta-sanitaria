@@ -761,24 +761,70 @@ try {
       }
       if (name === 'Noticias') {
         await p.emulateMedia({ reducedMotion: 'no-preference' })
-        await p.getByRole('link', { name: 'Página siguiente' }).click()
-        await p.getByText(/Página 2 de/).waitFor()
+        const pager = p.getByRole('navigation', { name: 'Páginas de noticias' })
+        const jump = p.getByRole('combobox', { name: /Ir a página por fecha/ })
+        await pager.getByRole('link', { name: 'Página siguiente' }).click()
+        await p.waitForURL('**/noticias?pagina=2')
+        await p.locator('.newsCount:focus').waitFor()
+        assert.match(await jump.innerText(), /Página 2 de /)
+        assert.equal(
+          await pager.locator('[aria-current=page]').innerText(),
+          '2',
+        )
+        const firstTitle = await p.locator('.feed h3').first().boundingBox()
+        assert(firstTitle.y > 0 && firstTitle.y < height)
         assert.equal(
           await p.locator('main').evaluate((e) => e.getAnimations().length),
           0,
         )
+        if ([390, 1440].includes(width)) {
+          await p.getByRole('tab', { name: 'Oficial' }).click()
+          await p.waitForURL('**/noticias?tipo=oficial')
+          await jump.press('Enter')
+          const options = p.getByRole('option')
+          await options.first().waitFor()
+          const last = await options.count()
+          assert(last > 1)
+          assert.match(await options.last().innerText(), /Página \d+ · .*\d{4}/)
+          await p.keyboard.press('End')
+          await options.last().and(p.locator(':focus')).waitFor()
+          await p.keyboard.press('Enter')
+          await p.waitForURL('**/noticias?tipo=oficial&pagina=' + last)
+          assert.equal(await pager.locator('[rel=next]').count(), 0)
+          assert.equal(
+            await pager.locator('[aria-current=page]').innerText(),
+            String(last),
+          )
+          await p.goBack()
+          await p.waitForURL('**/noticias?tipo=oficial')
+          await pager
+            .locator('[aria-current=page][aria-label="Página 1"]')
+            .waitFor()
+        }
         const company = p.getByRole('tab', { name: 'Empresa' })
         await company.click()
         await p.waitForURL('**/noticias?tipo=empresa')
         await p.getByRole('tab', { name: 'Empresa', selected: true }).waitFor()
-        await p.getByText('Anglo American vía Reuters').waitFor()
+        const panel = p.getByRole('tabpanel', { name: 'Empresa' })
+        const cards = panel.locator('.articles [data-slot=card]')
+        await cards.first().waitFor()
+        const count = await panel.locator('.newsCount').textContent()
+        const total = Number(count.match(/(\d+) publicaci/)[1])
+        assert.equal(await cards.count(), Math.min(5, total))
+        assert.equal(await jump.count(), total > 5 ? 1 : 0)
+        assert.equal(await pager.count(), total > 5 ? 1 : 0)
+        for (const card of await cards.all()) {
+          assert.match(await card.locator('.meta').textContent(), /^Empresa · /)
+          const source = card.getByRole('link')
+          assert((await source.innerText()).trim())
+          assert.match(await source.getAttribute('href'), /^https:\/\//)
+        }
         assert(await company.evaluate((e) => e === document.activeElement))
         assert.equal(
           await p.locator('main').evaluate((e) => e.getAnimations().length),
           0,
         )
         await p.emulateMedia({ reducedMotion: 'reduce' })
-        assert.equal(await p.locator('.articles [data-slot=card]').count(), 1)
       }
     }
     // Simula un origen externo sin conexión. La ficha y su crédito deben seguir disponibles.

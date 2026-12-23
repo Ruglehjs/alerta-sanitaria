@@ -257,10 +257,34 @@ footer,
 [role='tab']::after {
   display: none;
 }
+.newsIndex {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  padding-bottom: 8px;
+  min-height: 48px;
+}
 .newsCount {
   font-size: 13px;
   color: var(--quiet);
-  padding: 8px 0 16px;
+  scroll-margin-top: 72px;
+}
+.newsCount strong {
+  color: var(--ink);
+}
+.newsIndex [data-slot='select-trigger'] {
+  height: 40px;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0 10px;
+  border-color: var(--rule);
+  color: var(--ink);
+}
+.newsOptions [data-slot='select-item'] {
+  min-height: 42px;
+  font-variant-numeric: tabular-nums;
 }
 .feed h3 {
   font-size: 23px;
@@ -270,12 +294,27 @@ footer,
   gap: 10px;
 }
 nav.pager {
+  container-type: inline-size;
   margin: 6px auto;
   width: 100%;
   max-width: 100%;
   padding: 4px;
   order: 0;
   overflow: visible;
+}
+@container (max-width: 550px) {
+  .pagerExtra {
+    display: none;
+  }
+}
+.newsTabs nav.pager a[data-slot] {
+  min-width: 42px;
+  height: 42px;
+  padding-inline: 6px;
+}
+.newsTabs nav.pager a[data-slot]:hover {
+  background-color: var(--color-accent);
+  color: var(--ink);
 }
 nav.pager ul[data-slot] {
   justify-content: center;

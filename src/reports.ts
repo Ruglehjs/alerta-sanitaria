@@ -255,13 +255,21 @@ const reports = [
 ]
 
 export const categories = ['Todas', 'Oficial', 'Prensa', 'Empresa']
+export const newsPageSize = 5
+
+const latestFirst = [...reports].sort((a, b) => b[0].localeCompare(a[0]))
+
+export function newsRows(filter: string) {
+  return filter === 'Todas'
+    ? latestFirst
+    : latestFirst.filter(([, kind]) => kind === filter)
+}
+
 export function selectNews(params: URLSearchParams) {
   const filter =
     categories.find((x) => x.toLowerCase() === params.get('tipo')) ?? 'Todas'
-  const rows = reports
-    .filter(([, kind]) => filter === 'Todas' || kind === filter)
-    .sort((a, b) => b[0].localeCompare(a[0]))
-  const pages = Math.ceil(rows.length / 5)
+  const rows = newsRows(filter)
+  const pages = Math.max(1, Math.ceil(rows.length / newsPageSize))
   const current = Math.min(
     pages,
     Math.max(1, Math.floor(Number(params.get('pagina')) || 1)),
@@ -269,7 +277,7 @@ export function selectNews(params: URLSearchParams) {
   return {
     editionDate,
     filter,
-    rows: rows.slice(5 * (current - 1), 5 * current),
+    rows: rows.slice(newsPageSize * (current - 1), newsPageSize * current),
     pages,
     current,
     total: rows.length,

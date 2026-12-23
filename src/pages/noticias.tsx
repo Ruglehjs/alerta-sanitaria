@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from 'react'
 import {
   RiGovernmentFill as Landmark,
   RiBuilding4Fill as Building2,
@@ -5,18 +6,109 @@ import {
 } from '@remixicon/react'
 import { Card, CardTitle, CardHeader, CardContent } from '@/components/ui/card'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from '@/components/ui/select'
 import { Source } from '@/components/Source'
 import { ReportDetails } from '@/components/MapochoReport'
 import report from '../../public/data/reporte-mapocho.json'
 import { Pages } from '@/Pages'
 import { visit, newsPath } from '@/navigation'
 import { date } from '@/data'
-import type { NewsPage } from '@/reports'
+import { categories, newsPageSize, newsRows, type NewsPage } from '@/reports'
+
+const dates = new Intl.DateTimeFormat('es-CL', {
+  timeZone: 'UTC',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+})
+
+function PageOptions({ filter }: { filter: string }) {
+  const rows = newsRows(filter)
+  const pages = Math.ceil(rows.length / newsPageSize)
+  return Array.from({ length: pages }, (_, i) => {
+    const start = i * newsPageSize
+    const end = Math.min(start + newsPageSize, rows.length) - 1
+    const range = dates.formatRange(
+      new Date(rows[end][0]),
+      new Date(rows[start][0]),
+    )
+    return (
+      <SelectItem key={i} value={String(i + 1)}>
+        Página {i + 1} · {range.replaceAll('.', '').replaceAll(' de ', ' ')}
+      </SelectItem>
+    )
+  })
+}
+
+function NewsIndex({ news }: { news: NewsPage }) {
+  const { current, pages, filter, total, rows } = news
+  const [open, setOpen] = useState(false)
+  const previous = useRef(current)
+  const summary = useRef<HTMLParagraphElement>(null)
+  const start = (current - 1) * newsPageSize
+  const page = 'Página ' + current + ' de ' + pages
+
+  useLayoutEffect(() => {
+    if (previous.current === current) return
+    previous.current = current
+    // Desde el pie, volver a la primera noticia sin perder de vista los filtros.
+    const target = summary.current!
+    if (target.getBoundingClientRect().top < 0) {
+      target.focus({ preventScroll: true })
+      target.scrollIntoView({ block: 'start', behavior: 'instant' })
+    }
+  }, [current])
+
+  return (
+    <div className="newsIndex">
+      <p
+        ref={summary}
+        className="newsCount"
+        tabIndex={-1}
+        role="status"
+        aria-atomic="true"
+      >
+        {pages > 1 && (
+          <>
+            <strong>
+              {start + 1}–{start + rows.length}
+            </strong>{' '}
+            de{' '}
+          </>
+        )}
+        {total}
+        <span className={pages > 1 ? 'max-[380px]:sr-only' : undefined}>
+          {total === 1 ? ' publicación' : ' publicaciones'}
+        </span>
+        {pages > 1 && <span className="sr-only"> · {page}</span>}
+      </p>
+      {pages > 1 && (
+        <Select
+          value={String(current)}
+          onValueChange={(n) => visit(newsPath(filter, Number(n)))}
+          onOpenChange={setOpen}
+        >
+          <SelectTrigger aria-label={page + ' · Ir a página por fecha'}>
+            <SelectValue>{page}</SelectValue>
+          </SelectTrigger>
+          <SelectContent position="popper" align="end" className="newsOptions">
+            {open && <PageOptions filter={filter} />}
+          </SelectContent>
+        </Select>
+      )}
+    </div>
+  )
+}
 
 export default function News({ news }: { news?: NewsPage }) {
   if (!news) throw Error('Faltan las noticias de la edición')
-  const { editionDate, filter, current, pages, total, rows } = news
-  const tabs = ['Todas', 'Oficial', 'Prensa', 'Empresa']
+  const { editionDate, filter, current, pages, rows } = news
   return (
     <>
       <section className="station sectionIntro">
@@ -37,18 +129,15 @@ export default function News({ news }: { news?: NewsPage }) {
         className="newsTabs"
       >
         <TabsList aria-label="Tipo de fuente" variant="line">
-          {tabs.map((t) => (
+          {categories.map((t) => (
             <TabsTrigger key={t} value={t}>
               {t}
             </TabsTrigger>
           ))}
         </TabsList>
-        {tabs.map((t) => (
+        {categories.map((t) => (
           <TabsContent key={t} value={t}>
-            <p className="newsCount">
-              {total} {total === 1 ? 'publicación' : 'publicaciones'} · Página{' '}
-              {current} de {pages}
-            </p>
+            <NewsIndex news={news} />
             <div className="articles feed" key={current}>
               {rows.map(([publishedOn, kind, source, title, body, href]) => {
                 const Icon =

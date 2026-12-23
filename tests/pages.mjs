@@ -4,7 +4,13 @@ import { createHash } from 'node:crypto'
 import { readFileSync, existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { origin, paths, selectNews } from '../.pages/server/entry-server.js'
+import {
+  categories,
+  newsPath,
+  origin,
+  paths,
+  selectNews,
+} from '../.pages/server/entry-server.js'
 
 const dist = resolve(process.env.ALERTA_WORK || '.pages/site', 'dist')
 const file = (name) => readFileSync(join(dist, name), 'utf8')
@@ -196,6 +202,44 @@ test('Los filtros, parámetros inválidos y límites de paginación coinciden co
     const req = new Request(origin + '/noticias?' + query)
     const html = await (await worker.fetch(req, { ASSETS: assets })).text()
     assert.deepEqual(state(html).news, selectNews(new URLSearchParams(query)))
+  }
+})
+
+test('El archivo de noticias conserva el filtro y permite recorrerlo sin JavaScript', async () => {
+  for (const category of categories) {
+    const params = new URLSearchParams({ tipo: category.toLowerCase() })
+    const { pages, total } = selectNews(params)
+    const rows = []
+    for (let n = 1; n <= pages; n++) {
+      const req = new Request(origin + newsPath(category, n))
+      const html = await (await worker.fetch(req, { ASSETS: assets })).text()
+      const news = state(html).news
+      assert.equal(news.current, n)
+      assert.equal(news.filter, category)
+      rows.push(...news.rows)
+      const pager = html.match(
+        /<nav [^>]*aria-label="Páginas de noticias".*?<\/nav>/s,
+      )?.[0]
+      assert.equal(Boolean(pager), pages > 1)
+      if (!pager) continue
+      for (const [rel, page] of [
+        ['prev', n - 1],
+        ['next', n + 1],
+      ]) {
+        const link = pager.match(
+          new RegExp('<a [^>]*rel="' + rel + '"[^>]*>'),
+        )?.[0]
+        const href = link?.match(/href="([^"]+)"/)[1].replaceAll('&amp;', '&')
+        assert.equal(
+          href,
+          page >= 1 && page <= pages ? newsPath(category, page) : undefined,
+        )
+      }
+      for (const page of [1, n, pages])
+        assert(pager.includes('aria-label="Página ' + page + '"'))
+    }
+    assert.equal(rows.length, total)
+    assert(rows.every(([day], i) => i === 0 || day <= rows[i - 1][0]))
   }
 })
 
