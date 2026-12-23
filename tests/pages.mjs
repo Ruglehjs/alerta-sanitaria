@@ -149,6 +149,22 @@ test('Cada URL pública conserva HTML, datos, tarjeta y dominio canónico', asyn
   }
 })
 
+test('La portada usa el último muestreo y Fuentes conserva todos los anexos', () => {
+  const { batches } = parse('data/snapshot.json')
+  const home = file('index.html')
+  const latest = batches.at(-1)
+  assert.equal(home.match(/<time dateTime="([^"]+)"/)[1], latest.day)
+  assert.deepEqual(
+    state(home).data.batches.at(-1).samples,
+    latest.samples.filter((s) => s.station === 'RM-LA'),
+  )
+  assert.deepEqual(state(file('mediciones.html')).data.batches, batches)
+  const sources = file('fuentes.html')
+  for (const { document } of batches) {
+    assert(sources.includes(`href="https://snifa.sma.gob.cl/General/Descargar/${document}"`))
+  }
+})
+
 test('La portada comparte la fotografía del Mapocho con el dominio en ambos formatos', () => {
   const head = file('index.html').split('</head>')[0]
   const og = head.match(/property="og:image" content="([^"]+)"/)[1]

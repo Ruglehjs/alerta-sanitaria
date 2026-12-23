@@ -13,7 +13,7 @@ from unittest.mock import patch, MagicMock
 
 from jsonschema import ValidationError
 from worker.extract import archive, extract, MB, result
-from worker.refresh import discover, run, fetch, validate, PUBLIC, save, update, FILES, to_csv
+from worker.refresh import discover, encode, run, fetch, validate, PUBLIC, save, update, FILES, to_csv
 from worker.schedule import next_run
 
 SNAP = json.loads((PUBLIC/"snapshot.json").read_bytes())
@@ -23,9 +23,10 @@ CACHE = Path(os.getenv("SNIFA_ARCHIVES", ".cache"))
 def index(batches):
     rows = ["Expediente: MP-016-2026"]
     for b in batches:
-        name = "Adjunto informe carta "+b["day"][-2:]+" de diciembre"
+        name = b.get("name", "Adjunto informe carta "+b["day"][-2:]+" de diciembre")
+        kind = b.get("kind", "Otros-Otros" if b["day"] <= "2026-12-15" else "Presentación-Anexos")
         day = date.fromisoformat(b["published"]).strftime("%d-%m-%Y")
-        rows.append(f'<tr><td data-label="Nombre Documento">{name}</td><td data-label="Tipo Documento">Presentación-Anexos</td><td data-label="Fecha" nowrap>{day}</td><a href="/General/Descargar/{b["document"]}"></a></tr>')
+        rows.append(f'<tr><td data-label="Nombre Documento">{name}</td><td data-label="Tipo Documento">{kind}</td><td data-label="Fecha" nowrap>{day}</td><a href="/General/Descargar/{b["document"]}"></a></tr>')
     return ''.join(rows).encode()
 
 
@@ -53,6 +54,14 @@ class Worker(unittest.TestCase):
                 z.writestr(name,body)
             with self.assertRaises(ValueError):
                 archive(buf.getvalue())
+
+    def test_competing_annex_workbooks(self):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            for suffix in ("1221", "1222"):
+                z.writestr("Anexo 2_Calidad Agua Superficial SF/3.3 Calidad Agua Superficial SF_"+suffix+".xlsx", b"x")
+        with self.assertRaisesRegex(ValueError, "^annex$"):
+            extract(buf.getvalue(), date(2026,12,22))
 
     def test_reject_mime_bytes_redirect(self):
         for status,kind,length in [(302,"text/html",1),(200,"text/plain",1),(200,"text/html",3*MB),(200,"text/html",50)]:
@@ -96,10 +105,55 @@ class Worker(unittest.TestCase):
         self.assertEqual(len(candidates),len(SNAP["batches"]))
         with self.assertRaises(ValueError):
             update(SNAP,dict(list(candidates.items())[:-1]))
-        with self.assertRaises(ValueError):
-            discover(index(SNAP["batches"]).replace(b"Adjunto informe",b"Otro"))
+        self.assertEqual(discover(index(SNAP["batches"]).replace(b"Adjunto informe",b"Otro")),candidates)
         with self.assertRaises(ValueError):
             discover(index(SNAP["batches"]).replace(b"MP-016",b"MP-018"))
+
+    def test_snifa_annex_titles_and_letters(self):
+        rows = [
+            dict(day="2026-12-20", published="2026-12-21", document="2071200009400"),
+            dict(day="2026-12-21", published="2026-12-21", document="2071200009411",
+                 name="Anexos carta 21 de diciembre de 2026"),
+            dict(day="2026-12-22", published="2026-12-22", document="2071200009413",
+                 name="Anexos carta del titular de fecha 22 de diciembre de 2026"),
+        ]
+        letters = [
+            dict(rows[1], kind="Presentación-Reporte Titular", document="2071300009408"),
+            dict(rows[1], kind="Presentación-Respuesta a requerimiento de información", document="2071100009409"),
+            dict(rows[2], kind="Presentación-Reporte Titular", document="2071300009412", name="Adjunto informe carta 22 de diciembre"),
+            dict(rows[2], kind="Otros-Otros", document="2072100009999"),
+        ]
+        expected = {date.fromisoformat(r["day"]): (date.fromisoformat(r["published"]), r["document"]) for r in rows}
+        self.assertEqual(discover(index(letters+rows[::-1]+rows)), expected)
+        self.assertEqual(discover(index([dict(rows[2], name="Anexo 2: AGUA  22 DICIEMBRE 2026 (titular)")])),
+                         {date(2026,12,22): (date(2026,12,22), rows[2]["document"])})
+        for name in ("", "Anexos", "21 y 22 de diciembre", "Anexo 21-22 de diciembre", "21 de diciembre al 22 de diciembre",
+                     "22 de diciembre de 2025", "23 de diciembre", "32 de diciembre"):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                discover(index([rows[0],dict(rows[2], name=name)]))
+        for conflict in (dict(rows[1], document="2071200009999", published="2026-12-22"),
+                         dict(rows[2], document=rows[1]["document"]),dict(rows[1], document="2071300009408")):
+            with self.assertRaises(ValueError):
+                discover(index([rows[1],conflict]))
+        with self.assertRaises(ValueError):
+            discover(index(rows).replace(b"</a>", b'</a><a href="/General/Descargar/2071200009999"></a>'))
+
+    def test_generic_class_requires_reviewed_id(self):
+        legacy = dict(day="2026-12-14", published="2026-12-14", name="Reporte del titular", document="2072100009387")
+        self.assertEqual(discover(index([legacy])), {date(2026,12,14): (date(2026,12,14), legacy["document"])})
+        for change in (dict(document="2072100009999"), dict(name="Reporte del 13 de diciembre")):
+            with self.assertRaises(ValueError):
+                discover(index([dict(legacy, **change)]))
+
+    def test_history_before_title_change(self):
+        history = {**SNAP, "batches": [b for b in SNAP["batches"] if b["day"] <= "2026-12-20"]}
+        self.assertEqual(hashlib.sha256(encode(history)).hexdigest(),
+                         "db024ba94abfd034899c0844fe702f283bac4be2073e169fb372cb757934b2b6")
+        self.assertTrue((PUBLIC/"mediciones.csv").read_bytes().startswith(to_csv(history)))
+        listing = discover(index(history["batches"]))
+        listing[date(2026,12,20)] = date(2026,12,22), "2071200009999"
+        with self.assertRaisesRegex(ValueError, "review replacement"):
+            update(history, listing, lambda doc: self.fail("unreviewed replacement"))
 
     def test_cron(self):
         timestamp=datetime.fromisoformat("2026-12-22T00:27:13Z").timestamp()
@@ -132,10 +186,12 @@ class Official(unittest.TestCase):
         path=CACHE/doc
         return path.read_bytes() if path.is_file() else fetch(doc)
 
-    def test_two_certified_archives(self):
+    def test_certified_archives(self):
         for day,doc,when,number,values in [
           (19,"2071200009398","13:44","72362-1/2026.0",[94.10,86.74,180,.087,.018,17.60]),
-          (20,"2071200009400","13:06","72604-1/2026.0",[95.25,32.85,166,.138,.011,6.91])]:
+          (20,"2071200009400","13:06","72604-1/2026.0",[95.25,32.85,166,.138,.011,6.91]),
+          (21,"2071200009411","13:59","73118-1/2026.0",[4.8,4.6,8.76,.0068,.0032,.002]),
+          (22,"2071200009413","13:13","73681-1/2026.0",[3.3,3.12,5.58,.0044,.0032,.968])]:
             raw=self.file(doc)
             batch=next(b for b in SNAP["batches"] if b["document"]==doc)
             self.assertEqual(hashlib.sha256(raw).hexdigest(),batch["sha256"])
@@ -144,6 +200,18 @@ class Official(unittest.TestCase):
             point=samples[0]
             self.assertEqual((point["sample"],point["sampledAt"][11:16]),(number,when))
             self.assertEqual([point["results"][k]["value"] for k in ["mn","mnd","cu","cd","as","fe"]],values)
+
+    def test_catch_up_and_repeat(self):
+        history = {**SNAP, "batches": [b for b in SNAP["batches"] if b["day"] <= "2026-12-20"]}
+        through22 = {**SNAP, "batches": [b for b in SNAP["batches"] if b["day"] <= "2026-12-22"]}
+        listing = discover(index(through22["batches"]))
+        new = update(history, listing, self.file)
+        self.assertEqual(new, through22)
+        self.assertEqual(update(new, listing, self.file), new)
+        results = [r for b in new["batches"][12:] for s in b["samples"] for r in s["results"].values()]
+        self.assertEqual((len(results), sum(r["op"] == "<" for r in results)), (70, 4))
+        with self.assertRaisesRegex(ValueError, "annex date"):
+            update(history, listing, lambda doc: self.file("2071200009413"))
 
     def test_idempotent(self):
         sub={**SNAP,"batches":[b for b in SNAP["batches"] if b["day"] in ("2026-12-19","2026-12-20")]}

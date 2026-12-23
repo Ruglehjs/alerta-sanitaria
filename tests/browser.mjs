@@ -340,31 +340,39 @@ try {
         await p.locator('.measureData [data-slot=table] tbody tr').count(),
         7,
       )
-      const byDate = p.getByRole('combobox', { name: 'Fecha de muestra' })
-      await byDate.click()
-      await p.getByRole('option').nth(1).click()
-      assert.notEqual(
+      // Revisit the same certificates even as new reports move the weekly window.
+      const december = async () => {
+        if (await p.getByRole('combobox', { name: 'Mes de muestreo' }).count())
+          await choose('Mes de muestreo', /diciembre.*2026/i)
+      }
+      await december()
+      await choose('Fecha de muestra', /^21 dic 2026/)
+      assert.equal(
         await p
           .locator('.measureData [data-slot=table] tbody td:nth-child(2)')
           .first()
           .innerText(),
-        amount,
+        '4,80',
       )
-      await byDate.click()
-      await p.getByRole('option').first().click()
+      await btn('Ir a la última').click()
       await parameter.click()
       await p.locator('.recharts-area-curve').waitFor()
       assert.equal(await p.locator('.reading strong').innerText(), amount)
       const status = await p.locator('.evolution .statusTag').innerText()
       const factor = status.match(/^([\d.,]+) veces/)?.[1]
       assert(headline.includes(factor ?? amount))
-      await btn(/^20 dic 2026/).click()
-      await p
-        .getByRole('dialog')
-        .getByText('72604-1/2026.0', { exact: true })
-        .waitFor()
-      if (width === 390) await audit('detail')
-      await p.keyboard.press('Escape')
+      await december()
+      await choose('Fecha de muestra', /^22 dic 2026/)
+      for (const [day, sample] of [
+        [22, '73681-1/2026.0'],
+        [21, '73118-1/2026.0'],
+        [20, '72604-1/2026.0'],
+      ]) {
+        await btn(new RegExp(`^${day} dic 2026`)).click()
+        await p.getByRole('dialog').getByText(sample, { exact: true }).waitFor()
+        if (width === 390 && day === 22) await audit('detail')
+        await p.keyboard.press('Escape')
+      }
       await btn(/^Tabla$/).click()
       assert.equal(await p.locator('.tablewrap tbody tr').count(), 7)
       await p
@@ -382,7 +390,7 @@ try {
         .getByRole('navigation', { name: 'Muestras certificadas' })
         .getByLabel('Página siguiente')
         .click()
-      assert.equal(await p.locator('.tablewrap tbody tr').count(), 5)
+      assert.equal(await p.locator('.tablewrap tbody tr').count(), 7)
       await btn('Gráfico').click()
       await p.getByRole('radio', { name: '1 año', exact: true }).click()
       await p.getByRole('combobox', { name: 'Laboratorio histórico' }).click()
@@ -393,7 +401,7 @@ try {
       await p.locator('.archive').scrollIntoViewIfNeeded()
       await shot('archivo')
       if (width === 390) await audit('archivo')
-      assert.equal(await p.locator('.reading strong').innerText(), amount)
+      assert.equal(await p.locator('.reading strong').innerText(), '3,30')
       await studies.click()
       const dga = p.locator('#dga')
       await dga.locator('summary').click()
@@ -423,6 +431,7 @@ try {
       if (width === 390) await audit('municipio')
       await municipal.locator('summary').click()
       await results.click()
+      await choose('Fecha de muestra', /^20 dic 2026/)
       await btn(/Molibdeno total/).click()
       await p.locator('.reading strong').waitFor()
       assert((await p.locator('.reading strong').innerText()).includes('<'))

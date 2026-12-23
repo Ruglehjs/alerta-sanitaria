@@ -142,7 +142,8 @@ def extract(data, day):
         z = archive(read(z, z.namelist()[0], 72))
     suffix = day.strftime("%m%d")
     path = one((n for n in z.namelist() if re.search(
-        r"(?:^|/)Anexo ?2_Calidad (?:de )?Agua Superficial SF/3\.3 Calidad Agua Superficial SF_"+suffix+r"\.xlsx$", n)), "annex")
+        r"(?:^|/)Anexo ?2_Calidad (?:de )?Agua Superficial SF/3\.3 Calidad Agua Superficial SF_\d{4}\.xlsx$", n)), "annex")
+    check(path.endswith("_"+suffix+".xlsx"), "annex date")
     folder = path[:path.rindex("/")+1]
     samples, certificates = {}, {}
     for index, row in monitoring_rows(read(z, path)):

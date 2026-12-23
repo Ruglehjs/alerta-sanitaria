@@ -59,6 +59,6 @@ python3 -m venv .venv
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-Para incluir las pruebas de integración, antepón `SNIFA_INTEGRATION=1` al último comando. Estas pruebas buscan dos archivos en `SNIFA_ARCHIVES` o, por defecto, en `.cache/`. Si faltan, los descargan de la SMA.
+Para incluir las pruebas de integración, antepón `SNIFA_INTEGRATION=1` al último comando. Estas pruebas buscan los cuatro ZIP del 19 al 22 de diciembre de 2026, con el identificador SNIFA como nombre, en `SNIFA_ARCHIVES` o, por defecto, en `.cache/`. Si faltan, los descargan de la SMA.
 
 Los pull requests pueden generar **vistas previas públicas**. Revisa que el código, los datos y las capturas no contengan información privada. Abrir un pull request no modifica el sitio principal.

@@ -12,7 +12,6 @@ import {
 } from '@remixicon/react'
 import { SampleDetail } from '@/components/SampleDetail'
 import { Dga } from '@/components/Dga'
-import { letter21 } from '@/sources'
 import { visit, riverPath } from '@/navigation'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Badge } from '@/components/ui/badge'
@@ -597,21 +596,6 @@ export default function Measurements({
                   >
                     Ver expediente <ExternalLink />
                   </a>
-                  {points.at(-1)?.day === '2026-12-20' &&
-                    latest.day === '2026-12-20' && (
-                      <span className="mt-2 block">
-                        La{' '}
-                        <a
-                          className="link"
-                          href={letter21}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          carta del 21 de diciembre
-                        </a>{' '}
-                        menciona los anexos, pero no incluye cifras.
-                      </span>
-                    )}
                 </p>
               </div>
               <a className="link" href="/fuentes">

@@ -59,38 +59,57 @@ def fetch(document=None):
         return data
 
 
+# Before SNIFA introduced Presentación-Anexos these seven reviewed ZIPs
+# shared a generic class with unrelated filings. Never infer new ones from it.
+LEGACY = {
+    "2072100009374": 9, "2072100009375": 10, "2072100009384": 11,
+    "2072100009379": 12, "2072100009386": 13, "2072100009387": 14,
+    "2072100009389": 15,
+}
+ANNEX_DATE = re.compile(
+    r"\b(\d{1,2}) (?:de )?(" + "|".join(MONTHS) + r")(?: (?:del? )?(\d{4}))?\b"
+)
+
+
+def annex_day(name, published):
+    # Require one unambiguous date, regardless of the wording around it.
+    matches = list(ANNEX_DATE.finditer(name))
+    # An explicit annex number is harmless. A second day (even "21 y 22") is not.
+    rest = ANNEX_DATE.sub("", name)
+    rest = re.sub(r"\banexo (?:n[°º] ?)?\d+ *:", "", rest)
+    check(len(matches) == 1 and not re.search(r"\d", rest), "review annex date")
+    number, month_name, year = matches[0].groups()
+    month = MONTHS.index(month_name)+1
+    return date(int(year) if year else published.year - int(month > published.month), month, int(number))
+
+
 def discover(data):
     html = unescape(data.decode("utf-8"))
     check("Expediente: MP-016-2026" in html, "case")
-    candidates = {}
+    candidates, documents = {}, {}
     today = datetime.now(CHILE).date()
     for block in html.split("<tr>")[1:]:
         row = block.split("</tr>")[0]
-        fields = dict(re.findall(r'<td data-label="([^"]+)"[^>]*>([^<]*)</td>', row))
-        name = fields.get("Nombre Documento", "").strip().lower()
-        if not name:
+        cells = re.findall(r'<td data-label="([^"]+)"[^>]*>([^<]*)</td>', row)
+        fields = {k: " ".join(v.casefold().split()) for k, v in cells}
+        kind = fields.get("Tipo Documento")
+        links = re.findall(r'href="/General/Descargar/([^"]*)"', row)
+        if kind != "presentación-anexos" and not (kind == "otros-otros" and any(d in LEGACY for d in links)):
             continue
-        published = datetime.strptime(fields["Fecha"].strip(), "%d-%m-%Y").date()
-        if published < FIRST:
-            continue
-        link = re.search(r'href="/General/Descargar/(\d{13})"', row)
-        check(link, "missing link")
-        doc = link[1]
-        if doc == "2072100009374":  # Generic annex title, date checked in every certificate.
-            day = FIRST
-        elif doc == "2072100009387":
-            day = date(2026, 12, 14)
+        check(len(fields) == len(cells) and len(links) == 1, "ambiguous annex row")
+        doc = links[0]
+        published = datetime.strptime(fields["Fecha"], "%d-%m-%Y").date()
+        name = fields.get("Nombre Documento", "")
+        if kind == "otros-otros":
+            day = date(2026, 12, LEGACY[doc])
+            if re.search(r"\d", name):
+                check(annex_day(name, published) == day, "conflicting historical date")
         else:
-            if not fields.get("Tipo Documento", "").endswith("-Anexos") and not name.startswith("adjunto informe"):
-                continue
-            m = re.fullmatch(r"adjunto informe carta (\d{1,2}) de ([a-z]+)", name)
-            check(m and m[2] in MONTHS, "review annex title")
-            month = MONTHS.index(m[2])+1
-            day = date(published.year - int(month > published.month), month, int(m[1]))
-        check(FIRST <= day <= published <= today and re.fullmatch("207(?:12|21)[0-9]{8}", doc), "date or id")
-        previous = candidates.get(day)
-        check(not previous or previous == (published, doc) or previous[0] < published, "ambiguous correction")
-        candidates[day] = (published, doc)
+            check(re.fullmatch("20712[0-9]{8}", doc), "annex id")
+            day = annex_day(name, published)
+        check(FIRST <= day <= published <= today, "annex date")
+        check(documents.setdefault(doc, day) == day, "conflicting dates")
+        check(candidates.setdefault(day, (published, doc)) == (published, doc), "ambiguous correction")
     check(candidates and len(candidates) <= 730, "empty listing")
     return candidates
 
@@ -124,7 +143,8 @@ def update(old, candidates, download=fetch, full=False):
     count = 0
     for day, (published, doc) in sorted(candidates.items()):
         current = prev.get(day.isoformat())
-        if current and current["document"] == doc and current["published"] == published.isoformat() and day < max(candidates) and not full:
+        check(not current or current["document"] == doc, "review replacement annex")
+        if current and current["published"] == published.isoformat() and day < max(candidates) and not full:
             batches.append(current)
             continue
         count += 1

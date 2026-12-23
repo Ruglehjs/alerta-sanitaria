@@ -1,6 +1,6 @@
 # Registro de fuentes y decisiones editoriales
 
-Revisión del 22 de diciembre de 2026, hora de Santiago. La serie diaria procede de los documentos públicos del titular. Las mediciones de la DGA, las del municipio y las de la red de agua potable se presentan por separado. La autoridad fiscalizadora aloja el expediente. El tablero es independiente.
+Revisión del 23 de diciembre de 2026, hora de Santiago. La serie diaria procede de los documentos públicos del titular. Las mediciones de la DGA, las del municipio y las de la red de agua potable se presentan por separado. La autoridad fiscalizadora aloja el expediente. El tablero es independiente.
 
 ## Agua superficial
 
@@ -20,6 +20,8 @@ Revisión del 22 de diciembre de 2026, hora de Santiago. La serie diaria procede
 | 18 | 18 dic | [2071200009396](https://snifa.sma.gob.cl/General/Descargar/2071200009396) |
 | 19 | 19 dic | [2071200009398](https://snifa.sma.gob.cl/General/Descargar/2071200009398) |
 | 20 | 21 dic | [2071200009400](https://snifa.sma.gob.cl/General/Descargar/2071200009400) |
+| 21 | 21 dic | [2071200009411](https://snifa.sma.gob.cl/General/Descargar/2071200009411) |
+| 22 | 22 dic | [2071200009413](https://snifa.sma.gob.cl/General/Descargar/2071200009413) |
 
 La [instantánea](../public/data/snapshot.json) contiene los hashes de los anexos, el número de muestra, la fila de planilla y los límites analíticos en mg/L. El [CSV](../public/data/mediciones.csv) desagrega cada resultado. Se seleccionaron RM-LA, SF-AYL, SF-PMS, SF-VTO e YL-ASF. Son cinco estaciones de la cuenca y no se afirma que equivalgan a los cinco controles del San Francisco ordenados por la SMA. El punto del día 17 usa la planilla diaria, sin mezclar la planilla complementaria histórica del mismo paquete.
 
@@ -42,6 +44,12 @@ La [tabla 3 reproducida en un informe público alojado por la SMA, página PDF 1
 | Molibdeno | 0,010 |
 
 El [informe regional publicado el 15 de diciembre](https://www.gobiernosantiago.cl/2026/12/15/informe-del-gobierno-de-santiago-revela-que-el-manganeso-en-el-rio-mapocho-alcanzo-casi-94-veces-el-limite-para-riego/) aporta las dos lecturas del 4 de diciembre. Se preservan en [un conjunto independiente](../public/data/gore.json), con hora y fracción desconocidas.
+
+### Revisión del 23 de diciembre de 2026
+
+Las filas 45 y 48 de la ficha 536 ya contienen los anexos del 21 y 22. Las cartas del [21](https://snifa.sma.gob.cl/General/Descargar/2071300009408) y del [22](https://snifa.sma.gob.cl/General/Descargar/2071300009412) figuran por separado. La numeración de las filas puede cambiar. El recolector identifica los ZIP por clase documental y fecha de muestreo y comprueba su contenido antes de publicar. Los siete anexos del 9 al 15 figuran como «Otros-Otros» y se reconocen por sus identificadores revisados.
+
+Se contrastaron las dos planillas con diez certificados mediante una segunda lectura independiente. Coincidieron los 70 resultados, incluidos cuatro bajo el límite de cuantificación. Se conservaron los 420 anteriores. La serie de estos cinco puntos se mantiene separada de la captación San Enrique, el agua potable y el agua de riego.
 
 ### Revisión del 22 de diciembre de 2026
 

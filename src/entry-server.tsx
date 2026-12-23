@@ -54,7 +54,7 @@ export function render(url: string, snapshot: Snapshot, template: string) {
     page === 'fuentes'
   ) {
     const count =
-      page === 'zona' ? 1 : page === 'mediciones' ? snapshot.batches.length : 12
+      page === 'zona' ? 1 : page === 'rio' ? 12 : snapshot.batches.length
     props.data = {
       checkedAt: snapshot.checkedAt,
       batches: snapshot.batches.slice(-count).map((b) => ({
