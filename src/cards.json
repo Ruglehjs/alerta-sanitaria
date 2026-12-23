@@ -9,6 +9,7 @@
   "alimentos": ["Alimentos", "Riego en la cuenca del Mapocho"],
   "cronologia": ["Los Bronces", "Cronología del caso Mapocho"],
   "noticias": ["Noticias", "Los Bronces y el río Mapocho"],
+  "aportes-ciudadanos": ["Aportes ciudadanos", "Lecturas sobre Los Bronces"],
   "fuentes": ["Fuentes", "Datos y metodología del monitoreo"],
   "contacto": ["Contacto", "Comparte una fuente o corrección"]
 }

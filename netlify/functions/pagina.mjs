@@ -40,6 +40,7 @@ export const config = {
     '/alimentos',
     '/cronologia',
     '/noticias',
+    '/aportes-ciudadanos',
     '/fuentes',
     '/contacto',
   ],

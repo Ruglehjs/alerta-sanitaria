@@ -46,6 +46,22 @@ test('La portada mantiene acotado el JS inicial y la cronología conserva sus fu
   assert.match(timeline, /class="citations"><a [^>]*href="https:\/\//)
 })
 
+test('El aporte histórico conserva autor, fuentes y atribución sin JavaScript', () => {
+  const html = file('aportes-ciudadanos.html')
+  assert.equal(state(html).path, '/aportes-ciudadanos')
+  const article = html.match(/<article\b.*?<\/article>/s)[0]
+  assert(article.includes('Javier Zúñiga Tapia'))
+  assert(article.includes('Nota del autor'))
+  assert(
+    article.includes(
+      'href="https://revistas.academia.cl/index.php/esp/article/view/1116/1234"',
+    ),
+  )
+  assert(article.includes('01comunicado_aac_230812.pdf'))
+  assert(!article.includes('@'))
+  assert(file('sitemap.xml').includes(origin + '/aportes-ciudadanos'))
+})
+
 test('Solo las noticias directas, los aportes y las visitas pasan por la función', () => {
   assert.deepEqual(parse('_routes.json'), {
     version: 1,

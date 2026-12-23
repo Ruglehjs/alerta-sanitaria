@@ -51,6 +51,8 @@ Anglo American entregó los informes de la serie diaria a la Superintendencia de
 
 ## Cómo aportar
 
+En [Aportes ciudadanos](https://alertasanitaria.cl/aportes-ciudadanos) reunimos lecturas compartidas por la comunidad. El historiador Javier Zúñiga Tapia aporta su estudio sobre el conflicto de 2011 y 2012 entre Codelco y Anglo American por la propiedad de Anglo American Sur.
+
 Si encontraste un error o un documento nuevo, [envíanos la fuente](https://alertasanitaria.cl/contacto). Indica quién la publicó, la fecha y la página o fila donde aparece el dato. Evita compartir domicilios, datos médicos o información privada.
 
 También puedes [proponer una corrección o mejora en GitHub](CONTRIBUTING.md). Son bienvenidos los aportes de periodismo, análisis de datos, cartografía, accesibilidad y programación.

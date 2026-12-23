@@ -50,6 +50,10 @@ const sections = {
     'Noticias del río Mapocho y Los Bronces',
     'Sigue las novedades sobre Los Bronces y la cuenca del Mapocho. Encuentra comunicados oficiales, cobertura de prensa y declaraciones de la empresa.',
   ],
+  'aportes-ciudadanos': [
+    'Aportes ciudadanos sobre Los Bronces y el Mapocho',
+    'Lecturas que comparte la comunidad. Javier Zúñiga Tapia reconstruye la disputa entre Codelco y Anglo American por la empresa dueña de Los Bronces en 2011 y 2012.',
+  ],
 }
 export const sectionPaths = Object.keys(sections).map((key) => '/' + key)
 
@@ -175,7 +179,7 @@ export function head({ path, news, data }: Initial) {
           'Proyecto ciudadano independiente de seguimiento de la cuenca del Mapocho en Santiago de Chile.',
       },
       {
-        '@type': news
+        '@type': news || page === 'aportes-ciudadanos'
           ? 'CollectionPage'
           : page === 'contacto'
             ? 'ContactPage'

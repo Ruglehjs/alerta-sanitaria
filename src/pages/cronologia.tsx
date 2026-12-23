@@ -451,6 +451,9 @@ export default function Timeline() {
           <Basin selected={item.place} go={jump} />
         </div>
       </div>
+      <a className="link mt-6" href="/aportes-ciudadanos">
+        Aportes ciudadanos sobre la historia de Los Bronces <ArrowRight />
+      </a>
     </section>
   )
 }

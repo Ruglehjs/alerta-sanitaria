@@ -1,6 +1,6 @@
 import { Repository } from '@/Repository'
 import { useState } from 'react'
-import { ContactRound, Send, ShieldCheck } from 'lucide-react'
+import { ArrowRight, ContactRound, Send, ShieldCheck } from 'lucide-react'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -55,14 +55,18 @@ export default function Contact() {
         </div>
         <h2>Comparte una fuente</h2>
         <p>
-          ¿Encontraste una medición, una resolución o un dato que debemos
-          corregir? Cuéntanos qué cambió y comparte el documento original.
+          ¿Encontraste una medición, una resolución o un artículo sobre Los
+          Bronces? Comparte el documento original y cuéntanos qué aporta o qué
+          dato debemos corregir.
         </p>
         <p className="note">
           <ShieldCheck className="inline size-4" /> Revisamos los aportes antes
           de publicarlos. Evita incluir domicilios, datos médicos o información
           privada.
         </p>
+        <a className="link" href="/aportes-ciudadanos">
+          Ver aportes ciudadanos <ArrowRight />
+        </a>
         <p>
           También puedes proponer cambios al código o a las fuentes mediante un
           pull request. Revisamos cada propuesta antes de incorporarla.

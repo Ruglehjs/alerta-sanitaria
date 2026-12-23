@@ -22,7 +22,7 @@ function loadPage(path: string) {
 const root = document.getElementById('root')!
 const embedded = document.getElementById('initial')
 const paths =
-  /^\/(?:rio(?:\/[A-Z-]+)?|zona|alimentos|potable|cronologia|noticias|fuentes|contacto)?\/?$/
+  /^\/(?:rio(?:\/[A-Z-]+)?|zona|alimentos|potable|cronologia|noticias|aportes-ciudadanos|fuentes|contacto)?\/?$/
 async function local(url: URL): Promise<Initial> {
   const news = url.pathname.startsWith('/noticias')
     ? (await import('./reports')).selectNews(url.searchParams)

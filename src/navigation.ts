@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   GlassWater,
   History,
   MapPinned,
@@ -32,6 +33,12 @@ export const groups = [
         History,
       ],
       ['noticias', 'Noticias', 'Comunicados y prensa', Newspaper],
+      [
+        'aportes-ciudadanos',
+        'Aportes ciudadanos',
+        'Lecturas de la comunidad',
+        BookOpen,
+      ],
     ],
   },
 ] as const

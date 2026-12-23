@@ -47,7 +47,7 @@ try {
         await sections
           .getByRole('button', { name: 'Agua y territorio' })
           .click()
-      if (['Cronología', 'Noticias'].includes(name))
+      if (['Cronología', 'Noticias', 'Aportes ciudadanos'].includes(name))
         await sections.getByRole('button', { name: 'Caso Los Bronces' }).click()
       await sections.getByRole('link', { name, exact: true }).click()
       await sections.locator('details[open]').waitFor({ state: 'hidden' })
@@ -110,7 +110,7 @@ try {
       )
       assert(
         !scripts.some((path) =>
-          /\/(cronologia|fuentes|noticias|potable|zona|contacto|alimentos)-.*\.js$/.test(
+          /\/(cronologia|fuentes|noticias|aportes-ciudadanos|potable|zona|contacto|alimentos)-.*\.js$/.test(
             path,
           ),
         ),
@@ -366,7 +366,13 @@ try {
       assert.match(await p.locator('.answer').innerText(), /4 resultados/)
       assert.equal(await p.locator('.answer a[href*=".xlsx"]').count(), 1)
     }
-    for (const name of ['Agua potable', 'Alimentos', 'Noticias', 'Fuentes']) {
+    for (const name of [
+      'Agua potable',
+      'Alimentos',
+      'Noticias',
+      'Aportes ciudadanos',
+      'Fuentes',
+    ]) {
       await nav(name)
       await p.getByRole('heading', { name, level: 2 }).waitFor()
       await p
@@ -375,6 +381,14 @@ try {
         .waitFor({ state: 'hidden' })
       await shot(name.split(' ')[0])
       if (width === 390) await audit(name)
+      if (name === 'Aportes ciudadanos') {
+        await overflow(name)
+        await p.getByRole('article').getByText('Javier Zúñiga Tapia').waitFor()
+        await p.getByRole('link', { name: 'Compartir una fuente' }).click()
+        await p.getByRole('heading', { name: 'Comparte una fuente' }).waitFor()
+        await p.getByRole('link', { name: 'Ver aportes ciudadanos' }).click()
+        await p.getByRole('heading', { name: 'El acuerdo de 2012' }).waitFor()
+      }
       if (name === 'Agua potable' && width >= 740) {
         const bars = await p
           .locator('.tapMetals .track')

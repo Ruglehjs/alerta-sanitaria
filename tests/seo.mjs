@@ -99,6 +99,7 @@ test('El menú incluye todos sus destinos antes de cargar JavaScript', () => {
     '/alimentos',
     '/cronologia',
     '/noticias',
+    '/aportes-ciudadanos',
     '/fuentes',
     '/contacto',
   ])

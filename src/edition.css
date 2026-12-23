@@ -732,3 +732,80 @@ main {
     margin-top: 9px;
   }
 }
+
+.contribution {
+  display: grid;
+  align-items: start;
+  gap: 28px;
+  padding-block: 28px;
+  border-top: 2px solid var(--ink);
+  font-size: 16px;
+  line-height: 1.65;
+}
+.contribution h3,
+.contribution aside h4 {
+  font: 700 25px/1.12 var(--serif);
+  letter-spacing: -0.035em;
+}
+.contribution h3 {
+  margin: 12px 0;
+  font-size: clamp(30px, 3.4vw, 42px);
+  text-wrap: balance;
+}
+.contribution p {
+  margin-block: 14px;
+}
+.contribution .contributor,
+.publication p,
+.contribution aside p {
+  color: var(--quiet);
+  font-size: 14px;
+}
+.contribution .contributor strong {
+  color: var(--ink);
+}
+.authorNote {
+  margin: 24px 0;
+  padding-left: 18px;
+  border-left: 3px solid var(--color-primary);
+}
+.authorNote h4 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+.authorNote p {
+  margin: 4px 0 0;
+  font: 500 19px/1.45 var(--serif);
+}
+.publication {
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+}
+.publication p {
+  margin-top: 5px;
+}
+.contribution aside {
+  background: color-mix(in srgb, var(--color-primary) 6%, var(--paper));
+  padding: clamp(16px, 2.2vw, 28px);
+}
+.contribution dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-top: 1px solid var(--rule);
+  font-size: 14px;
+  padding-block: 8px;
+}
+.contribution dd {
+  font: 700 21px/1.4 var(--serif);
+}
+.contribution dl {
+  margin-bottom: 8px;
+}
+@media (min-width: 820px) {
+  .contribution {
+    grid-template-columns: minmax(0, 2fr) minmax(290px, 1fr);
+    gap: 5%;
+  }
+}
