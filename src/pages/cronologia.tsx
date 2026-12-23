@@ -22,12 +22,14 @@ import { gauges } from '@/geo'
 
 const spill = events.findIndex((e) => e.anchor === 'spill')
 const charges = events.findIndex((e) => e.anchor === 'charges')
+// El índice se lee del presente al pasado. Cada botón conserva su paso del recorrido.
+const newestFirst = events.map((event, step) => ({ event, step })).reverse()
 const places = [
   { label: 'Pérez Caldera 2', point: [-70.343229, -33.221139], step: spill },
   {
     label: 'San Francisco',
     point: gauges['SF-AYL'],
-    step: events.findIndex((e) => e.place === 2),
+    step: events.findIndex((e, i) => i >= spill && e.place === 2),
   },
   {
     label: 'Los Almendros',
@@ -42,7 +44,7 @@ function Basin({
   selected,
   go,
 }: {
-  selected: number
+  selected: (typeof events)[number]['place']
   go: (i: number) => void
 }) {
   return (
@@ -95,7 +97,11 @@ function Basin({
         })}
         <span className="atlasLegend">
           <MapPin size={14} />{' '}
-          {selected ? places[selected - 1].label : 'Norma nacional'}
+          {typeof selected === 'string'
+            ? selected
+            : selected
+              ? places[selected - 1].label
+              : 'Norma nacional'}
         </span>
       </div>
       <figcaption>
@@ -393,7 +399,7 @@ export default function Timeline() {
                   aria-label="Clasificación de los cargos según la SMA"
                 >
                   {item.charges.map(({ severity, detail }) => (
-                    <div key={severity}>
+                    <div key={detail}>
                       <dt>{severity}</dt>
                       <dd>{detail}</dd>
                     </div>
@@ -427,15 +433,15 @@ export default function Timeline() {
       <div className="caseArchive">
         <div className="eventIndex">
           <h3>Todos los hitos</h3>
-          {events.map((e, i) => (
+          {newestFirst.map(({ event, step: index }) => (
             <Button
-              key={e.date}
+              key={event.date}
               variant="ghost"
-              aria-pressed={step === i}
-              onClick={() => jump(i)}
+              aria-pressed={step === index}
+              onClick={() => jump(index)}
             >
-              <span>{e.date}</span>
-              <b>{e.title}</b>
+              <span>{event.date}</span>
+              <b>{event.title}</b>
               <ChevronRight />
             </Button>
           ))}

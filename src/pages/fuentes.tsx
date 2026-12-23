@@ -43,6 +43,9 @@ import {
   gatesResolution,
   dgaLab,
   dgaCampaigns,
+  dgaReport2025,
+  smaCase2024,
+  smaCharges2024,
   letter21,
 } from '@/sources'
 import { presidents } from '@/portraits'
@@ -180,6 +183,27 @@ export default function Sources({
     [
       'Los Bronces y la fiscalización',
       <>
+        <h3>Antecedentes de 2024 y 2025</h3>
+        <Source href={smaCase2024}>
+          SMA · Cuatro cargos por Donoso y Las Tórtolas · D-305-2024
+        </Source>
+        <br />
+        <Source href={smaCharges2024}>
+          SMA · Resolución 1 del 20 dic 2024
+        </Source>
+        <p>
+          El informe 61 de la DGA Metropolitana recoge la inspección del 2 de
+          junio y las conclusiones del 26 de septiembre de 2025. La copia
+          firmada por la DGA está alojada en Interferencia.
+        </p>
+        <Source href={dgaReport2025 + '#page=2'}>
+          DGA · Inspección y muestras, p. 2
+        </Source>
+        <br />
+        <Source href={dgaReport2025 + '#page=17'}>
+          DGA · Análisis y recomendaciones, pp. 17 y 18
+        </Source>
+        <h3 className="mt-5">Descargas de noviembre de 2026</h3>
         <p>
           El 25 de noviembre de 2026 una falla eléctrica detuvo bombas y rebalsó
           solución ácida al San Francisco, afluente del Mapocho. Desde el 27

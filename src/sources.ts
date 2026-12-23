@@ -6,6 +6,9 @@ export const order =
 export const charges =
   'https://portal.sma.gob.cl/index.php/sma-formula-cargos-a-anglo-american-los-bronces-por-descargas-al-estero-san-francisco-que-habrian-causado-dano-ambiental-y-por-el-reporte-tardio-e-incompleto-de-la-contingencia/'
 export const caseTwo = 'https://snifa.sma.gob.cl/MedidaProvisional/Ficha/538'
+export const smaCase2024 = 'https://snifa.sma.gob.cl/Sancionatorio/Ficha/3981'
+export const smaCharges2024 = sma + '2060100078469'
+export const dgaReport2025 = 'https://interferencia.cl/sites/default/files/if_61.pdf'
 export const sag = 'https://www.sag.gob.cl/'
 
 export const response =

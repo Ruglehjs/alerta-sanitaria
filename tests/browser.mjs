@@ -442,6 +442,9 @@ try {
         assert.equal(await p.locator('main table, .tapMetals').count(), 0)
       }
       if (name === 'Fuentes' && [390, 1440].includes(width)) {
+        await btn('Los Bronces y la fiscalización').click()
+        await p.locator('a[href$="/Sancionatorio/Ficha/3981"]').waitFor()
+        await p.locator('a[href$="/if_61.pdf#page=17"]').waitFor()
         await btn('Agua potable, riego y alimentos').click()
         await p
           .getByRole('link', { name: 'SISS · Planilla original XLSX' })
@@ -478,8 +481,24 @@ try {
       (route) => route.abort(),
     )
     await nav('Cronología')
-    const atStep = async (index, date) => {
-      await p.getByText('Hito ' + index + ' de 16').waitFor()
+    const archive = p.locator('.eventIndex')
+    await archive.getByText('Todos los hitos').waitFor()
+    const dates = await archive.locator('button span').allTextContents()
+    const months = 'ene feb mar abr may jun jul ago sep oct nov dic'.split(' ')
+    const timestamps = dates.map((date) => {
+      const [day, month, year] = date.split(' ')
+      assert(months.includes(month))
+      return Date.UTC(Number(year), months.indexOf(month), Number(day))
+    })
+    assert.deepEqual(
+      timestamps,
+      timestamps.toSorted((a, b) => b - a),
+    )
+    assert.equal(dates.at(-1), '30 may 2000')
+    assert.equal(dates[0], '22 dic 2026')
+    const atStep = async (date) => {
+      const index = dates.length - dates.indexOf(date)
+      await p.getByText('Hito ' + index + ' de ' + dates.length).waitFor()
       assert.equal(await p.locator('.story time').innerText(), date)
       assert.equal(
         await p
@@ -508,41 +527,63 @@ try {
       )
       return portraits
     }
-    const firstPositions = await atStep(1, '30 may 2000')
+    const firstPositions = await atStep('30 may 2000')
     await shot('historia')
     await btn(/Michelle Bachelet/).click()
-    await atStep(3, '26 nov 2007')
+    await atStep('26 nov 2007')
     assert.match(await p.locator('.company').innerText(), /Lorenzo Menéndez/)
     await p.keyboard.press('ArrowRight')
-    await atStep(4, '19 jul 2019')
+    await atStep('19 jul 2019')
     await p.getByText(/Ver retrato en TIMining/).waitFor()
+    await archive.getByText('20 dic 2024').click()
+    await atStep('20 dic 2024')
+    await p.getByText('Gobierno de Gabriel Boric').waitFor()
+    assert.deepEqual(await p.locator('.charges dt').allTextContents(), [
+      'Gravísimo',
+      'Grave',
+      'Grave',
+      'Leve',
+    ])
+    await p.locator('.story a[href$="/Sancionatorio/Ficha/3981"]').waitFor()
+    assert.equal(await p.locator('.mapEvent[aria-pressed=true]').count(), 0)
+    await btn('Siguiente').click()
+    await atStep('2 jun 2025')
+    await p.locator('.story a[href$="/if_61.pdf#page=2"]').waitFor()
+    await archive.getByText('26 sep 2025').click()
+    await atStep('26 sep 2025')
+    await p.getByText('Gobierno de Gabriel Boric').waitFor()
+    await p.locator('.story a[href$="/if_61.pdf#page=9"]').waitFor()
+    await p.locator('.story a[href$="/if_61.pdf#page=18"]').waitFor()
+    if (width === 390) await audit('antecedentes-dga')
+    await btn('Ir al hito de San Francisco').click()
+    await atStep('7 dic 2026')
     await btn(/José Antonio Kast/).click()
-    const lastPositions = await atStep(7, '12 mar 2026')
+    const lastPositions = await atStep('12 mar 2026')
     assert(lastPositions[2].x < firstPositions[2].x)
     await btn('Siguiente').click()
-    await atStep(8, '25 nov 2026')
+    await atStep('25 nov 2026')
     assert.match(await p.locator('.company').innerText(), /Arman Singh Barha/)
     await btn('Ir al hito de Los Almendros').click()
-    await atStep(13, '19 dic 2026')
+    await atStep('19 dic 2026')
     await btn('Siguiente').click()
-    await atStep(14, '20 dic 2026')
+    await atStep('20 dic 2026')
     assert.match(await p.locator('.company').innerText(), /Carla Carreño Ramos/)
     await btn('Siguiente').click()
-    await atStep(15, '21 dic 2026')
+    await atStep('21 dic 2026')
     await shot('kst')
     await btn('Siguiente').click()
-    await atStep(16, '22 dic 2026')
+    await atStep('22 dic 2026')
     assert.match(
       await p.locator('.story').innerText(),
       /Cuarto Juzgado de Garantía/,
     )
     if (width === 390) await audit('cronologia')
     await btn('Reiniciar').click()
-    await atStep(1, '30 may 2000')
+    await atStep('30 may 2000')
     await btn('Ir al derrame de 2026').click()
-    await atStep(8, '25 nov 2026')
+    await atStep('25 nov 2026')
     await btn('Ver los tres cargos').click()
-    await atStep(12, '17 dic 2026')
+    await atStep('17 dic 2026')
     assert.deepEqual(await p.locator('.charges dt').allTextContents(), [
       'Grave',
       'Gravísimo',
@@ -572,7 +613,7 @@ try {
     await shot('contacto')
     if (width === 390) {
       await p.goBack()
-      await p.getByText('Hito 1 de 16').waitFor()
+      await atStep('30 may 2000')
       await p.goForward()
       await p.locator('#email').waitFor()
       assert.equal(

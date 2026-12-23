@@ -8,6 +8,9 @@ import {
 } from './company'
 import {
   rca,
+  smaCase2024,
+  smaCharges2024,
+  dgaReport2025,
   charges,
   review,
   order,
@@ -24,7 +27,7 @@ export type Event = {
   title: string
   text: string
   scope: string
-  place: 0 | 1 | 2 | 3
+  place: 0 | 1 | 2 | 3 | 'Donoso y Las Tórtolas'
   company: CompanyRecord
   anchor?: 'spill' | 'charges'
   charges?: { severity: 'Grave' | 'Gravísimo' | 'Leve'; detail: string }[]
@@ -34,6 +37,13 @@ const sea =
   'https://recursos.sea.gob.cl/storage/documents/2023/11/08/181859_537_2156268657_Acuerdo_Comit_de_Ministros.pdf#page=4'
 const sanctions = 'https://snifa.sma.gob.cl/Sancionatorio/Ficha/4797'
 const norma = 'https://www.bcn.cl/leychile/N?i=182637'
+const perezCaldera2025: CompanyRecord = {
+  name: 'Anglo American Sur S.A.',
+  role: 'Titular del tranque Pérez Caldera',
+  context:
+    'El informe de la DGA sitúa el tranque de la empresa en el San Francisco, aguas arriba del punto denunciado y a 18 km de este en línea recta.',
+  source: ['DGA · Informe 61, p. 13', dgaReport2025 + '#page=13'],
+}
 export const events: Event[] = [
   {
     president: 0,
@@ -180,6 +190,82 @@ export const events: Event[] = [
         'https://www.minmineria.gob.cl/?noticia=ministra-hernando-por-los-bronces-integrado-el-proyecto-cambio-significativamente',
       ],
       ['Cargos de la SMA', charges],
+    ],
+  },
+  {
+    president: 3,
+    date: '20 dic 2024',
+    title: 'La SMA formula cuatro cargos por el manejo de aguas en Los Bronces',
+    text: 'La Superintendencia del Medio Ambiente abrió el expediente D-305-2024 contra Anglo American Sur por incumplimientos de sus permisos ambientales.',
+    charges: [
+      {
+        severity: 'Gravísimo',
+        detail:
+          'Falta de una solución definitiva para los drenajes ácidos del depósito de estériles Donoso.',
+      },
+      {
+        severity: 'Grave',
+        detail:
+          'Falta del sistema para restituir las aguas ácidas captadas aguas abajo de Donoso.',
+      },
+      {
+        severity: 'Grave',
+        detail:
+          'Falta de medidas adicionales para controlar las infiltraciones del tranque Las Tórtolas.',
+      },
+      {
+        severity: 'Leve',
+        detail:
+          'Incumplimiento del plazo para iniciar la transmisión de datos y entrega incompleta de los registros de monitoreo.',
+      },
+    ],
+    scope:
+      'El procedimiento seguía en curso el 22 de diciembre de 2026. Los cargos por las descargas de noviembre de 2026 se tramitan en otro expediente, D-310-2026.',
+    place: 'Donoso y Las Tórtolas',
+    company: {
+      name: 'Rodrigo Subiabre Valdés',
+      role: 'Representante legal de Anglo American Sur S.A.',
+      context:
+        'En el punto XIII de la resolución, la SMA ordenó notificar a Subiabre en representación de la empresa.',
+      source: ['SMA · Resolución 1, p. 48', smaCharges2024 + '#page=48'],
+      photo: 'subiabre',
+    },
+    refs: [
+      ['SMA · Expediente D-305-2024', smaCase2024],
+      [
+        'Resolución 1 · Clasificación, pp. 45 y 46',
+        smaCharges2024 + '#page=45',
+      ],
+    ],
+  },
+  {
+    president: 3,
+    date: '2 jun 2025',
+    title: 'La DGA toma muestras en el Mapocho y tres afluentes',
+    text: 'Tras una denuncia del 20 de mayo por un cambio de color del agua en Lo Barnechea, la Dirección General de Aguas inspeccionó los ríos Mapocho, San Francisco y Molina y el estero Yerba Loca.',
+    scope:
+      'El equipo observó una tonalidad calipso fluorescente en los cuatro puntos y tomó muestras para el laboratorio. Durante la visita no identificó una fuente visible de contaminación.',
+    place: 2,
+    company: perezCaldera2025,
+    refs: [
+      ['DGA · Informe 61, antecedentes', dgaReport2025 + '#page=1'],
+      ['Inspección y puntos de muestreo · p. 2', dgaReport2025 + '#page=2'],
+    ],
+  },
+  {
+    president: 3,
+    date: '26 sep 2025',
+    title:
+      'La DGA advierte un deterioro del agua y recomienda que la SMA investigue',
+    text: 'Según la DGA, el cobre y el manganeso superaron las referencias de riego en las muestras de junio del Mapocho y del San Francisco. En el agua del San Francisco, el arsénico también superó la referencia usada para evaluar su aptitud para la potabilización.',
+    scope:
+      'La DGA recomendó remitir los antecedentes a la SMA para investigar la posible influencia minera y mantener el monitoreo. Al no identificar a un infractor, propuso cerrar su propio procedimiento.',
+    place: 2,
+    company: perezCaldera2025,
+    refs: [
+      ['DGA · Informe 61, resultados, pp. 9 a 11', dgaReport2025 + '#page=9'],
+      ['Análisis · p. 17', dgaReport2025 + '#page=17'],
+      ['Conclusiones y propuestas · p. 18', dgaReport2025 + '#page=18'],
     ],
   },
   {

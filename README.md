@@ -6,13 +6,13 @@
 
 [![Portada del tablero ciudadano con una fotografía del río Mapocho en Santiago](docs/imagenes/mapocho.png)](https://alertasanitaria.cl/)
 
-*Las capturas muestran la edición revisada el 21 de diciembre de 2026, hora de Santiago. El [sitio](https://alertasanitaria.cl/) indica cuándo se consultó el expediente por última vez.*
+*Las capturas corresponden al 21 y 22 de diciembre de 2026, hora de Santiago. El [sitio](https://alertasanitaria.cl/) indica cuándo se consultó el expediente por última vez.*
 
 ## Cronología de Los Bronces y el Mapocho
 
-La [cronología interactiva](https://alertasanitaria.cl/cronologia) reúne **15 hitos entre 2000 y 2026**. Puedes recorrer los permisos ambientales, el episodio del 25 de noviembre de 2026 y las medidas de las autoridades. Selecciona una fecha para leer qué se documentó, qué queda por aclarar y consultar el documento original.
+La [cronología interactiva](https://alertasanitaria.cl/cronologia) reúne **19 hitos entre 2000 y 2026**. La lista comienza con el más reciente. El recorrido por gobierno incluye los cargos de la SMA de 2024, la fiscalización de la DGA de 2025 y las medidas de 2026. Selecciona una fecha para leer qué se documentó, qué queda por aclarar y consultar el documento original.
 
-[![Quince hitos del caso y mapa de la cuenca alta. El hito del 25 de noviembre de 2026 está asociado a Pérez Caldera 2.](docs/imagenes/cronologia.png)](https://alertasanitaria.cl/cronologia)
+[![Hitos del caso del más reciente al más antiguo y mapa de la cuenca alta. El hito del 25 de noviembre de 2026 está asociado a Pérez Caldera 2.](docs/imagenes/cronologia.png)](https://alertasanitaria.cl/cronologia)
 
 El mapa ubica lugares mencionados en los documentos. La línea azul representa los cauces, sin simular el recorrido de una descarga. En [Noticias](https://alertasanitaria.cl/noticias) puedes filtrar por comunicados oficiales, prensa y declaraciones de la empresa.
 
