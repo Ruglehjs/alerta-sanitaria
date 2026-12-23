@@ -1,8 +1,16 @@
 import { waterReport, dgaCampaigns, gates, miningMeasures, cdeComplaint, cdeEnvironmentalAction } from './sources'
 import { siss, order, charges, criticism, response, review } from './sources'
 import { gore, health, ficha } from './data'
-const editionDate = '2026-12-22'
+const editionDate = '2026-12-23'
 const reports = [
+  [
+    "2026-12-22",
+    "Oficial",
+    "Ministerio de Minería",
+    "Minería y Medio Ambiente remiten antecedentes a Fiscalía por el tranque Pérez Caldera",
+    "El Ministerio de Minería informó que ambas carteras enviaron antecedentes al Ministerio Público para investigar eventuales responsabilidades penales por el ingreso de soluciones al tranque.",
+    "https://www.minmineria.gob.cl/?noticia=gobierno-remite-antecedentes-al-ministerio-publico-por-posibles-hechos-constitutivos-de-delito-en-los-bronces",
+  ],
   [
     '2026-12-22',
     'Oficial',
