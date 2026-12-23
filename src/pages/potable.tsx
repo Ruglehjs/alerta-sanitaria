@@ -1,5 +1,10 @@
 import { useState } from 'react'
-import { ArrowUpRight, CalendarClock, MapPin } from 'lucide-react'
+import {
+  RiDownload2Fill,
+  RiArrowRightUpLine as ArrowUpRight,
+  RiCalendarScheduleFill as CalendarClock,
+  RiMapPin2Fill as MapPin,
+} from '@remixicon/react'
 import {
   Select,
   SelectTrigger,
@@ -59,6 +64,14 @@ export default function Potable() {
       <div className="sectionIntro potableIntro">
         <div>
           <h2>Agua potable</h2>
+          <a
+            className="link py-2"
+            href="/data/resumen-potable.json"
+            aria-label="Descargar resumen de agua potable de las tres comunas (JSON)"
+            download
+          >
+            Descargar resumen (JSON) <RiDownload2Fill />
+          </a>
           <p>
             La SISS revisó los controles que laboratorios acreditados realizaron
             para la sanitaria en Las Condes, Lo Barnechea y Vitacura. Informó
@@ -112,7 +125,7 @@ export default function Potable() {
         <strong>{num(report.muestras)} muestras</strong>. De ellos, {total}{' '}
         corresponden a estos tres metales.
       </p>
-      <div className="tapMetals">
+      <div className="tapMetals" key={town}>
         {keys.map((k) => {
           const item = report.metales[k]
           const stats =
@@ -202,7 +215,7 @@ export default function Potable() {
                 <TableHead>Fila</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
+            <TableBody key={town + metal + page}>
               {entries.slice((page - 1) * 8, page * 8).map((r) => (
                 <TableRow key={r.row}>
                   <TableCell>{r.town}</TableCell>

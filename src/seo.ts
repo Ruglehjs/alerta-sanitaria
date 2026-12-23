@@ -1,4 +1,11 @@
-import { ficha, metals, stations, type Station } from './data'
+import {
+  ficha,
+  metals,
+  stations,
+  photos,
+  riverForStation,
+  type Station,
+} from './data'
 import { gauges } from './geo'
 import cards from './cards.json'
 import potable from '../public/data/resumen-potable.json'
@@ -22,6 +29,10 @@ const team = {
     'Proyecto ciudadano independiente que reúne y verifica datos publicados sobre el agua en la cuenca del Mapocho.',
 }
 const sections = {
+  mediciones: [
+    'Mediciones del río Mapocho y sus afluentes',
+    'Explora las muestras de agua superficial por estación y fecha. Compara metales con las referencias de riego y consulta la evolución, los certificados y los datos descargables.',
+  ],
   zona: [
     '¿Qué sanitaria abastece mi comuna en Santiago?',
     'Consulta las empresas de agua potable de las 52 comunas de la Región Metropolitana y ubica las estaciones del río y el tranque de relaves más cercano.',
@@ -32,7 +43,7 @@ const sections = {
   ],
   alimentos: [
     'Riego y alimentos en la cuenca del Mapocho',
-    'Consulta las mediciones de ANAM en cuatro canales de riego del Mapocho, los informes de ACHIPIA y la resolución de la DGA sobre bocatomas.',
+    'Consulta las mediciones en los canales de riego del Mapocho, los informes de ACHIPIA y la resolución de la DGA sobre bocatomas.',
   ],
   cronologia: [
     'Cronología de Los Bronces y el río Mapocho',
@@ -158,12 +169,21 @@ export function head({ path, news, data }: Initial) {
         : '/' + page)
   const cover = key === 'RM-LA'
   const image =
-    origin + (cover ? '/social/v3/' : '/social/v2/') + key.toLowerCase()
+    origin +
+    (page === 'rio' ? '/social/v3/' : '/social/v2/') +
+    key.toLowerCase()
+  const photo = page === 'rio' ? photos[riverForStation(station)] : null
   const alt =
     cards[key].join(' · ') +
     (cover
       ? '. Fotografía del río Mapocho en Santiago por Deensel (CC BY 2.0).'
-      : '. Ilustración del Mapocho en Santiago.')
+      : photo
+        ? '. Fotografía de contexto · ' +
+          photo.name +
+          ' · ' +
+          photo.credit +
+          '.'
+        : '. Ilustración del Mapocho en Santiago.')
   const graph = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -179,11 +199,12 @@ export function head({ path, news, data }: Initial) {
           'Proyecto ciudadano independiente de seguimiento de la cuenca del Mapocho en Santiago de Chile.',
       },
       {
-        '@type': news || page === 'aportes-ciudadanos'
-          ? 'CollectionPage'
-          : page === 'contacto'
-            ? 'ContactPage'
-            : 'WebPage',
+        '@type':
+          news || page === 'aportes-ciudadanos'
+            ? 'CollectionPage'
+            : page === 'contacto'
+              ? 'ContactPage'
+              : 'WebPage',
         '@id': url + '#pagina',
         url,
         name: title,

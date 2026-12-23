@@ -12,6 +12,41 @@ const issues = [],
   audits = []
 const qa = process.env.PAGES_TEST ? 'qa/pages' : 'qa'
 await mkdir(qa, { recursive: true })
+
+// Axe omite algunos textos sobre la foto. Estos controles tienen fondo opaco
+// y podemos medir el contraste del valor que ve el lector en cada estado.
+async function checkContrast(control) {
+  const [text, background] = await control.evaluate((el) => {
+    // El navegador puede devolver rgb(), color(srgb ...) u otro espacio de color.
+    const ctx = new OffscreenCanvas(1, 1).getContext('2d')
+    return [
+      getComputedStyle(el.querySelector('[data-slot="select-value"]') ?? el)
+        .color,
+      getComputedStyle(el).backgroundColor,
+    ].map((color) => {
+      ctx.clearRect(0, 0, 1, 1)
+      ctx.fillStyle = color
+      ctx.fillRect(0, 0, 1, 1)
+      return Array.from(ctx.getImageData(0, 0, 1, 1).data)
+    })
+  })
+  function luminance(color) {
+    assert.equal(color[3], 255, `${control} · color sin fondo opaco`)
+    const [r, g, b] = color.map((v) => {
+      const c = v / 255
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+    })
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  }
+  const a = luminance(text)
+  const b = luminance(background)
+  const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+  assert(
+    ratio >= 4.5,
+    `${control} · ${text} / ${background} · ${ratio.toFixed(2)}`,
+  )
+}
+
 try {
   for (const [width, height] of [
     [390, 844],
@@ -39,16 +74,14 @@ try {
     const btn = (name) => p.getByRole('button', { name })
     const sections = p.getByRole('navigation', { name: 'Secciones' })
     const nav = async (name) => {
-      if (
-        ['Río y afluentes', 'Agua potable', 'Alimentos', 'Mi zona'].includes(
-          name,
-        )
-      )
-        await sections
-          .getByRole('button', { name: 'Agua y territorio' })
-          .click()
+      const menu = sections.getByRole('button', { name: 'Menú' })
+      if (await menu.isVisible()) await menu.click()
+      if (['Agua potable', 'Riego y alimentos'].includes(name))
+        await sections.getByRole('button', { name: 'Agua y alimentos' }).click()
+      if (['Fuentes', 'Contacto'].includes(name))
+        await sections.getByRole('button', { name: 'Más' }).click()
       if (['Cronología', 'Noticias', 'Aportes ciudadanos'].includes(name))
-        await sections.getByRole('button', { name: 'Caso Los Bronces' }).click()
+        await sections.getByRole('button', { name: 'Los Bronces' }).click()
       await sections.getByRole('link', { name, exact: true }).click()
       await sections.locator('details[open]').waitFor({ state: 'hidden' })
     }
@@ -80,7 +113,7 @@ try {
     await p.evaluate(() => {
       window.navigationProbe = 'same-document'
     })
-    await p.locator('.reading strong').waitFor()
+    await p.locator('.heroNumber').waitFor()
     assert(
       await p.locator('.picture img').evaluate((img) => img.naturalWidth > 0),
     )
@@ -88,18 +121,25 @@ try {
       await p.locator('footer a[href*=instagram]').getAttribute('href'),
       'https://www.instagram.com/elrulodev/',
     )
-    await p.locator('.recharts-area-curve').waitFor()
     await shot('rio')
     const sampleDay = await p
       .locator('.samplePlace time')
       .getAttribute('datetime')
-    const amount = await p.locator('.reading strong').innerText()
-    const headline = p.locator('.heroNumber')
-    const status = await p.locator('.evolution .statusTag').innerText()
-    const factor = status.match(/^([\d.,]+) veces/)?.[1]
-    assert((await headline.innerText()).includes(factor ?? amount))
+    assert.equal(await p.locator('.shortcuts a').count(), 3)
+    assert(
+      await p.locator('.shortcuts a').evaluateAll((cards) =>
+        cards.every((card) => getComputedStyle(card).borderTopWidth === '0px'),
+      ),
+    )
+    assert.equal(await p.locator('.measureData').count(), 0)
+    const amount = await p.locator('.weekDay b').last().innerText()
+    const parameter = btn(/^Evolución por parámetro/)
+    const results = btn(/^Resultados de la muestra/)
+    const studies = btn(/^Otros estudios de la cuenca/)
+    const files = btn(/^Ficha y descargas/)
+    const headline = await p.locator('.heroNumber').innerText()
     assert.equal(await p.locator('.weekDay').count(), 7)
-    assert.equal(await p.locator('.weekDay b').last().innerText(), amount)
+    assert.equal(await p.getByRole('switch').isChecked(), true)
     const lastDay = await p.locator('.weekDay').last().boundingBox()
     assert(lastDay.y + lastDay.height < height)
     if (process.env.PAGES_TEST && width === 390) {
@@ -110,17 +150,18 @@ try {
       )
       assert(
         !scripts.some((path) =>
-          /\/(cronologia|fuentes|noticias|aportes-ciudadanos|potable|zona|contacto|alimentos)-.*\.js$/.test(
+          /\/(mediciones|cronologia|fuentes|noticias|aportes-ciudadanos|potable|zona|contacto|alimentos)-.*\.js$/.test(
             path,
           ),
         ),
       )
     }
-    assert.equal(await sections.locator('ul > li').count(), 4)
-    assert.equal(await p.locator('.alert .lucide-circle-alert').count(), 1)
+    assert.equal(await sections.locator('ul > li').count(), 6)
+    assert.equal(await p.locator('a[href="/links"]').count(), 0)
+    assert.equal(await p.locator('.bullet svg:first-child').count(), 1)
     assert(
       await p.evaluate(() =>
-        ['Public Sans', 'Source Serif 4'].every((name) =>
+        ['IBM Plex Sans', 'Barlow Condensed'].every((name) =>
           [...document.fonts].some(
             (face) => face.family.includes(name) && face.status === 'loaded',
           ),
@@ -128,46 +169,97 @@ try {
       ),
     )
     if (width === 390 || width === 1440) {
+      await p.reload()
+      await p.locator('.heroNumber').waitFor()
       await p.keyboard.press('Tab')
       assert(
         await p.locator('.skip').evaluate((e) => document.activeElement === e),
       )
-      const water = btn('Agua y territorio')
-      await water.focus()
+      if (width === 390) await btn('Menú').click()
+      const archiveMenu = btn('Los Bronces')
+      await archiveMenu.focus()
       await p.keyboard.press('Enter')
-      await sections.getByRole('link', { name: 'Mi zona' }).waitFor()
+      await sections.getByRole('link', { name: 'Cronología' }).waitFor()
       await p.keyboard.press('ArrowDown')
-      assert.equal(await sections.locator('a:focus').getAttribute('href'), '/')
+      assert.equal(
+        await sections.locator('a:focus').getAttribute('href'),
+        '/cronologia',
+      )
       await shot('secciones')
       if (width === 390) await audit('menú')
       await p.keyboard.press('ArrowUp')
       assert.equal(
         await sections.locator('a:focus').getAttribute('href'),
-        '/alimentos',
+        '/aportes-ciudadanos',
       )
       await p.keyboard.press('Escape')
       assert.equal(await sections.locator('details[open]').count(), 0)
-      assert(await water.evaluate((el) => document.activeElement === el))
+      assert(await archiveMenu.evaluate((el) => document.activeElement === el))
+      if (width === 390) await p.keyboard.press('Escape')
+      assert(await p.getByRole('switch').isChecked())
       await p.getByRole('switch').click()
       await p.reload()
       await p.evaluate(() => {
         window.navigationProbe = 'same-document'
       })
-      await p.locator('.reading').waitFor()
-      assert(await p.getByRole('switch').isChecked())
-      await p.locator('.recharts-area-curve').waitFor()
+      await p.locator('.heroNumber').waitFor()
+      assert(!(await p.getByRole('switch').isChecked()))
+      await shot('rio-claro')
+      assert.equal(
+        await p
+          .locator('.hero')
+          .evaluate((el) => getComputedStyle(el).backgroundColor),
+        await p.evaluate(() => getComputedStyle(document.body).backgroundColor),
+      )
+      const share = btn('Compartir medición')
+      await checkContrast(share)
+      await share.hover()
+      await checkContrast(share)
+      const filters = p.locator('.hero [data-slot="select-trigger"]')
+      assert.equal(await filters.count(), 2)
+      for (const control of await filters.all()) {
+        await checkContrast(control)
+        await control.hover()
+        await checkContrast(control)
+        await control.click()
+        const option = p.locator('[data-slot="select-item"][data-highlighted]')
+        await option.waitFor()
+        await checkContrast(control)
+        await checkContrast(option)
+        await p.keyboard.press('Escape')
+      }
+      if (width === 390) await audit('river')
+      const image = p.locator('img.sharePreview')
+      await share.click()
+      await image.waitFor()
+      await checkContrast(p.getByRole('link', { name: 'Guardar imagen' }))
+      await shot('compartir-claro')
+      await p.keyboard.press('Escape')
+      await p.locator('.share:focus').waitFor()
+      await p.getByRole('switch').click()
       await shot('noche')
       if (width === 390) await audit('dark')
-      await p.getByRole('switch').click()
-      if (width === 390) await audit('river')
       await btn(/Fuente de la fotografía/).click()
       await p.getByRole('link', { name: /Deensel/ }).waitFor()
       await p.keyboard.press('Escape')
-      const share = btn('Compartir medición')
+      await p.locator('.credit:focus').waitFor()
       await share.focus()
       await p.keyboard.press('Enter')
-      const image = p.locator('img.sharePreview')
-      await image.evaluate((img) => img.decode())
+      // Comprobar una franja entre el título y el número, sin texto ni gráfica.
+      const photoStrip = () =>
+        image.evaluate(async (img) => {
+          await img.decode()
+          const canvas = document.createElement('canvas')
+          canvas.width = 120
+          canvas.height = 1
+          const c = canvas.getContext('2d')
+          c.drawImage(img, 0, 417, 1080, 4, 0, 0, 120, 1)
+          return Array.from(c.getImageData(0, 0, 120, 1).data).filter(
+            (_, i) => i % 4 === 0,
+          )
+        })
+      const mapocho = await photoStrip()
+      assert(new Set(mapocho).size > 10)
       assert.deepEqual(
         await image.evaluate((img) => [img.naturalWidth, img.naturalHeight]),
         [1080, 1350],
@@ -181,6 +273,7 @@ try {
         `alertasanitaria-RM-LA-${sampleDay}.png`,
       )
       await p.keyboard.press('Escape')
+      await p.locator('.share:focus').waitFor()
       assert(await share.evaluate((el) => el === document.activeElement))
       await p.locator('button.weekDay').last().click()
       await p
@@ -188,8 +281,83 @@ try {
         .getByRole('heading', { name: `Manganeso total · ${amount} mg/L` })
         .waitFor()
       await p.keyboard.press('Escape')
-      await p.getByRole('link', { name: 'Ver mediciones', exact: true }).click()
-      assert.equal(new URL(p.url()).hash, '#mediciones')
+      const choose = async (name, option) => {
+        await p.getByRole('combobox', { name }).click()
+        await p
+          .getByRole('option', {
+            name: option,
+            exact: typeof option === 'string',
+          })
+          .click()
+      }
+      await choose('Parámetro del río', 'Cobre total')
+      await p.waitForURL('**/?metal=cu')
+      assert.notEqual(await p.locator('.weekDay b').last().innerText(), amount)
+      await choose('Estación de monitoreo', /YL-ASF/)
+      await p.waitForURL('**/rio/YL-ASF?metal=cu')
+      await share.click()
+      const yerba = await photoStrip()
+      assert(new Set(yerba).size > 10)
+      assert.notDeepEqual(yerba, mapocho)
+      await p.keyboard.press('Escape')
+      await choose('Estación de monitoreo', /SF-PMS/)
+      await p.waitForURL('**/rio/SF-PMS?metal=cu')
+      await p.locator('img[src*="san-francisco"]').waitFor()
+      assert.match(await p.locator('.samplePlace').innerText(), /SF-PMS/)
+      await share.click()
+      const francisco = await photoStrip()
+      assert(new Set(francisco).size > 10)
+      assert.notDeepEqual(francisco, mapocho)
+      assert.notDeepEqual(francisco, yerba)
+      assert.match(
+        await p.locator('img.sharePreview').getAttribute('alt'),
+        /Cobre total/,
+      )
+      assert.match(
+        await p.getByRole('dialog').locator('input').inputValue(),
+        /SF-PMS\?metal=cu/,
+      )
+      await p.keyboard.press('Escape')
+      const full = p.getByRole('link', { name: 'Ver mediciones', exact: true })
+      await full.click()
+      await p.waitForURL('**/mediciones?estacion=SF-PMS&metal=cu')
+      await p
+        .locator('tr[data-selected=true]')
+        .getByText('Cobre total')
+        .waitFor()
+      assert.equal(await p.locator('.hero').count(), 0)
+      await p.goBack()
+      await p.locator('.heroNumber').waitFor()
+      await choose('Estación de monitoreo', /Los Almendros/)
+      await p.waitForURL('**/?metal=cu')
+      await choose('Parámetro del río', 'Manganeso total')
+      await p.waitForURL((url) => url.pathname === '/' && !url.search)
+      await full.click()
+      await p.waitForURL('**/mediciones')
+      await p.locator('.measureData table').first().waitFor()
+      assert.equal(await results.getAttribute('aria-expanded'), 'true')
+      assert.equal(
+        await p.locator('.measureData [data-slot=table] tbody tr').count(),
+        7,
+      )
+      const byDate = p.getByRole('combobox', { name: 'Fecha de muestra' })
+      await byDate.click()
+      await p.getByRole('option').nth(1).click()
+      assert.notEqual(
+        await p
+          .locator('.measureData [data-slot=table] tbody td:nth-child(2)')
+          .first()
+          .innerText(),
+        amount,
+      )
+      await byDate.click()
+      await p.getByRole('option').first().click()
+      await parameter.click()
+      await p.locator('.recharts-area-curve').waitFor()
+      assert.equal(await p.locator('.reading strong').innerText(), amount)
+      const status = await p.locator('.evolution .statusTag').innerText()
+      const factor = status.match(/^([\d.,]+) veces/)?.[1]
+      assert(headline.includes(factor ?? amount))
       await btn(/^20 dic 2026/).click()
       await p
         .getByRole('dialog')
@@ -225,6 +393,8 @@ try {
       await p.locator('.archive').scrollIntoViewIfNeeded()
       await shot('archivo')
       if (width === 390) await audit('archivo')
+      assert.equal(await p.locator('.reading strong').innerText(), amount)
+      await studies.click()
       const dga = p.locator('#dga')
       await dga.locator('summary').click()
       assert.equal(await dga.locator('tbody a').count(), 7)
@@ -234,7 +404,7 @@ try {
       assert.equal(await dga.getByText('Sin cifra').count(), 7)
       await param.selectOption('ph')
       assert.equal(await dga.locator('tbody td').nth(2).innerText(), '7,20')
-      assert.equal(await p.locator('.reading strong').innerText(), amount)
+      assert.equal(new URL(p.url()).pathname, '/mediciones')
       await dga.evaluate((el) => el.scrollIntoView({ block: 'start' }))
       await shot('dga')
       if (width === 390) await audit('dga')
@@ -244,7 +414,7 @@ try {
       assert.match(await followUp.innerText(), /45,05 mg\/L.*55,5 mg\/L/)
       assert.match(await followUp.innerText(), /8,233 mg\/L/)
       assert.equal(await followUp.getByText('Sin cifras en mg/L').count(), 1)
-      assert.equal(await p.locator('.reading strong').innerText(), amount)
+      assert.equal(new URL(p.url()).pathname, '/mediciones')
       await municipal.locator('summary').click()
       assert.equal(await municipal.locator('tbody td').count(), 27)
       assert.match(await municipal.locator('tbody').innerText(), /<0,200/)
@@ -252,21 +422,38 @@ try {
       await shot('municipal')
       if (width === 390) await audit('municipio')
       await municipal.locator('summary').click()
-      const metal = btn(/Molibdeno total/)
-      await metal.evaluate((e) => e.scrollIntoView({ block: 'center' }))
-      const metalTop = (await metal.boundingBox()).y
-      await metal.click()
+      await results.click()
+      await btn(/Molibdeno total/).click()
+      await p.locator('.reading strong').waitFor()
       assert((await p.locator('.reading strong').innerText()).includes('<'))
-      if (width === 390)
-        assert(Math.abs((await metal.boundingBox()).y - metalTop) < 1)
+      assert(
+        (
+          await p
+            .getByRole('combobox', { name: 'Parámetro del río' })
+            .innerText()
+        ).includes('Molibdeno'),
+      )
       await p.emulateMedia({ reducedMotion: 'no-preference' })
       const station = p.getByRole('combobox', { name: 'Estación de monitoreo' })
-      await p.evaluate(() => scrollTo(0, 200))
+      await p.locator('.measureData').evaluate(async (el) => {
+        await Promise.allSettled(
+          el
+            .getAnimations({ subtree: true })
+            .filter((a) =>
+              Number.isFinite(a.effect.getComputedTiming().endTime),
+            )
+            .map((a) => a.finished),
+        )
+      })
+      await station.evaluate((el) =>
+        el.scrollIntoView({ block: 'center', behavior: 'instant' }),
+      )
+      const originalTop = await p.evaluate(() => scrollY)
       const stationBox = await station.boundingBox()
       await station.click()
       await p.getByRole('option', { name: /SF-PMS/ }).click()
-      await p.locator('img[src*="san-francisco"]').waitFor()
-      assert.match(await p.locator('.samplePlace').innerText(), /SF-PMS/)
+      await p.waitForURL('**/mediciones?estacion=SF-PMS&metal=mo')
+      assert.match(await station.innerText(), /SF-PMS/)
       assert.equal(
         await p.locator('main').evaluate((e) => e.getAnimations().length),
         0,
@@ -276,16 +463,18 @@ try {
       assert(await station.evaluate((e) => e === document.activeElement))
       await station.click()
       await p.getByRole('option', { name: /YL-ASF/ }).click()
-      await p.locator('img[src*="yerba-loca"]').waitFor()
+      await p.waitForURL('**/mediciones?estacion=YL-ASF&metal=mo')
+      assert.match(await station.innerText(), /YL-ASF/)
       await p.getByRole('listbox').waitFor({ state: 'hidden' })
       assert.deepEqual(await station.boundingBox(), stationBox)
-      assert.equal(await p.evaluate(() => scrollY), 200)
+      assert.equal(await p.evaluate(() => scrollY), originalTop)
+      await files.click()
       await p.emulateMedia({ reducedMotion: 'reduce' })
       const dl = p.waitForEvent('download')
       await p.getByRole('link', { name: 'Descargar mediciones CSV' }).click()
       assert.equal((await dl).suggestedFilename(), 'mediciones.csv')
     }
-    await nav('Mi zona')
+    await nav('Mi comuna')
     await p.locator('#address').waitFor()
     await shot('zona-final')
     if (width === 390 || width === 1440) {
@@ -357,8 +546,8 @@ try {
       await p.getByText('Ubicación aproximada · ±25 m').waitFor()
       assert.match(await p.locator('.answer').innerText(), /Aguas Andinas/)
       await p.getByRole('switch').click()
-      await shot('zone-dark')
-      if (width === 390) await audit('zone-dark')
+      await shot('zone-light')
+      if (width === 390) await audit('zone-light')
       await p.getByRole('switch').click()
       await p.locator('#town').click()
       await p.getByRole('option', { name: 'Las Condes', exact: true }).click()
@@ -368,7 +557,7 @@ try {
     }
     for (const name of [
       'Agua potable',
-      'Alimentos',
+      'Riego y alimentos',
       'Noticias',
       'Aportes ciudadanos',
       'Fuentes',
@@ -443,8 +632,89 @@ try {
           ),
         )
       }
-      if (name === 'Alimentos') {
+      if (name === 'Riego y alimentos') {
+        const irrigation = p.getByRole('region', { name: 'Agua de riego' })
+        const tab = (name) => p.getByRole('tab', { name, exact: true }).click()
+        assert.equal(await irrigation.locator('.barRow').count(), 4)
+        assert.equal(await irrigation.locator('.channelBar').count(), 8)
+        assert.match(
+          await irrigation.locator('.normSummary').innerText(),
+          /0,20 mg\/L.*6 de 8/s,
+        )
+        assert.equal(
+          await irrigation.locator('.channelBar[data-level=high]').count(),
+          6,
+        )
+        assert.equal(
+          await irrigation.locator('.channelBar[data-level=within]').count(),
+          2,
+        )
+        await irrigation
+          .getByRole('combobox', { name: 'Parámetro de riego' })
+          .click()
+        await p.getByRole('option', { name: 'Cadmio total' }).click()
+        const limit = irrigation
+          .locator('.channelBar')
+          .filter({ hasText: '<0,00004' })
+        assert.equal(await limit.count(), 1)
+        assert.equal(await limit.locator('i').count(), 0)
+        assert.match(await limit.innerText(), /Sin cuantificar/)
+        await btn('Ver Mallarauco').click()
+        await p
+          .getByRole('dialog')
+          .getByText('<0,00004', { exact: true })
+          .waitFor()
+        await p.keyboard.press('Escape')
+        await btn(/Historial de muestreos/).click()
+        await p.getByRole('dialog').getByText('21 dic 2026').waitFor()
+        await p.keyboard.press('Escape')
+        await tab('Por canal')
+        const checkVerdicts = async () => {
+          const colors = await irrigation
+            .locator('.numbers .verdict')
+            .evaluateAll((items) => {
+              const sample = document.createElement('span')
+              document.body.append(sample)
+              const pairs = items.map((item) => {
+                sample.style.color = `var(--${item.dataset.level})`
+                return [
+                  getComputedStyle(item).color,
+                  getComputedStyle(sample).color,
+                ]
+              })
+              sample.remove()
+              return pairs
+            })
+          assert.equal(new Set(colors.map(([actual]) => actual)).size, 3)
+          for (const [actual, expected] of colors)
+            assert.equal(actual, expected)
+        }
+        await checkVerdicts()
+        if (width === 390) {
+          await p.getByRole('switch').click()
+          await checkVerdicts()
+          await p.getByRole('switch').click()
+        }
+        let totalReadings = 0
+        for (const canal of [
+          'Las Mercedes',
+          'Esperanza Bajo',
+          'Lo Aguirre',
+          'Mallarauco',
+        ]) {
+          if (width < 701) {
+            await p.getByRole('combobox', { name: 'Canal' }).click()
+            await p.getByRole('option', { name: canal }).click()
+          } else await btn(canal).click()
+          totalReadings += await irrigation
+            .locator('tbody td:not(:first-child)')
+            .count()
+        }
+        assert.equal(totalReadings, 72)
+        await irrigation.getByText('<0,00004', { exact: true }).waitFor()
+        await tab('Alimentos')
         await p.getByText('Sin resultados públicos verificados').waitFor()
+        await tab('Captaciones')
         const capture = p
           .locator('[data-slot=card]')
           .filter({ hasText: 'Riego y captaciones' })
@@ -459,17 +729,12 @@ try {
             .count(),
           0,
         )
-        const irrigation = p.getByRole('region', { name: 'Agua de riego' })
-        assert.equal(await irrigation.locator('table').count(), 4)
-        assert.equal(await irrigation.locator('tbody td').count(), 72)
-        const last = irrigation.locator('details').last()
-        await last.locator('summary').press('Enter')
-        await last.getByText('<0,00004').waitFor()
+        await tab('Muestreos')
         await overflow('riego')
         if ([390, 1440].includes(width)) {
           await p.getByRole('switch').click()
-          await shot('riego-noche')
-          if (width === 390) await audit('riego oscuro')
+          await shot('riego-claro')
+          if (width === 390) await audit('riego claro')
           await p.getByRole('switch').click()
         }
       }
@@ -685,8 +950,8 @@ try {
     await btn('Enviar aporte').click()
     await p.getByText('Recibimos tu aporte').waitFor()
     assert.equal(await p.locator('#mensaje').inputValue(), '')
-    await nav('Río y afluentes')
-    await p.locator('.reading').waitFor()
+    await nav('Inicio')
+    await p.locator('.heroNumber').waitFor()
     if (width === 390 || width === 1440) {
       const hero = p.locator('.hero')
       const countAnimations = () =>
@@ -735,7 +1000,7 @@ try {
     waitUntil: 'domcontentloaded',
   })
   await p.locator('[data-slot=skeleton]').first().waitFor()
-  await p.locator('.reading').waitFor()
+  await p.locator('.heroNumber').waitFor()
   state = 'empty'
   await p.reload()
   await p.getByText(/Sin mediciones/).waitFor()
@@ -744,7 +1009,7 @@ try {
   await p.getByText(/No pudimos cargar/).waitFor()
   state = 'ok'
   await p.getByText('Reintentar').click()
-  await p.locator('.reading').waitFor()
+  await p.locator('.heroNumber').waitFor()
   console.log('Estados OK')
 } finally {
   await browser.close()

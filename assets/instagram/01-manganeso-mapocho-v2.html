@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="es-CL" class="dark">
+  <meta charset="utf-8" />
+  <title>Manganeso total · Río Mapocho · 20 dic 2026</title>
+  <link href="../../src/edition.css" rel="stylesheet" />
+  <style>
+    @font-face {
+      font-family: 'Source Serif 4';
+      font-weight: 200 900;
+      src: url('../../node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2');
+    }
+    @font-face {
+      font-family: 'Public Sans';
+      font-weight: 100 900;
+      src: url('../../node_modules/@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2');
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+    }
+    body {
+      width: 1080px;
+      height: 1350px;
+      position: relative;
+      overflow: hidden;
+      font:
+        450 32px/1.35 'Public Sans',
+        sans-serif;
+      letter-spacing: -0.02em;
+    }
+    header,
+    .brand,
+    .series,
+    time,
+    .pub,
+    .url {
+      display: flex;
+      align-items: center;
+    }
+
+    .dark header {
+      height: 131px;
+      margin: 0 64px;
+      justify-content: space-between;
+      border: none;
+    }
+    .brand {
+      gap: 13px;
+      font: 740 36px/1 var(--serif);
+      letter-spacing: -0.05em;
+    }
+    .brand img {
+      width: 51px;
+    }
+    time {
+      color: var(--quiet);
+      font-size: 29px;
+      font-weight: 570;
+    }
+    .hero {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      height: 423px;
+    }
+    .details {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 38px 0 0 64px;
+      font-size: 35px;
+      color: var(--color-primary);
+      font-weight: 620;
+      letter-spacing: -0.03em;
+    }
+    .details svg {
+      width: 34px;
+    }
+    .hero h1 {
+      margin: 12px 0 0 60px;
+      font: 730 91px/1.1 var(--serif);
+      letter-spacing: -0.047em;
+    }
+    .sun {
+      position: absolute;
+      right: 130px;
+      bottom: 80px;
+      width: 185px;
+      height: 185px;
+      border-radius: 50%;
+      background: #c83423;
+      z-index: -2;
+      overflow: hidden;
+    }
+    .sun:after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url('../cuenca.jpg') -320px -386px / 2620px auto;
+      opacity: 0.56;
+    }
+    .landscape {
+      position: absolute;
+      width: 940px;
+      right: -4px;
+      bottom: 0;
+      z-index: -1;
+      mask-image:
+        linear-gradient(90deg, transparent 49%, black 69%),
+        linear-gradient(to top, transparent, black 18%);
+      mask-composite: intersect;
+    }
+    .landscape svg {
+      display: block;
+      width: 100%;
+    }
+    .result {
+      display: flex;
+      align-items: baseline;
+      gap: 22px;
+      margin: 25px 0 0 56px;
+      color: var(--high);
+      font-size: 156px;
+      letter-spacing: -0.061em;
+      font-weight: 780;
+      line-height: 1.1;
+      font-variant-numeric: proportional-nums;
+    }
+    .result span {
+      font-size: 52px;
+      letter-spacing: -0.045em;
+      font-weight: 630;
+    }
+    main {
+      margin: 0 64px;
+    }
+    .ratio {
+      font-size: 42px;
+      letter-spacing: -0.035em;
+      font-weight: 520;
+      line-height: 1.2;
+    }
+    .ratio b {
+      font-weight: 760;
+    }
+    .ratio span {
+      color: var(--quiet);
+      font-size: 33px;
+    }
+    figure {
+      margin: 74px 0 0;
+    }
+    figcaption {
+      display: flex;
+      gap: 10px;
+      align-items: baseline;
+      font-size: 29px;
+      color: var(--quiet);
+      letter-spacing: -0.02em;
+      font-weight: 530;
+    }
+    figcaption b {
+      font-size: 35px;
+      letter-spacing: -0.035em;
+      color: var(--ink);
+      font-weight: 670;
+    }
+    .plot {
+      display: block;
+      margin-top: 13px;
+      color: var(--color-primary);
+      width: 100%;
+      overflow: visible;
+    }
+    .plot text {
+      text-anchor: middle;
+      font: 680 35px 'Public Sans';
+      fill: var(--ink);
+      letter-spacing: -0.035em;
+    }
+    .plot .xlabel {
+      font-size: 29px;
+      font-weight: 540;
+      fill: var(--quiet);
+    }
+    .plot .latest {
+      color: var(--high);
+    }
+    .plot .latest text {
+      fill: currentColor;
+      font-weight: 800;
+    }
+    .note {
+      margin-top: 19px;
+      color: var(--quiet);
+      font-size: 28px;
+    }
+    footer {
+      position: absolute;
+      top: 1200px;
+      left: 64px;
+      right: 64px;
+      border-top: 2px solid var(--rule);
+      padding-top: 26px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+    .sources {
+      font-size: 25px;
+      color: var(--quiet);
+      font-weight: 510;
+      line-height: 1.42;
+      letter-spacing: -0.02em;
+    }
+    .sources strong {
+      color: var(--ink);
+      font-weight: 680;
+    }
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+    .url {
+      color: var(--ink);
+      font-size: 33px;
+      font-weight: 760;
+      letter-spacing: -0.04em;
+      gap: 9px;
+    }
+    .url svg {
+      width: 32px;
+      color: var(--color-primary);
+    }
+  </style>
+  <body>
+    <header>
+      <div class="brand">
+        <img src="../../public/gota.svg" alt="" />Alerta Sanitaria
+      </div>
+      <time datetime="2026-12-20">20 de diciembre de 2026</time>
+    </header>
+    <div class="hero">
+      <div class="sun"></div>
+      <div class="landscape">
+        <svg viewBox="0 0 1774 887" aria-hidden="true">
+          <clipPath id="cordillera">
+            <path
+              d="M0 416L15 405 24 408 31 397 45 400 65 382 82 395 99 411 110 417 125 430 145 436 161 445 172 443 207 459 240 467 273 488 295 502 321 516 342 521 355 520 377 532 390 542 404 548 436 563 474 578 510 594 558 614 604 613 663 635 713 619 759 631 785 627 800 634 824 639 858 644 901 645 938 638 979 631 1003 634 1035 631 1064 617 1098 606 1139 614 1198 604 1238 582 1309 571 1360 548 1390 534 1411 516 1440 509 1452 435 1465 429 1486 434 1496 488 1525 470 1558 451 1609 425 1640 413 1663 411 1706 371 1721 380 1750 371 1774 381V887H0Z"
+            />
+          </clipPath>
+          <image
+            href="../cuenca.jpg"
+            width="1774"
+            height="887"
+            clip-path="url(#cordillera)"
+          />
+        </svg>
+      </div>
+
+      <div class="details">
+        <svg
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="2"
+          fill="none"
+        >
+          <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z" />
+          <circle cx="12" cy="10" r="2.8" /></svg
+        >Río Mapocho · Los Almendros
+      </div>
+      <h1>Manganeso total</h1>
+      <div class="result">95,25 <span>mg/L</span></div>
+    </div>
+    <main>
+      <div class="ratio">
+        <b>476 veces</b> el límite para riego <span>(0,20 mg/L)</span>
+      </div>
+      <figure>
+        <figcaption>
+          <b>Últimas 7 mediciones</b> <span>en mg/L</span>
+        </figcaption>
+        <svg
+          class="plot"
+          viewBox="0 0 952 378"
+          role="img"
+          aria-label="Manganeso total, del 14 al 20 de diciembre, en mg/L. 10,86 · 3,74 · 3,14 · 2,44 · 1,84 · 94,10 · 95,25"
+        >
+          <path d="M0 308H952" stroke="var(--rule)" stroke-width="2" />
+          <g class="day" transform="translate(68 0)">
+            <title>14 de diciembre · 10,86 mg/L</title>
+            <path
+              d="M-46 308V289.221q0 -10 10 -10h72q10 0 10 10V308Z"
+              fill="currentColor"
+            />
+            <text class="reading" y="260.221">10,86</text>
+            <text class="xlabel" y="359">14 dic</text>
+          </g>
+          <g class="day" transform="translate(204 0)">
+            <title>15 de diciembre · 3,74 mg/L</title>
+            <path
+              d="M-46 308V303.04449999999997q0 -4.955500000000001 4.955500000000001 -4.955500000000001h82.089q4.955500000000001 0 4.955500000000001 4.955500000000001V308Z"
+              fill="currentColor"
+            />
+            <text class="reading" y="279.089">3,74</text>
+            <text class="xlabel" y="359">15 dic</text>
+          </g>
+          <g class="day" transform="translate(340 0)">
+            <title>16 de diciembre · 3,14 mg/L</title>
+            <path
+              d="M-46 308V303.8395q0 -4.160500000000013 4.160500000000013 -4.160500000000013h83.67899999999997q4.160500000000013 0 4.160500000000013 4.160500000000013V308Z"
+              fill="currentColor"
+            />
+            <text class="reading" y="280.679">3,14</text>
+            <text class="xlabel" y="359">16 dic</text>
+          </g>
+          <g class="day" transform="translate(476 0)">
+            <title>17 de diciembre · 2,44 mg/L</title>
+            <path
+              d="M-46 308V304.767q0 -3.233000000000004 3.233000000000004 -3.233000000000004h85.53399999999999q3.233000000000004 0 3.233000000000004 3.233000000000004V308Z"
+              fill="currentColor"
+            />
+            <text class="reading" y="282.534">2,44</text>
+            <text class="xlabel" y="359">17 dic</text>
+          </g>
+          <g class="day" transform="translate(612 0)">
+            <title>18 de diciembre · 1,84 mg/L</title>
+            <path
+              d="M-46 308V305.562q0 -2.437999999999988 2.437999999999988 -2.437999999999988h87.12400000000002q2.437999999999988 0 2.437999999999988 2.437999999999988V308Z"
+              fill="currentColor"
+            />
+            <text class="reading" y="284.124">1,84</text>
+            <text class="xlabel" y="359">18 dic</text>
+          </g>
+          <g class="day" transform="translate(748 0)">
+            <title>19 de diciembre · 94,10 mg/L</title>
+            <path
+              d="M-46 308V68.63500000000002q0 -10 10 -10h72q10 0 10 10V308Z"
+              fill="currentColor"
+            />
+            <text class="reading" y="39.63500000000002">94,10</text>
+            <text class="xlabel" y="359">19 dic</text>
+          </g>
+          <g class="latest" transform="translate(884 0)">
+            <title>20 de diciembre · 95,25 mg/L</title>
+            <path
+              d="M-46 308V65.5875q0 -10 10 -10h72q10 0 10 10V308Z"
+              fill="currentColor"
+            />
+            <text class="reading" y="36.587500000000006">95,25</text>
+            <text class="xlabel" y="359">20 dic</text>
+          </g>
+        </svg>
+      </figure>
+      <div class="note">
+        El análisis del río no indica la calidad del agua potable.
+      </div>
+    </main>
+    <footer>
+      <div class="sources">
+        <strong>Fuentes</strong> ·
+        <a href="https://snifa.sma.gob.cl/MedidaProvisional/Ficha/536"
+          >SMA, MP-016-2026, anexo 2</a
+        ><br />
+        <a
+          href="https://snifa.sma.gob.cl/General/Descargar/2071200009400"
+          title="Muestra 72604-1/2026.0"
+          >Anglo American Sur</a
+        >
+        ·
+        <a
+          href="https://snifa.sma.gob.cl/General/Descargar/2061200054201#page=17"
+          >NCh 1333 (riego)</a
+        >
+      </div>
+      <a class="url" href="https://alertasanitaria.cl/"
+        >alertasanitaria.cl
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M7 17 17 7M7 7h10v10" />
+        </svg>
+      </a>
+    </footer>
+  </body>
+</html>

@@ -1,29 +1,407 @@
-import { ChevronDown, Download } from 'lucide-react'
-import { Source } from '@/components/Source'
-import { date } from '@/data'
-import irrigation from '../../public/data/riego.json'
+import { useState } from 'react'
+import {
+  RiArrowRightUpLine,
+  RiDownload2Fill,
+  RiListCheck,
+  RiBarChartHorizontalFill,
+  RiFlaskFill,
+  RiArrowRightSLine,
+  RiTimeFill,
+  RiWaterFlashFill,
+} from '@remixicon/react'
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from '@/components/ui/select'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import { CampaignPicker } from '@/components/CampaignPicker'
+import { date, standard } from '@/data'
+import {
+  assess,
+  referenceFor,
+  irrigationSource,
+  conductivityBands,
+  campaigns,
+  magnitude,
+  type Canal,
+  type Campaign,
+} from '@/irrigation'
+import { normalize as normal } from '@/geo'
+import './irrigation.css'
 
-const { day, sites, source, parameters } = irrigation
-
-export function Irrigation() {
+const out = { target: '_blank', rel: 'noreferrer' }
+const arr = <RiArrowRightUpLine size={16} />
+function Pick({
+  icon: Icon,
+  label,
+  value,
+  items,
+  change,
+  extra,
+}: {
+  icon: typeof RiFlaskFill
+  label: string
+  value: string
+  items: [string, string][]
+  change: (value: string) => void
+  extra?: string
+}) {
   return (
-    <section className="irrigation" aria-labelledby="irrigation-title">
-      <div>
-        <div className="eyebrow">
-          Muestreo del <time dateTime={day}>{date(day)}</time>
+    <Select value={value} onValueChange={change}>
+      <SelectTrigger aria-label={label} className={extra}>
+        <Icon />
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent position="popper">
+        {items.map(([key, text]) => (
+          <SelectItem key={key} value={key}>
+            {text}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
+function Numbers({
+  campaign: c,
+  spot,
+  field,
+}: {
+  campaign: Campaign
+  spot: Canal
+  field?: string
+}) {
+  const { samples } = spot
+  const [h, set] = useState('all')
+  const subset =
+    samples.length > 3 && h !== 'all'
+      ? samples.filter((s) => s.time === h)
+      : samples
+  const pageList = [...new Set(subset.map((s) => s.page))].filter(Boolean)
+  return (
+    <div className="numbers">
+      <div className="readingTitle">
+        <h3>{spot.name}</h3>
+        <span className="code">{spot.code}</span>
+        <div>
+          {pageList.map((n) => (
+            <a key={n} href={c.source.pdf + '#page=' + n} {...out}>
+              PDF · p. {n}
+              {arr}
+            </a>
+          ))}
         </div>
-        <h3 id="irrigation-title">Agua de riego</h3>
-        <p>
-          ANAM analizó agua de cuatro canales por encargo de la Seremi de
-          Agricultura de la Región Metropolitana. Las dos columnas muestran las
-          tomas de la mañana y de la tarde, en hora de Chile continental.
-        </p>
       </div>
+      {samples.length > 3 && (
+        <Pick
+          label="Filtrar por hora"
+          icon={RiTimeFill}
+          items={[
+            ['all', 'Todas las tomas'],
+            ...samples.map((s): [string, string] => [s.time, s.time]),
+          ]}
+          value={h}
+          change={set}
+        />
+      )}
+      {samples.length ? (
+        <Table aria-label={'Mediciones en ' + spot.name}>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Parámetro</TableHead>
+              {subset.map((s) => (
+                <TableHead key={s.time}>{s.time} h</TableHead>
+              ))}
+            </TableRow>
+          </TableHeader>
+          <TableBody key={h}>
+            {c.parameters.map((p, j) => {
+              const ref = referenceFor(p)
+              return (
+                <TableRow
+                  key={p.code}
+                  className={field === p.code ? 'pick' : ''}
+                >
+                  <TableCell>
+                    {p.name}{' '}
+                    {ref.kind !== 'max' && p.unit && <small>{p.unit}</small>}
+                    <small className="refLabel">{ref.label}</small>
+                  </TableCell>
+                  {subset.map((s) => {
+                    const state = assess(ref, s.values[j])
+                    return (
+                      <TableCell key={s.time}>
+                        <b>{s.values[j] ?? 'Sin dato'}</b>
+                        <small className="verdict" data-level={state.level}>
+                          {state.label}
+                        </small>
+                      </TableCell>
+                    )
+                  })}
+                </TableRow>
+              )
+            })}
+          </TableBody>
+        </Table>
+      ) : (
+        <p>Sin tomas publicadas.</p>
+      )}
+      <div className="stamp">
+        <a href={standard} {...out}>
+          NCh 1333 · Riego {arr}
+        </a>
+        {c.parameters.some((p) => referenceFor(p).kind === 'salinity') && (
+          <Salinity />
+        )}
+      </div>
+      {samples.some((s) => s.values.some((v) => String(v).startsWith('<'))) && (
+        <div className="stamp">
+          «&lt;» indica un valor inferior al límite informado.
+        </div>
+      )}
+    </div>
+  )
+}
+function BySite({ campaign: c }: { campaign: Campaign }) {
+  const [active, pick] = useState(c.sites[0]?.code),
+    [term, search] = useState('')
+  const list = c.sites.filter((s) =>
+    normal(s.name + ' ' + s.code).includes(normal(term)),
+  )
+  const chosen = list.find((s) => s.code === active) || list[0]
+  return (
+    <div className="bySite">
+      <aside>
+        <div className="canalHead">
+          Canales <small>{c.sites.length}</small>
+        </div>
+        {c.sites.length > 6 && (
+          <Input
+            placeholder="Buscar canal"
+            aria-label="Buscar canal"
+            value={term}
+            onChange={(e) => search(e.target.value)}
+          />
+        )}
+        <div className="canalList">
+          {list.map((spot) => (
+            <Button
+              key={spot.code}
+              variant="ghost"
+              aria-pressed={chosen?.code === spot.code}
+              onClick={() => pick(spot.code)}
+            >
+              <RiWaterFlashFill />
+              <span>{spot.name}</span>
+              <RiArrowRightSLine size={16} />
+            </Button>
+          ))}
+        </div>
+        {chosen && (
+          <Pick
+            extra="mobileSpot"
+            icon={RiWaterFlashFill}
+            label="Canal"
+            items={list.map((s) => [s.code, s.name])}
+            change={pick}
+            value={chosen.code}
+          />
+        )}
+        <div className="asideNote">
+          <RiTimeFill size={16} />
+          <span>Horas locales de Santiago.</span>
+        </div>
+      </aside>
+      {chosen ? (
+        <Numbers key={chosen.code} campaign={c} spot={chosen} />
+      ) : (
+        <p className="no">No se encontraron canales.</p>
+      )}
+    </div>
+  )
+}
+function Salinity() {
+  return (
+    <details className="method salinity">
+      <summary>Conductividad · Tramos orientativos</summary>
+      <p>
+        La NCh 1333 clasifica la salinidad según la conductividad en µS/cm a 25
+        °C. La publicación no indica la temperatura de referencia. Los tramos se
+        muestran solo como orientación.
+      </p>
+      {conductivityBands.map((b) => (
+        <p key={b.max}>
+          <b>{b.label}</b> · {b.note}
+        </p>
+      ))}
+      <p>
+        <b>&gt; 7.500</b> · Fuera de los tramos de la tabla.
+      </p>
+    </details>
+  )
+}
+
+function ByParam({ campaign: c }: { campaign: Campaign }) {
+  const [param, pick] = useState(c.parameters[0].code),
+    [term, search] = useState('')
+  const j = c.parameters.findIndex((p) => p.code === param),
+    p = c.parameters[j]
+  const ref = referenceFor(p)
+  const values = c.sites.flatMap((s) => s.samples.map((t) => t.values[j]))
+  const markers =
+    ref.kind === 'max'
+      ? [ref.max]
+      : ref.kind === 'range'
+        ? [ref.min, ref.max]
+        : []
+  const max =
+    Math.max(...values.map((v) => magnitude(v) ?? 0), ...markers, 0) || 1
+  const readings = values.map((v) => assess(ref, v))
+  const compared = readings.filter((r) => r.level !== 'neutral').length
+  const outside = readings.filter((r) => r.level === 'high').length
+  const list = c.sites.filter((s) =>
+    normal(s.name + ' ' + s.code).includes(normal(term)),
+  )
+  return (
+    <section className="byParam">
+      <div className="parTitle">
+        <Pick
+          label="Parámetro de riego"
+          icon={RiFlaskFill}
+          items={c.parameters.map((p) => [p.code, p.name])}
+          value={param}
+          change={pick}
+        />
+        <div>{p.unit || 'Sin unidad'} · Hora de Santiago</div>
+        <a href={c.source.pdf} {...out}>
+          Informe PDF {arr}
+        </a>
+      </div>
+      {c.sites.length > 6 && (
+        <Input
+          value={term}
+          aria-label="Buscar canal"
+          placeholder="Buscar canal"
+          onChange={(e) => search(e.target.value)}
+        />
+      )}
+      <div className="normSummary" key={'reference' + param} aria-live="polite">
+        <strong>{ref.label}</strong>
+        {compared > 0 && (
+          <span data-level={outside ? 'high' : 'within'}>
+            {outside} de {compared} {compared === 1 ? 'toma' : 'tomas'}{' '}
+            {ref.kind === 'range' ? 'fuera del rango' : 'sobre el límite'}
+          </span>
+        )}
+        {ref.kind === 'salinity' && <Salinity />}
+        {ref.kind !== 'none' && (
+          <a href={p.code === 'pH' ? irrigationSource : standard} {...out}>
+            NCh 1333 · Riego {arr}
+          </a>
+        )}
+      </div>
+      <div className="barRows" key={param}>
+        {list.map((s) => (
+          <div className="barRow" key={s.code}>
+            <div>
+              <b>{s.name}</b>
+              <span>{s.code}</span>
+            </div>
+            <div className="bars">
+              {!s.samples.length && <span>Sin tomas publicadas</span>}
+              {s.samples.map((t) => {
+                const val = t.values[j],
+                  n = magnitude(val),
+                  state = assess(ref, val)
+                return (
+                  <div
+                    className="channelBar"
+                    key={t.time}
+                    data-level={state.level}
+                  >
+                    <time>{t.time}</time>
+                    <span aria-hidden="true">
+                      {n != null && (
+                        <i style={{ width: (n / max) * 100 + '%' }} />
+                      )}
+                      {markers.map((m) => (
+                        <em key={m} style={{ left: (m / max) * 100 + '%' }} />
+                      ))}
+                    </span>
+                    <b>{val ?? 'Sin dato'}</b>
+                    <small className="verdict" data-level={state.level}>
+                      {state.label}
+                      {state.factor && ' · ' + state.factor + '×'}
+                    </small>
+                  </div>
+                )
+              })}
+            </div>
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button variant="ghost" aria-label={'Ver ' + s.name}>
+                  Detalle <RiArrowRightSLine size={16} />
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="canalDetail">
+                <DialogTitle>Detalle del canal</DialogTitle>
+                <DialogDescription>
+                  Muestreo del {date(c.day)}
+                </DialogDescription>
+                <Numbers campaign={c} spot={s} field={param} />
+              </DialogContent>
+            </Dialog>
+          </div>
+        ))}
+      </div>
+      {!list.length && <p className="no">No se encontraron canales.</p>}
+      <div className="stamp">
+        {ref.kind === 'max'
+          ? 'La línea marca el límite de riego. El multiplicador indica cuántas veces se alcanza ese límite.'
+          : ref.kind === 'range'
+            ? 'Las dos marcas indican los extremos del rango de pH.'
+            : 'Las barras se ajustan al máximo de la campaña.'}
+        {c.sites.some((s) =>
+          s.samples.some((t) => String(t.values[j]).startsWith('<')),
+        ) &&
+          ' «<» indica un resultado bajo el límite informado. Se conserva sin barra.'}
+      </div>
+    </section>
+  )
+}
+
+function StaticTables({
+  campaign: { day, parameters, sites, source },
+}: {
+  campaign: Campaign
+}) {
+  return (
+    <div>
       <div className="canals">
         {sites.map(({ code, name, samples }, index) => (
           <details key={code} open={index === 0}>
             <summary>
-              {name} <span>{code}</span> <ChevronDown size={18} />
+              {name} <span>{code}</span>
             </summary>
             <table>
               <caption className="sr-only">
@@ -44,7 +422,8 @@ export function Irrigation() {
                 {parameters.map(({ code, name, unit }, i) => (
                   <tr key={code}>
                     <th scope="row">
-                      {name} {unit && <span>{unit}</span>}
+                      {name} {unit && <span>{unit}</span>}{' '}
+                      <small>{referenceFor({ code, unit }).label}</small>
                     </th>
                     {samples.map(({ time, values }) => (
                       <td key={time}>{values[i]}</td>
@@ -56,28 +435,85 @@ export function Irrigation() {
           </details>
         ))}
       </div>
-      <div>
-        <p>
-          La serie incluye solo mediciones de agua. Las estimaciones de ACHIPIA
-          sobre alimentos y suelos quedan fuera. Estas tomas no acreditan la
-          reapertura de bocatomas ni el cese de las descargas.
-        </p>
-        <p className="note">
-          El signo «&lt;» indica un valor inferior al límite informado. La coma
-          separa decimales y el punto separa miles.
-        </p>
-        <div className="grid justify-items-start">
-          <Source href={source.pdf + '#page=9'}>
-            ACHIPIA · Minuta 12 del {date(source.dated)} · p. 9
-          </Source>
-          <Source href={source.pdf + '#page=10'}>
-            Tabla de la tarde · p. 10
-          </Source>
-          <a className="link py-2" href="/data/riego.json" download>
-            <Download /> Descargar datos de riego (JSON)
-          </a>
+
+      {Array.from(
+        new Set(sites.flatMap((s) => s.samples.map((t) => t.page))),
+      ).map((n) => (
+        <a className="link" key={n} href={source.pdf + '#page=' + n}>
+          Informe · p. {n}
+        </a>
+      ))}
+    </div>
+  )
+}
+
+export function Irrigation() {
+  const [campaign, select] = useState(campaigns[0])
+  const { day, sites, parameters, source, url } = campaign
+  const count = sites.reduce((n, s) => n + s.samples.length, 0)
+  return (
+    <section className="irrigation" aria-labelledby="irrigation-title">
+      <div className="campaign">
+        <div>
+          <h3 id="irrigation-title">Agua de riego</h3>
+          <p>
+            {sites.length === 1 ? '1 canal' : sites.length + ' canales'} ·{' '}
+            {count === 1 ? '1 toma' : count + ' tomas'} ·{' '}
+            {parameters.length === 1
+              ? '1 parámetro'
+              : parameters.length + ' parámetros'}
+          </p>
         </div>
+        <CampaignPicker campaign={campaign} select={select} />
       </div>
+      <noscript>
+        <p>Muestreo del {date(day)}</p>
+        <StaticTables campaign={campaign} />
+      </noscript>
+      {count && parameters.length ? (
+        <Tabs className="switchView" defaultValue="param">
+          <TabsList aria-label="Orden de los resultados">
+            <TabsTrigger value="site">
+              <RiListCheck />
+              Por canal
+            </TabsTrigger>
+            <TabsTrigger value="param">
+              <RiBarChartHorizontalFill />
+              Por parámetro
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value="site">
+            <BySite key={url} campaign={campaign} />
+          </TabsContent>
+          <TabsContent value="param">
+            <ByParam key={url} campaign={campaign} />
+          </TabsContent>
+        </Tabs>
+      ) : (
+        <p role="status">Sin resultados publicados para esta fecha.</p>
+      )}
+      <div className="origin">
+        <a {...out} href={source.pdf}>
+          {source.title} · {date(source.dated)} {arr}
+        </a>
+        <a href={url} download>
+          <RiDownload2Fill size={16} />
+          Datos en JSON
+        </a>
+      </div>
+      <details className="method">
+        <summary>Sobre este muestreo</summary>
+        <p>
+          {campaign.laboratory} · {campaign.commissionedBy}. {campaign.method}
+        </p>
+        <p>
+          Las tomas de agua no acreditan la reapertura de bocatomas ni el cese
+          de las descargas. La coma separa decimales y el punto separa miles.
+        </p>
+        <a {...out} href={source.index}>
+          Publicación original {arr}
+        </a>
+      </details>
     </section>
   )
 }

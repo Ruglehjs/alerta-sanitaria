@@ -25,12 +25,12 @@
   margin-bottom: 16px;
 }
 .zoneHeading h2 {
-  font-size: clamp(24px, 4vw, 38px);
+  font-size: clamp(35px, 5vw, 55px);
 }
 .zoneHeading .locate {
   font-size: 13px;
   color: var(--color-primary);
-  height: 40px;
+  height: 44px;
 }
 .zoneSearch form {
   display: grid;
@@ -194,7 +194,7 @@
 .zoneMap {
   height: clamp(306px, 26vw, 394px);
   border: 1px solid var(--rule);
-  background: #f6f7f5;
+  background: var(--map-bg);
   position: relative;
   overflow: hidden;
   border-radius: 5px;
@@ -209,29 +209,29 @@
 }
 .zoneMap .otherTown,
 .zoneMap .currentTown {
-  fill: #e7edec;
-  stroke: white;
+  fill: var(--town);
+  stroke: var(--town-border);
   stroke-width: 1.7px;
 }
 .zoneMap .otherTown {
   cursor: pointer;
 }
 .zoneMap .otherTown:hover {
-  fill: #cddddd;
+  fill: var(--town-hover);
 }
 .zoneMap .currentTown {
-  fill: #fcfcf8;
+  fill: var(--town-selected);
   cursor: crosshair;
 }
 .zoneMap .townOutline,
 .zoneMap .waterway {
   fill: none;
   pointer-events: none;
-  stroke: #235461;
+  stroke: var(--town-outline);
   stroke-width: 1.6px;
 }
 .zoneMap .waterway {
-  stroke: #2587be;
+  stroke: var(--waterway);
   stroke-width: 2.5px;
   stroke-linecap: round;
 }
@@ -239,10 +239,10 @@
   text-anchor: middle;
   dominant-baseline: middle;
   font-size: 12px;
-  fill: #526568;
+  fill: var(--map-label);
   pointer-events: none;
   paint-order: stroke;
-  stroke: #e7edec;
+  stroke: var(--map-label-outline);
   stroke-width: 3px;
 }
 .zoneMap .pointMark,
@@ -254,10 +254,10 @@
 .pointMark,
 .mapMarker {
   flex-shrink: 0;
-  background: #192c40;
+  background: var(--marker);
   color: white;
   border: 2px solid white;
-  box-shadow: 0 1px 4px #0b253a50;
+  box-shadow: 0 1px 4px var(--marker-shadow);
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -268,7 +268,7 @@
 }
 .zoneMap .pointMark {
   pointer-events: none;
-  box-shadow: 0 0 0 6px #192c402e;
+  box-shadow: 0 0 0 6px var(--marker-halo);
 }
 .mapMarker {
   width: 36px;
@@ -282,21 +282,22 @@
   height: 16px;
 }
 .mapMarker.stationDot {
-  background: #08679e;
+  background: var(--marker-station);
 }
 .mapMarker.dam {
-  background: #725028;
+  background: var(--marker-dam);
 }
 .mapMarker.cluster {
-  background: #225262;
+  background: var(--marker-cluster);
 }
 .mapMarker.active {
-  outline: 2px solid #075f72;
+  --marker-focus: var(--marker-active);
+  outline: 2px solid var(--marker-active);
   outline-offset: 2px;
 }
 .mapMarker:hover,
 .mapMarker:focus-visible {
-  outline: 3px solid #1762c7;
+  outline: 3px solid var(--marker-focus);
   outline-offset: 3px;
 }
 .zonePopup {
@@ -327,7 +328,7 @@
   overflow-wrap: anywhere;
 }
 .outlineKey {
-  border: 2px solid var(--color-primary);
+  border: 2px solid var(--town-outline);
 }
 .mapTools {
   gap: 4px;
@@ -349,33 +350,6 @@
   line-height: 1.6;
   margin-bottom: 9px;
   max-width: 90ch;
-}
-.dark .zoneMap {
-  background: #13202a;
-}
-.dark .zoneMap .otherTown,
-.dark .zoneMap .currentTown {
-  fill: #273b45;
-  stroke: #14212c;
-}
-.dark .zoneMap .otherTown:hover {
-  fill: #365563;
-}
-.dark .zoneMap .currentTown {
-  fill: #1b2e33;
-}
-.dark .zoneMap .townOutline {
-  stroke: #b7e9f4;
-}
-.dark .zoneMap .waterway {
-  stroke: #75c7f4;
-}
-.dark .zoneMap text {
-  fill: #cedfdf;
-  stroke: #273b45;
-}
-.dark .mapMarker.active {
-  outline-color: #9de5f2;
 }
 @media (max-width: 849px) {
   .zoneResults {
@@ -456,5 +430,29 @@
   }
   .riverResults section + section {
     margin-top: 0;
+  }
+}
+
+.zoneSearch #town {
+  justify-content: flex-start;
+}
+.zoneSearch #town > svg:last-child {
+  margin-left: auto;
+}
+.zoneResults .answer h3 {
+  font-size: clamp(22px, 2.3vw, 28px);
+}
+.zoneResults h3 svg {
+  width: 20px;
+  height: 20px;
+  color: var(--color-primary);
+}
+.zoneViews .zoneResults:not(.riverResults) .zoneMap {
+  background-image: radial-gradient(#8884 0.7px, transparent 0.75px);
+  background-size: 5px 5px;
+}
+@media (max-width: 849px) {
+  .zoneResults:not(.riverResults) .zoneFigure {
+    grid-row: 1;
   }
 }

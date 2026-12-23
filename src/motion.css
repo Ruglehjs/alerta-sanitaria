@@ -1,0 +1,145 @@
+/* Radix mantiene el contenido durante la salida y mide cada panel al abrirlo. */
+@keyframes expandPanel {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+}
+@keyframes collapsePanel {
+  from {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+@keyframes revealData {
+  from {
+    opacity: 0.25;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot='accordion-content'][data-state='open'] {
+    animation: expandPanel var(--move) var(--ease);
+  }
+  [data-slot='accordion-content'][data-state='closed'] {
+    pointer-events: none;
+    animation: collapsePanel var(--quick) ease-in-out;
+  }
+  [data-slot='accordion-trigger'] > svg:last-child,
+  .sections summary svg {
+    transition:
+      transform var(--quick) var(--ease),
+      rotate var(--quick) var(--ease);
+  }
+  :is(
+    .sections a,
+    .sections summary,
+    .shortcuts a,
+    .heroActions a,
+    .hero button,
+    .weekDay b,
+    .canalList button,
+    .parameter,
+    tr[data-selected],
+    .barRow button,
+    .theme
+  ) {
+    transition:
+      background-color var(--quick),
+      color var(--quick),
+      border-color var(--quick),
+      filter var(--quick);
+  }
+  [data-slot='tabs-content'][data-state='active'],
+  .measureData tbody,
+  .measureData .reading,
+  .weekPlot,
+  .heroTitle,
+  .numbers,
+  .numbers tbody,
+  .barRows,
+  .normSummary,
+  .tablewrap,
+  .theme svg,
+  .tapMetals,
+  .tapTable tbody,
+  .articles.feed,
+  .archiveRows {
+    animation: revealData var(--move) var(--ease);
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--quick);
+  }
+  @supports selector(details::details-content) {
+    details::details-content {
+      opacity: 0;
+      transition:
+        opacity var(--quick),
+        content-visibility var(--quick) allow-discrete;
+    }
+    details[open]::details-content {
+      opacity: 1;
+    }
+    @supports (interpolate-size: allow-keywords) {
+      main details::details-content {
+        interpolate-size: allow-keywords;
+        height: 0;
+        overflow: clip;
+        transition:
+          height var(--move) var(--ease),
+          opacity var(--quick),
+          content-visibility var(--move) allow-discrete;
+      }
+      main details[open]::details-content {
+        height: auto;
+      }
+      @media (max-width: 1015px) {
+        .sections details::details-content {
+          interpolate-size: allow-keywords;
+          height: 0;
+          overflow: clip;
+          transition:
+            height var(--move) var(--ease),
+            opacity var(--quick),
+            content-visibility var(--move) allow-discrete;
+        }
+        .sections details[open]::details-content {
+          height: auto;
+        }
+      }
+    }
+  }
+  @supports not selector(details::details-content) {
+    details[open] > :not(summary) {
+      animation: surface var(--move) var(--ease);
+    }
+  }
+  @media (max-width: 1015px) and (scripting: enabled) {
+    .bar .sections ul {
+      transition:
+        opacity var(--quick),
+        translate var(--quick) var(--ease),
+        display var(--quick) allow-discrete;
+    }
+    .bar .sections ul[data-open='false'] {
+      pointer-events: none;
+      translate: 0 -6px;
+      opacity: 0;
+    }
+    @starting-style {
+      .bar .sections ul[data-open='true'] {
+        opacity: 0;
+        translate: 0 -6px;
+      }
+    }
+  }
+}

@@ -1,4 +1,8 @@
-import { Landmark, Building2, Newspaper } from 'lucide-react'
+import {
+  RiGovernmentFill as Landmark,
+  RiBuilding4Fill as Building2,
+  RiNewspaperFill as Newspaper,
+} from '@remixicon/react'
 import { Card, CardTitle, CardHeader, CardContent } from '@/components/ui/card'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Source } from '@/components/Source'
@@ -19,7 +23,9 @@ export default function News({ news }: { news?: NewsPage }) {
           <p>
             Edición del <time dateTime={editionDate}>{date(editionDate)}</time>
           </p>
-          <p>Búsqueda asistida por IA y verificación en las fuentes enlazadas.</p>
+          <p>
+            Búsqueda asistida por IA y verificación en las fuentes enlazadas.
+          </p>
         </div>
       </section>
       <Tabs
@@ -41,7 +47,7 @@ export default function News({ news }: { news?: NewsPage }) {
               {total} {total === 1 ? 'publicación' : 'publicaciones'} · Página{' '}
               {current} de {pages}
             </p>
-            <div className="articles feed">
+            <div className="articles feed" key={current}>
               {rows.map(([publishedOn, kind, source, title, body, href]) => {
                 const Icon =
                   kind === 'Oficial'
@@ -54,7 +60,8 @@ export default function News({ news }: { news?: NewsPage }) {
                     <CardHeader>
                       <div className="meta">
                         <Icon />
-                        {kind} · <time dateTime={publishedOn}>{date(publishedOn)}</time>
+                        {kind} ·{' '}
+                        <time dateTime={publishedOn}>{date(publishedOn)}</time>
                       </div>
                       <CardTitle>
                         <h3>{title}</h3>

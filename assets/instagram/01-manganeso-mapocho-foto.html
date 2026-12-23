@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="es-CL" class="dark">
+  <meta charset="utf-8" />
+  <title>Manganeso total · Río Mapocho · 20 dic 2026</title>
+  <link href="../../src/edition.css" rel="stylesheet" />
+  <style>
+    @font-face {
+      font-family: 'Source Serif 4';
+      font-weight: 200 900;
+      src: url('../../node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2');
+    }
+    @font-face {
+      font-family: 'Public Sans';
+      font-weight: 100 900;
+      src: url('../../node_modules/@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2');
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+    }
+    body {
+      width: 1080px;
+      height: 1350px;
+      position: relative;
+      overflow: hidden;
+      font:
+        450 32px/1.35 'Public Sans',
+        sans-serif;
+      letter-spacing: -0.02em;
+    }
+    header,
+    .brand,
+    .series,
+    time,
+    .pub,
+    .url {
+      display: flex;
+      align-items: center;
+    }
+
+    body {
+      --blue: var(--color-primary);
+      --red: var(--high);
+      isolation: isolate;
+      line-height: 1.15;
+      font-variant-numeric: proportional-nums;
+      letter-spacing: -0.035em;
+    }
+    .dark header {
+      height: 135px;
+      margin: 0 64px;
+      justify-content: space-between;
+      border: none;
+    }
+    .brand {
+      gap: 13px;
+      font: 750 36px/1 var(--serif);
+      letter-spacing: -0.05em;
+    }
+    .brand img {
+      width: 50px;
+    }
+    time {
+      font-size: 29px;
+      letter-spacing: -0.02em;
+      font-weight: 560;
+      color: var(--quiet);
+    }
+    main {
+      margin: 0 64px;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font: 740 88px/1.05 var(--serif);
+      letter-spacing: -0.05em;
+    }
+    .place {
+      display: flex;
+      gap: 11px;
+      align-items: center;
+      color: var(--blue);
+      font-size: 34px;
+      font-weight: 620;
+      letter-spacing: -0.025em;
+    }
+    .place svg {
+      width: 33px;
+    }
+    footer {
+      position: absolute;
+      bottom: 50px;
+      left: 64px;
+      right: 64px;
+      border-top: 2px solid var(--rule);
+      padding-top: 25px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+    .sources {
+      font-size: 25px;
+      color: var(--quiet);
+      font-weight: 500;
+      line-height: 1.4;
+      letter-spacing: -0.02em;
+    }
+    .sources strong {
+      color: var(--ink);
+      font-weight: 680;
+    }
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+    .url {
+      color: var(--ink);
+      font-size: 34px;
+      font-weight: 760;
+      letter-spacing: -0.04em;
+      gap: 8px;
+    }
+    .url svg {
+      width: 32px;
+      color: var(--color-primary);
+    }
+    .plot {
+      width: 100%;
+      display: block;
+      overflow: visible;
+    }
+    text {
+      font: 600 31px 'Public Sans';
+      fill: var(--ink);
+      letter-spacing: -0.025em;
+    }
+    .hero {
+      position: absolute;
+      left: 0;
+      right: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .dark header {
+      height: 121px;
+      background: transparent;
+    }
+    .hero {
+      top: 0;
+      height: 629px;
+    }
+    .hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 73%;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        var(--paper) 0%,
+        rgba(16, 23, 29, 0.97) 14%,
+        rgba(16, 23, 29, 0.84) 32%,
+        rgba(16, 23, 29, 0.71) 43%,
+        rgba(16, 23, 29, 0.035) 57%,
+        rgba(16, 23, 29, 0.08) 69%,
+        rgba(16, 23, 29, 0.77) 84%,
+        var(--paper) 100%
+      );
+    }
+    .credit {
+      position: absolute;
+      top: 458px;
+      left: 64px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #fff;
+      font-size: 20px;
+      letter-spacing: 0;
+      font-weight: 530;
+      text-shadow:
+        0 1px 5px #000,
+        0 1px 10px #000;
+    }
+    .credit svg {
+      width: 23px;
+    }
+    main {
+      text-align: center;
+      padding-top: 19px;
+    }
+    .place {
+      justify-content: center;
+      font-size: 32px;
+      text-shadow: 0 2px 12px #10171d;
+    }
+    h1 {
+      font-size: 84px;
+      margin-top: 13px;
+      color: #fff;
+      text-shadow: 0px 2px 23px #10171d99;
+    }
+    .headline {
+      margin-top: 218px;
+      display: flex;
+      gap: 35px;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      text-align: left;
+    }
+    .headline b {
+      font-size: 198px;
+      letter-spacing: -0.066em;
+      color: var(--red);
+      font-weight: 810;
+    }
+    .headline span {
+      font-weight: 710;
+      font-size: 70px;
+      line-height: 0.98;
+      letter-spacing: -0.05em;
+    }
+    figcaption {
+      display: flex;
+      justify-content: space-between;
+      font-size: 29px;
+      color: var(--quiet);
+      margin-top: 23px;
+      margin-bottom: 19px;
+      letter-spacing: -0.02em;
+      font-weight: 550;
+    }
+    .plot text {
+      font-size: 32px;
+      font-weight: 590;
+    }
+    .plot .day {
+      fill: var(--quiet);
+    }
+    .plot .level {
+      font-weight: 715;
+      font-size: 36px;
+      text-anchor: end;
+    }
+    .plot .now text {
+      fill: var(--red);
+      font-weight: 790;
+    }
+    .plot .now .level {
+      font-size: 40px;
+    }
+  </style>
+  <body>
+    <header>
+      <div class="brand">
+        <img src="../../public/gota.svg" alt="" />Alerta Sanitaria
+      </div>
+      <time>20 de diciembre de 2026</time>
+    </header>
+    <div class="hero">
+      <img
+        src="../../public/photos/mapocho.jpg"
+        alt="Río Mapocho y Gran Torre Santiago, Providencia"
+      />
+    </div>
+    <div class="credit">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M2 8a2 2 0 0 1 2-2h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"
+        />
+        <circle cx="12" cy="12.5" r="4" />
+      </svg>
+      <a
+        href="https://commons.wikimedia.org/wiki/File:Gran_Torre_Santiago_(39693576311).jpg"
+        title="Foto de contexto, encuadre adaptado"
+        >Providencia · Deensel</a
+      >
+      · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>
+    </div>
+    <main>
+      <p class="place">
+        <svg
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="2"
+          fill="none"
+        >
+          <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z" />
+          <circle cx="12" cy="10" r="2.8" /></svg
+        >Río Mapocho · Estación Los Almendros
+      </p>
+      <h1>Manganeso total</h1>
+      <div class="headline">
+        <b>476×</b><span>el límite<br />de riego</span>
+      </div>
+      <figure>
+        <figcaption>
+          <span>Límite para riego · 0,20 mg/L</span
+          ><span>Manganeso · mg/L</span>
+        </figcaption>
+        <svg
+          class="plot"
+          viewBox="0 0 952 406"
+          role="img"
+          aria-label="Manganeso total en mg/L del 14 al 20 de diciembre. 10,86, 3,74, 3,14, 2,44, 1,84, 94,10, 95,25"
+        >
+          <g class="previous" transform="translate(0 29)" color="var(--blue)">
+            <text class="day" y="11">14 dic</text>
+            <path d="M148 0H798" stroke="var(--rule)" stroke-width="3" />
+            <path d="M148 0H218.59" stroke="currentColor" stroke-width="8" />
+            <circle cx="218.59" r="10" fill="currentColor" />
+            <text class="level" x="952" y="12">10,86</text>
+          </g>
+          <g class="previous" transform="translate(0 87)" color="var(--blue)">
+            <text class="day" y="11">15 dic</text>
+            <path d="M148 0H798" stroke="var(--rule)" stroke-width="3" />
+            <path d="M148 0H172.31" stroke="currentColor" stroke-width="8" />
+            <circle cx="172.31" r="10" fill="currentColor" />
+            <text class="level" x="952" y="12">3,74</text>
+          </g>
+          <g class="previous" transform="translate(0 145)" color="var(--blue)">
+            <text class="day" y="11">16 dic</text>
+            <path d="M148 0H798" stroke="var(--rule)" stroke-width="3" />
+            <path d="M148 0H168.41" stroke="currentColor" stroke-width="8" />
+            <circle cx="168.41" r="10" fill="currentColor" />
+            <text class="level" x="952" y="12">3,14</text>
+          </g>
+          <g class="previous" transform="translate(0 203)" color="var(--blue)">
+            <text class="day" y="11">17 dic</text>
+            <path d="M148 0H798" stroke="var(--rule)" stroke-width="3" />
+            <path d="M148 0H163.86" stroke="currentColor" stroke-width="8" />
+            <circle cx="163.86" r="10" fill="currentColor" />
+            <text class="level" x="952" y="12">2,44</text>
+          </g>
+          <g class="previous" transform="translate(0 261)" color="var(--blue)">
+            <text class="day" y="11">18 dic</text>
+            <path d="M148 0H798" stroke="var(--rule)" stroke-width="3" />
+            <path d="M148 0H159.96" stroke="currentColor" stroke-width="8" />
+            <circle cx="159.96" r="10" fill="currentColor" />
+            <text class="level" x="952" y="12">1,84</text>
+          </g>
+          <g class="previous" transform="translate(0 319)" color="var(--blue)">
+            <text class="day" y="11">19 dic</text>
+            <path d="M148 0H798" stroke="var(--rule)" stroke-width="3" />
+            <path d="M148 0H759.65" stroke="currentColor" stroke-width="8" />
+            <circle cx="759.65" r="10" fill="currentColor" />
+            <text class="level" x="952" y="12">94,10</text>
+          </g>
+          <g class="now" transform="translate(0 377)" color="var(--red)">
+            <text class="day" y="11">20 dic</text>
+            <path d="M148 0H798" stroke="var(--rule)" stroke-width="3" />
+            <path d="M148 0H767.125" stroke="currentColor" stroke-width="8" />
+            <circle cx="767.125" r="15" fill="currentColor" />
+            <text class="level" x="952" y="12">95,25</text>
+          </g>
+        </svg>
+      </figure>
+    </main>
+    <footer>
+      <div class="sources">
+        <strong>Fuentes</strong> ·
+        <a href="https://snifa.sma.gob.cl/MedidaProvisional/Ficha/536"
+          >SMA, MP-016-2026, anexo 2</a
+        ><br />
+        <a
+          href="https://snifa.sma.gob.cl/General/Descargar/2071200009400"
+          title="Muestra 72604-1/2026.0"
+          >Anglo American Sur</a
+        >
+        ·
+        <a
+          href="https://snifa.sma.gob.cl/General/Descargar/2061200054201#page=17"
+          >NCh 1333 (riego)</a
+        >
+      </div>
+      <a class="url" href="https://alertasanitaria.cl/"
+        >alertasanitaria.cl
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M7 17 17 7M7 7h10v10" />
+        </svg>
+      </a>
+    </footer>
+  </body>
+</html>

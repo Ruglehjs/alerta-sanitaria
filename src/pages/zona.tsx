@@ -1,10 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { LocateFixed, MapPin, Search, X, GlassWater, Waves } from 'lucide-react'
+import {
+  RiMap2Fill,
+  RiFocus3Line as LocateFixed,
+  RiMapPin2Fill as MapPin,
+  RiSearchLine as Search,
+  RiCloseLine as X,
+  RiDropFill as GlassWater,
+  RiWaterFlashFill as Waves,
+} from '@remixicon/react'
 import { Network } from '@/components/zone/Network'
 import { Surroundings } from '@/components/zone/Surroundings'
 import { comunas, osm } from '@/ZoneMap'
 import { sit, catastro } from '@/sources'
-import { sma, irrigation, type Snapshot } from '@/data'
+import { date, hour, ficha, sma, irrigation, type Snapshot } from '@/data'
 import {
   layer,
   contains,
@@ -39,7 +47,15 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 const siss =
   'https://geoide.minvu.cl/server2/rest/services/INFORMACION_EXTERNA/SISS/MapServer/3'
 
-function SearchZone({ geo, data }: { geo: Geo; data: Snapshot }) {
+function SearchZone({
+  geo,
+  data,
+  clock,
+}: {
+  geo: Geo
+  data: Snapshot
+  clock: number
+}) {
   const [town, setTown] = useState('Santiago')
   const [query, type] = useState('')
   const [found, setFound] = useState<ZoneResult>()
@@ -159,8 +175,11 @@ function SearchZone({ geo, data }: { geo: Geo; data: Snapshot }) {
   return (
     <>
       <section className="zoneSearch">
+        <div className="kicker">
+          <RiMap2Fill /> Región Metropolitana
+        </div>
         <div className="zoneHeading">
-          <h2>Agua en mi zona</h2>
+          <h2>El agua en tu comuna</h2>
           <Button
             variant="outline"
             className="locate"
@@ -180,6 +199,7 @@ function SearchZone({ geo, data }: { geo: Geo; data: Snapshot }) {
             <Label htmlFor="town">Comuna</Label>
             <Select value={town} onValueChange={select}>
               <SelectTrigger id="town" aria-label="Comuna">
+                <MapPin />
                 <SelectValue />
               </SelectTrigger>
               <SelectContent position="popper">
@@ -287,6 +307,23 @@ function SearchZone({ geo, data }: { geo: Geo; data: Snapshot }) {
           />
         </TabsContent>
         <TabsContent value="rio">
+          {data.checkedAt &&
+            clock - Date.parse(data.checkedAt) > 12 * 3600000 && (
+              <p className="note mb-4" role="note">
+                <strong>Revisión pendiente del río</strong> · Última consulta a
+                SNIFA el {date(data.checkedAt)} a las {hour(data.checkedAt)} h.
+                Puede haber nuevos informes en el{' '}
+                <a
+                  className="link"
+                  href={ficha}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  expediente
+                </a>
+                .
+              </p>
+            )}
           <Surroundings
             key={town + (found?.point.join() ?? '')}
             geo={geo}
@@ -343,7 +380,13 @@ function SearchZone({ geo, data }: { geo: Geo; data: Snapshot }) {
   )
 }
 
-export default function Zone({ data }: { data: Snapshot }) {
+export default function Zone({
+  data,
+  clock,
+}: {
+  data: Snapshot
+  clock: number
+}) {
   const [geo, setGeo] = useState<Geo>()
   const [fail, error] = useState(false)
   useEffect(() => {
@@ -352,7 +395,7 @@ export default function Zone({ data }: { data: Snapshot }) {
       .catch(() => error(true))
   }, [])
   return geo ? (
-    <SearchZone data={data} geo={geo} />
+    <SearchZone data={data} geo={geo} clock={clock} />
   ) : (
     <div role="status" className="notice">
       {fail ? (

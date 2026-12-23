@@ -1,0 +1,202 @@
+/* Paletas del sitio. Para cambiar el aspecto general basta con editar
+   los dos primeros bloques. Los detalles por sección están más abajo. */
+
+/* Claro */
+:root {
+  color-scheme: light;
+  --primary: #c41620;
+  --on-primary: #fff;
+  --paper: #fff;
+  --ink: #111;
+  --quiet: #494949;
+  --night: var(--paper);
+  --panel: var(--paper);
+  --lift: #f3f3f3;
+  --rule: #d6d6d6;
+  --line2: #aaa;
+  --input-border: #808080;
+  --disabled: #646464;
+  --dim: color-mix(in srgb, var(--primary) 8%, var(--paper));
+  --primary-hover: color-mix(in srgb, var(--primary) 90%, black);
+
+  /* Mediciones y alertas */
+  --high: #b5101a;
+  --within: var(--ink);
+  --neutral: var(--quiet);
+  --neutral-reading: var(--neutral);
+  --trace: var(--quiet);
+  --trace-high: var(--high);
+  --threshold: var(--ink);
+  --danger: var(--high);
+}
+
+/* Oscuro, predeterminado */
+:root.dark {
+  color-scheme: dark;
+  --primary: #f8cd5c;
+  --on-primary: #101010;
+  --paper: #141515;
+  --ink: #f7f6f0;
+  --quiet: #bdbebc;
+  --night: #101010;
+  --panel: #1c1d1d;
+  --lift: #282928;
+  --rule: #353635;
+  --line2: #51524f;
+  --input-border: var(--line2);
+  --dim: #392f1e;
+
+  --high: #ff7b80;
+  --within: #62df99;
+  --neutral: var(--quiet);
+  --neutral-reading: var(--primary);
+  --trace: #ebc361;
+  --trace-high: #ff8773;
+  --dot-ink: #105dcf;
+  --threshold: #de8113;
+  --danger: #b42e1a;
+}
+
+/* Portada, gráfica semanal e imagen de Compartir */
+:root {
+  --hero-bg: var(--paper);
+  --hero-ink: var(--ink);
+  --highlight: var(--primary);
+  --on-highlight: var(--on-primary);
+  --hero-hover: var(--dim);
+  --hero-reference: var(--quiet);
+  --hero-divider: var(--line2);
+  --date-divider: var(--line2);
+  --credit-bg: #111e;
+  --week-rule: var(--line2);
+  --week-guide: var(--line2);
+  --week-unit: var(--quiet);
+  --week-date: var(--quiet);
+  --week-missing: var(--quiet);
+  --week-halo: color-mix(in srgb, var(--highlight) 16%, transparent);
+  --share-preview: var(--lift);
+  --share-bg: var(--night);
+  --share-ink: var(--hero-ink);
+  --share-highlight: var(--highlight);
+  --share-muted: var(--quiet);
+  --share-rule: #00000052;
+}
+:root.dark {
+  --hero-bg:
+    radial-gradient(ellipse at 65% 4%, #544e47, transparent 76%), #111314;
+  --hero-ink: #fff;
+  --highlight: #ffda60;
+  --on-highlight: #121915;
+  --hero-hover: #ffffff15;
+  --hero-select-hover: #363633;
+  --hero-reference: #cedae3;
+  --hero-divider: #81929d;
+  --date-divider: #abbcca;
+  --credit-bg: #081722cf;
+  --photo-shade: #08172285;
+  --photo-mobile:
+    linear-gradient(98deg, #11100ee3, #11100e70 62%, #11100e23),
+    linear-gradient(
+      to top,
+      #101010 4%,
+      #101010af 36%,
+      #10101032 67%,
+      #10101015 82%,
+      #10101095
+    );
+  --week-rule: #ffffff44;
+  --week-guide: #ffffff2b;
+  --week-unit: #d5e2ef;
+  --week-date: #d2deea;
+  --week-missing: #e3e5e4;
+  --week-halo: #ffdc5c38;
+  --week-shadow: #071521;
+  --share-preview: #081722;
+  --share-highlight: #ffdc5c;
+  --share-muted: #d6e0e7;
+  --share-rule: #ffffff52;
+}
+
+/* Aviso, tablas y cronología */
+:root {
+  --bullet-bg: color-mix(in srgb, var(--high) 8%, var(--paper));
+  --bullet-ink: var(--high);
+  --bullet-rule: color-mix(in srgb, var(--high) 30%, var(--paper));
+  --grid-rule: var(--rule);
+  --row-rule: var(--rule);
+  --mine-credit: var(--credit-bg);
+  --portrait-bg: var(--primary);
+  --portrait-shadow: #0005;
+  --basin-river: var(--primary);
+}
+:root.dark {
+  --bullet-bg: #2a1e20;
+  --bullet-ink: #ffcaba;
+  --bullet-rule: #56383b;
+  --grid-rule: #334861;
+  --row-rule: #e1eaf2;
+  --mine-credit: #071f2bd9;
+  --portrait-bg: #c83423;
+  --portrait-shadow: #14233140;
+  --basin-river: #4d99b2;
+}
+
+/* Mi comuna. Cada prestador usa el mismo tono en el mapa y la leyenda. */
+:root {
+  --map-bg: var(--lift);
+  --town: #e6e6e6;
+  --town-border: var(--paper);
+  --town-hover: #ccc;
+  --town-selected: var(--paper);
+  --town-outline: var(--ink);
+  --waterway: var(--primary);
+  --map-label: var(--ink);
+  --map-label-outline: var(--town);
+  --marker: var(--ink);
+  --marker-shadow: #0005;
+  --marker-halo: #0003;
+  --marker-station: var(--primary);
+  --marker-dam: var(--quiet);
+  --marker-cluster: var(--primary);
+  --marker-focus: var(--ink);
+  --marker-active: var(--ink);
+  --provider-1: #d33740;
+  --provider-2: #161616;
+  --provider-3: #787878;
+  --provider-4: #780b12;
+  --provider-5: #ed6262;
+  --provider-6: #454545;
+  --provider-7: #923e3e;
+  --provider-8: #b90e18;
+  --provider-9: #656565;
+  --provider-10: #451215;
+}
+:root.dark {
+  --map-bg: #181919;
+  --town: #242525;
+  --town-border: #131414;
+  --town-hover: #393a39;
+  --town-selected: #373326;
+  --town-outline: var(--primary);
+  --waterway: #75c7f4;
+  --map-label: #cedfdf;
+  --map-label-outline: var(--panel);
+  --marker: #192c40;
+  --marker-shadow: #0b253a50;
+  --marker-halo: #192c402e;
+  --marker-station: #08679e;
+  --marker-dam: #725028;
+  --marker-cluster: #225262;
+  --marker-focus: #1762c7;
+  --marker-active: #9de5f2;
+  --provider-1: #d7ad4f;
+  --provider-2: #319f98;
+  --provider-3: #7c79c9;
+  --provider-4: #cd6989;
+  --provider-5: #5085c2;
+  --provider-6: #a57b56;
+  --provider-7: #8cac45;
+  --provider-8: #995898;
+  --provider-9: #657a80;
+  --provider-10: #cf6448;
+}

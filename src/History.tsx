@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Archive, ExternalLink, FileSpreadsheet } from 'lucide-react'
+import {
+  RiArchive2Fill as Archive,
+  RiArrowRightUpLine as ExternalLink,
+  RiFileExcel2Fill as FileSpreadsheet,
+} from '@remixicon/react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
 import {
@@ -148,7 +152,7 @@ export function History({
         analítico. Cada barra representa una muestra independiente, sin cotejo
         con su certificado. Los valores con «&lt;» se muestran sin barra.
       </p>
-      <div className="archiveRows" aria-live="polite">
+      <div className="archiveRows" key={active + page} aria-live="polite">
         {rows.slice((page - 1) * 7, page * 7).map((r) => (
           <Button variant="ghost" key={r.row} onClick={() => open(r)}>
             <span>

@@ -1,5 +1,11 @@
 import { memo, useEffect, useEffectEvent, useRef, useState } from 'react'
-import { LocateFixed, Minus, Plus, Triangle, Waves } from 'lucide-react'
+import {
+  RiFocus3Line as LocateFixed,
+  RiSubtractFill as Minus,
+  RiAddLine as Plus,
+  RiTriangleFill as Triangle,
+  RiWaterFlashFill as Waves,
+} from '@remixicon/react'
 import { Popover as Popup } from 'radix-ui'
 import { Button } from '@/components/ui/button'
 import {
@@ -20,20 +26,11 @@ import type { Station } from './data'
 export const osm = 'https://www.openstreetmap.org/copyright'
 export const comunas =
   'https://geoide.minvu.cl/server2/rest/services/INFORMACION_EXTERNA/DPA/MapServer/5'
-const colors = [
-  '#319f98',
-  '#d99132',
-  '#7c79c9',
-  '#cd6989',
-  '#5085c2',
-  '#a57b56',
-  '#8cac45',
-  '#995898',
-  '#657a80',
-  '#cf6448',
-]
-export const providerColor = (order: string[], name: string) =>
-  colors[Math.max(0, order.indexOf(name)) % colors.length]
+// La leyenda y los polígonos comparten el índice incluso al elegir un punto.
+export function providerColor(order: string[], name: string) {
+  const i = Math.max(0, order.indexOf(name)) % 10
+  return `var(--provider-${i + 1}, var(--primary))`
+}
 type Rivers = { name: string; points: Coord[] }[]
 type Props = {
   geo: Geo

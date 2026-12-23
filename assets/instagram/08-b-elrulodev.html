@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="es-CL" class="dark">
+  <meta charset="utf-8" />
+  <title>Soy @elrulodev · Alerta Sanitaria</title>
+  <link href="../../src/edition.css" rel="stylesheet" />
+  <style>
+    @font-face {
+      font-family: 'Source Serif 4';
+      font-weight: 200 900;
+      src: url('../../node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2');
+    }
+    @font-face {
+      font-family: 'Public Sans';
+      font-weight: 100 900;
+      src: url('../../node_modules/@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2');
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+    }
+    body {
+      width: 1080px;
+      height: 1350px;
+      position: relative;
+      overflow: hidden;
+      font:
+        450 32px/1.35 'Public Sans',
+        sans-serif;
+      letter-spacing: -0.02em;
+    }
+    header,
+    .brand,
+    .series,
+    time,
+    .pub,
+    .url {
+      display: flex;
+      align-items: center;
+    }
+
+    body {
+      --blue: var(--color-primary);
+      --red: var(--high);
+      isolation: isolate;
+      line-height: 1.15;
+      font-variant-numeric: proportional-nums;
+      letter-spacing: -0.035em;
+    }
+
+    .dark header {
+      margin: 0 64px;
+      height: 130px;
+      border: none;
+      background: transparent;
+      justify-content: space-between;
+    }
+    .brand {
+      gap: 13px;
+      font: 750 36px/1 var(--serif);
+      letter-spacing: -0.05em;
+    }
+    .brand img {
+      width: 50px;
+    }
+    .kicker {
+      color: var(--quiet);
+      font-size: 28px;
+      font-weight: 570;
+      letter-spacing: -0.02em;
+    }
+    main {
+      margin: 0 64px;
+      overflow: visible;
+    }
+    h1,
+    h2,
+    p,
+    figure {
+      margin: 0;
+    }
+    h1 {
+      font: 740 97px/1.035 var(--serif);
+      letter-spacing: -0.052em;
+    }
+    h1 em {
+      font-style: normal;
+      color: var(--red);
+    }
+    h2 {
+      font: 710 40px/1.14 'Public Sans';
+      letter-spacing: -0.039em;
+    }
+    p {
+      letter-spacing: -0.024em;
+    }
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+    footer {
+      position: absolute;
+      bottom: 48px;
+      left: 64px;
+      right: 64px;
+      border-top: 2px solid var(--rule);
+      padding: 30px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .url,
+    .ig {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font: 750 34px/1.1 'Public Sans';
+      letter-spacing: -0.037em;
+      color: var(--ink);
+    }
+    .url svg {
+      color: var(--blue);
+      width: 34px;
+      height: 34px;
+    }
+    .ig {
+      gap: 13px;
+      font-size: 40px;
+    }
+    .ig svg {
+      width: 46px;
+      height: 46px;
+      color: var(--red);
+    }
+    .river {
+      position: absolute;
+      z-index: -2;
+      top: 0;
+      left: 0;
+      width: 100%;
+      object-fit: cover;
+    }
+
+    .hero {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 227px;
+      z-index: -1;
+      mask-image: linear-gradient(black 78%, transparent);
+    }
+    .landscape svg {
+      display: block;
+      width: 100%;
+    }
+    .sun {
+      width: 159px;
+      height: 159px;
+      position: absolute;
+      left: 89px;
+      top: 203px;
+      background: #c83423;
+      border-radius: 50%;
+      z-index: -1;
+      overflow: hidden;
+    }
+    .sun:after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url('../cuenca.jpg') -320px -386px / 2620px auto;
+      opacity: 0.56;
+    }
+    main {
+      text-align: center;
+      padding-top: 40px;
+    }
+    h1 {
+      font-size: 97px;
+      line-height: 1.1;
+    }
+    h1 em {
+      color: var(--blue);
+    }
+    main p {
+      font-size: 39px;
+      line-height: 1.24;
+      font-weight: 530;
+      max-width: 876px;
+      margin: 26px auto 0;
+    }
+    h2 {
+      margin-top: 413px;
+      font-size: 46px;
+      font-weight: 625;
+    }
+    .drops {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      margin: 44px auto 0;
+    }
+    .drop div {
+      position: relative;
+      margin: 0 auto;
+      width: 139px;
+    }
+    .drop div > svg:first-child {
+      display: block;
+      width: 100%;
+    }
+    .drop div > svg:last-child {
+      position: absolute;
+      top: 42%;
+      width: 56px;
+      height: 56px;
+      left: calc(50% - 28px);
+      color: var(--paper);
+    }
+    .drop b {
+      color: var(--ink);
+      display: block;
+      font-size: 41px;
+      font-weight: 700;
+      margin-top: 14px;
+    }
+    footer .ig {
+      font-size: 34px;
+    }
+  </style>
+  <body>
+    <header>
+      <div class="brand">
+        <img src="../../public/gota.svg" alt="" />Alerta Sanitaria
+      </div>
+      <div class="kicker">Monitoreo ciudadano</div>
+    </header>
+    <div class="hero">
+      <div class="sun"></div>
+      <div class="landscape">
+        <svg viewBox="0 0 1774 887" aria-hidden="true">
+          <clipPath id="cordillera">
+            <path
+              d="M0 416L15 405 24 408 31 397 45 400 65 382 82 395 99 411 110 417 125 430 145 436 161 445 172 443 207 459 240 467 273 488 295 502 321 516 342 521 355 520 377 532 390 542 404 548 436 563 474 578 510 594 558 614 604 613 663 635 713 619 759 631 785 627 800 634 824 639 858 644 901 645 938 638 979 631 1003 634 1035 631 1064 617 1098 606 1139 614 1198 604 1238 582 1309 571 1360 548 1390 534 1411 516 1440 509 1452 435 1465 429 1486 434 1496 488 1525 470 1558 451 1609 425 1640 413 1663 411 1706 371 1721 380 1750 371 1774 381V887H0Z"
+            />
+          </clipPath>
+          <image
+            href="../cuenca.jpg"
+            width="1774"
+            height="887"
+            clip-path="url(#cordillera)"
+          />
+        </svg>
+      </div>
+    </div>
+    <main>
+      <h1>Soy <em>@elrulodev</em></h1>
+      <p>
+        Creé Alerta Sanitaria para que puedas entender los datos del río y
+        revisar cada fuente.
+      </p>
+      <h2>¿Qué cifra te sorprendió más?</h2>
+      <div class="drops">
+        <div class="drop" style="color: var(--red)">
+          <div>
+            <svg viewBox="-50 -5 100 130">
+              <path
+                fill="currentColor"
+                d="M0 1 C-12 22 -43 51 -43 75 A43 43 0 1 0 43 75 C43 51 12 22 0 1Z"
+              /></svg
+            ><svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.1"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-heart"
+              aria-hidden="true"
+            >
+              <path
+                d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"
+              ></path>
+            </svg>
+          </div>
+          <b>Dale like</b>
+        </div>
+        <div class="drop" style="color: var(--blue)">
+          <div>
+            <svg viewBox="-50 -5 100 130">
+              <path
+                fill="currentColor"
+                d="M0 1 C-12 22 -43 51 -43 75 A43 43 0 1 0 43 75 C43 51 12 22 0 1Z"
+              /></svg
+            ><svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.1"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-message-circle"
+              aria-hidden="true"
+            >
+              <path
+                d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"
+              ></path>
+            </svg>
+          </div>
+          <b>Comenta</b>
+        </div>
+        <div class="drop" style="color: var(--blue)">
+          <div>
+            <svg viewBox="-50 -5 100 130">
+              <path
+                fill="currentColor"
+                d="M0 1 C-12 22 -43 51 -43 75 A43 43 0 1 0 43 75 C43 51 12 22 0 1Z"
+              /></svg
+            ><svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.1"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-send"
+              aria-hidden="true"
+            >
+              <path
+                d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z"
+              ></path>
+              <path d="M20.7 3.3 9.34 14.66"></path>
+            </svg>
+          </div>
+          <b>Comparte</b>
+        </div>
+      </div>
+    </main>
+    <footer>
+      <div class="ig">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="lucide lucide-waves-horizontal lucide-waves"
+          aria-hidden="true"
+        >
+          <path d="M2 12q2.5 2 5 0t5 0 5 0 5 0"></path>
+          <path d="M2 19q2.5 2 5 0t5 0 5 0 5 0"></path>
+          <path d="M2 5q2.5 2 5 0t5 0 5 0 5 0"></path></svg
+        >Río Mapocho
+      </div>
+      <a class="url" href="https://alertasanitaria.cl/"
+        >alertasanitaria.cl
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="lucide lucide-arrow-up-right"
+          aria-hidden="true"
+        >
+          <path d="M7 7h10v10"></path>
+          <path d="M7 17 17 7"></path></svg
+      ></a>
+    </footer>
+  </body>
+</html>

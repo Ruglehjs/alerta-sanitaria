@@ -3,20 +3,7 @@
   --quick: 200ms;
   --move: 380ms;
   --slow: 620ms;
-  --paper: #fff;
-  --ink: #17232c;
-  --quiet: #53616c;
-  --rule: #d8dddf;
-  --color-primary: #075f72;
-  --soft: var(--quiet);
-  --high: #b12519;
-  --within: #006858;
-  --color-card-foreground: var(--ink);
-  --color-foreground: var(--ink);
-  --color-accent: #e9f2f3;
-  --color-accent-foreground: #054d58;
-  --color-border: var(--rule);
-  --serif: 'Source Serif 4', Georgia, serif;
+  --serif: var(--font-display);
 }
 /* La portada y la cronología comparten estas entradas. El texto se puede
    leer desde el primer cuadro, incluso antes de hidratar la página. */
@@ -31,18 +18,6 @@
     opacity: 0.82;
     transform: translateY(7px);
   }
-}
-.dark {
-  --paper: #10171d;
-  --ink: #eff3f5;
-  --quiet: #b1c0ca;
-  --rule: #344049;
-  --color-primary: #8dd4db;
-  --high: #ff9c8e;
-  --color-card: var(--paper);
-  --color-popover: #19262f;
-  --color-border: var(--rule);
-  --soft: var(--quiet);
 }
 body,
 .dark body,
@@ -322,6 +297,11 @@ nav.pager a[data-slot] {
   border-color: var(--rule);
   background: var(--color-accent);
 }
+:root:not(.dark) .pager a[aria-current] {
+  background: var(--color-primary);
+  color: var(--color-primary-foreground);
+  border-color: var(--color-primary);
+}
 .contact {
   display: grid;
   gap: 22px;
@@ -425,18 +405,6 @@ nav.pager a[data-slot] {
     font-size: 12px;
   }
 }
-.dark {
-  --color-accent: #1b353c;
-  --color-accent-foreground: #b5eef9;
-  --within: #61d7bf;
-}
-.dark .list button[aria-pressed='true'] {
-  background: #1b353c;
-}
-.dark .list button:hover {
-  background: #1d303a;
-  color: var(--ink);
-}
 .range {
   display: flex;
   align-items: center;
@@ -468,8 +436,32 @@ nav.pager a[data-slot] {
   box-shadow: inset 0 -2px var(--color-primary);
 }
 .chart[data-dense='true'] .dot {
-  width: 22px;
-  height: 26px;
+  width: 27px;
+  height: 30px;
+}
+.chart .sampleMark {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--measure);
+  pointer-events: none;
+}
+.chartTools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+@media (max-width: 374px) {
+  .chartTools :is(button, [data-slot='select-trigger']) {
+    font-size: 12px;
+    padding-inline: 8px;
+    gap: 4px;
+  }
 }
 .archive,
 .regional {
@@ -807,82 +799,5 @@ main {
   .contribution {
     grid-template-columns: minmax(0, 2fr) minmax(290px, 1fr);
     gap: 5%;
-  }
-}
-
-.irrigation {
-  display: grid;
-  gap: 12px;
-  border-block: 1px solid var(--rule);
-  padding-block: 22px;
-  margin-bottom: 20px;
-}
-.irrigation h3 {
-  margin: 8px 0;
-  font: 700 30px/1.15 var(--serif);
-  letter-spacing: -0.035em;
-}
-.irrigation p {
-  font-size: 15px;
-  line-height: 1.55;
-  margin-bottom: 12px;
-}
-.irrigation .note,
-.irrigation span {
-  color: var(--quiet);
-  font-size: 13px;
-}
-.irrigation details {
-  border-bottom: 1px solid var(--rule);
-}
-.irrigation summary {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  cursor: pointer;
-  font-size: 17px;
-  font-weight: 680;
-  padding: 14px 8px;
-}
-.irrigation summary::-webkit-details-marker {
-  display: none;
-}
-.irrigation summary svg {
-  margin-left: auto;
-}
-.irrigation details[open] summary {
-  background: color-mix(in srgb, var(--color-primary) 8%, var(--paper));
-  color: var(--color-primary);
-}
-.irrigation details[open] svg {
-  transform: rotate(180deg);
-}
-.irrigation table {
-  font-size: clamp(13px, 1.55vw, 15px);
-}
-.irrigation tbody tr {
-  border-top: 1px solid var(--rule);
-}
-.irrigation th[scope='row'] {
-  font-weight: 500;
-}
-.irrigation td,
-.irrigation th:not(:first-child) {
-  width: 25%;
-  text-align: right;
-  padding-inline: 5px;
-}
-.irrigation th span {
-  display: inline-block;
-  font-size: 12px;
-}
-@media (min-width: 850px) {
-  .irrigation {
-    grid-template-columns: 2fr 3fr;
-    grid-template-rows: auto 1fr;
-    gap: 0 5%;
-  }
-  .irrigation .canals {
-    grid-area: 1 / 2 / 3 / 3;
   }
 }

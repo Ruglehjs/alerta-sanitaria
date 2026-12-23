@@ -1,4 +1,8 @@
-import { ArrowRight, ArrowUpRight, BookOpen } from 'lucide-react'
+import {
+  RiArrowRightLine as ArrowRight,
+  RiArrowRightUpLine as ArrowUpRight,
+  RiBookOpenFill as BookOpen,
+} from '@remixicon/react'
 import { Source } from '@/components/Source'
 import { Button } from '@/components/ui/button'
 
@@ -36,8 +40,9 @@ export default function Contributions() {
           <p>
             En 2011, Codelco anunció que ejercería su opción de compra por el
             49&nbsp;% de Anglo American Sur, propietaria de Los Bronces. Poco
-            después, Anglo American vendió un 24,5&nbsp;% a Mitsubishi. La disputa
-            sobre cuántas acciones podía comprar la estatal llegó a tribunales.
+            después, Anglo American vendió un 24,5&nbsp;% a Mitsubishi. La
+            disputa sobre cuántas acciones podía comprar la estatal llegó a
+            tribunales.
           </p>
           <p>
             Zúñiga examina cómo ambas empresas usaron la prensa para influir en

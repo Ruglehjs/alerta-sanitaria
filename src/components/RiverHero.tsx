@@ -1,10 +1,8 @@
 import {
-  ArrowDown,
-  ArrowRight,
-  Camera,
-  ExternalLink,
-  MapPin,
-} from 'lucide-react'
+  RiArrowRightLine,
+  RiCameraFill as Camera,
+  RiArrowRightUpLine as ExternalLink,
+} from '@remixicon/react'
 import { Button } from '@/components/ui/button'
 import {
   Popover,
@@ -14,6 +12,9 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import { ficha, photos } from '@/data'
 import type { RiverReport } from '@/riverReport'
+import { RiverShare } from './RiverShare'
+import { riverPath, visit } from '@/navigation'
+import { StationSelect } from './RiverFilters'
 import { RiverWeek } from './RiverWeek'
 
 function Photo({ id }: { id: keyof typeof photos }) {
@@ -49,16 +50,18 @@ function Photo({ id }: { id: keyof typeof photos }) {
         </PopoverTrigger>
         <PopoverContent align="end">
           <p className="text-sm mb-2">Foto de contexto · {photo.name}</p>
-          {id === 'mapocho' && (
+          {photo.license && (
             <p className="text-xs mb-2">
               Encuadre adaptado ·{' '}
               <a
                 className="link"
-                href="https://creativecommons.org/licenses/by/2.0/"
+                href={photo.license}
                 target="_blank"
                 rel="noreferrer"
               >
-                Licencia CC BY 2.0
+                {id === 'mapocho'
+                  ? 'Licencia CC BY 2.0'
+                  : 'Licencia CC BY-SA 3.0'}
               </a>
             </p>
           )}
@@ -78,19 +81,25 @@ export function RiverHero({
   report: RiverReport
   loading: boolean
 }) {
-  const { river, title, place, result } = report
-  const length = result ? (result.factor ?? result.measured).length : 0
+  const { river, title, station, metal, result } = report
+  const length = result
+    ? (result.factor?.length ?? result.amount.length + 2)
+    : 0
   return (
     <div className="hero" data-river={river}>
       <Photo id={river} />
       <div className="wrap">
         <div className="riverHeading">
           <div className="samplePlace">
-            <MapPin aria-hidden="true" />
-            {place}
+            <StationSelect
+              compact
+              station={station}
+              onChange={(next) => visit(riverPath(next, metal))}
+            />
             {result && <time dateTime={result.day}>{result.date}</time>}
           </div>
           <h1
+            key={river}
             className={
               river === 'mapocho' ? 'heroTitle' : 'heroTitle longTitle'
             }
@@ -100,38 +109,52 @@ export function RiverHero({
         </div>
         {result ? (
           <>
-            <div className="heroReading">
-              <strong
-                className="heroNumber"
-                style={
-                  length > 6
-                    ? { fontSize: `calc(var(--reading-size) * 6 / ${length})` }
-                    : undefined
-                }
-              >
-                {result.factor ? (
-                  <>
-                    {result.factor}
-                    <span aria-hidden="true">×</span>
-                    <span className="sr-only"> veces </span>
-                  </>
-                ) : (
-                  result.measured
-                )}
-              </strong>
-              <div className="heroCaption">{result.caption}</div>
-              <div className="heroReference">
-                {result.factor && (
-                  <>
-                    {river === 'mapocho' ? 'En el río' : 'Muestra'}{' '}
-                    <b>{result.measured}</b>
-                    <i />
-                  </>
-                )}
-                Límite de riego <b>{result.limit}</b>
+            <div aria-live="polite" aria-atomic="true">
+              <div className="heroReading" key={station + metal}>
+                <span className="sr-only">{report.name}</span>
+                <strong
+                  className="heroNumber"
+                  style={
+                    length > 6
+                      ? {
+                          fontSize: `calc(var(--reading-size) * 6 / ${length})`,
+                        }
+                      : undefined
+                  }
+                >
+                  {result.factor ? (
+                    <>
+                      {result.factor}
+                      <span aria-hidden="true">×</span>
+                      <span className="sr-only"> veces </span>
+                    </>
+                  ) : (
+                    <>
+                      {result.amount}
+                      <small> mg/L</small>
+                    </>
+                  )}
+                </strong>
+                <div className="heroCaption">{result.caption}</div>
+                <div className="heroReference">
+                  {result.factor && (
+                    <>
+                      {river === 'mapocho' ? 'En el río' : 'Muestra'}{' '}
+                      <b>{result.measured}</b>
+                      <i />
+                    </>
+                  )}
+                  {result.limit ? (
+                    <>
+                      Límite de riego <b>{result.limit}</b>
+                    </>
+                  ) : (
+                    report.name + ' · Agua superficial'
+                  )}
+                </div>
               </div>
             </div>
-            <RiverWeek week={result.week} />
+            <RiverWeek station={station} metal={metal} week={result.week} />
           </>
         ) : loading ? (
           <>
@@ -140,14 +163,17 @@ export function RiverHero({
           </>
         ) : (
           <div className="heroMessage">
-            Consulta los informes de agua superficial de esta estación en la
-            SMA.
+            Sin mediciones disponibles para esta estación.
           </div>
         )}
         <div className="heroActions">
+          {result && <RiverShare key={station + metal} report={report} />}
           {result || loading ? (
-            <a className="dataLink" href="#mediciones">
-              Ver mediciones <ArrowDown />
+            <a
+              className="dataLink"
+              href={riverPath(station, metal, 'mediciones')}
+            >
+              Ver mediciones <RiArrowRightLine />
             </a>
           ) : (
             <a
@@ -159,9 +185,6 @@ export function RiverHero({
               Consultar SMA <ExternalLink />
             </a>
           )}
-          <a className="caseLink" href="/cronologia">
-            Cronología del caso <ArrowRight />
-          </a>
         </div>
       </div>
     </div>

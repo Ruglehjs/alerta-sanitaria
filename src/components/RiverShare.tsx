@@ -1,5 +1,10 @@
-import { useEffect, useState } from 'react'
-import { Check, Copy, Download, Share2 } from 'lucide-react'
+import { useEffect, useState, useRef } from 'react'
+import {
+  RiCheckLine as Check,
+  RiFileCopyFill as Copy,
+  RiDownload2Fill as Download,
+  RiShareFill as Share2,
+} from '@remixicon/react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -8,7 +13,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
-import { stationPath } from '@/navigation'
+import { riverPath } from '@/navigation'
 import { origin } from '@/seo'
 import { stations } from '@/data'
 import type { RiverReport } from '@/riverReport'
@@ -17,13 +22,13 @@ export function RiverShare({ report }: { report: RiverReport }) {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <button
+        <Button
           className="share"
           aria-label="Compartir medición"
           disabled={!report.result}
         >
-          <Share2 /> <span>Compartir</span>
-        </button>
+          <Share2 /> Compartir<span>medición</span>
+        </Button>
       </DialogTrigger>
       <DialogContent className="shareSheet">
         <DialogTitle>Compartir medición</DialogTitle>
@@ -39,13 +44,16 @@ export function RiverShare({ report }: { report: RiverReport }) {
 function ShareOptions({ report }: { report: RiverReport }) {
   const [image, setImage] = useState<{ file: File; src: string } | null>()
   const [status, setStatus] = useState('')
-  const [manual, setManual] = useState(false)
+  const field = useRef<HTMLInputElement>(null)
   const { station, result } = report
   const url = new URL(
-    stationPath(station),
+    riverPath(station, report.metal),
     import.meta.env.DEV ? 'https://alertasanitaria.cl' : origin,
   ).href
 
+  const description = result
+    ? `${stations[station]} · ${result.date}. ${report.name} en agua superficial · ${result.measured}. ${result.reference}.`
+    : ''
   // Radix solo monta este componente cuando el lector abre el diálogo.
   useEffect(() => {
     let active = true
@@ -69,10 +77,9 @@ function ShareOptions({ report }: { report: RiverReport }) {
   async function copy() {
     try {
       await navigator.clipboard.writeText(url)
-      setManual(false)
       setStatus('Enlace copiado')
     } catch {
-      setManual(true)
+      field.current?.select()
       setStatus('Selecciona y copia el enlace.')
     }
   }
@@ -84,7 +91,7 @@ function ShareOptions({ report }: { report: RiverReport }) {
       files.length && navigator.canShare?.({ files })
         ? { files }
         : {
-            text: `${stations[station]} · ${result.date}. Manganeso total en agua superficial: ${result.measured}. Límite para riego: ${result.limit}.`,
+            text: description,
             url,
           }
     try {
@@ -98,11 +105,7 @@ function ShareOptions({ report }: { report: RiverReport }) {
   return (
     <>
       {image ? (
-        <img
-          className="sharePreview"
-          src={image.src}
-          alt={`${report.title}, ${result?.date}. Manganeso total: ${result?.measured}. Límite para riego: ${result?.limit}.`}
-        />
+        <img className="sharePreview" src={image.src} alt={description} />
       ) : image === null ? (
         <p className="text-sm" role="status">
           No se pudo preparar la imagen. Puedes compartir el enlace.
@@ -139,15 +142,14 @@ function ShareOptions({ report }: { report: RiverReport }) {
           </Button>
         )}
       </div>
-      {manual && (
-        <input
-          aria-label="Enlace de la estación"
-          readOnly
-          value={url}
-          onFocus={(e) => e.target.select()}
-          className="w-full rounded border p-2"
-        />
-      )}
+      <input
+        aria-label="Enlace de la estación"
+        readOnly
+        value={url}
+        onFocus={(e) => e.target.select()}
+        className="w-full rounded border p-2"
+        ref={field}
+      />
       <span role="status" className="text-sm text-center empty:hidden">
         {status}
       </span>

@@ -44,7 +44,7 @@
   text-underline-offset: 4px;
 }
 .caseIntro .mineCredit {
-  background: #071f2bd9;
+  background: var(--mine-credit);
   color: white;
   display: flex;
   gap: 8px;
@@ -54,6 +54,20 @@
   padding: 8px;
   height: 36px;
   font-size: 12px;
+}
+:root:not(.dark) {
+  .caseIntro > img,
+  .portraitFrame img {
+    filter: grayscale(1);
+  }
+  .caseIntro .mineCredit:is(:hover, [data-state='open']) {
+    background: var(--primary-hover);
+  }
+  .basinMap text {
+    paint-order: stroke;
+    stroke: var(--lift);
+    stroke-width: 3px;
+  }
 }
 .reader {
   scroll-margin-top: 8px;
@@ -105,7 +119,7 @@
   aspect-ratio: 1;
   bottom: 0;
   left: 4%;
-  background: #c83423;
+  background: var(--portrait-bg);
   border-radius: 50%;
   opacity: 0;
   transform: scale(0.6);
@@ -118,7 +132,8 @@
   width: 100%;
   height: auto;
   aspect-ratio: 1.086;
-  filter: grayscale(1) contrast(1.09) drop-shadow(0 1px 2px #14233140);
+  filter: grayscale(1) contrast(1.09)
+    drop-shadow(0 1px 2px var(--portrait-shadow));
 }
 .presidents button:is(:hover, :focus-visible) .silhouette {
   opacity: 1;
@@ -363,7 +378,7 @@
 }
 .basinMap polyline {
   fill: none;
-  stroke: #4d99b2;
+  stroke: var(--basin-river);
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;

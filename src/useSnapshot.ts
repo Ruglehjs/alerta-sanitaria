@@ -46,7 +46,7 @@ export function useSnapshot(initial: Initial, page: Section) {
     return () => clearInterval(timer)
   }, [])
   useEffect(() => {
-    if (data || !['rio', 'zona', 'fuentes'].includes(page)) return
+    if (data || !['rio', 'mediciones', 'zona', 'fuentes'].includes(page)) return
     const controller = new AbortController()
     setFailed(false)
     fetchSnapshot(controller.signal)

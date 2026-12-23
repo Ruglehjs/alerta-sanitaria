@@ -73,6 +73,22 @@ test('Cada URL del sitemap entrega metadatos y tarjetas sin JavaScript', () => {
   }
 })
 
+test('El enlace filtrado conserva la estación, el parámetro y la referencia correcta', () => {
+  const copper = html('/rio/SF-PMS?metal=cu')
+  assert.match(copper, /Cobre total/)
+  assert.match(copper, /href="\/mediciones\?estacion=SF-PMS&amp;metal=cu"/)
+  assert.match(copper, /el límite de cobre para riego/)
+  const dissolved = html('/?metal=mnd').match(/class="hero"[^]*?<\/figure>/)[0]
+  assert.match(dissolved, /Manganeso disuelto/)
+  assert(!dissolved.includes('×'))
+  assert(!dissolved.includes('Límite de riego'))
+  const measurements = html('/mediciones?estacion=SF-PMS&metal=cu')
+  assert.match(measurements, /href="\/rio\/SF-PMS\?metal=cu"/)
+  assert.match(measurements, /data-selected="true"[^]*?Cobre total/)
+  assert(!measurements.includes('class="hero"'))
+  assert(html('/?metal=desconocido').includes('Manganeso total'))
+})
+
 test('Los alias y parámetros no duplican la portada ni la paginación', async () => {
   for (const path of ['/rio', '/rio/RM-LA/', '/?utm_source=test'])
     assert(html(path).includes('rel="canonical" href="' + origin + '/"'))
@@ -88,13 +104,14 @@ test('El menú incluye todos sus destinos antes de cargar JavaScript', () => {
   const nav = html('/').match(
     /<nav aria-label="Secciones"[^>]*>(.*?)<\/nav>/s,
   )[1]
-  assert.equal(nav.match(/<details\b/g)?.length, 2)
+  assert.equal(nav.match(/<details\b/g)?.length, 3)
   const destinations = [...nav.matchAll(/<a href="([^"]+)"/g)].map(
     ([, path]) => path,
   )
   assert.deepEqual(destinations, [
     '/',
     '/zona',
+    '/mediciones',
     '/potable',
     '/alimentos',
     '/cronologia',
@@ -144,7 +161,7 @@ test('El HTML precarga las dos tipografías locales sin intercambios tardíos', 
     .join('')
   const faces = styles.match(/@font-face\{[^}]+\}/g)
   const preloads = template.match(/<link\s+rel="preload"[^>]+as="font"[^>]+>/g)
-  for (const family of ['Public Sans', 'Source Serif 4']) {
+  for (const family of ['IBM Plex Sans', 'Barlow Condensed']) {
     const face = faces.find((rule) => rule.includes(family))
     assert.match(face, /font-display:optional/)
     const url = face.match(/url\(["']?(\/assets\/[^"')]+\.woff2)/)[1]
@@ -153,4 +170,11 @@ test('El HTML precarga las dos tipografías locales sin intercambios tardíos', 
     assert(template.indexOf(link) < links[0].index)
     assert.equal(readFileSync('dist' + url, 'ascii').slice(0, 4), 'wOF2')
   }
+})
+
+test('La portada incluye las tres fotos de consulta sin enlaces a iniciativas', () => {
+  const home = html('/')
+  assert.doesNotMatch(home, /href="\/links"/)
+  for (const photo of ['agua-potable', 'riego', 'los-bronces'])
+    assert(home.includes('src="/photos/' + photo + '.webp"'))
 })

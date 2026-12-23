@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="es-CL" class="dark">
+  <meta charset="utf-8" />
+  <title>Hito 01 · 30 de mayo de 2000 · Alerta Sanitaria</title>
+  <link rel="stylesheet" href="../../src/edition.css" />
+  <style>
+    @font-face {
+      font-family: 'Source Serif 4';
+      font-weight: 200 900;
+      src: url('../../node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2');
+    }
+    @font-face {
+      font-family: 'Public Sans';
+      font-weight: 100 900;
+      src: url('../../node_modules/@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2');
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+    }
+    body {
+      width: 1080px;
+      height: 1350px;
+      position: relative;
+      overflow: hidden;
+      font:
+        450 32px/1.35 'Public Sans',
+        sans-serif;
+      letter-spacing: -0.02em;
+    }
+    header,
+    .brand,
+    .series,
+    time,
+    .pub,
+    .url {
+      display: flex;
+      align-items: center;
+    }
+    .dark header {
+      height: 134px;
+      margin: 0 58px;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--rule);
+    }
+    .brand {
+      gap: 14px;
+      font: 730 36px/1 var(--serif);
+      letter-spacing: -0.052em;
+    }
+    .brand img {
+      width: 54px;
+    }
+    .brand small {
+      display: block;
+      margin: 7px 0 0 2px;
+      font: 680 13px/1 'Public Sans';
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--quiet);
+    }
+    .series {
+      gap: 24px;
+      font-size: 24px;
+      font-weight: 560;
+      letter-spacing: -0.025em;
+    }
+    .series strong {
+      border-left: 2px solid var(--rule);
+      padding-left: 24px;
+      color: var(--high);
+      font-size: 23px;
+      letter-spacing: 0.08em;
+      font-weight: 780;
+    }
+    .series span {
+      color: var(--quiet);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+    main {
+      position: absolute;
+      left: 58px;
+      top: 748px;
+      z-index: 2;
+    }
+    time {
+      position: absolute;
+      left: 58px;
+      top: 178px;
+      z-index: 1;
+      align-items: flex-start;
+      flex-direction: column;
+      font-size: 52px;
+      font-weight: 660;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      color: var(--high);
+    }
+    time b {
+      font: 685 153px/0.95 var(--serif);
+      letter-spacing: -0.024em;
+      color: var(--ink);
+      margin-left: -6px;
+    }
+    h1 {
+      margin: 0 0 30px -3px;
+      font: 717 79px/1.035 var(--serif);
+      letter-spacing: -0.042em;
+    }
+    p {
+      font-size: 37px;
+      line-height: 1.34;
+      color: var(--ink);
+      letter-spacing: -0.023em;
+      font-weight: 410;
+    }
+    p strong {
+      color: var(--color-primary);
+      font-weight: 700;
+    }
+    .pub {
+      gap: 13px;
+      margin-top: 30px;
+      font-size: 31px;
+      color: var(--quiet);
+      font-weight: 510;
+    }
+    .pub svg {
+      width: 31px;
+      height: 31px;
+      flex: none;
+    }
+    figure {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .sun {
+      background: #c83423;
+      position: absolute;
+      width: 395px;
+      height: 395px;
+      left: 521px;
+      top: 218px;
+      border-radius: 50%;
+      overflow: hidden;
+    }
+    .sun::after {
+      display: block;
+      content: '';
+      width: 100%;
+      height: 100%;
+      opacity: 0.29;
+      background: url('../cuenca.jpg') -575px -695px / 4967px auto;
+      filter: saturate(0.82) brightness(0.91);
+    }
+    .portrait {
+      position: absolute;
+      width: 500px;
+      top: 128px;
+      left: 455px;
+      filter: grayscale(1) contrast(1.09);
+    }
+    .landscape {
+      position: absolute;
+      top: 124px;
+      left: -120px;
+      width: 1200px;
+      mask-image:
+        linear-gradient(0deg, transparent, black 13%),
+        radial-gradient(
+          ellipse 540px 187px at 25% 46%,
+          transparent 52%,
+          black 100%
+        );
+      mask-composite: intersect;
+    }
+    .landscape svg {
+      display: block;
+      width: 100%;
+    }
+    figcaption {
+      position: absolute;
+      top: 393px;
+      left: 58px;
+    }
+    .name {
+      font: 705 48px/1.07 var(--serif);
+      letter-spacing: -0.044em;
+    }
+    .role {
+      margin-top: 8px;
+      color: var(--quiet);
+      font-size: 26px;
+      font-weight: 540;
+    }
+    footer {
+      position: absolute;
+      top: 1166px;
+      left: 58px;
+      right: 58px;
+      padding-top: 29px;
+      border-top: 2px solid var(--rule);
+    }
+    .sources {
+      display: block;
+      font-size: 25px;
+      font-weight: 530;
+      line-height: 1.36;
+      letter-spacing: -0.02em;
+    }
+    .sources b {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--color-primary);
+      font-size: 20px;
+      letter-spacing: 0.11em;
+      font-weight: 760;
+    }
+    .sources a {
+      text-decoration: none;
+      color: var(--quiet);
+    }
+    .url {
+      position: absolute;
+      right: 0;
+      bottom: -3px;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-size: 35px;
+      font-weight: 740;
+      letter-spacing: -0.035em;
+    }
+    .url svg {
+      color: var(--color-primary);
+      width: 34px;
+      height: 34px;
+    }
+  </style>
+  <body>
+    <header>
+      <div class="brand">
+        <img src="../../public/gota.svg" alt="" />
+        <div>Alerta Sanitaria<small>Monitoreo ciudadano</small></div>
+      </div>
+      <div class="series">
+        Los Bronces y el Mapocho<strong>HITO 01 <span>/ 19</span></strong>
+      </div>
+    </header>
+    <time datetime="2000-05-30">30 de mayo <b>2000</b></time>
+    <main>
+      <h1>Chile regula las descargas<br />de residuos líquidos</h1>
+      <p>
+        El <strong>Decreto Supremo N.º 90</strong> fijó límites a la
+        concentración<br />
+        de contaminantes en las descargas a ríos, lagos y al mar.
+      </p>
+      <div class="pub">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        >
+          <path
+            d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0V9a1 1 0 0 1 1-1h3M10 14h8M10 18h8M10 6h8v4h-8z"
+          />
+        </svg>
+        Publicado en el Diario Oficial el 7 de marzo de 2001
+      </div>
+    </main>
+    <figure>
+      <div class="sun"></div>
+      <!-- Retrato oficial de Ricardo Lagos por Julio Donoso (2000), CC BY 3.0 CL.
+       Recorte en blanco y negro según src/portraits.tsx.
+       https://commons.wikimedia.org/wiki/File:Retrato_Oficial_Presidente_Ricardo_Lagos_Escobar%2C_2000_%28cropped%29.jpg
+       https://creativecommons.org/licenses/by/3.0/cl/ -->
+      <svg
+        class="portrait"
+        role="img"
+        viewBox="0 30 361 367"
+        aria-label="Retrato oficial de Ricardo Lagos"
+      >
+        <defs>
+          <path
+            id="lagos"
+            d="M5 434 L7 348 L14 302 Q18 289 55 269 L110 246 Q126 233 141 215 L141 187 Q133 184 128 141 L132 108 Q139 70 179 62 Q195 54 225 71 Q265 91 254 140 L248 190 Q244 213 227 232 L231 245 Q286 258 326 286 L347 435 Z"
+          />
+          <clipPath id="cut"><use href="#lagos" /></clipPath>
+        </defs>
+        <use
+          href="#lagos"
+          stroke="white"
+          stroke-width="7"
+          stroke-linejoin="round"
+          fill="white"
+        />
+        <image
+          href="../../public/photos/lagos.jpg"
+          width="382"
+          height="480"
+          clip-path="url(#cut)"
+        />
+      </svg>
+      <div class="landscape">
+        <svg viewBox="0 0 1774 887" aria-hidden="true">
+          <clipPath id="cordillera">
+            <path
+              d="M0 416L15 405 24 408 31 397 45 400 65 382 82 395 99 411 110 417 125 430 145 436 161 445 172 443 207 459 240 467 273 488 295 502 321 516 342 521 355 520 377 532 390 542 404 548 436 563 474 578 510 594 558 614 604 613 663 635 713 619 759 631 785 627 800 634 824 639 858 644 901 645 938 638 979 631 1003 634 1035 631 1064 617 1098 606 1139 614 1198 604 1238 582 1309 571 1360 548 1390 534 1411 516 1440 509 1452 435 1465 429 1486 434 1496 488 1525 470 1558 451 1609 425 1640 413 1663 411 1706 371 1721 380 1750 371 1774 381V887H0Z"
+            />
+          </clipPath>
+          <image
+            href="../cuenca.jpg"
+            width="1774"
+            height="887"
+            clip-path="url(#cordillera)"
+          />
+        </svg>
+      </div>
+      <figcaption>
+        <div class="name">Ricardo Lagos</div>
+        <div class="role">Presidente de Chile · 2000–2006</div>
+      </figcaption>
+    </figure>
+    <footer>
+      <div class="sources">
+        <b>FUENTES</b>
+        <a href="https://www.bcn.cl/leychile/N?i=182637"
+          >Biblioteca del Congreso Nacional · Decreto 90/2000</a
+        ><br />
+        <a
+          href="https://ecosistemasacuaticos.mma.gob.cl/normas-de-calidad/ds90-aguas-continentales/"
+          >Ministerio del Medio Ambiente · Aguas continentales</a
+        >
+      </div>
+      <a class="url" href="https://alertasanitaria.cl/"
+        >alertasanitaria.cl
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M7 17 17 7M7 7h10v10" />
+        </svg>
+      </a>
+    </footer>
+  </body>
+</html>

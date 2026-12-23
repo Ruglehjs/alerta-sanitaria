@@ -1,13 +1,13 @@
 import { useRef, useState, type CSSProperties } from 'react'
 import {
-  ArrowDown,
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpRight,
-  ChevronRight,
-  MapPin,
-  Camera,
-} from 'lucide-react'
+  RiArrowDownLine as ArrowDown,
+  RiArrowLeftLine as ArrowLeft,
+  RiArrowRightLine as ArrowRight,
+  RiArrowRightUpLine as ArrowUpRight,
+  RiArrowRightSLine as ChevronRight,
+  RiMapPin2Fill as MapPin,
+  RiCameraFill as Camera,
+} from '@remixicon/react'
 import { Button } from '@/components/ui/button'
 import {
   Popover,

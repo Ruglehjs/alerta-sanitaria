@@ -8,7 +8,7 @@ export default async function page(request) {
   const path = new URL(request.url).pathname
   if (!validStation(path))
     return new Response('Estación no encontrada', { status: 404 })
-  const live = /^\/(rio|zona|fuentes|$)/.test(path) ? await latest() : null
+  const live = /^\/(rio|mediciones|zona|fuentes|$)/.test(path) ? await latest() : null
   const html = render(
     request.url,
     live
@@ -35,6 +35,7 @@ export const config = {
     '/',
     '/rio',
     '/rio/:station',
+    '/mediciones',
     '/zona',
     '/potable',
     '/alimentos',

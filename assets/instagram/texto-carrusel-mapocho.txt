@@ -1,0 +1,33 @@
+Río Mapocho · Estación Los Almendros
+14 al 20 de diciembre de 2026
+
+Las siete muestras superaron el límite de riego para cobre y manganeso totales. El 20 de diciembre, el cobre alcanzó 830 veces ese límite y el manganeso, unas 476 veces.
+
+El cadmio, el hierro y el molibdeno superaron sus respectivos límites en tres muestras cada uno. El arsénico se mantuvo por debajo del suyo en las siete.
+
+Cada gota representa una muestra. El signo de exclamación en coral indica que superó el límite de riego. La raya en celeste indica que quedó por debajo. El contorno blanco señala el 20 de diciembre. El signo < indica un valor inferior al indicado.
+
+Las concentraciones se expresan en mg/L o µg/L según la lámina. 1 mg/L equivale a 1.000 µg/L.
+
+Los análisis corresponden al agua del río y no determinan la calidad del agua potable.
+
+Datos de Anglo American Sur publicados en la SMA, MP-016-2026, anexo 2.
+https://snifa.sma.gob.cl/MedidaProvisional/Ficha/536
+Referencia de riego NCh 1333, tabla 3.
+https://snifa.sma.gob.cl/General/Descargar/2061200054201#page=17
+
+Más información en alertasanitaria.cl
+
+Fotos de contexto con encuadres adaptados
+Río Mapocho en Providencia · Deensel, 2018
+https://commons.wikimedia.org/wiki/File:Gran_Torre_Santiago_(39693576311).jpg
+CC BY 2.0 · https://creativecommons.org/licenses/by/2.0/
+
+Fotos ilustrativas de los elementos con recorte circular · Hi-Res Images of Chemical Elements
+https://images-of-elements.com/manganese.php
+https://images-of-elements.com/copper.php
+https://images-of-elements.com/cadmium.php
+https://images-of-elements.com/iron.php
+https://images-of-elements.com/molybdenum.php
+https://images-of-elements.com/arsenic.php
+CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/

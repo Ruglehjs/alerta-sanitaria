@@ -1,0 +1,27 @@
+💧 ¿830 veces qué? ¿Y cómo puedes comprobarlo?
+
+Si te preocupa lo que está pasando en el Mapocho, deberías poder entender las mediciones sin pasar horas entre planillas y PDFs. Por eso creé alertasanitaria.cl.
+
+El 20 de diciembre de 2026, en la estación Los Almendros, el laboratorio registró 166 mg/L de cobre total en el río. El límite para agua de riego es 0,20 mg/L.
+
+166 ÷ 0,20 = 830 veces el límite de riego.
+
+Esa comparación corresponde al agua del río. Por sí sola, no indica la calidad del agua que sale de tu llave.
+
+💻 ¿Cómo lo hacemos con código?
+
+Programé una revisión cada seis horas del expediente público de la Superintendencia del Medio Ambiente (SMA). Cuando aparecen nuevos informes de Anglo American, un programa en Python abre los ZIP, lee las planillas de Excel y coteja cada resultado con el certificado de laboratorio en PDF.
+
+¿Para qué cruzar los archivos? El 17 de diciembre, la planilla de Los Almendros decía 10:26. El certificado y el acta de terreno coincidían en las 10:48. Usamos esa hora y conservamos la original para que puedas revisar la diferencia.
+
+🤖 ¿Y dónde entra la IA?
+
+La uso para buscar antecedentes y explicar términos técnicos en palabras simples. Después contrasto las respuestas con las fuentes originales. Las mediciones vienen del laboratorio y el código hace los cálculos.
+
+En alertasanitaria.cl puedes explorar los gráficos, abrir los informes y descargar los datos en CSV. Si quieres comprobar el 830×, busca la muestra 72604-1/2026.0, fila 208 de la hoja DatosMonitoreo.
+
+¿Qué te gustaría ver en el próximo post? ¿Cómo leer los certificados con Python o cómo usar IA para entenderlos sin perder de vista la fuente?
+
+Te leo en los comentarios. Si te sirvió, dale like y compártelo con alguien de tu comuna.
+
+#RíoMapocho #DatosAbiertos #Python #InteligenciaArtificial #ElRuloDev

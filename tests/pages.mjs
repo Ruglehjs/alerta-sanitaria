@@ -112,7 +112,15 @@ test('Cada URL pública conserva HTML, datos, tarjeta y dominio canónico', asyn
     if (path === '/') {
       assert.match(title, /^Alerta Sanitaria .*río Mapocho/)
       assert(site.alternateName.includes(new URL(origin).hostname))
-      assert(html.includes('cómo verificamos las mediciones'))
+      assert(html.includes('Cómo verificamos las mediciones'))
+      assert(!html.includes('class="measureData"'))
+      assert(html.includes('href="/mediciones"'))
+    }
+    if (path === '/mediciones') {
+      assert(html.includes('class="measureData"'))
+      assert(html.includes('Resultados de la muestra'))
+      assert(!html.includes('class="hero"'))
+      assert.equal(state(html).data.batches.at(-1).samples.length, 5)
     }
     if (path === '/' || path.startsWith('/rio/') || path === '/potable') {
       const dataset = page.mainEntity
@@ -131,6 +139,7 @@ test('Cada URL pública conserva HTML, datos, tarjeta y dominio canónico', asyn
     if (initial.data) assert.equal(initial.data.checkedAt, revision.checkedAt)
     if (path === '/' || path.startsWith('/rio/')) {
       const key = path === '/' ? 'RM-LA' : path.split('/').at(-1)
+      assert.equal(img.pathname, '/social/v3/' + key.toLowerCase() + '-630.jpg')
       assert(
         initial.data.batches.every(
           (b) => b.samples.length === 1 && b.samples[0].station === key,
@@ -295,4 +304,10 @@ test('Las 72 lecturas de riego y los horarios están disponibles sin JavaScript'
     assert(section.includes(source.pdf + '#page=' + page))
   assert(!file('index.html').includes('BC7'))
   assert(!file('potable.html').includes('BC7'))
+})
+
+test('La edición estática omite la página de iniciativas y sus imágenes', () => {
+  assert(!existsSync(join(dist, 'links.html')))
+  assert(!existsSync(join(dist, 'iniciativas')))
+  assert(!file('sitemap.xml').includes(origin + '/links'))
 })

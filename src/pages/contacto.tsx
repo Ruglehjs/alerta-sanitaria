@@ -1,6 +1,11 @@
 import { Repository } from '@/Repository'
 import { useState } from 'react'
-import { ArrowRight, ContactRound, Send, ShieldCheck } from 'lucide-react'
+import {
+  RiArrowRightLine as ArrowRight,
+  RiContactsFill as ContactRound,
+  RiSendPlaneFill as Send,
+  RiShieldCheckFill as ShieldCheck,
+} from '@remixicon/react'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'

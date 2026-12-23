@@ -1,16 +1,23 @@
-/* index.html precarga ambos subconjuntos en paralelo con el CSS.
+/* index.html precarga los subconjuntos latinos en paralelo con el CSS.
    Si no llegan a tiempo, se conserva la tipografía de sistema. */
 @font-face {
-  font-family: 'Public Sans';
-  font-weight: 100 900;
+  font-family: 'IBM Plex Sans';
+  font-weight: 100 700;
   font-display: optional;
-  src: url('@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2')
+  src: url('@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2')
     format('woff2');
 }
 @font-face {
-  font-family: 'Source Serif 4';
-  font-weight: 200 900;
+  font-family: 'Barlow Condensed';
+  font-weight: 700;
   font-display: optional;
-  src: url('@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2')
+  src: url('@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2')
+    format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-weight: 600;
+  font-display: optional;
+  src: url('@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2')
     format('woff2');
 }

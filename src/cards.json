@@ -4,6 +4,7 @@
   "SF-PMS": ["San Francisco", "Calidad del agua · SF-PMS"],
   "SF-VTO": ["San Francisco", "Calidad del agua · SF-VTO"],
   "YL-ASF": ["Yerba Loca", "Calidad del agua · YL-ASF"],
+  "mediciones": ["Mediciones", "Metales por estación y fecha"],
   "zona": ["Mi zona", "Agua potable y relaves en la RM"],
   "potable": ["Agua potable", "Controles en Santiago oriente"],
   "alimentos": ["Alimentos", "Riego en la cuenca del Mapocho"],

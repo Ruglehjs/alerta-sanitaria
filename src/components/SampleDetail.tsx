@@ -1,12 +1,13 @@
 import { Badge } from '@/components/ui/badge'
 import { DialogTitle, DialogDescription } from '@/components/ui/dialog'
-import { ExternalLink } from 'lucide-react'
+import { RiArrowRightUpLine as ExternalLink } from '@remixicon/react'
 import {
   stations,
   metals,
   date,
   hour,
   num,
+  limitLabel,
   value,
   sma,
   ficha,
@@ -58,7 +59,7 @@ export function SampleDetail({ p, metal }: { p: Point; metal: Metal }) {
       )}
       {limits[metal] !== undefined && (
         <a className="link" href={standard} target="_blank" rel="noreferrer">
-          NCh 1333 · Riego · {num(limits[metal]!)} mg/L <ExternalLink />
+          NCh 1333 · Riego · {limitLabel(limits[metal]!)} <ExternalLink />
         </a>
       )}
       <p className="text-sm">

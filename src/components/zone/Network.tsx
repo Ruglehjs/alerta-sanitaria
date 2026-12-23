@@ -1,4 +1,9 @@
-import { ChevronRight, ExternalLink } from 'lucide-react'
+import {
+  RiBuilding4Fill,
+  RiDropFill,
+  RiArrowRightSLine as ChevronRight,
+  RiArrowRightUpLine as ExternalLink,
+} from '@remixicon/react'
 import { ZoneMap, providerColor } from '@/ZoneMap'
 import { sit, waterReport, waterSheet } from '@/sources'
 import { usePotableRows } from '@/usePotableRows'
@@ -61,6 +66,7 @@ export function Network({
       <div className="answer" aria-live="polite">
         <section>
           <h3>
+            <RiBuilding4Fill />
             {found
               ? 'Sanitaria según la SISS'
               : (providers.length === 1 ? 'Sanitaria en ' : 'Sanitarias en ') +
@@ -101,7 +107,10 @@ export function Network({
           </a>
         </section>
         <section>
-          <h3>Mediciones de la red</h3>
+          <h3>
+            <RiDropFill />
+            Agua de la llave
+          </h3>
           {covered ? (
             <TapReading town={town} />
           ) : (

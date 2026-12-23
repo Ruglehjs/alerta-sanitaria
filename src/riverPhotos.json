@@ -1,0 +1,26 @@
+{
+  "mapocho": {
+    "name": "Río Mapocho y Gran Torre Santiago, Providencia",
+    "by": "Deensel · CC BY 2.0 · 2018",
+    "license": "https://creativecommons.org/licenses/by/2.0/",
+    "credit": "Deensel · CC BY 2.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Gran_Torre_Santiago_(39693576311).jpg",
+    "stations": ["RM-LA"]
+  },
+  "san-francisco": {
+    "name": "Río San Francisco, afluente del Mapocho",
+    "by": "Elmergruñon · CC BY-SA 3.0 · 2013",
+    "url": "https://commons.wikimedia.org/wiki/File:Rio_San_Francisco.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "credit": "Elmergruñon · CC BY-SA 3.0",
+    "stations": ["SF-AYL", "SF-PMS", "SF-VTO"]
+  },
+  "yerba-loca": {
+    "name": "Valle de Yerba Loca",
+    "by": "Consejo de Monumentos Nacionales · p. 6",
+    "license": null,
+    "credit": "Consejo de Monumentos Nacionales · p. 6",
+    "url": "https://www.monumentos.gob.cl/sites/default/files/2024-12/Apuntes%20%20para%20el%20Aula%20Yerba%20Loca%202022.pdf#page=6",
+    "stations": ["YL-ASF"]
+  }
+}

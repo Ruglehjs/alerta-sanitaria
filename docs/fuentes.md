@@ -86,8 +86,14 @@ Las imágenes son de contexto. No se infiere calidad del agua por su aspecto. La
 | Curso o valle | Documento de procedencia |
 | --- | --- |
 | Mapocho | [Gran Torre Santiago, Deensel, 1 ene 2018](https://commons.wikimedia.org/wiki/File:Gran_Torre_Santiago_(39693576311).jpg). [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), tamaño y encuadre adaptados. |
-| San Francisco | [SMA, fotografía 20 del 1 dic, página PDF 48](https://snifa.sma.gob.cl/General/Descargar/1104458097#page=48), antes del estero Yerba Loca. |
+| San Francisco | [Río San Francisco, Elmergruñon, 3 feb 2013](https://commons.wikimedia.org/wiki/File:Rio_San_Francisco.jpg). [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). El encuadre y las composiciones para compartir que usan esta fotografía se distribuyen bajo la misma licencia. |
 | Valle y estero Yerba Loca | [Consejo de Monumentos Nacionales, vista aérea del Santuario, página 6](https://www.monumentos.gob.cl/sites/default/files/2024-12/Apuntes%20%20para%20el%20Aula%20Yerba%20Loca%202022.pdf#page=6). |
+
+En «¿Qué quieres consultar?» se muestran fotografías de referencia. Los archivos se sirven en WebP con tamaño y encuadre adaptados.
+
+- **Agua potable** · [Vaso de agua bajo la llave](https://commons.wikimedia.org/wiki/File:Filling_a_glass_with_water_in_a_kitchen_sink_closeup.jpg), Nenad Stojković (Shixart1985), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
+- **Riego y alimentos** · [Riego por aspersión](https://commons.wikimedia.org/wiki/File:Irrigation_through_sprinkler.jpg), Abhay iari. La foto y su adaptación se distribuyen bajo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- **Caso Los Bronces** · La misma fotografía del campamento minero que se usa en la cronología, de [ErwinWoenckhaus](https://commons.wikimedia.org/wiki/File:Campamento_minero.JPG), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 
 ## Mi zona
 

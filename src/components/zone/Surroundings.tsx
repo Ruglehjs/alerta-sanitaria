@@ -1,5 +1,10 @@
 import { useState } from 'react'
-import { Triangle, Waves, ChevronRight, ExternalLink } from 'lucide-react'
+import {
+  RiTriangleFill as Triangle,
+  RiWaterFlashFill as Waves,
+  RiArrowRightSLine as ChevronRight,
+  RiArrowRightUpLine as ExternalLink,
+} from '@remixicon/react'
 import {
   Select,
   SelectTrigger,

@@ -1,10 +1,6 @@
 import * as React from 'react'
 import { cn } from '@/lib/utils'
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  MoreHorizontalIcon,
-} from 'lucide-react'
+import { RiArrowLeftSLine as ChevronLeftIcon, RiArrowRightSLine as ChevronRightIcon, RiMoreFill as MoreHorizontalIcon } from '@remixicon/react'
 
 import { buttonVariants, type Button } from '@/components/ui/button'
 

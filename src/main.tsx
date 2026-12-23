@@ -1,13 +1,21 @@
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
 import { App } from './App'
-import { route, type Initial, type PageComponent } from './navigation'
+import {
+  route,
+  riverSelection,
+  riverPath,
+  type Initial,
+  type PageComponent,
+} from './navigation'
 import River from './pages/rio'
 import { head } from './seo'
 import { countVisit } from './visits'
 import './edition.css'
 import './cover.css'
 import './timeline.css'
+import './grafito.css'
+import './motion.css'
 
 // The river dashboard ships with the entry point. Other views load alongside their data.
 const pages = import.meta.glob<PageComponent>(
@@ -22,7 +30,7 @@ function loadPage(path: string) {
 const root = document.getElementById('root')!
 const embedded = document.getElementById('initial')
 const paths =
-  /^\/(?:rio(?:\/[A-Z-]+)?|zona|alimentos|potable|cronologia|noticias|aportes-ciudadanos|fuentes|contacto)?\/?$/
+  /^\/(?:rio(?:\/[A-Z-]+)?|mediciones|zona|alimentos|potable|cronologia|noticias|aportes-ciudadanos|fuentes|contacto)?\/?$/
 async function local(url: URL): Promise<Initial> {
   const news = url.pathname.startsWith('/noticias')
     ? (await import('./reports')).selectNews(url.searchParams)
@@ -53,6 +61,20 @@ async function prepare(url: URL): Promise<Initial> {
 }
 async function start() {
   if (
+    route(location.pathname).page === 'rio' &&
+    ['#mediciones', '#lo-barnechea', '#dga'].includes(location.hash)
+  ) {
+    const { station, metal } = riverSelection(
+      location.pathname,
+      location.search,
+    )
+    location.replace(
+      riverPath(station, metal, 'mediciones') +
+        (location.hash === '#mediciones' ? '' : location.hash),
+    )
+    return
+  }
+  if (
     /^#(rio|zona|alimentos|potable|noticias|fuentes)(\/[A-Z-]+)?$/.test(
       location.hash,
     )
@@ -74,6 +96,7 @@ async function start() {
     void countVisit()
     document.addEventListener('visibilitychange', countVisit)
   }
+  let active = first
   let serial = 0
   let current = location.pathname + location.search
   let currentPage = route(first.path).page
@@ -85,7 +108,10 @@ async function start() {
     { at: number; result: ReturnType<typeof prepareView> }
   >()
   function preload(url: URL) {
-    const key = url.pathname + url.search
+    const river = ['rio', 'mediciones'].includes(route(url.pathname).page)
+    if (river && active.path === url.pathname)
+      return Promise.all([active, loadPage(url.pathname)])
+    const key = river ? url.pathname : url.pathname + url.search
     const found = cache.get(key)
     if (found && Date.now() - found.at < 30000) return found.result
     if (cache.size >= 8) cache.delete(cache.keys().next().value!)
@@ -99,6 +125,10 @@ async function start() {
     const key = url.pathname + url.search
     if (key === current) {
       document.body.removeAttribute('aria-busy')
+      if (!pop && !url.hash) {
+        if (location.hash) history.pushState(null, '', key)
+        window.scrollTo({ top: 0, behavior: 'instant' })
+      }
       return
     }
     document.body.setAttribute('aria-busy', 'true')
@@ -107,6 +137,7 @@ async function start() {
       if (id !== serial) return
       if (!pop) history.pushState(null, '', key)
       current = key
+      active = initial
       const page = route(initial.path).page
       const changedPage = page !== currentPage
       currentPage = page
@@ -117,16 +148,13 @@ async function start() {
       const main = document.querySelector('main')!
       main.focus({ preventScroll: true })
       window.scrollTo({ top: 0, behavior: 'instant' })
-      if (
-        page !== 'rio' &&
-        !matchMedia('(prefers-reduced-motion: reduce)').matches
-      ) {
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const target =
           page === 'cronologia' ? main.querySelector('.sectionIntro') : main
         target?.animate(
           [
-            { transform: 'translateX(12px)', opacity: 0.84 },
-            { transform: 'translateX(0)', opacity: 1 },
+            { transform: 'translateY(6px)', opacity: 0.84 },
+            { transform: 'translateY(0)', opacity: 1 },
           ],
           { duration: 230, easing: 'cubic-bezier(.2,.7,.25,1)' },
         )

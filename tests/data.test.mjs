@@ -57,6 +57,7 @@ test('The map covers all RM communes and the matching address indexes', () => {
     ),
   )
   assert.deepEqual(readdirSync('public/photos').sort(), [
+    'agua-potable.webp',
     'bachelet.jpg',
     'boric.jpg',
     'kast.jpg',
@@ -66,6 +67,7 @@ test('The map covers all RM communes and the matching address indexes', () => {
     'mapocho.jpg',
     'mapocho.webp',
     'pinera.jpg',
+    'riego.webp',
     'san-francisco.jpg',
     'yerba-loca.jpg',
     'yerba-loca.webp',

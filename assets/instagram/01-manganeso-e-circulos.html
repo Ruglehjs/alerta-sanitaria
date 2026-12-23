@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="es-CL" class="dark">
+  <meta charset="utf-8" />
+  <title>Manganeso total · Río Mapocho · 20 dic 2026</title>
+  <link href="../../src/edition.css" rel="stylesheet" />
+  <style>
+    @font-face {
+      font-family: 'Source Serif 4';
+      font-weight: 200 900;
+      src: url('../../node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2');
+    }
+    @font-face {
+      font-family: 'Public Sans';
+      font-weight: 100 900;
+      src: url('../../node_modules/@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2');
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+    }
+    body {
+      width: 1080px;
+      height: 1350px;
+      position: relative;
+      overflow: hidden;
+      font:
+        450 32px/1.35 'Public Sans',
+        sans-serif;
+      letter-spacing: -0.02em;
+    }
+    header,
+    .brand,
+    .series,
+    time,
+    .pub,
+    .url {
+      display: flex;
+      align-items: center;
+    }
+
+    body {
+      --blue: var(--color-primary);
+      --red: var(--high);
+      isolation: isolate;
+      line-height: 1.15;
+      font-variant-numeric: proportional-nums;
+      letter-spacing: -0.035em;
+    }
+    .dark header {
+      height: 135px;
+      margin: 0 64px;
+      justify-content: space-between;
+      border: none;
+    }
+    .brand {
+      gap: 13px;
+      font: 750 36px/1 var(--serif);
+      letter-spacing: -0.05em;
+    }
+    .brand img {
+      width: 50px;
+    }
+    time {
+      font-size: 29px;
+      letter-spacing: -0.02em;
+      font-weight: 560;
+      color: var(--quiet);
+    }
+    main {
+      margin: 0 64px;
+      overflow: visible;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font: 740 88px/1.05 var(--serif);
+      letter-spacing: -0.05em;
+    }
+    .place {
+      display: flex;
+      gap: 11px;
+      align-items: center;
+      color: var(--blue);
+      font-size: 34px;
+      font-weight: 620;
+      letter-spacing: -0.025em;
+    }
+    .place svg {
+      width: 33px;
+    }
+    footer {
+      position: absolute;
+      bottom: 50px;
+      left: 64px;
+      right: 64px;
+      border-top: 2px solid var(--rule);
+      padding-top: 25px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+    .sources {
+      font-size: 25px;
+      color: var(--quiet);
+      font-weight: 500;
+      line-height: 1.4;
+      letter-spacing: -0.02em;
+    }
+    .sources strong {
+      color: var(--ink);
+      font-weight: 680;
+    }
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+    .url {
+      color: var(--ink);
+      font-size: 34px;
+      font-weight: 760;
+      letter-spacing: -0.04em;
+      gap: 8px;
+    }
+    .url svg {
+      width: 32px;
+      color: var(--color-primary);
+    }
+    .plot {
+      width: 100%;
+      display: block;
+      overflow: visible;
+    }
+    text {
+      font: 600 31px 'Public Sans';
+      fill: var(--ink);
+      letter-spacing: -0.025em;
+    }
+    .hero {
+      position: absolute;
+      left: 0;
+      right: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .dark header {
+      background: none;
+      height: 123px;
+    }
+    .hero img {
+      height: 100%;
+      width: 100%;
+      object-fit: cover;
+    }
+    figure {
+      overflow: visible;
+    }
+    .place {
+      font-size: 32px;
+    }
+    strong,
+    b {
+      font-weight: 760;
+    }
+
+    main {
+      padding-top: 13px;
+    }
+    .place {
+      justify-content: center;
+    }
+    h1 {
+      text-align: center;
+      margin: 13px 0 0;
+      font-size: 81px;
+    }
+    .compare {
+      height: 640px;
+      position: relative;
+      margin-top: 37px;
+    }
+    .disc {
+      position: absolute;
+      right: 0;
+      top: 0;
+      border-radius: 50%;
+      overflow: hidden;
+      width: 554px;
+      height: 554px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      box-shadow: inset 0 0 0 5px var(--red);
+    }
+    .disc img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 100%;
+      z-index: -2;
+    }
+    .disc:before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        #0b111862,
+        #0b1118b5 28%,
+        #0b1118cf 56%,
+        #0b11184d 90%
+      );
+      z-index: -1;
+    }
+    .disc strong {
+      font-size: 163px;
+      font-weight: 810;
+      line-height: 1.05;
+      letter-spacing: -0.075em;
+      color: var(--red);
+    }
+    .disc span {
+      font-size: 47px;
+      font-weight: 670;
+      letter-spacing: -0.04em;
+      text-shadow: 0 1px 10px var(--paper);
+    }
+    .bound {
+      width: 345px;
+      position: absolute;
+      text-align: center;
+      top: 0;
+      left: 0;
+      height: 554px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .bound .spot {
+      background: var(--blue);
+      height: 25.385882781960184px;
+      width: 25.385882781960184px;
+      border-radius: 50%;
+    }
+    .bound .tag {
+      position: absolute;
+      top: 140px;
+      font-size: 36px;
+      letter-spacing: -0.03em;
+      font-weight: 600;
+    }
+    .bound .tag:after {
+      content: '';
+      height: 58px;
+      width: 2px;
+      margin: 12px auto 0;
+      background: var(--quiet);
+      display: block;
+    }
+    .bound strong {
+      color: var(--blue);
+      position: absolute;
+      top: 317px;
+      font-size: 50px;
+      letter-spacing: -0.04em;
+    }
+    .today {
+      font-size: 38px;
+      color: var(--ink);
+      letter-spacing: -0.03em;
+      font-weight: 590;
+      display: flex;
+      gap: 17px;
+      justify-content: center;
+      align-items: baseline;
+      width: 554px;
+      position: absolute;
+      top: 585px;
+      right: 0;
+    }
+    .today strong {
+      color: var(--red);
+      font-size: 44px;
+    }
+    .key {
+      position: absolute;
+      top: 585px;
+      left: 0;
+      text-align: center;
+      color: var(--quiet);
+      width: 345px;
+      font-size: 26px;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+    }
+    figure {
+      border-top: 2px solid var(--rule);
+      padding-top: 24px;
+      margin-top: 39px;
+    }
+    figcaption {
+      font-size: 28px;
+      letter-spacing: -0.015em;
+      color: var(--quiet);
+      font-weight: 540;
+    }
+    .week {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      margin: 21px -14px 0;
+      text-align: center;
+    }
+    .week div {
+      font-size: 29px;
+      letter-spacing: -0.02em;
+      font-weight: 510;
+    }
+    .week b {
+      display: block;
+      margin-top: 10px;
+      font-size: 39px;
+      color: var(--red);
+      letter-spacing: -0.03em;
+    }
+    .week div + div {
+      border-left: 2px solid var(--rule);
+    }
+  </style>
+  <body>
+    <header>
+      <div class="brand">
+        <img src="../../public/gota.svg" alt="" />Alerta Sanitaria
+      </div>
+      <time>20 de diciembre de 2026</time>
+    </header>
+    <main>
+      <p class="place">
+        <svg
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="2"
+          fill="none"
+        >
+          <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z" />
+          <circle cx="12" cy="10" r="2.8" /></svg
+        >Río Mapocho · Estación Los Almendros
+      </p>
+      <h1>Manganeso total</h1>
+      <figure
+        class="compare"
+        style="border: none; padding: 0"
+        aria-label="Comparación por área del límite de riego y la muestra del 20"
+      >
+        <div class="bound">
+          <span class="tag">Límite de riego</span>
+          <div class="spot"></div>
+          <strong>0,20 mg/L</strong>
+        </div>
+        <div class="disc">
+          <img
+            src="../../public/photos/mapocho.jpg"
+            alt="Río Mapocho y Gran Torre Santiago, Providencia"
+          /><strong>476×</strong><span>el límite de riego</span>
+        </div>
+        <div class="key">Área proporcional a la concentración.</div>
+        <div class="today">20 dic <strong>95,25 mg/L</strong></div>
+      </figure>
+      <figure>
+        <figcaption>
+          Las seis muestras anteriores también superaron el límite (mg/L)
+        </figcaption>
+        <div class="week">
+          <div>14 dic<b>10,86</b></div>
+          <div>15 dic<b>3,74</b></div>
+          <div>16 dic<b>3,14</b></div>
+          <div>17 dic<b>2,44</b></div>
+          <div>18 dic<b>1,84</b></div>
+          <div>19 dic<b>94,10</b></div>
+        </div>
+      </figure>
+    </main>
+    <footer>
+      <div class="sources">
+        <strong>Fuentes</strong> ·
+        <a href="https://snifa.sma.gob.cl/MedidaProvisional/Ficha/536"
+          >SMA, MP-016-2026, anexo 2</a
+        ><br />
+        <a
+          href="https://snifa.sma.gob.cl/General/Descargar/2071200009400"
+          title="Muestra 72604-1/2026.0"
+          >Anglo American Sur</a
+        >
+        ·
+        <a
+          href="https://snifa.sma.gob.cl/General/Descargar/2061200054201#page=17"
+          >NCh 1333 (riego)</a
+        >
+      </div>
+      <a class="url" href="https://alertasanitaria.cl/"
+        >alertasanitaria.cl
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M7 17 17 7M7 7h10v10" />
+        </svg>
+      </a>
+    </footer>
+  </body>
+</html>

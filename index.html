@@ -1,39 +1,49 @@
 <!doctype html>
-<html lang="es-CL">
+<html lang="es-CL" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link
       rel="preload"
-      href="/node_modules/@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2"
+      href="/node_modules/@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2"
       as="font"
       type="font/woff2"
       crossorigin
     />
     <link
       rel="preload"
-      href="/node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2"
+      href="/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2"
       as="font"
       type="font/woff2"
       crossorigin
     />
     <link rel="stylesheet" href="/src/fonts.css" />
-    <link rel="icon" href="/gota.svg?v=2" type="image/svg+xml" />
+    <link rel="icon" href="/gota.svg?v=3" type="image/svg+xml" />
     <title data-seo>Alerta Sanitaria</title>
     <script>
+      // La edición estática carga los filtros del enlace al hidratarse.
+      const filtros = new URLSearchParams(location.search)
+      if (filtros.has('metal') || filtros.has('estacion'))
+        document.documentElement.dataset.filtros = ''
       try {
         const t = localStorage.getItem('tema')
-        document.documentElement.classList.toggle(
-          'dark',
-          t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches,
-        )
+        document.documentElement.classList.toggle('dark', t !== 'light')
       } catch {}
     </script>
   </head>
   <body>
     <div id="root"></div>
     <noscript>
-      <p class="wrap">Activa JavaScript para usar los filtros y los gráficos interactivos.</p>
+      <p class="wrap">
+        Activa JavaScript para usar los filtros y los gráficos interactivos.
+      </p>
     </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>

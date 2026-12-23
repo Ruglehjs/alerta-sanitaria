@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ExternalLink } from 'lucide-react'
+import { RiArrowRightUpLine as ExternalLink } from '@remixicon/react'
 import { date } from '@/data'
 import { dgaLab } from '@/sources'
 import archive from '../../public/data/dga.json'
@@ -74,7 +74,7 @@ export function Dga() {
             </tr>
           </thead>
           {archive.reports.map((report) => (
-            <tbody key={report.report}>
+            <tbody key={parameter + report.report}>
               <tr className="bg-muted">
                 <th scope="rowgroup" colSpan={3} className="p-2">
                   <div className="flex flex-wrap items-center justify-between gap-1">

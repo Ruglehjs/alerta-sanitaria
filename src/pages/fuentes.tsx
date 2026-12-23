@@ -1,15 +1,15 @@
 import { Source } from '@/components/Source'
-import canals from '../../public/data/riego.json'
+import { campaigns, irrigationSource } from '@/irrigation'
 import municipal from '../../public/data/lo-barnechea.json'
 import { Card } from '@/components/ui/card'
 import {
-  LibraryBig,
-  ScrollText,
-  FileClock,
-  Scale,
-  Network,
-  Images,
-} from 'lucide-react'
+  RiBookShelfFill as LibraryBig,
+  RiArticleFill as ScrollText,
+  RiFileHistoryFill as FileClock,
+  RiScales3Fill as Scale,
+  RiOrganizationChart as Network,
+  RiImage2Fill as Images,
+} from '@remixicon/react'
 import {
   Accordion,
   AccordionContent,
@@ -116,11 +116,11 @@ export default function Sources({
           consecutivas.
         </p>
         <p>
-          Para los totales, el rombo rojo indica un valor superior a la
-          referencia de riego y el círculo verde azulado, un valor dentro del
-          límite. El azul indica que no se aplica esa comparación. El múltiplo
-          se obtiene dividiendo la concentración por el límite. Los colores no
-          califican la seguridad sanitaria de un lugar.
+          En la gráfica de evolución, cuando hay un límite de riego, un rombo
+          marca los valores que lo superan y un círculo los que están dentro del
+          límite. Si la comparación no corresponde, la ficha explica el motivo.
+          El múltiplo se obtiene dividiendo la concentración por el límite. Los
+          colores no califican la seguridad sanitaria de un lugar.
         </p>
         <Source href={standard}>
           NCh 1333 · Tabla 3 reproducida en SNIFA, p. 17
@@ -259,21 +259,34 @@ export default function Sources({
         <Source href={siss}>SISS · Captaciones del 14 dic 2026</Source>
         <h3 className="mt-5">Agua de riego</h3>
         <p>
-          La Seremi de Agricultura RM encargó el monitoreo a {canals.laboratory}
-          . En{' '}
           <a className="link" href="/alimentos">
-            Alimentos
+            Riego y alimentos
           </a>{' '}
-          se transcriben las dos rondas del {date(canals.day)} publicadas por
-          ACHIPIA. Las tablas informan seis metales totales y sulfato en mg/L,
-          conductividad en µS/cm y pH sin unidad. {canals.method}
-          La serie se mantiene separada de los datos del cauce y de la red.
+          reúne las mediciones por canal, hora y parámetro. La serie se mantiene
+          separada de los datos del cauce y de la red.
         </p>
-        <Source href={canals.source.pdf + '#page=9'}>
-          ACHIPIA · Minuta 12 del {date(canals.source.dated)} · pp. 9 y 10
-        </Source>
+        <p>
+          La comparación de riego usa los máximos por elemento y sulfato y el
+          rango de pH de la NCh 1333. Para la conductividad se muestran tramos
+          de salinidad a 25 °C como orientación. Los resultados con «&lt;» se
+          mantienen sin cuantificar.
+        </p>
+        <Source href={irrigationSource}>MOP · NCh 1333, tabla 4-5</Source>
         <br />
-        <Source href={canals.source.index}>ACHIPIA · Índice de minutas</Source>
+        <Source href={standard}>SMA · Límites de riego y salinidad</Source>
+        {campaigns.map((c) => (
+          <div className="mt-3" key={c.url}>
+            <p>
+              {date(c.day)} · {c.laboratory}, por encargo de {c.commissionedBy}.{' '}
+              {c.method}
+            </p>
+            <Source href={c.source.pdf}>
+              {c.source.title} · {date(c.source.dated)}
+            </Source>
+            <br />
+            <Source href={c.source.index}>Índice de publicaciones</Source>
+          </div>
+        ))}
         <h3 className="mt-5">Riego y captaciones</h3>
         <p>
           La orden de cierre de bocatomas se refiere al San Francisco y los
@@ -341,6 +354,15 @@ export default function Sources({
           </a>
           .
         </p>
+        <p>
+          Las tres estaciones del San Francisco comparten una fotografía del
+          cauce tomada por Elmergruñon en 2013. El encuadre y las imágenes para
+          compartir que la incorporan se ofrecen con la{' '}
+          <a className="link" href={photos['san-francisco'].license}>
+            licencia CC BY-SA 3.0
+          </a>
+          .
+        </p>
         {Object.values(photos).map((p) => (
           <div key={p.url}>
             <Source href={p.url}>
@@ -348,6 +370,38 @@ export default function Sources({
             </Source>
           </div>
         ))}
+        <p>
+          En «¿Qué quieres consultar?» usamos dos fotos ilustrativas con tamaño
+          y encuadre adaptados. La{' '}
+          <a
+            className="link"
+            href="https://commons.wikimedia.org/wiki/File:Filling_a_glass_with_water_in_a_kitchen_sink_closeup.jpg"
+          >
+            foto del vaso de agua
+          </a>{' '}
+          es de Nenad Stojković (Shixart1985), con licencia{' '}
+          <a
+            className="link"
+            href="https://creativecommons.org/licenses/by/2.0/"
+          >
+            CC BY 2.0
+          </a>
+          . La{' '}
+          <a
+            className="link"
+            href="https://commons.wikimedia.org/wiki/File:Irrigation_through_sprinkler.jpg"
+          >
+            foto del riego por aspersión
+          </a>{' '}
+          es de Abhay iari. La imagen y su adaptación se distribuyen bajo{' '}
+          <a
+            className="link"
+            href="https://creativecommons.org/licenses/by-sa/4.0/"
+          >
+            CC BY-SA 4.0
+          </a>
+          .
+        </p>
         <p>
           El{' '}
           <a className="link" href="/cronologia">
@@ -364,8 +418,9 @@ export default function Sources({
           </div>
         ))}
         <p>
-          La imagen del campamento de Los Bronces es de {minePhoto.year}. Se
-          adaptaron el tamaño y el encuadre bajo licencia{' '}
+          La imagen del campamento de Los Bronces que aparece en la portada y en
+          la cronología es de {minePhoto.year}. Se adaptaron el tamaño y el
+          encuadre bajo licencia{' '}
           <a className="link" href={minePhoto.license}>
             CC BY-SA 3.0
           </a>

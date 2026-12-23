@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <circle cx="16" cy="16" r="15.5" fill="#c43222"/>
-  <path fill="#fff" d="M13.8 6.5a2.2 2.2 0 0 1 4.4 0l-.7 8.9a1.5 1.5 0 0 1-3 0z"/>
-  <circle cx="16" cy="20.3" r="2" fill="#fff"/>
-  <path fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" d="M7 25q3-2 9 0t9 0"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <title>Alerta Sanitaria</title>
+  <path fill="#f03a32" stroke="#101010" stroke-width="4" stroke-linejoin="round" d="M41 10.5Q48-2 55 10.5L92 77Q98 89 85 89H11Q-2 89 4 77Z"/>
+  <path fill="#101010" d="M51 26C31 47 68 43 68 59C68 73 42 75 44 89H17C23 71 53 69 53 60S24 44 51 26Z"/>
 </svg>

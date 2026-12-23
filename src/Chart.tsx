@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import {
   Tooltip,
   TooltipTrigger,
@@ -27,10 +28,20 @@ export default function Chart({
   metal: Metal
   open: (p: Point) => void
 }) {
-  const maximum = Math.max(
-    ...points.map((p) => p.results[metal].value),
-    limits[metal] ?? 0,
-  )
+  const plot = useRef<HTMLDivElement>(null)
+  const [width, resize] = useState(320)
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) =>
+      resize(entry.contentRect.width),
+    )
+    observer.observe(plot.current!)
+    return () => observer.disconnect()
+  }, [])
+  const maximum =
+    Math.max(
+      ...points.map((p) => p.results[metal].value),
+      limits[metal] ?? 0,
+    ) || 1
   const size = 10 ** Math.floor(Math.log10(maximum))
   const top =
     [1, 1.2, 1.6, 2, 2.5, 3, 4, 5, 6, 8, 10].find((n) => n * size >= maximum)! *
@@ -41,6 +52,25 @@ export default function Chart({
       ? 50
       : (100 * (days[i] - days[0])) / (days.at(-1)! - days[0])
   const y = (i: number) => 100 * (1 - points[i].results[metal].value / top)
+  // La línea conserva todas las lecturas. Espaciar controles y fechas evita
+  // que un botón tape a los vecinos cuando crece la serie o faltan días.
+  const targets = new Set<number>(),
+    labels = new Set<number>()
+  let lastButton = -Infinity,
+    lastLabel = -Infinity
+  points.forEach((_, i) => {
+    const left = (x(i) * width) / 100
+    const last = i === points.length - 1
+    const gap = points.length > 7 ? 28 : 36
+    if (last || (left - lastButton >= gap && width - left >= gap)) {
+      targets.add(i)
+      lastButton = left
+      if (last || (left - lastLabel >= 40 && width - left >= 40)) {
+        labels.add(i)
+        lastLabel = left
+      }
+    }
+  })
   const rows = points.flatMap((p, i) => {
     const r = p.results[metal]
     const row = { x: x(i), amt: r.op === '<' ? null : r.value }
@@ -50,6 +80,7 @@ export default function Chart({
   })
   return (
     <div
+      ref={plot}
       className="chart"
       data-dense={points.length > 7}
       aria-label={'Evolución de ' + metals[metal][1] + ' en mg/L'}
@@ -100,6 +131,16 @@ export default function Chart({
         {points.map((p, i) => {
           const r = p.results[metal],
             censored = r.op === '<'
+          if (!targets.has(i))
+            return censored ? null : (
+              <i
+                key={p.sample}
+                className="sampleMark"
+                aria-hidden="true"
+                data-level={compare(metal, r).state}
+                style={{ left: x(i) + '%', top: y(i) + '%' }}
+              />
+            )
           return (
             <div
               key={p.sample}
@@ -134,10 +175,7 @@ export default function Chart({
                   {compare(metal, r).text}
                 </TooltipContent>
               </Tooltip>
-              {(points.length <= 7 ||
-                i === points.length - 1 ||
-                (i % Math.ceil(points.length / 4) === 0 &&
-                  points.length - 1 - i >= Math.ceil(points.length / 6))) && (
+              {labels.has(i) && (
                 <span className="xlabel">{date(p.day, false)}</span>
               )}
             </div>

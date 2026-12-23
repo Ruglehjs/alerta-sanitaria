@@ -1,6 +1,7 @@
 // Solo para regenerar las piezas. El sitio sirve los JPEG sin iniciar Chrome.
 import { chromium } from 'playwright'
 import { mkdirSync, readFileSync } from 'node:fs'
+import photos from '../src/riverPhotos.json' with { type: 'json' }
 import cards from '../src/cards.json' with { type: 'json' }
 
 const base64 = (path) => readFileSync(path).toString('base64')
@@ -32,22 +33,45 @@ try {
   .cover header img { width:1.04em; }
   .cover h1 { margin:12px 0 0; font:745 103px/1.06 Serif; letter-spacing:-.044em; }
   .cover small { display:block; position:absolute; bottom:15px; right:21px; font:500 14px/1.3 Sans; color:#ffffffdf; text-shadow:0 1px 3px #000, 0 0 9px #000; }
+  @font-face {font-family:Display; font-weight:700; src:url(data:font/woff2;base64,${base64('node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2')})}
+  @font-face {font-family:Plex; font-weight:100 700; src:url(data:font/woff2;base64,${font('ibm-plex-sans')})}
+  .station .photo {object-position:center 44%}
+  .station main {color:white;background:linear-gradient(180deg,#0c1014c9,#0c10147d 49%,#0c101427 76%,#0c1014a8);align-content:center;padding:0}
+  .station h1{font:700 96px/1 Display;letter-spacing:-.016em;text-transform:uppercase}
+  .station span{display:block;margin-top:15px;font:600 30px/1.3 Plex;color:#ffdc5c}
+  .station header{font:700 33px Display;letter-spacing:.01em;text-transform:uppercase}
   </style><img class="photo" src="data:image/jpeg;base64,${base64('public/photos/mapocho.jpg')}">
   <main><header><img src="data:image/svg+xml;base64,${base64('public/gota.svg')}"><div>Alerta Sanitaria</div></header>
   <small>Deensel · CC BY 2.0</small>
   <h1>Mapocho</h1><span></span></main></html>`)
   await page.evaluate(() => document.querySelector('.photo').decode())
   for (const [id, labels] of Object.entries(cards)) {
-    const cover = id === 'RM-LA'
+    if (process.argv.length > 2 && !process.argv.slice(2).includes(id)) continue
+    const river = Object.keys(photos).find((k) =>
+      photos[k].stations.includes(id),
+    )
+    const cover = !!river
+    const photo = river && {
+      src:
+        'data:image/jpeg;base64,' + base64('public/photos/' + river + '.jpg'),
+      credit: photos[river].credit,
+    }
     const folder = cover ? 'public/social/v3' : 'public/social/v2'
     mkdirSync(folder, { recursive: true })
     // Mantener todas las palabras dentro del recorte cuadrado central.
     await page.evaluate(
-      async ({ cover, labels: [title, subtitle] }) => {
+      async ({ cover, photo, station, labels: [title, subtitle] }) => {
         document.body.classList.toggle('cover', cover)
-        document.querySelector('header div').textContent = cover
-          ? subtitle
-          : 'Alerta Sanitaria'
+        document.body.classList.toggle('station', station)
+        if (photo) {
+          const img = document.querySelector('.photo')
+          img.src = photo.src
+          await img.decode()
+          document.querySelector('small').textContent =
+            (station ? 'Foto adaptada · ' : '') + photo.credit
+        }
+        document.querySelector('header div').textContent =
+          cover && !station ? subtitle : 'Alerta Sanitaria'
         await document.fonts.ready
         if (
           document.querySelector('header').getBoundingClientRect().width > 552
@@ -55,7 +79,7 @@ try {
           throw Error('La marca excede el recorte cuadrado')
         for (const [selector, text] of [
           ['h1', title],
-          ['span', cover ? '' : subtitle],
+          ['span', cover && !station ? '' : subtitle],
         ]) {
           const el = document.querySelector(selector)
           el.textContent = text
@@ -67,7 +91,7 @@ try {
           if (el.getBoundingClientRect().width > 552) throw Error(text)
         }
       },
-      { cover, labels },
+      { cover, labels, photo, station: cover && id !== 'RM-LA' },
     )
     for (const height of [630, 600]) {
       await page.setViewportSize({ width: 1200, height })

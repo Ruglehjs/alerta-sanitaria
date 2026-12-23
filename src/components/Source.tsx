@@ -1,4 +1,4 @@
-import { ArrowUpRight } from 'lucide-react'
+import { RiArrowRightUpLine as ArrowUpRight } from '@remixicon/react'
 import { Button } from '@/components/ui/button'
 
 export function Source({

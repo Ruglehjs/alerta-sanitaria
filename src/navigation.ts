@@ -1,58 +1,32 @@
-import {
-  BookOpen,
-  GlassWater,
-  History,
-  MapPinned,
-  Newspaper,
-  Sprout,
-  Waves,
-} from 'lucide-react'
 import type { ComponentType } from 'react'
-import { stations, type Snapshot, type Station } from './data'
+import {
+  metals,
+  stations,
+  type Metal,
+  type Snapshot,
+  type Station,
+} from './data'
 import type { NewsPage } from './reports'
 
-export const groups = [
-  {
-    title: 'Agua y territorio',
-    short: 'Agua',
-    items: [
-      ['rio', 'Río y afluentes', 'Metales por estación', Waves],
-      ['zona', 'Mi zona', 'Mapa de comunas y sanitarias', MapPinned],
-      ['potable', 'Agua potable', 'Controles de la red', GlassWater],
-      ['alimentos', 'Alimentos', 'Agua de riego y captaciones', Sprout],
-    ],
-  },
-  {
-    title: 'Caso Los Bronces',
-    short: 'Los Bronces',
-    items: [
-      [
-        'cronologia',
-        'Cronología',
-        'Permisos, descargas y autoridades',
-        History,
-      ],
-      ['noticias', 'Noticias', 'Comunicados y prensa', Newspaper],
-      [
-        'aportes-ciudadanos',
-        'Aportes ciudadanos',
-        'Lecturas de la comunidad',
-        BookOpen,
-      ],
-    ],
-  },
-] as const
-export const directLinks = [
+export const links = [
+  ['rio', 'Inicio'],
+  ['mediciones', 'Mediciones'],
+  ['zona', 'Mi comuna'],
+  ['potable', 'Agua potable'],
+  ['alimentos', 'Riego y alimentos'],
+  ['cronologia', 'Cronología'],
+  ['noticias', 'Noticias'],
+  ['aportes-ciudadanos', 'Aportes ciudadanos'],
   ['fuentes', 'Fuentes'],
   ['contacto', 'Contacto'],
 ] as const
-export const links = [...groups[0].items, ...groups[1].items, ...directLinks]
 
 export type Section = (typeof links)[number][0]
 export type PageComponent = ComponentType<{
   data: Snapshot
   clock: number
   station: Station
+  metal: Metal
   news?: NewsPage
 }>
 
@@ -65,6 +39,7 @@ export function route(path: string) {
 }
 export type Initial = {
   path: string
+  selection?: ReturnType<typeof riverSelection>
   news?: NewsPage
   clock: number
   data?: Snapshot
@@ -76,6 +51,40 @@ export function visit(href: string) {
 
 export function stationPath(station: string) {
   return station === 'RM-LA' ? '/' : '/rio/' + station
+}
+
+export function riverSelection(path: string, search: string) {
+  const { page, station } = route(path)
+  const params = new URLSearchParams(search)
+  const point = params.get('estacion')
+  const metal = params.get('metal')
+  return {
+    station:
+      page === 'mediciones' && point && Object.hasOwn(stations, point)
+        ? (point as Station)
+        : station,
+    metal:
+      (page === 'rio' || page === 'mediciones') &&
+      metal &&
+      Object.hasOwn(metals, metal)
+        ? (metal as Metal)
+        : ('mn' as const),
+  }
+}
+
+export function riverPath(
+  station: Station,
+  metal: Metal,
+  page: 'rio' | 'mediciones' = 'rio',
+) {
+  const query = new URLSearchParams()
+  if (page === 'mediciones' && station !== 'RM-LA')
+    query.set('estacion', station)
+  if (metal !== 'mn') query.set('metal', metal)
+  return (
+    (page === 'rio' ? stationPath(station) : '/mediciones') +
+    (query.size ? '?' + query : '')
+  )
 }
 
 export function newsPath(category: string, page = 1) {

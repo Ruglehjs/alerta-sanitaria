@@ -1,22 +1,39 @@
 import type { CSSProperties } from 'react'
-import { ExternalLink } from 'lucide-react'
+import { RiArrowRightUpLine as ExternalLink } from '@remixicon/react'
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog'
 import { SampleDetail } from '@/components/SampleDetail'
-import { date, ficha } from '@/data'
+import { riverPath, visit } from '@/navigation'
+import { MetalSelect } from './RiverFilters'
+import { date, ficha, metals, type Metal, type Station } from '@/data'
 import type { RiverResult } from '@/riverReport'
 
-export function RiverWeek({ week }: { week: RiverResult['week'] }) {
+export function RiverWeek({
+  week,
+  station,
+  metal,
+}: {
+  station: Station
+  metal: Metal
+  week: RiverResult['week']
+}) {
   return (
     <figure className="riverWeek">
       <figcaption>
-        <span>
-          Manganeso total <small>mg/L</small>
-        </span>
+        <MetalSelect
+          metal={metal}
+          onChange={(next) => visit(riverPath(station, next))}
+        />
+        <small>mg/L</small>
         <a href={ficha} target="_blank" rel="noreferrer">
           Expediente SMA <ExternalLink size={13} />
         </a>
       </figcaption>
-      <div className="weekPlot">
+      <div className="weekPlot" key={station + metal}>
+        {week.every(({ top }) => top === null) && (
+          <span className="unquantified">
+            Sin cifras cuantificables esta semana
+          </span>
+        )}
         <svg aria-hidden="true" viewBox="0 0 6 100" preserveAspectRatio="none">
           <defs>
             <linearGradient
@@ -52,7 +69,7 @@ export function RiverWeek({ week }: { week: RiverResult['week'] }) {
               <span className="weekGuide" aria-hidden="true">
                 {top !== null && <i style={{ top: top + '%' }} />}
               </span>
-              <b data-long={label.length > 5}>{label}</b>
+              <b data-long={label.length > 5}>{label.replace('< ', '<')}</b>
               <time dateTime={day}>{date(day, false)}</time>
             </>
           )
@@ -61,13 +78,13 @@ export function RiverWeek({ week }: { week: RiverResult['week'] }) {
               <DialogTrigger asChild>
                 <button
                   className="weekDay"
-                  aria-label={`Ver muestra del ${date(day)}, ${label} mg/L de manganeso total`}
+                  aria-label={`Ver muestra del ${date(day)}, ${label} mg/L de ${metals[metal][1].toLowerCase()}`}
                 >
                   {content}
                 </button>
               </DialogTrigger>
               <DialogContent className="max-h-[90dvh] overflow-y-auto">
-                <SampleDetail p={sample} metal="mn" />
+                <SampleDetail p={sample} metal={metal} />
               </DialogContent>
             </Dialog>
           ) : (

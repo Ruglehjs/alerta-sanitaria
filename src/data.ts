@@ -1,3 +1,4 @@
+import photos from './riverPhotos.json'
 import regional from '../public/data/gore.json'
 export const stations = {
   'RM-LA': 'Río Mapocho · Los Almendros',
@@ -83,16 +84,28 @@ export const series = (data: Snapshot, key: Station): Point[] =>
     samples.filter((s) => s.station === key).map((s) => ({ ...b, ...s })),
   )
 
-export const manganeseLimit = 0.2
-export const limits: Partial<Record<Metal, number>> = {
-  mn: manganeseLimit,
+export const irrigationMaxima = {
+  mn: 0.2,
   cu: 0.2,
   cd: 0.01,
   as: 0.1,
   fe: 5,
   mo: 0.01,
+  zn: 2,
+  al: 5,
+  so4: 250,
 }
+export const limits: Partial<Record<Metal, number>> = irrigationMaxima
 export const standard = sma + '2061200054201#page=17'
+export function limitLabel(max: number) {
+  return num(max, max < 1 ? 2 : 0) + ' mg/L'
+}
+export function exceedance(amount: number, max: number) {
+  const ratio =
+    Math.round((amount / max + Number.EPSILON * (amount / max)) * 100) / 100
+  return ratio === 1 && amount > max ? '> 1' : num(ratio)
+}
+
 export function compare(m: Metal, r: Reading) {
   const max = limits[m]
   if (max === undefined || r.op === '<')
@@ -105,24 +118,13 @@ export function compare(m: Metal, r: Reading) {
     }
   if (r.value <= max)
     return { state: 'within', text: 'Dentro del límite de riego' }
-  const factor = num(+(r.value / max).toFixed(2))
+  const factor = exceedance(r.value, max)
   return { state: 'high', factor, text: factor + ' veces el límite de riego' }
 }
 
-export const photos = {
-  mapocho: {
-    name: 'Río Mapocho y Gran Torre Santiago, Providencia',
-    by: 'Deensel · CC BY 2.0 · 2018',
-    url: 'https://commons.wikimedia.org/wiki/File:Gran_Torre_Santiago_(39693576311).jpg',
-  },
-  'san-francisco': {
-    name: 'San Francisco antes de Yerba Loca',
-    by: 'SMA · Foto 20 · 1 dic 2026',
-    url: sma + '1104458097#page=48',
-  },
-  'yerba-loca': {
-    name: 'Valle de Yerba Loca',
-    by: 'Consejo de Monumentos Nacionales · p. 6',
-    url: 'https://www.monumentos.gob.cl/sites/default/files/2024-12/Apuntes%20%20para%20el%20Aula%20Yerba%20Loca%202022.pdf#page=6',
-  },
+export { photos }
+export function riverForStation(station: Station) {
+  return (Object.keys(photos) as (keyof typeof photos)[]).find((key) =>
+    photos[key].stations.includes(station),
+  )!
 }

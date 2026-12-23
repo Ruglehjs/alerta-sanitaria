@@ -3,8 +3,18 @@ import { Repository } from './Repository'
 import { Header } from './components/Header'
 import { RiverHero } from './components/RiverHero'
 import { useSnapshot } from './useSnapshot'
-import { route, links, type Initial, type PageComponent } from './navigation'
-import { Clock3, CircleAlert, ExternalLink } from 'lucide-react'
+import {
+  route,
+  riverSelection,
+  links,
+  type Initial,
+  type PageComponent,
+} from './navigation'
+import {
+  RiMegaphoneFill,
+  RiTimeFill as Clock3,
+  RiArrowRightUpLine as ExternalLink,
+} from '@remixicon/react'
 import { Button } from '@/components/ui/button'
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
 import { Card } from '@/components/ui/card'
@@ -38,18 +48,22 @@ export function App({
   initial: Initial
   Page: PageComponent
 }) {
-  const { page, station } = route(initial.path)
+  const { page } = route(initial.path)
   const { data, error, mounted, clock } = useSnapshot(initial, page)
+  const { station, metal } = mounted
+    ? riverSelection(initial.path, location.search)
+    : (initial.selection ?? riverSelection(initial.path, ''))
   const pending = data && clock - Date.parse(data.checkedAt) > 12 * 3600000
   const report = useMemo(
-    () => (page === 'rio' ? riverReport(station, data) : undefined),
-    [page, station, data],
+    () => (page === 'rio' ? riverReport(station, data, metal) : undefined),
+    [page, station, data, metal],
   )
   const content = (
     <Page
       data={data ?? { batches: [], checkedAt: '' }}
       clock={clock}
       station={station}
+      metal={metal}
       news={initial.news}
     />
   )
@@ -65,74 +79,37 @@ export function App({
       >
         Saltar al contenido
       </a>
-      <Header page={page} report={report} />
+      <Header page={page} station={station} metal={metal} />
       <main
         className={page === 'rio' ? 'riverPage' : 'sectionPage'}
         id="contenido"
+        data-ready={mounted}
         tabIndex={-1}
       >
         {report ? (
           <RiverHero report={report} loading={!data && !error} />
-        ) : (
+        ) : page !== 'mediciones' || !data ? (
           <h1 className="sr-only">
             {links.find((l) => l[0] === page)?.[1]} · Río Mapocho
           </h1>
+        ) : null}
+        {page !== 'contacto' && (
+          <aside className="bullet">
+            <a className="wrap" href={health} target="_blank" rel="noreferrer">
+              <RiMegaphoneFill size={20} />
+              <span>
+                <b>Alerta sanitaria en la Región Metropolitana</b>
+                <small>Minsal · 19 dic 2026</small>
+              </span>
+              <strong>Ver comunicado</strong>
+              <ExternalLink size={16} />
+            </a>
+          </aside>
         )}
         <div className="wrap">
-          {page !== 'rio' && pending && (
-            <Alert className="mt-4" role="note">
-              <Clock3 />
-              <AlertTitle>Revisión pendiente</AlertTitle>
-              <AlertDescription>
-                <p>
-                  Última consulta guardada de SNIFA el {date(data.checkedAt)} a
-                  las {hour(data.checkedAt)} h. Puede haber nuevos informes en
-                  el{' '}
-                  <a
-                    className="link"
-                    href={ficha}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    expediente
-                  </a>
-                  .
-                </p>
-              </AlertDescription>
-            </Alert>
-          )}
-          {page !== 'contacto' && (
-            <Alert className="alert" role="note">
-              <CircleAlert />
-              <AlertTitle>
-                Alerta sanitaria en la Región Metropolitana
-              </AlertTitle>
-              <AlertDescription>Minsal · 19 dic 2026</AlertDescription>
-              <Button variant="link" asChild>
-                <a href={health} target="_blank" rel="noreferrer">
-                  Ver comunicado <ExternalLink />
-                </a>
-              </Button>
-            </Alert>
-          )}
-          {page === 'rio' && data && (
-            <div className="review" role="note">
-              <Clock3 size={15} />
-              <p>
-                {pending && <strong>Revisión pendiente · </strong>}
-                Última consulta a SNIFA el {date(data.checkedAt)} a las{' '}
-                {hour(data.checkedAt)} h.{' '}
-                {pending && 'Puede haber nuevos informes. '}
-                <a href={ficha} target="_blank" rel="noreferrer">
-                  Ver expediente <ExternalLink size={13} />
-                </a>
-              </p>
-            </div>
-          )}
-
           {page === 'zona' && !mounted ? (
             <Loading />
-          ) : page !== 'rio' && page !== 'fuentes' ? (
+          ) : !['rio', 'mediciones', 'fuentes'].includes(page) ? (
             content
           ) : error ? (
             <Alert className="my-8">
@@ -151,6 +128,35 @@ export function App({
               {content}
             </div>
           )}
+          {data &&
+            (page === 'rio' ||
+              page === 'mediciones' ||
+              (page === 'fuentes' && pending)) && (
+              <div className="review" role="note">
+                <Clock3 size={15} />
+                <p>
+                  {pending && <strong>Revisión pendiente · </strong>}
+                  Última consulta a SNIFA el {date(data.checkedAt)} a las{' '}
+                  {hour(data.checkedAt)} h.{' '}
+                  {pending && 'Puede haber nuevos informes. '}
+                  <a href={ficha} target="_blank" rel="noreferrer">
+                    Ver expediente <ExternalLink size={13} />
+                  </a>
+                  {page === 'rio' && (
+                    <>
+                      {' '}
+                      · <a href="/fuentes">
+                        Cómo verificamos las mediciones
+                      </a> ·{' '}
+                      <a href="/data/mediciones.csv" download>
+                        Descargar CSV
+                      </a>
+                    </>
+                  )}
+                </p>
+              </div>
+            )}
+
           {page === 'zona' && !mounted && (
             <section className="sectionIntro">
               <h2>¿Qué sanitaria abastece mi comuna?</h2>
@@ -177,6 +183,8 @@ export function App({
             Santiago, Chile
           </span>
           <div className="footerLinks">
+            <a href="/fuentes">Metodología</a>
+            <a href="/contacto">Contacto</a>
             <a
               href="https://www.instagram.com/elrulodev/"
               target="_blank"

@@ -14,13 +14,13 @@ La [cronología interactiva](https://alertasanitaria.cl/cronologia) reúne **19 
 
 [![Hitos del caso del más reciente al más antiguo y mapa de la cuenca alta. El hito del 25 de noviembre de 2026 está asociado a Pérez Caldera 2.](docs/imagenes/cronologia.png)](https://alertasanitaria.cl/cronologia)
 
-El mapa ubica lugares mencionados en los documentos. La línea azul representa los cauces, sin simular el recorrido de una descarga. En [Noticias](https://alertasanitaria.cl/noticias) puedes filtrar por comunicados oficiales, prensa y declaraciones de la empresa.
+El mapa ubica lugares mencionados en los documentos. Las líneas representan los cauces sin simular el recorrido de una descarga. En [Noticias](https://alertasanitaria.cl/noticias) puedes filtrar por comunicados oficiales, prensa y declaraciones de la empresa.
 
 ## Qué se midió en el río
 
-Compara **cinco estaciones** del Mapocho, el San Francisco y el estero Yerba Loca. La serie incluye manganeso total y disuelto, cobre, cadmio, arsénico, hierro y molibdeno. Cada punto del gráfico abre una ficha con la hora de muestreo, el método, la fila de la planilla y el certificado correspondiente.
+En [Mediciones](https://alertasanitaria.cl/mediciones) puedes comparar **cinco estaciones** del Mapocho, el San Francisco y el estero Yerba Loca. La serie incluye manganeso total y disuelto, cobre, cadmio, arsénico, hierro y molibdeno. Selecciona una fecha y un parámetro para ver su evolución. En la vista de tabla puedes abrir la ficha de cada muestra con la hora, el método, la fila de la planilla y el certificado correspondiente.
 
-[![Serie de manganeso total en Los Almendros del 14 al 20 de diciembre de 2026 y resultados de los siete parámetros de la última muestra de ese período.](docs/imagenes/mediciones.png)](https://alertasanitaria.cl/)
+[![Serie de manganeso total en Los Almendros del 14 al 20 de diciembre de 2026 y resultados de los siete parámetros de la última muestra de ese período.](docs/imagenes/mediciones.png)](https://alertasanitaria.cl/mediciones)
 
 **Cómo comprobar una cifra.** En el [CSV de esta edición](public/data/mediciones.csv), busca la muestra `72604-1/2026.0` de Los Almendros (`RM-LA`). El registro de manganeso total del 20 de diciembre apunta a la fila 211 de la hoja `DatosMonitoreo`. Puedes contrastarlo con el anexo 2 del [expediente MP-016-2026 de la SMA](https://snifa.sma.gob.cl/MedidaProvisional/Ficha/536).
 
@@ -44,8 +44,8 @@ Anglo American entregó los informes de la serie diaria a la Superintendencia de
 | --- | --- |
 | [Serie publicada en CSV](https://alertasanitaria.cl/data/mediciones.csv) | Una fila por parámetro, estación y muestra, con unidades, límites y enlace al anexo. |
 | [Mediciones en JSON](https://alertasanitaria.cl/data/snapshot.json) · [Esquema](public/data/schema.json) | Resultados agrupados por fecha y estación para reproducir análisis. |
-| [Laboratorio Ambiental de la DGA](https://alertasanitaria.cl/#dga) · [JSON](https://alertasanitaria.cl/data/dga.json) | 25 muestras de ríos, esteros y canales con enlace al informe correspondiente. |
-| [Lo Barnechea](https://alertasanitaria.cl/#lo-barnechea) · [JSON](https://alertasanitaria.cl/data/lo-barnechea.json) | Ocho metales y pH del 26 de noviembre y tres concentraciones de manganeso y cobre del 1 de diciembre. |
+| [Laboratorio Ambiental de la DGA](https://alertasanitaria.cl/mediciones#dga) · [JSON](https://alertasanitaria.cl/data/dga.json) | 25 muestras de ríos, esteros y canales con enlace al informe correspondiente. |
+| [Lo Barnechea](https://alertasanitaria.cl/mediciones#lo-barnechea) · [JSON](https://alertasanitaria.cl/data/lo-barnechea.json) | Ocho metales y pH del 26 de noviembre y tres concentraciones de manganeso y cobre del 1 de diciembre. |
 | [Revisión de la serie](https://alertasanitaria.cl/data/revision.json) | Fecha de consulta y versión para identificar la descarga utilizada. |
 | [Agua potable](docs/fuentes.md#agua-potable--22-de-diciembre) | Cobertura, fechas y límites de los controles revisados por la SISS en tres comunas. |
 | [Agua de riego](https://alertasanitaria.cl/alimentos) · [JSON](https://alertasanitaria.cl/data/riego.json) | Dos tomas en cada uno de cuatro canales del Mapocho el 21 de diciembre. [Método y fuentes](docs/fuentes.md#agua-de-riego-del-21-de-diciembre-de-2026). |
@@ -57,6 +57,8 @@ En [Aportes ciudadanos](https://alertasanitaria.cl/aportes-ciudadanos) reunimos 
 Si encontraste un error o un documento nuevo, [envíanos la fuente](https://alertasanitaria.cl/contacto). Indica quién la publicó, la fecha y la página o fila donde aparece el dato. Evita compartir domicilios, datos médicos o información privada.
 
 También puedes [proponer una corrección o mejora en GitHub](CONTRIBUTING.md). Son bienvenidos los aportes de periodismo, análisis de datos, cartografía, accesibilidad y programación.
+
+Para ajustar la paleta de la interfaz, consulta [cómo cambiar los colores](docs/interfaz.md#cambiar-los-colores).
 
 ## Licencia y créditos
 

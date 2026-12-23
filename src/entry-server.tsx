@@ -2,6 +2,7 @@ import { renderToString } from 'react-dom/server'
 import { App } from './App'
 import {
   newsPath,
+  riverSelection,
   stationPath,
   route,
   type Initial,
@@ -43,9 +44,17 @@ export function render(url: string, snapshot: Snapshot, template: string) {
   const { pathname, searchParams } = new URL(url)
   const { page, station } = route(pathname)
   const props: Initial = { path: pathname, clock: Date.now() }
+  if (page === 'rio' || page === 'mediciones')
+    props.selection = riverSelection(pathname, searchParams.toString())
   if (page === 'noticias') props.news = selectNews(searchParams)
-  if (page === 'rio' || page === 'zona' || page === 'fuentes') {
-    const count = page === 'zona' ? 1 : page === 'rio' ? 366 : 12
+  if (
+    page === 'rio' ||
+    page === 'mediciones' ||
+    page === 'zona' ||
+    page === 'fuentes'
+  ) {
+    const count =
+      page === 'zona' ? 1 : page === 'mediciones' ? snapshot.batches.length : 12
     props.data = {
       checkedAt: snapshot.checkedAt,
       batches: snapshot.batches.slice(-count).map((b) => ({
@@ -53,7 +62,7 @@ export function render(url: string, snapshot: Snapshot, template: string) {
         samples:
           page === 'fuentes'
             ? b.samples.filter((s) => s.fieldReport)
-            : b.samples.filter((s) => page === 'zona' || s.station === station),
+            : b.samples.filter((s) => page !== 'rio' || s.station === station),
       })),
     }
   }

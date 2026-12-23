@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="es-CL" class="dark">
+  <meta charset="utf-8" />
+  <title>Ayuda a difundir estos datos · Alerta Sanitaria</title>
+  <link href="../../src/edition.css" rel="stylesheet" />
+  <style>
+    @font-face {
+      font-family: 'Source Serif 4';
+      font-weight: 200 900;
+      src: url('../../node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2');
+    }
+    @font-face {
+      font-family: 'Public Sans';
+      font-weight: 100 900;
+      src: url('../../node_modules/@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2');
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+    }
+    body {
+      width: 1080px;
+      height: 1350px;
+      position: relative;
+      overflow: hidden;
+      font:
+        450 32px/1.35 'Public Sans',
+        sans-serif;
+      letter-spacing: -0.02em;
+    }
+    header,
+    .brand,
+    .series,
+    time,
+    .pub,
+    .url {
+      display: flex;
+      align-items: center;
+    }
+
+    body {
+      --blue: var(--color-primary);
+      --red: var(--high);
+      isolation: isolate;
+      line-height: 1.15;
+      font-variant-numeric: proportional-nums;
+      letter-spacing: -0.035em;
+    }
+
+    .dark header {
+      margin: 0 64px;
+      height: 130px;
+      border: none;
+      background: transparent;
+      justify-content: space-between;
+    }
+    .brand {
+      gap: 13px;
+      font: 750 36px/1 var(--serif);
+      letter-spacing: -0.05em;
+    }
+    .brand img {
+      width: 50px;
+    }
+    .kicker {
+      color: var(--quiet);
+      font-size: 28px;
+      font-weight: 570;
+      letter-spacing: -0.02em;
+    }
+    main {
+      margin: 0 64px;
+      overflow: visible;
+    }
+    h1,
+    h2,
+    p,
+    figure {
+      margin: 0;
+    }
+    h1 {
+      font: 740 97px/1.035 var(--serif);
+      letter-spacing: -0.052em;
+    }
+    h1 em {
+      font-style: normal;
+      color: var(--red);
+    }
+    h2 {
+      font: 710 40px/1.14 'Public Sans';
+      letter-spacing: -0.039em;
+    }
+    p {
+      letter-spacing: -0.024em;
+    }
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+    footer {
+      position: absolute;
+      bottom: 48px;
+      left: 64px;
+      right: 64px;
+      border-top: 2px solid var(--rule);
+      padding: 30px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .url,
+    .ig {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font: 750 34px/1.1 'Public Sans';
+      letter-spacing: -0.037em;
+      color: var(--ink);
+    }
+    .url svg {
+      color: var(--blue);
+      width: 34px;
+      height: 34px;
+    }
+    .ig {
+      gap: 13px;
+      font-size: 40px;
+    }
+    .ig svg {
+      width: 46px;
+      height: 46px;
+      color: var(--red);
+    }
+    .river {
+      position: absolute;
+      z-index: -2;
+      top: 0;
+      left: 0;
+      width: 100%;
+      object-fit: cover;
+    }
+
+    header .ig {
+      font-size: 39px;
+    }
+    header .ig svg {
+      width: 36px;
+      height: 36px;
+    }
+    .dark header {
+      border-bottom: 2px solid var(--rule);
+    }
+    .river {
+      height: 100%;
+      width: 720px;
+      left: auto;
+      right: 0;
+      object-position: 64% center;
+      mask-image:
+        linear-gradient(
+          to right,
+          transparent 9%,
+          rgba(0, 0, 0, 0.39) 52%,
+          #000 92%
+        ),
+        linear-gradient(transparent 5%, #000 35%, #000 78%, transparent 100%);
+      mask-composite: intersect;
+    }
+    main {
+      padding-top: 83px;
+    }
+    section {
+      position: relative;
+      margin-bottom: 74px;
+    }
+    section > svg {
+      position: absolute;
+      top: 22px;
+      left: 0;
+      width: 80px;
+      height: 80px;
+      color: var(--red);
+    }
+    section div {
+      padding-left: 110px;
+    }
+    h2 {
+      font: 745 100px/1.08 var(--serif);
+      letter-spacing: -0.054em;
+      text-shadow: 0 2px 18px #10171d;
+    }
+    p {
+      color: var(--ink);
+      font-size: 40px;
+      font-weight: 510;
+      line-height: 1.21;
+      margin-top: 13px;
+      max-width: 580px;
+      text-shadow:
+        0 2px 9px #10171d,
+        0 0 22px #10171d;
+    }
+    section:nth-child(2) > svg {
+      color: var(--blue);
+    }
+    section:nth-child(3) > svg {
+      color: var(--blue);
+    }
+    footer {
+      display: block;
+      text-align: left;
+      border-top: none;
+      bottom: 52px;
+    }
+    footer p {
+      font-size: 31px;
+      color: var(--quiet);
+      margin-bottom: 10px;
+    }
+    footer .url {
+      font-size: 61px;
+      letter-spacing: -0.045em;
+    }
+    footer .url svg {
+      width: 60px;
+      height: 60px;
+    }
+  </style>
+  <body>
+    <header>
+      <div class="brand">
+        <img src="../../public/gota.svg" alt="" />Alerta Sanitaria
+      </div>
+      <div class="kicker">
+        <a class="ig" href="https://www.instagram.com/elrulodev/"
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.1"
+          >
+            <rect x="3" y="3" width="18" height="18" rx="5.5" />
+            <circle cx="12" cy="12" r="4.2" />
+            <circle
+              cx="17.65"
+              cy="6.45"
+              r="1.25"
+              fill="currentColor"
+              stroke="none"
+            /></svg
+          >@elrulodev</a
+        >
+      </div>
+    </header>
+    <img
+      class="river"
+      src="../../public/photos/mapocho.jpg"
+      alt="Río Mapocho en Providencia"
+    />
+    <main>
+      <section>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="lucide lucide-heart"
+          aria-hidden="true"
+        >
+          <path
+            d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"
+          ></path>
+        </svg>
+        <div>
+          <h2>Dale like</h2>
+          <p>si aprendiste algo nuevo<br />sobre el Mapocho.</p>
+        </div>
+      </section>
+      <section>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="lucide lucide-message-circle"
+          aria-hidden="true"
+        >
+          <path
+            d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"
+          ></path>
+        </svg>
+        <div>
+          <h2>Comenta</h2>
+          <p>¿Qué dato te gustaría<br />que expliquemos mejor?</p>
+        </div>
+      </section>
+      <section>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="lucide lucide-send"
+          aria-hidden="true"
+        >
+          <path
+            d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z"
+          ></path>
+          <path d="M20.7 3.3 9.34 14.66"></path>
+        </svg>
+        <div>
+          <h2>Comparte</h2>
+          <p>este carrusel con alguien<br />que vive cerca del río.</p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <p>Explora las mediciones en</p>
+      <a class="url" href="https://alertasanitaria.cl/"
+        >alertasanitaria.cl
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="lucide lucide-arrow-up-right"
+          aria-hidden="true"
+        >
+          <path d="M7 7h10v10"></path>
+          <path d="M7 17 17 7"></path></svg
+      ></a>
+    </footer>
+  </body>
+</html>
