@@ -6,6 +6,8 @@ import {
 import { Card, CardTitle, CardHeader, CardContent } from '@/components/ui/card'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Source } from '@/components/Source'
+import { ReportDetails } from '@/components/MapochoReport'
+import report from '../../public/data/reporte-mapocho.json'
 import { Pages } from '@/Pages'
 import { visit, newsPath } from '@/navigation'
 import { date } from '@/data'
@@ -68,7 +70,11 @@ export default function News({ news }: { news?: NewsPage }) {
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <p>{body}</p>
+                      {href === report.url ? (
+                        <ReportDetails status={body} />
+                      ) : (
+                        <p>{body}</p>
+                      )}
                       <Source href={href}>{source}</Source>
                     </CardContent>
                   </Card>

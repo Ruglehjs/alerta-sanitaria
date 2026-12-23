@@ -1,0 +1,48 @@
+{
+  "day": "2026-12-23",
+  "timeZone": "America/Santiago",
+  "publisher": "Gob.cl",
+  "url": "https://www.gob.cl/reportemapocho/",
+  "section": "Estado del día",
+  "checkedAt": "2026-12-23T16:12:04-03:00",
+  "sectionSha256": "c24f7ab17c17931e152be8928062e5bd7489d471127677bab8eae09d1d4e361a",
+  "intake": {
+    "site": "Bocatoma San Enrique",
+    "matrix": "Agua cruda del río Mapocho",
+    "parameter": "Manganeso",
+    "unit": "mg/L",
+    "fraction": null,
+    "method": null,
+    "sampleId": null,
+    "source": "SISS",
+    "time": "09:00",
+    "value": "0,90",
+    "intakeLimit": "0,6",
+    "earlier": {
+      "time": "07:00",
+      "value": "0,95",
+      "url": "https://www.gob.cl/noticias/actualizacion-los-bronces-autoridades-impulsan-acciones-legales/",
+      "checkedAt": "2026-12-23T16:12:13-03:00"
+    }
+  },
+  "discharge": {
+    "time": "06:00",
+    "site": "Estero San Francisco",
+    "reportedBy": "Empresa",
+    "visibleAccordingToCompany": false,
+    "smaVerification": "pendiente"
+  },
+  "irrigation": {
+    "source": "DGA",
+    "time": "10:00",
+    "closed": 19,
+    "total": 19,
+    "campaigns": 14
+  },
+  "drinkingWater": {
+    "source": "SISS",
+    "time": null,
+    "analyses": 2402,
+    "reportedNoncompliance": 0
+  }
+}

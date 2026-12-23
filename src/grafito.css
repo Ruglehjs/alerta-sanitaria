@@ -655,3 +655,37 @@ footer > div:last-child {
     animation: none;
   }
 }
+
+.intakeReport {
+  display: grid;
+  gap: 14px;
+  align-items: center;
+  border-bottom: 1px solid var(--rule);
+  padding: 24px 0;
+  font-size: 14px;
+  color: var(--quiet);
+  line-height: 1.5;
+}
+.intakeReport h2 {
+  color: var(--ink);
+  font-size: clamp(24px, 2.15vw, 31px);
+  line-height: 1.15;
+}
+.intakeReading {
+  color: var(--ink);
+}
+.intakeReading strong {
+  display: inline-block;
+  font: 600 28px/1.15 var(--font-display);
+  margin-right: 4px;
+}
+@media (min-width: 820px) {
+  .intakeReport {
+    grid-template-columns: 1fr 1fr 1.6fr;
+    gap: 2.5%;
+  }
+  .intakeReport > div + div {
+    padding-left: clamp(14px, 2vw, 28px);
+    border-left: 1px solid var(--rule);
+  }
+}

@@ -311,3 +311,44 @@ test('La edición estática omite la página de iniciativas y sus imágenes', ()
   assert(!existsSync(join(dist, 'iniciativas')))
   assert(!file('sitemap.xml').includes(origin + '/links'))
 })
+
+test('San Enrique mantiene su fuente y sus horas fuera de las series de laboratorio', () => {
+  const report = parse('data/reporte-mapocho.json')
+  const { intake, url } = report
+  assert.equal(report.day, '2026-12-23')
+  assert.equal(report.timeZone, 'America/Santiago')
+  assert.equal(url, 'https://www.gob.cl/reportemapocho/')
+  assert.equal(intake.source, 'SISS')
+  assert.deepEqual(
+    [intake.fraction, intake.method, intake.sampleId],
+    [null, null, null],
+  )
+  const words = (html) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ')
+  const home = file('index.html')
+  const intakeCard = home.match(
+    /<section class="intakeReport".*?<\/section>/s,
+  )[0]
+  assert(intakeCard.includes('href="' + url + '"'))
+  assert.match(
+    words(intakeCard),
+    /Bocatoma San Enrique.*Agua cruda.*0,90 mg\/L.*SISS.*09:00.*0,6 mg\/L/,
+  )
+  assert(!home.split('class="bullet"')[0].includes('intakeReport'))
+  for (const name of ['snapshot', 'dga', 'riego', 'potable']) {
+    assert(!file('data/' + name + '.json').includes(url))
+  }
+  assert(!file('data/mediciones.csv').includes('San Enrique'))
+  // El informe cambiará de página a medida que se publiquen noticias.
+  const { pages } = selectNews(new URLSearchParams({ tipo: 'oficial' }))
+  const news = Array.from({ length: pages }, (_, i) =>
+    file('ediciones/oficial-' + (i + 1) + '.html'),
+  ).join('')
+  assert.equal(news.split('href="' + url + '"').length, 2)
+  assert(news.includes('href="' + intake.earlier.url + '"'))
+  assert.match(
+    words(news),
+    /09:00.*0,90 mg\/L.*0,95 mg\/L.*07:00.*06:00.*pendiente.*10:00.*19 de 19.*14 campañas.*2\.402 análisis/,
+  )
+  assert(file('alimentos.html').includes('href="' + url + '"'))
+  assert.equal(report.drinkingWater.time, null)
+})

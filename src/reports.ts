@@ -4,6 +4,14 @@ import { gore, health, ficha } from './data'
 const editionDate = '2026-12-23'
 const reports = [
   [
+    '2026-12-23',
+    'Oficial',
+    'Gob.cl · Reporte Mapocho',
+    'El Gobierno informa sobre San Enrique y la descarga al estero San Francisco',
+    'En el reporte del 23 de diciembre, la empresa señaló que a las 06:00 no se veía una descarga al estero San Francisco. La verificación de la SMA seguía pendiente.',
+    'https://www.gob.cl/reportemapocho/',
+  ],
+  [
     '2026-12-22',
     'Oficial',
     'Ministerio del Medio Ambiente',

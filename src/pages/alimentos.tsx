@@ -7,6 +7,8 @@ import {
 import { Tabs, TabsContent, TabsTrigger, TabsList } from '@/components/ui/tabs'
 import { Card, CardTitle, CardHeader, CardContent } from '@/components/ui/card'
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
+import { GatesReport } from '@/components/MapochoReport'
+import report from '../../public/data/reporte-mapocho.json'
 import { Irrigation } from '@/components/Irrigation'
 import { Source } from '@/components/Source'
 import { health } from '@/data'
@@ -74,6 +76,10 @@ export default function Food() {
               </CardTitle>
             </CardHeader>
             <CardContent>
+              <GatesReport />
+              <Source href={report.url}>
+                DGA vía Gob.cl · Reporte Mapocho
+              </Source>
               <p>
                 El 19 de diciembre de 2026, la Dirección General de Aguas (DGA)
                 ordenó cerrar las bocatomas del río San Francisco y de los

@@ -1,3 +1,4 @@
+import report from '../../public/data/reporte-mapocho.json'
 import { Source } from '@/components/Source'
 import { campaigns, irrigationSource } from '@/irrigation'
 import municipal from '../../public/data/lo-barnechea.json'
@@ -241,7 +242,29 @@ export default function Sources({
     [
       'Agua potable, riego y alimentos',
       <>
-        <h3 className="mt-2">Agua potable de la red</h3>
+        <h3 className="mt-2">Bocatoma San Enrique</h3>
+        <p>
+          El Reporte Mapocho de Gob.cl atribuye a la SISS el dato de manganeso
+          en agua cruda de las {report.intake.time} h del {date(report.day)}. No
+          publica la fracción, el método ni el ID de muestra. Conservamos la
+          hora del dato y la de consulta por separado. Estas lecturas puntuales
+          quedan fuera de las series de laboratorio de la SMA y la DGA.
+        </p>
+        <p>
+          El límite de {report.intake.intakeLimit} mg/L que cita Gob.cl se
+          refiere a esa captación. No corresponde al límite de riego ni a la
+          norma de agua potable NCh409/1.
+        </p>
+        <Source href={report.url}>Gob.cl · Reporte Mapocho</Source>
+        <br />
+        <Source href={report.intake.earlier.url}>
+          Gob.cl · Lectura de las {report.intake.earlier.time} h
+        </Source>
+        <br />
+        <a className="link" href="/data/reporte-mapocho.json" download>
+          Descargar datos del reporte (JSON)
+        </a>
+        <h3 className="mt-5">Agua potable de la red</h3>
         <p>
           La SISS revisó los controles de la sanitaria realizados por
           laboratorios acreditados en tres comunas. La pestaña Hoja1 contiene
