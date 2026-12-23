@@ -453,7 +453,25 @@ try {
           await capture.locator('a[href$="Res-ex-2425-1.pdf"]').count(),
           1,
         )
-        assert.equal(await p.locator('main table, .tapMetals').count(), 0)
+        assert.equal(
+          await p
+            .locator('main table:not(.irrigation table), .tapMetals')
+            .count(),
+          0,
+        )
+        const irrigation = p.getByRole('region', { name: 'Agua de riego' })
+        assert.equal(await irrigation.locator('table').count(), 4)
+        assert.equal(await irrigation.locator('tbody td').count(), 72)
+        const last = irrigation.locator('details').last()
+        await last.locator('summary').press('Enter')
+        await last.getByText('<0,00004').waitFor()
+        await overflow('riego')
+        if ([390, 1440].includes(width)) {
+          await p.getByRole('switch').click()
+          await shot('riego-noche')
+          if (width === 390) await audit('riego oscuro')
+          await p.getByRole('switch').click()
+        }
       }
       if (name === 'Fuentes' && [390, 1440].includes(width)) {
         await btn('Los Bronces y la fiscalización').click()

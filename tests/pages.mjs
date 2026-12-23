@@ -270,3 +270,29 @@ test('Solo los aportes válidos y guardados en KV se envían al formulario de Ne
   assert.equal(send.mock.callCount(), 5)
   assert.equal(send.mock.calls.at(-1).arguments[1].body.get('fuente'), '')
 })
+
+test('Las 72 lecturas de riego y los horarios están disponibles sin JavaScript', () => {
+  const { sites, source } = parse('data/riego.json')
+  const html = file('alimentos.html')
+  const section = html.match(/<section class="irrigation".*?<\/section>/s)[0]
+  const tables = [...section.matchAll(/<details\b.*?<\/details>/gs)]
+  assert.equal(tables.length, sites.length)
+  for (const [i, { code, samples }] of sites.entries()) {
+    const table = tables[i][0]
+    assert(table.includes(code))
+    assert.deepEqual(
+      [...table.matchAll(/<time [^>]*>([^<]+)<\/time>/g)].map((m) => m[1]),
+      samples.map((s) => s.time),
+    )
+    assert.deepEqual(
+      [...table.matchAll(/<td>([^<]+)<\/td>/g)].map((m) =>
+        m[1].replace('&lt;', '<'),
+      ),
+      samples[0].values.flatMap((_, j) => samples.map((s) => s.values[j])),
+    )
+  }
+  for (const page of [9, 10])
+    assert(section.includes(source.pdf + '#page=' + page))
+  assert(!file('index.html').includes('BC7'))
+  assert(!file('potable.html').includes('BC7'))
+})

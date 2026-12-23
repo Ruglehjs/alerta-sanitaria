@@ -1,6 +1,7 @@
 import { Dam, Apple, Info } from 'lucide-react'
 import { Card, CardTitle, CardHeader, CardContent } from '@/components/ui/card'
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
+import { Irrigation } from '@/components/Irrigation'
 import { Source } from '@/components/Source'
 import { health } from '@/data'
 import { sag, gates, gatesResolution } from '@/sources'
@@ -11,9 +12,10 @@ export default function Food() {
       <section className="station">
         <div>
           <h2>Alimentos</h2>
-          <p>Revisión editorial del 21 dic 2026</p>
+          <p>Revisión editorial del 23 dic 2026</p>
         </div>
       </section>
+      <Irrigation />
       <div className="articles">
         <Card>
           <CardHeader>

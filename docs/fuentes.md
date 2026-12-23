@@ -138,6 +138,16 @@ El [detalle](../public/data/potable.json) conserva los 622 resultados anteriores
 
 La [Resolución exenta DGA RMS N.º 2425](https://dga.mop.gob.cl/uploads/sites/13/2026/12/Res-ex-2425-1.pdf) es del 19 de diciembre de 2026. La DGA [publicó el comunicado el 20 de diciembre](https://dga.mop.gob.cl/dga-ordena-el-cierre-de-bocatomas-del-rio-san-francisco-y-de-cauces-canales-o-sistemas-que-reciben-sus-aportes/). La orden de cierre rige desde la notificación y abarca las bocatomas del San Francisco y los sistemas conectados que reciben sus aportes. Esa medida no identifica cultivos regados ni acredita resultados de alimentos o de la red potable.
 
+### Agua de riego del 21 de diciembre de 2026
+
+La [minuta 12 de ACHIPIA del 22 de diciembre](https://www.achipia.gob.cl/wp-content/uploads/2026/12/Minuta-Tecnica-de-Evaluacion-de-Riesgo-N%C2%B012-1.pdf#page=9) identifica a ANAM y a la Seremi de Agricultura RM en las páginas 2, 5 y 8. Las tablas de las páginas 9 y 10 reúnen dos tomas por canal en Las Mercedes, Esperanza Bajo, Lo Aguirre y Mallarauco, en hora de Santiago. El [índice de ACHIPIA](https://www.achipia.gob.cl/evaluacion-de-riesgos-durante-la-crisis-de-los-bronces/) enlaza la minuta más reciente y puede cambiar.
+
+En [riego.json](../public/data/riego.json), cada lista de valores sigue el orden de los parámetros. Se conservan como texto la precisión, la coma decimal, el punto de miles y el signo «<» para el cadmio en Mallarauco a las 05:20. La técnica instrumental no figura en las tablas. Los seis metales son totales. El sulfato también se informa en mg/L, la conductividad en µS/cm y el pH sin unidad. Se excluyen los múltiplos de referencia y las simulaciones. Estas tomas no prueban reapertura de bocatomas, cese de descargas ni concentraciones en vegetales.
+
+Para reproducir el cotejo, descarga el PDF y ejecuta `.venv/bin/python scripts/verify_irrigation.py ruta/al/documento.pdf`. El verificador comprueba la huella SHA-256 y compara las 72 lecturas, las horas y los puntos con ambas tablas.
+
+El [anuncio del Ministerio del Medio Ambiente del 22 de diciembre](https://mma.gob.cl/comienzan-monitoreos-intensivos-en-la-cuenca-del-rio-mapocho-tras-las-descargas-de-los-bronces-de-anglo-american/) describe el inicio del seguimiento de ecosistemas acuáticos, incluidas las comunidades biológicas del agua y los sedimentos. Se registra en Noticias, sin asignarle resultados.
+
 ## Cronología
 
 [Cada hito y sus referencias](../src/events.ts) distinguen la RCA 3159/2007 del proyecto integrado de 2019, el rechazo de 2022 y la decisión de 2023. La actualización del DS 90 retirada de tramitación en marzo de 2026 no derogó la autorización vigente. El vínculo causal con el derrame no está acreditado. La crítica sobre la demora está atribuida a Claudio Orrego. El mapa contextualiza las decisiones sin atribuir una ubicación física a la norma ni describir el transporte de contaminantes.

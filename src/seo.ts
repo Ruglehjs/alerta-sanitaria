@@ -32,7 +32,7 @@ const sections = {
   ],
   alimentos: [
     'Riego y alimentos en la cuenca del Mapocho',
-    'Qué se sabe sobre frutas y hortalizas regadas con agua del Mapocho. Consulta los comunicados del Minsal y la resolución de la DGA sobre bocatomas.',
+    'Consulta las mediciones de ANAM en cuatro canales de riego del Mapocho, los informes de ACHIPIA y la resolución de la DGA sobre bocatomas.',
   ],
   cronologia: [
     'Cronología de Los Bronces y el río Mapocho',

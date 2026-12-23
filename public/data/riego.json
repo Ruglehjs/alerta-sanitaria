@@ -1,0 +1,60 @@
+{
+  "matrix": "Agua de riego",
+  "day": "2026-12-21",
+  "timeZone": "America/Santiago",
+  "laboratory": "Análisis Ambientales S.A. (ANAM)",
+  "commissionedBy": "Seremi de Agricultura de la Región Metropolitana",
+  "method": "Mediciones de laboratorio. Las tablas de la minuta no detallan la técnica instrumental.",
+  "source": {
+    "title": "ACHIPIA · Minuta técnica de evaluación de riesgo N.º 12",
+    "dated": "2026-12-22",
+    "index": "https://www.achipia.gob.cl/evaluacion-de-riesgos-durante-la-crisis-de-los-bronces/",
+    "pdf": "https://www.achipia.gob.cl/wp-content/uploads/2026/12/Minuta-Tecnica-de-Evaluacion-de-Riesgo-N%C2%B012-1.pdf",
+    "sha256": "9114f4ebfffad3b718f1eb9bfb3059baf11438c8499d7c7502de36c3f34e993b"
+  },
+  "parameters": [
+    { "code": "Mn", "name": "Manganeso total", "unit": "mg/L" },
+    { "code": "Cu", "name": "Cobre total", "unit": "mg/L" },
+    { "code": "Cd", "name": "Cadmio total", "unit": "mg/L" },
+    { "code": "Zn", "name": "Zinc total", "unit": "mg/L" },
+    { "code": "Al", "name": "Aluminio total", "unit": "mg/L" },
+    { "code": "Fe", "name": "Hierro total", "unit": "mg/L" },
+    { "code": "SO4", "name": "Sulfato", "unit": "mg/L" },
+    { "code": "CE", "name": "Conductividad eléctrica", "unit": "µS/cm" },
+    { "code": "pH", "name": "pH", "unit": "" }
+  ],
+  "sites": [
+    {
+      "code": "BC7",
+      "name": "Las Mercedes",
+      "samples": [
+        { "time": "05:45", "page": 9, "values": ["4,032", "0,930", "0,00428", "0,645", "1,331", "0,237", "306,9", "853", "6,79"] },
+        { "time": "17:20", "page": 10, "values": ["2,495", "1,46", "0,00303", "0,405", "2,138", "0,342", "262,6", "809", "7,45"] }
+      ]
+    },
+    {
+      "code": "EBA",
+      "name": "Esperanza Bajo",
+      "samples": [
+        { "time": "07:40", "page": 9, "values": ["3,205", "0,3685", "0,00343", "0,3775", "0,240", "0,099", "290,3", "869", "7,09"] },
+        { "time": "18:20", "page": 10, "values": ["2,879", "0,281", "0,00259", "0,178", "0,342", "0,121", "294,6", "817", "7,26"] }
+      ]
+    },
+    {
+      "code": "LAG",
+      "name": "Lo Aguirre",
+      "samples": [
+        { "time": "06:35", "page": 9, "values": ["2,452", "3,190", "0,00275", "0,550", "5,086", "0,752", "277,5", "950", "7,36"] },
+        { "time": "20:15", "page": 10, "values": ["2,183", "2,295", "0,00311", "0,570", "4,406", "0,598", "278,2", "916", "7,58"] }
+      ]
+    },
+    {
+      "code": "MAL",
+      "name": "Mallarauco",
+      "samples": [
+        { "time": "05:20", "page": 9, "values": ["0,114", "0,0264", "<0,00004", "0,0204", "0,108", "0,070", "310,9", "1.359", "6,78"] },
+        { "time": "19:15", "page": 10, "values": ["0,104", "0,0187", "0,0001", "0,02895", "0,074", "0,047", "325,3", "1.353", "6,78"] }
+      ]
+    }
+  ]
+}

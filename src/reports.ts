@@ -4,6 +4,14 @@ import { gore, health, ficha } from './data'
 const editionDate = '2026-12-23'
 const reports = [
   [
+    '2026-12-22',
+    'Oficial',
+    'Ministerio del Medio Ambiente',
+    'Comienza el monitoreo intensivo de los ecosistemas del Mapocho',
+    'El MMA informó que el 22 de diciembre comenzó el monitoreo en la cuenca del Mapocho. El estudio incluirá las comunidades biológicas del agua y de los sedimentos del río. El comunicado describe el trabajo previsto y no entrega resultados de biodiversidad.',
+    'https://mma.gob.cl/comienzan-monitoreos-intensivos-en-la-cuenca-del-rio-mapocho-tras-las-descargas-de-los-bronces-de-anglo-american/',
+  ],
+  [
     "2026-12-22",
     "Oficial",
     "Ministerio de Minería",

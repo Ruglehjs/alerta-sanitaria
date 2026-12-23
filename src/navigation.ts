@@ -19,7 +19,7 @@ export const groups = [
       ['rio', 'Río y afluentes', 'Metales por estación', Waves],
       ['zona', 'Mi zona', 'Mapa de comunas y sanitarias', MapPinned],
       ['potable', 'Agua potable', 'Controles de la red', GlassWater],
-      ['alimentos', 'Alimentos', 'Riego y captaciones', Sprout],
+      ['alimentos', 'Alimentos', 'Agua de riego y captaciones', Sprout],
     ],
   },
   {

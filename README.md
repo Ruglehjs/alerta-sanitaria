@@ -48,6 +48,7 @@ Anglo American entregó los informes de la serie diaria a la Superintendencia de
 | [Lo Barnechea](https://alertasanitaria.cl/#lo-barnechea) · [JSON](https://alertasanitaria.cl/data/lo-barnechea.json) | Ocho metales y pH del 26 de noviembre y tres concentraciones de manganeso y cobre del 1 de diciembre. |
 | [Revisión de la serie](https://alertasanitaria.cl/data/revision.json) | Fecha de consulta y versión para identificar la descarga utilizada. |
 | [Agua potable](docs/fuentes.md#agua-potable--22-de-diciembre) | Cobertura, fechas y límites de los controles revisados por la SISS en tres comunas. |
+| [Agua de riego](https://alertasanitaria.cl/alimentos) · [JSON](https://alertasanitaria.cl/data/riego.json) | Dos tomas en cada uno de cuatro canales del Mapocho el 21 de diciembre. [Método y fuentes](docs/fuentes.md#agua-de-riego-del-21-de-diciembre-de-2026). |
 
 ## Cómo aportar
 

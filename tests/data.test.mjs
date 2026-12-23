@@ -271,3 +271,55 @@ test('December municipal samples preserve only concentrations reported in mg/L',
     ],
   )
 })
+
+test('Riego conserva las dos rondas ANAM y los calificadores de la minuta 12', () => {
+  const { day, timeZone, source, sites, parameters } = json('data/riego')
+  assert.equal(day, '2026-12-21')
+  assert.equal(timeZone, 'America/Santiago')
+  assert.equal(source.dated, '2026-12-22')
+  assert.equal(
+    source.sha256,
+    '9114f4ebfffad3b718f1eb9bfb3059baf11438c8499d7c7502de36c3f34e993b',
+  )
+  assert.deepEqual(
+    parameters.map((p) => p.code),
+    ['Mn', 'Cu', 'Cd', 'Zn', 'Al', 'Fe', 'SO4', 'CE', 'pH'],
+  )
+  assert(parameters.slice(0, 6).every((p) => p.name.endsWith(' total')))
+  assert.deepEqual(
+    parameters.map((p) => p.unit),
+    [...Array(7).fill('mg/L'), 'µS/cm', ''],
+  )
+  assert.deepEqual(
+    sites.map(({ code, samples }) => [code, ...samples.map((s) => s.time)]),
+    [
+      ['BC7', '05:45', '17:20'],
+      ['EBA', '07:40', '18:20'],
+      ['LAG', '06:35', '20:15'],
+      ['MAL', '05:20', '19:15'],
+    ],
+  )
+  for (const { samples } of sites) {
+    assert.deepEqual(
+      samples.map((s) => s.page),
+      [9, 10],
+    )
+    for (const sample of samples)
+      assert.equal(sample.values.length, parameters.length)
+  }
+  assert.deepEqual(
+    sites[3].samples.map((r) => r.values[2]),
+    ['<0,00004', '0,0001'],
+  )
+  assert.deepEqual(
+    sites[3].samples.map((r) => r.values[7]),
+    ['1.359', '1.353'],
+  )
+  assert.deepEqual(
+    sites[0].samples.map(({ values }) => [...values.slice(0, 3), values[8]]),
+    [
+      ['4,032', '0,930', '0,00428', '6,79'],
+      ['2,495', '1,46', '0,00303', '7,45'],
+    ],
+  )
+})

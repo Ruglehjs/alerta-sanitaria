@@ -1,4 +1,5 @@
 import { Source } from '@/components/Source'
+import canals from '../../public/data/riego.json'
 import municipal from '../../public/data/lo-barnechea.json'
 import { Card } from '@/components/ui/card'
 import {
@@ -256,6 +257,23 @@ export default function Sources({
         <Source href={waterCharts}>SISS · Gráficos PDF</Source>
         <br />
         <Source href={siss}>SISS · Captaciones del 14 dic 2026</Source>
+        <h3 className="mt-5">Agua de riego</h3>
+        <p>
+          La Seremi de Agricultura RM encargó el monitoreo a {canals.laboratory}
+          . En{' '}
+          <a className="link" href="/alimentos">
+            Alimentos
+          </a>{' '}
+          se transcriben las dos rondas del {date(canals.day)} publicadas por
+          ACHIPIA. Las tablas informan seis metales totales y sulfato en mg/L,
+          conductividad en µS/cm y pH sin unidad. {canals.method}
+          La serie se mantiene separada de los datos del cauce y de la red.
+        </p>
+        <Source href={canals.source.pdf + '#page=9'}>
+          ACHIPIA · Minuta 12 del {date(canals.source.dated)} · pp. 9 y 10
+        </Source>
+        <br />
+        <Source href={canals.source.index}>ACHIPIA · Índice de minutas</Source>
         <h3 className="mt-5">Riego y captaciones</h3>
         <p>
           La orden de cierre de bocatomas se refiere al San Francisco y los
