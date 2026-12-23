@@ -175,6 +175,14 @@ const reports = [
   [
     '2026-12-17',
     'Oficial',
+    'Municipalidad de Lo Barnechea',
+    'Lo Barnechea publica un segundo muestreo en tres sectores de la cuenca',
+    'En la muestra del 1 de diciembre de Camino El Bajo, en el río Mapocho, el municipio informó 8,233 mg/L de manganeso. El estudio de AirTestLab también cubrió dos puntos del río San Francisco.',
+    'https://lobarnechea.cl/Noticias/nuevo-informe-municipal-revela-que-concentracion-de-manganeso-en-la-cuenca-del-rio-mapocho-aumento-hasta-un-434-cinco-dias-despues-de-la-emergencia-ambiental/',
+  ],
+  [
+    '2026-12-17',
+    'Oficial',
     'SMA',
     'Cargos por las descargas y por el reporte de la contingencia',
     'La SMA inició un procedimiento sancionatorio. La formulación de cargos es una etapa del proceso y aún no determina su resultado.',

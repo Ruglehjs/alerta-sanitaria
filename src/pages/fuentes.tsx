@@ -132,6 +132,10 @@ export default function Sources({
           Lo Barnechea · Muestras del 26 nov
         </Source>
         <br />
+        <Source href={municipal.followUp.source}>
+          Lo Barnechea · Muestras del 1 dic
+        </Source>
+        <br />
         <Source href={sma + '2071200009393'}>
           Archivo 2026 · Anexo 2, planilla complementaria
         </Source>

@@ -253,3 +253,21 @@ test('AirTestLab municipal results match the order of the three sampling points'
   assert.deepEqual(rows.pH, ['3,81', '6,92', '6,83'])
   assert.equal(rows.Níquel[2], '<0,200')
 })
+
+test('December municipal samples preserve only concentrations reported in mg/L', () => {
+  const { followUp } = json('data/lo-barnechea')
+  assert.equal(followUp.day, '2026-12-01')
+  assert.equal(followUp.published, '2026-12-17')
+  assert.equal(followUp.metalUnit, 'mg/L')
+  assert.equal(followUp.fraction, null)
+  assert.equal(followUp.method, null)
+  assert.deepEqual(followUp.reports, ['15735/2026', '15740/2026', '15730/2026'])
+  assert.deepEqual(
+    followUp.points.map((p) => [p.location, p.manganese, p.copper]),
+    [
+      ['Camino La Disputada', '45,05', '55,5'],
+      ['Corral Quemado', null, null],
+      ['Camino El Bajo', '8,233', null],
+    ],
+  )
+})

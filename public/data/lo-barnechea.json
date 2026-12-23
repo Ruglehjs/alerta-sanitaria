@@ -103,5 +103,35 @@
         "6,83"
       ]
     }
-  ]
+  ],
+  "followUp": {
+    "source": "https://lobarnechea.cl/Noticias/nuevo-informe-municipal-revela-que-concentracion-de-manganeso-en-la-cuenca-del-rio-mapocho-aumento-hasta-un-434-cinco-dias-despues-de-la-emergencia-ambiental/",
+    "published": "2026-12-17",
+    "day": "2026-12-01",
+    "lab": "AirTestLab",
+    "reports": ["15735/2026", "15740/2026", "15730/2026"],
+    "metalUnit": "mg/L",
+    "fraction": null,
+    "method": null,
+    "points": [
+      {
+        "stream": "Río San Francisco",
+        "location": "Camino La Disputada",
+        "manganese": "45,05",
+        "copper": "55,5"
+      },
+      {
+        "stream": "Río San Francisco",
+        "location": "Corral Quemado",
+        "manganese": null,
+        "copper": null
+      },
+      {
+        "stream": "Río Mapocho",
+        "location": "Camino El Bajo",
+        "manganese": "8,233",
+        "copper": null
+      }
+    ]
+  }
 }

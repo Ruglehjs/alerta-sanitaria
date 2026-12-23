@@ -218,6 +218,7 @@ export function History({
   )
 }
 export function Regional() {
+  const { followUp } = municipal
   return (
     <section className="extra regional">
       <h3>Otras mediciones del Mapocho</h3>
@@ -255,7 +256,55 @@ export function Regional() {
         ))}
       </div>
       <div id="lo-barnechea" className="border-t pt-4">
-        <h4>Monitoreo de Lo Barnechea · {date(municipal.day)}</h4>
+        <h4>Monitoreo de Lo Barnechea · {date(followUp.day)}</h4>
+        <p>
+          {followUp.lab} volvió a tomar muestras en los tres sectores que
+          estudió el {date(municipal.day)}. El municipio publicó estas
+          concentraciones en {followUp.metalUnit}.
+        </p>
+        <dl className="divide-y border-y">
+          {followUp.points.map((p) => (
+            <div
+              key={p.location}
+              className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-3"
+            >
+              <dt className="font-semibold">
+                {p.stream} · {p.location}
+              </dt>
+              <dd className="tabular-nums">
+                {p.manganese ? (
+                  <>
+                    Manganeso <b>{p.manganese} mg/L</b>
+                    {p.copper && (
+                      <>
+                        {' '}
+                        · Cobre <b>{p.copper} mg/L</b>
+                      </>
+                    )}
+                  </>
+                ) : (
+                  'Sin cifras en mg/L'
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p className="note">
+          El municipio no especificó la fracción ni el método de análisis. Para
+          Corral Quemado y el cobre de Camino El Bajo publicó comparaciones con
+          la referencia de riego. El informe no permite confirmar si Camino El
+          Bajo coincide con la estación Los Almendros.
+        </p>
+        <a
+          className="link"
+          href={followUp.source}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Segundo informe municipal · {date(followUp.published)}{' '}
+          <ExternalLink />
+        </a>
+        <h4 className="mt-6">Primer muestreo · {date(municipal.day)}</h4>
         <p>
           El municipio encargó a {municipal.lab} el análisis de dos muestras del
           río San Francisco y una del Mapocho. El anexo municipal identifica
