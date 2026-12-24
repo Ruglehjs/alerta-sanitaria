@@ -25,7 +25,35 @@
     transform: translateY(4px);
   }
 }
+/* La línea se escala desde el eje X. Los puntos recorren la misma distancia
+   con una traslación para conservar su tamaño y la forma de cada símbolo. */
+@keyframes risePoint {
+  from {
+    translate: 0 var(--rise);
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes riseTrace {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
+  .weekGuide i,
+  .ex-point,
+  .ex-marker {
+    animation: risePoint var(--slow) cubic-bezier(0.25, 0.68, 0.23, 1);
+  }
+  .weekPlot > svg,
+  .ex-trace {
+    transform-origin: 0 var(--baseline, 100%);
+    animation: riseTrace var(--slow) cubic-bezier(0.25, 0.68, 0.23, 1);
+  }
   [data-slot='accordion-content'][data-state='open'] {
     animation: expandPanel var(--move) var(--ease);
   }
@@ -62,7 +90,6 @@
   #dga tbody,
   .measureData tbody,
   .measureData .reading,
-  .weekPlot,
   .heroTitle,
   .numbers,
   .numbers tbody,

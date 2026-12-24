@@ -1,0 +1,190 @@
+.topicArt {
+  --art-ground: #efefed;
+  --art-sheet: var(--paper);
+  position: relative;
+  grid-column: 1 / -1;
+  width: 100%;
+  aspect-ratio: 360 / 170;
+  isolation: isolate;
+  background: var(--art-ground);
+  color: var(--ink);
+  overflow: hidden;
+  border-radius: 8px;
+  container-type: inline-size;
+}
+.dark .topicArt {
+  --art-ground: #252626;
+}
+.topicArt > svg {
+  display: block;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+.artGrid {
+  stroke: var(--ink);
+  opacity: 0.22;
+}
+.artTrace {
+  stroke: var(--highlight);
+  stroke-width: 4.5;
+  stroke-linejoin: round;
+  fill: none;
+}
+.artTrace path[fill] {
+  stroke: none;
+}
+.artTrace circle:not([fill]) {
+  fill: var(--art-sheet);
+}
+.timelineArt::before,
+.contributionsArt::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, currentColor 0.75px, transparent 1px) 50%
+    50%/5px 5px;
+  opacity: 0.21;
+  mask-image: linear-gradient(
+    115deg,
+    #000,
+    transparent 35%,
+    transparent 65%,
+    #000
+  );
+}
+.timelineArt::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 10%;
+  translate: -50% 0;
+  width: 58%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--highlight);
+}
+.artPresidents,
+.artYears {
+  position: absolute;
+  inset-inline: 5%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  justify-items: center;
+  align-items: end;
+}
+.artPresidents {
+  bottom: 20%;
+}
+.artPresidents .portrait {
+  width: 155%;
+  max-width: none;
+  filter: grayscale(1) contrast(1.14);
+}
+.artPresidents .portrait:nth-child(2n) {
+  width: 164%;
+}
+.artPresidents .portrait:nth-child(3) {
+  width: 175%;
+}
+.artYears {
+  inset: 80% 0 0;
+  padding-inline: 5%;
+  background: var(--art-ground);
+  border-top: 2px solid currentColor;
+}
+.artYears::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3.5cqw;
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 1px,
+    transparent 1px 3.6cqw
+  );
+  opacity: 0.4;
+}
+.artYears i {
+  z-index: 1;
+  align-self: start;
+  width: 4cqw;
+  aspect-ratio: 1;
+  translate: 0 calc(-50% - 1px);
+  border-radius: 50%;
+  background: var(--art-sheet);
+  box-shadow: 0 0 0 0.6cqw var(--art-ground);
+  border: max(2px, 0.95cqw) solid var(--highlight);
+}
+@media (max-width: 700px) {
+  .topicArt {
+    grid-column: auto;
+    height: 82px;
+    aspect-ratio: auto;
+    border-radius: 6px;
+  }
+  .topicArt > svg {
+    width: auto;
+    max-width: none;
+    left: 50%;
+    translate: -50% 0;
+  }
+  .measurementsArt > svg {
+    left: 40%;
+    width: min(163%, 166px);
+  }
+  .contributionsArt > svg {
+    width: min(127%, 154px);
+  }
+  .artPresidents,
+  .artYears {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    inset-inline: 0;
+  }
+  .artYears i:nth-child(-n + 2),
+  .artPresidents svg:nth-child(-n + 2) {
+    display: none;
+  }
+  .artYears {
+    top: 75%;
+    padding-inline: 6%;
+  }
+  .artPresidents {
+    bottom: 25%;
+    inset-inline: 6%;
+  }
+  .timelineArt::after {
+    width: 87%;
+    top: 14%;
+  }
+  .artYears i {
+    width: 8cqw;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .artYears i {
+    transition: background-color var(--quick);
+  }
+  .shortcuts a:is(:hover, :focus-visible) .artYears i {
+    background: var(--highlight);
+  }
+  .shortcuts > a > svg,
+  .artLens,
+  .artReply,
+  .artQuote {
+    transition: transform var(--move) var(--ease);
+  }
+  .shortcuts a:is(:hover, :focus-visible) > svg {
+    transform: translateX(3px);
+  }
+  .shortcuts a:is(:hover, :focus-visible) .artLens {
+    transform: translateY(-3px);
+  }
+  .shortcuts a:is(:hover, :focus-visible) .artReply {
+    transform: translate(4px, -5px);
+  }
+  .shortcuts a:is(:hover, :focus-visible) .artQuote {
+    transform: translate(-3px, -3px);
+  }
+}

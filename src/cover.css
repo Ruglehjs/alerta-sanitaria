@@ -657,8 +657,6 @@ header.siteHeader {
     --plot: 69px;
   }
 }
-/* La curva ya está completa al abrir la página. La luz recorre los tramos
-   existentes una vez, sin desplazar puntos ni interpolar mediciones. */
 @media (prefers-reduced-motion: no-preference) {
   .hero {
     --step: 70ms;
@@ -674,10 +672,6 @@ header.siteHeader {
   .heroReading {
     animation-delay: var(--step);
   }
-  .weekPlot g {
-    animation: traceLight var(--move) ease-out backwards;
-    animation-delay: calc(var(--day) * var(--step));
-  }
   .weekDay:last-child i::after {
     content: '';
     position: absolute;
@@ -685,7 +679,7 @@ header.siteHeader {
     border: 1px solid var(--highlight);
     border-radius: 50%;
     opacity: 0;
-    animation: latestSample var(--slow) ease-out calc(6 * var(--step));
+    animation: latestSample var(--slow) ease-out var(--slow);
   }
   .weekGuide i {
     transition: transform var(--quick) var(--ease);
@@ -695,11 +689,6 @@ header.siteHeader {
   }
   img.sharePreview {
     animation: surface var(--move) var(--ease);
-  }
-}
-@keyframes traceLight {
-  from {
-    opacity: 0.52;
   }
 }
 @keyframes latestSample {

@@ -1,17 +1,24 @@
 import { RiArrowRightLine } from '@remixicon/react'
+import { MeasurementArt, TimelineArt, ContributionsArt } from './TopicArt'
 
 const topics = [
   [
     '/mediciones',
     'Mediciones',
     'Agua y alimentos por fecha y lugar',
-    'mediciones.webp',
+    MeasurementArt,
   ],
   [
     '/cronologia',
     'Cronología',
-    'Los hitos del caso Los Bronces',
-    'los-bronces.webp',
+    'Los hitos del caso Los\u00a0Bronces',
+    TimelineArt,
+  ],
+  [
+    '/aportes-ciudadanos',
+    'Aportes ciudadanos',
+    'Lecturas que comparte la comunidad',
+    ContributionsArt,
   ],
 ] as const
 
@@ -20,9 +27,9 @@ export function Topics() {
     <section className="topics">
       <h2>¿Qué quieres consultar?</h2>
       <div className="shortcuts">
-        {topics.map(([url, title, detail, photo]) => (
+        {topics.map(([url, title, detail, Art]) => (
           <a href={url} key={url}>
-            <img src={`/photos/${photo}`} alt="" loading="lazy" />
+            <Art />
             <div>
               <h3>{title}</h3>
               <p>{detail}</p>

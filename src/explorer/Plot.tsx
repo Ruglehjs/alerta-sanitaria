@@ -293,13 +293,6 @@ export function Plot({
           )}
           {sets.map(({ study, points }, layer) => {
             const color = layer ? 'var(--sky)' : 'var(--sun)'
-            // En series largas se ilumina la capa completa en una sola pasada.
-            const timing = (i: number) =>
-              points.length > 28
-                ? undefined
-                : ({
-                    '--delay': Math.round((220 * i) / points.length) + 'ms',
-                  } as CSSProperties)
             return (
               <g
                 key={seriesKey + ':' + layer}
@@ -307,37 +300,43 @@ export function Plot({
                 stroke={color}
                 strokeWidth={2}
               >
-                {!times &&
-                  study.mode !== 'spot' &&
-                  (!secondary || secondary.study === primary.study) &&
-                  points.map((r, i) => {
-                    const prev = points[i - 1]
-                    if (
-                      !prev ||
-                      prev.value === null ||
-                      r.value === null ||
-                      dayNumber(r.day) - dayNumber(prev.day) !== 1
-                    )
-                      return null
-                    const d = `M${X(prev)},${Y(prev)} L${X(r)},${Y(r)}`
-                    return (
-                      <g key={r.day} style={timing(i)}>
-                        {!secondary && (
+                <g
+                  className="ex-trace"
+                  style={{ '--baseline': base + 'px' } as CSSProperties}
+                >
+                  {!times &&
+                    study.mode !== 'spot' &&
+                    (!secondary || secondary.study === primary.study) &&
+                    points.map((r, i) => {
+                      const prev = points[i - 1]
+                      if (
+                        !prev ||
+                        prev.value === null ||
+                        r.value === null ||
+                        dayNumber(r.day) - dayNumber(prev.day) !== 1
+                      )
+                        return null
+                      const d = `M${X(prev)},${Y(prev)} L${X(r)},${Y(r)}`
+                      return (
+                        <g key={r.day}>
+                          {!secondary && (
+                            <path
+                              d={d + ` V${base} H${X(prev)} Z`}
+                              fill={'url(#' + id + ')'}
+                              stroke="none"
+                            />
+                          )}
                           <path
-                            d={d + ` V${base} H${X(prev)} Z`}
-                            fill={'url(#' + id + ')'}
-                            stroke="none"
+                            d={d}
+                            strokeDasharray={layer ? '5 3' : undefined}
+                            vectorEffect="non-scaling-stroke"
+                            strokeWidth={2.6}
+                            fill="none"
                           />
-                        )}
-                        <path
-                          d={d}
-                          strokeDasharray={layer ? '5 3' : undefined}
-                          strokeWidth={2.6}
-                          fill="none"
-                        />
-                      </g>
-                    )
-                  })}
+                        </g>
+                      )
+                    })}
+                </g>
                 {points.map((r, i) => {
                   const selectedDay = secondary
                     ? selected.day === r.day
@@ -346,7 +345,7 @@ export function Plot({
                   return (
                     <g
                       key={i}
-                      style={timing(i)}
+                      style={{ '--rise': base - Y(r) + 'px' } as CSSProperties}
                       transform={`translate(${X(r)} ${Y(r)})`}
                       fill={selectedDay ? color : 'var(--graph)'}
                     >
@@ -362,23 +361,25 @@ export function Plot({
                           fill={color}
                         />
                       )}
-                      {r.value === null ? (
-                        <path
-                          d="M-4 -3 H4 L0 4 Z"
-                          fill="var(--graph)"
-                          strokeWidth={1.5}
-                        />
-                      ) : layer ? (
-                        <rect
-                          transform="rotate(45)"
-                          x={-size}
-                          y={-size}
-                          width={2 * size}
-                          height={2 * size}
-                        />
-                      ) : (
-                        <circle r={size} />
-                      )}
+                      <g className="ex-point">
+                        {r.value === null ? (
+                          <path
+                            d="M-4 -3 H4 L0 4 Z"
+                            fill="var(--graph)"
+                            strokeWidth={1.5}
+                          />
+                        ) : layer ? (
+                          <rect
+                            transform="rotate(45)"
+                            x={-size}
+                            y={-size}
+                            width={2 * size}
+                            height={2 * size}
+                          />
+                        ) : (
+                          <circle r={size} />
+                        )}
+                      </g>
                     </g>
                   )
                 })}

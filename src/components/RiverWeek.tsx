@@ -50,7 +50,7 @@ export function RiverWeek({
             if (top == null || prev == null) return null
             const line = `M${i - 1} ${prev}L${i} ${top}`
             return (
-              <g key={day} style={{ '--day': i } as CSSProperties}>
+              <g key={day}>
                 <path d={line + `V100H${i - 1}Z`} fill="url(#weekFill)" />
                 <path
                   d={line}
@@ -66,7 +66,16 @@ export function RiverWeek({
           const content = (
             <>
               <span className="weekGuide" aria-hidden="true">
-                {top !== null && <i style={{ top: top + '%' }} />}
+                {top !== null && (
+                  <i
+                    style={
+                      {
+                        top: top + '%',
+                        '--rise': 'calc(var(--plot) * ' + (1 - top / 100) + ')',
+                      } as CSSProperties
+                    }
+                  />
+                )}
               </span>
               <b data-long={label.length > 5}>{label.replace('< ', '<')}</b>{' '}
               <time dateTime={day}>{date(day, false)}</time>

@@ -39,10 +39,19 @@ try {
   await page.goto(base.href)
   await page.locator('.heroNumber').waitFor()
   await page.locator('.picture img').evaluate((img) => img.decode())
-  await shot('mapocho', '.hero')
+  await shot('mapocho', 'header.siteHeader', '.hero')
+  await page.locator('.topicArt').first().waitFor()
+  await page.waitForLoadState('load')
+  await shot('accesos', '.topics')
+  // Las capturas documentan ambos temas con la misma edición local.
+  await page.getByRole('switch').click()
   await page.goto(new URL('/mediciones', base).href)
-  await page.locator('#mediciones .parameter').first().waitFor()
-  await shot('mediciones', '#mediciones')
+  await page.locator('.ex-reading').waitFor()
+  await page.waitForFunction(() => {
+    const svg = document.querySelector('.ex-plot svg')
+    return Math.abs(svg.getBoundingClientRect().width - svg.viewBox.baseVal.width) < 1
+  })
+  await shot('mediciones', '.ex-intro', '.ex-advanced')
   await page.goto(new URL('/zona', base).href)
   await page.getByRole('tab', { name: 'Río y relaves' }).click()
   await page.locator('.waterway').first().waitFor()
@@ -51,13 +60,9 @@ try {
   await shot('estaciones', '.zoneViews')
   await page.route('https://**', (route) => route.abort())
   await page.goto(new URL('/cronologia', base).href)
-  await page.getByRole('button', { name: 'Ir al derrame de 2026' }).click()
-  await page
-    .locator('.eventIndex [aria-pressed="true"]')
-    .getByText('25 nov 2026')
-    .waitFor()
-  await page.evaluate(() => window.scrollTo(0, 0))
-  await shot('cronologia', '.caseArchive')
+  await page.locator('.caseIntro img').evaluate((img) => img.decode())
+  await page.waitForLoadState('load')
+  await shot('cronologia', '.caseIntro', '.presidents')
 } finally {
   await browser.close()
 }

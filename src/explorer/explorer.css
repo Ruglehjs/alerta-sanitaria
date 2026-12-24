@@ -1095,17 +1095,9 @@
   }
 }
 
-/* Los puntos siempre están en su posición real. El recorrido solo cambia
-   la luz de cada tramo, sin trazar valores entre fechas sin muestra. */
 @keyframes exLight {
   from {
     opacity: 0.28;
-  }
-}
-@keyframes exMarker {
-  from {
-    transform: scale(0.6);
-    opacity: 0.5;
   }
 }
 @keyframes exUnderline {
@@ -1149,9 +1141,12 @@
   .ex-dates,
   .ex-explain p,
   .ex-insight,
-  .ex-table tbody,
-  .ex-annotation {
+  .ex-table tbody {
     animation: revealData var(--move) var(--ease);
+  }
+  .ex-annotation {
+    animation: exLight var(--quick) ease-out calc(var(--slow) - var(--quick))
+      backwards;
   }
   .ex-choice > span,
   .ex-step label > span,
@@ -1161,12 +1156,8 @@
   .ex-modes [aria-pressed='true'] svg {
     animation: exLight var(--quick) ease-out;
   }
-  .ex-series > g[style],
   .foodStudy .foodMarks span {
     animation: exLight var(--move) ease-out var(--delay) backwards;
-  }
-  .ex-marker {
-    animation: exMarker var(--move) var(--ease);
   }
   .explorer :is(a, button, select, summary, .ex-study, .ex-step label) {
     transition:

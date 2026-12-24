@@ -199,7 +199,7 @@ html[data-filtros]
 }
 .shortcuts {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(16px, 2vw, 28px);
   margin-top: 24px;
 }
@@ -211,18 +211,7 @@ html[data-filtros]
   padding-bottom: 18px;
   border-bottom: 1px solid var(--rule);
 }
-.shortcuts img {
-  grid-column: 1 / -1;
-  width: 100%;
-  height: clamp(135px, 14vw, 188px);
-  object-fit: cover;
-  border-radius: 8px;
-  filter: saturate(0.85);
-}
-.shortcuts a:first-child img {
-  object-position: 50% 24%;
-}
-.shortcuts svg {
+.shortcuts > a > svg {
   color: var(--color-primary);
 }
 .shortcuts a:is(:hover, :focus-visible) {
@@ -234,6 +223,7 @@ html[data-filtros]
   font-size: 30px;
 }
 .shortcuts p {
+  text-wrap: balance;
   color: var(--quiet);
   font-size: 15px;
   margin-top: 6px;
@@ -548,13 +538,8 @@ footer > div:last-child {
     gap: 13px;
     padding: 14px 0;
   }
-  .shortcuts img {
-    grid-column: auto;
-    height: 82px;
-    border-radius: 6px;
-  }
   .shortcuts h3 {
-    font-size: 22px;
+    font-size: clamp(18px, 5.55vw, 22px);
   }
   .shortcuts p {
     margin-top: 4px;

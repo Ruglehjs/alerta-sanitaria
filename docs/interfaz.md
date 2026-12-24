@@ -1,6 +1,6 @@
 # Interfaz del monitor
 
-La portada abre en modo oscuro y respeta la elección guardada del visitante. Muestra la última lectura y los siete días de la estación. Los selectores cambian el lugar y el parámetro. El enlace y la imagen de **Compartir** reflejan la selección. Cada curso tiene una foto de contexto con su crédito.
+La portada abre en modo oscuro y respeta la elección guardada del visitante. Muestra la última lectura y los siete días de la estación. Los selectores cambian el lugar y el parámetro. El enlace y la imagen de **Compartir** reflejan la selección. Los créditos están en Más → Fuentes y en la imagen para compartir. Los tres accesos bajo la portada usan [ilustraciones adaptadas al tema](../src/components/TopicArt.tsx).
 
 ## Cambiar los colores
 
@@ -21,11 +21,15 @@ Prueba ambos modos con `npm run dev`. Para verificar el contraste de los control
 
 ## Mediciones
 
-En `/mediciones` se elige una estación y una fecha. El enlace desde la portada conserva la estación y el parámetro. Al superar 31 muestras en varios meses aparece un filtro mensual. El período de evolución termina en la fecha elegida. La línea mantiene los cortes cuando faltan muestras o solo se conoce el límite de cuantificación. En períodos largos, los botones se espacian según el ancho disponible y la tabla conserva el acceso a cada ficha. Los estudios de otras entidades se presentan por separado.
+En `/mediciones` hay cinco categorías. Antes del resultado aparece una explicación y, cuando hay varias fuentes, el selector de estudio. El enlace desde la portada conserva el lugar y el parámetro. El control de fecha muestra solo muestras disponibles.
+
+En Opciones avanzadas se puede elegir un período, comparar observaciones compatibles y consultar la tabla, las fuentes y los archivos. Las tablas de una o dos muestras muestran una columna por toma. Al cambiar de vista se conservan el foco y la posición de lectura. El [modelo de selección](../src/explorer/model.ts) mantiene los filtros en la URL.
+
+Los gráficos de portada y Mediciones comparten el movimiento definido en [motion.css](../src/motion.css). El trazado y los puntos parten del eje horizontal con la misma duración y curva de aceleración. Los símbolos conservan su forma y las etiquetas muestran las cifras reales. Los cortes de la serie siguen visibles cuando faltan muestras o se desconoce el valor exacto. Con movimiento reducido se muestra directamente el resultado.
 
 ## Agua y alimentos
 
-El menú agrupa Agua potable y Riego y alimentos. La portada también tiene un acceso directo a cada sección. En las tablas, el rojo identifica los resultados sobre el límite o fuera de rango. Los resultados dentro del límite se muestran en negro en el modo claro y en verde en el oscuro. Las etiquetas de texto permiten leer el resultado sin depender del color.
+Los enlaces anteriores `/potable` y `/alimentos` siguen disponibles. Captación muestra agua cruda antes del tratamiento. Agua potable corresponde a la red de distribución. Riego corresponde al agua de los canales. En Alimentos se explica el alcance de los análisis de cultivos y de las medidas comunicadas. Cada resultado conserva sus propias fechas y referencias. La frase que acompaña al dato indica su significado incluso sin color.
 
 La vista por parámetro compara tomas entre canales. La vista por canal agrupa las horas en una sola tabla. La comparación usa el código y la unidad del parámetro. Las fuentes se pueden consultar en la sección de metodología. Los valores con «<» quedan sin cuantificar. La conductividad se muestra por tramos orientativos y el pH se compara con un rango.
 

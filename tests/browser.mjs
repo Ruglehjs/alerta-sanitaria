@@ -128,6 +128,7 @@ try {
     assert.deepEqual(await p.locator('.shortcuts h3').allTextContents(), [
       'Mediciones',
       'Cronología',
+      'Aportes ciudadanos',
     ])
     assert.deepEqual(
       await sections.locator('li > a, summary').allTextContents(),
@@ -147,6 +148,18 @@ try {
         ),
     )
     assert.equal(await p.locator('.measureData').count(), 0)
+    assert.equal(
+      await p.locator('.shortcuts .topicArt[aria-hidden="true"]').count(),
+      3,
+    )
+    assert.equal(
+      await p.locator('.artPresidents svg:visible').count(),
+      width <= 700 ? 3 : 5,
+    )
+    assert.equal(
+      await p.locator('.shortcuts a').last().getAttribute('href'),
+      '/aportes-ciudadanos',
+    )
     const amount = await p.locator('.weekDay b').last().innerText()
     const headline = await p.locator('.heroNumber').innerText()
     assert.equal(await p.locator('.weekDay').count(), 7)
@@ -566,7 +579,7 @@ try {
       await p.waitForURL((url) => url.searchParams.get('metal') === 'mo')
       assert((await result.innerText()).includes('Menos de'))
       assert.equal(await combo('Parámetro').inputValue(), 'mo')
-      const series = p.locator('.ex-series').first()
+      const series = p.locator('.ex-point').first()
       assert.equal(
         await series.evaluate((el) => getComputedStyle(el).animationName),
         'none',
@@ -591,9 +604,9 @@ try {
           await previousSeries.evaluate((el) => el.isConnected),
           false,
         )
-        assert.notEqual(
+        assert.equal(
           await series.evaluate((el) => getComputedStyle(el).animationName),
-          'none',
+          'risePoint',
         )
         assert.equal(
           await p.locator('main').evaluate((e) => e.getAnimations().length),
@@ -981,7 +994,7 @@ try {
         await btn('Créditos de fotografías').click()
         for (const credit of [
           'Deensel',
-          'Gwen Davies',
+          'Ricardo Lagos',
           'Jeff Vanuga',
           'ErwinWoenckhaus',
           'Tony Trahar',
@@ -1287,12 +1300,22 @@ try {
         const reading = el.querySelector('.heroReading')
         const start = Number(getComputedStyle(reading).opacity)
         const items = el.getAnimations({ subtree: true })
+        const points = items.filter((a) => a.animationName === 'risePoint')
+        for (const a of points) a.currentTime = 0
+        const onAxis = points.every((a) => {
+          const dot = a.effect.target
+          const box = dot.getBoundingClientRect()
+          const base = dot.parentElement.getBoundingClientRect().bottom
+          return Math.abs(box.top + box.height / 2 - base) < 1
+        })
         const durations = items.map((a) => a.effect.getComputedTiming().endTime)
         if (durations.every(Number.isFinite))
           await Promise.all(items.map((a) => a.finished))
-        return { start, durations }
+        return { start, durations, onAxis, points: points.length }
       })
       assert(entry.start >= 0.8)
+      assert(entry.onAxis)
+      assert.equal(entry.points, await hero.locator('.weekGuide i').count())
       assert(entry.durations.length && entry.durations.every(Number.isFinite))
       assert.equal(await countAnimations(), 0)
       assert.deepEqual(await p.locator('.weekPlot').boundingBox(), position)

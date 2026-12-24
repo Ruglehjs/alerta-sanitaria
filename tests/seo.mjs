@@ -171,15 +171,16 @@ test('El HTML precarga las dos tipografías locales sin intercambios tardíos', 
   }
 })
 
-test('La portada enlaza Mediciones y Cronología con sus fotografías', () => {
+test('La portada incluye tres accesos ilustrados y mantiene los retratos de Cronología', () => {
   const home = html('/')
   assert.doesNotMatch(home, /href="\/links"/)
   const shortcuts = home.match(/<div class="shortcuts">(.*?)<\/section>/s)[1]
   assert.deepEqual(
     [...shortcuts.matchAll(/<a href="([^"]+)"/g)].map(([, href]) => href),
-    ['/mediciones', '/cronologia'],
+    ['/mediciones', '/cronologia', '/aportes-ciudadanos'],
   )
-  for (const photo of ['mediciones.webp', 'los-bronces.webp'])
-    assert(shortcuts.includes('src="/photos/' + photo + '"'))
+  assert.equal(shortcuts.match(/class="topicArt /g)?.length, 3)
+  for (const id of ['lagos', 'bachelet', 'pinera', 'boric', 'kast'])
+    assert(shortcuts.includes('href="/photos/' + id + '.jpg"'))
   assert.doesNotMatch(home, /Fuente de la fotografía/)
 })

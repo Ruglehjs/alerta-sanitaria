@@ -106,10 +106,9 @@ Las imágenes son de contexto. No se infiere calidad del agua por su aspecto. La
 | San Francisco | [Río San Francisco, Elmergruñon, 3 feb 2013](https://commons.wikimedia.org/wiki/File:Rio_San_Francisco.jpg). [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). El encuadre y las composiciones para compartir que usan esta fotografía se distribuyen bajo la misma licencia. |
 | Valle y estero Yerba Loca | [Consejo de Monumentos Nacionales, vista aérea del Santuario, página 6](https://www.monumentos.gob.cl/sites/default/files/2024-12/Apuntes%20%20para%20el%20Aula%20Yerba%20Loca%202022.pdf#page=6). |
 
-En «¿Qué quieres consultar?» se muestran fotografías de referencia. El encuadre se adapta al ancho de pantalla.
+En «¿Qué quieres consultar?» las ilustraciones de Mediciones y Aportes ciudadanos son originales de Alerta Sanitaria. La lupa y la curva son símbolos sin datos. La ilustración de Cronología usa los mismos [retratos presidenciales](../src/portraits.tsx) que el recorrido histórico.
 
-- **Mediciones** · [Medición en el lago Tahoe, Estados Unidos](https://www.usgs.gov/media/images/usgs-employee-collects-data-lake-tahoe-nutrient-project), Gwen Davies, USGS. Dominio público. Es una foto ilustrativa.
-- **Cronología** · La misma fotografía del campamento minero que se usa en la cronología, de [ErwinWoenckhaus](https://commons.wikimedia.org/wiki/File:Campamento_minero.JPG), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+La fotografía del campamento en la sección Cronología es de [ErwinWoenckhaus](https://commons.wikimedia.org/wiki/File:Campamento_minero.JPG), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 
 En Alimentos, [el cultivo de lechugas con riego por surcos en Yuma, Estados Unidos](https://commons.wikimedia.org/wiki/File:NRCSAZ02046_-_Arizona_%28375%29%28NRCS_Photo_Gallery%29.tif) es una foto de referencia de Jeff Vanuga, USDA Natural Resources Conservation Service. Dominio público. Se adaptaron el formato y el tamaño para la web.
 

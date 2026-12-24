@@ -452,14 +452,7 @@ export default function Sources({
             </Source>
           </div>
         ))}
-        <h3 className="mt-5">Mediciones, alimentos y cronología</h3>
-        <p>
-          La foto de Mediciones muestra una medición en el lago Tahoe (Estados
-          Unidos). Es una imagen ilustrativa de dominio público.
-        </p>
-        <Source href="https://www.usgs.gov/media/images/usgs-employee-collects-data-lake-tahoe-nutrient-project">
-          Medición en el lago Tahoe · Gwen Davies, USGS
-        </Source>
+        <h3 className="mt-5">Alimentos y cronología</h3>
         <p>
           En Alimentos, la fotografía de un cultivo de lechugas en Yuma, Estados
           Unidos, ilustra el riego por surcos. Es de dominio público.
@@ -469,9 +462,8 @@ export default function Sources({
           Service
         </Source>
         <p>
-          La imagen del campamento de Los Bronces que aparece en la portada y en
-          la cronología es de {minePhoto.year}. Se adaptaron el tamaño y el
-          encuadre bajo licencia{' '}
+          La fotografía del campamento de Los Bronces en la cronología es de{' '}
+          {minePhoto.year}. Se adaptaron el tamaño y el encuadre bajo licencia{' '}
           <a className="link" href={minePhoto.license}>
             CC BY-SA 3.0
           </a>
@@ -482,8 +474,8 @@ export default function Sources({
         </Source>
         <h3 className="mt-5">Retratos de la cronología</h3>
         <p>
-          Los retratos presidenciales se recortaron y se pasaron a blanco y
-          negro.
+          Los retratos presidenciales de la portada y de la cronología se
+          recortaron y se pasaron a blanco y negro.
         </p>
         {presidents.map((p) => (
           <div key={p.id}>
