@@ -11,10 +11,12 @@ import re
 import signal
 import sys
 import tempfile
+import time
 from datetime import date, datetime, timezone
 from html import unescape
 from pathlib import Path
 from typing import NamedTuple
+from urllib.error import HTTPError, URLError
 from urllib.request import build_opener, HTTPRedirectHandler, Request
 
 from jsonschema import Draft7Validator, FormatChecker
@@ -56,20 +58,37 @@ class LocalOnly(HTTPRedirectHandler):
 def fetch(document=None):
     check(document is None or re.fullmatch("207(?:12|13|14|21)[0-9]{8}", document), "document")
     path = DOWNLOAD+document if document else INDEX
+    timeout = 40
     if not document:
         limit, types = 2*MB, ("text/html",)
     elif document.startswith("20713"):
         limit, types = 5*MB, ("application/pdf",)
     else:
         limit, types = 72*MB, ("application/x-zip-compressed", "application/zip")
-    req = Request(HOST+path, headers={"User-Agent": "MedicionAgua/1.0", "Accept-Encoding": "identity"})
-    with build_opener(LocalOnly).open(req, timeout=40) as response:
-        length = int(response.headers.get("Content-Length", "0"))
-        check(response.status == 200 and response.headers.get_content_type() in types
-              and 0 <= length <= limit, "http headers")
-        data = response.read(limit+1)
-        check(0 < len(data) <= limit and (not length or len(data) == length), "http length")
-        return data
+        # Large annexes can exceed 40 seconds of inactivity on SNIFA.
+        timeout = 120
+
+    def download():
+        req = Request(HOST+path, headers={"User-Agent": "MedicionAgua/1.0", "Accept-Encoding": "identity"})
+        with build_opener(LocalOnly).open(req, timeout=timeout) as response:
+            length = int(response.headers.get("Content-Length", "0"))
+            check(response.status == 200 and response.headers.get_content_type() in types
+                  and 0 <= length <= limit, "http headers")
+            data = response.read(limit+1)
+            check(0 < len(data) <= limit and (not length or len(data) == length), "http length")
+            return data
+
+    # Only retry an interrupted public GET. Discard all partial bytes and
+    # apply the same checks to a fresh response. Never retry a publication.
+    try:
+        return download()
+    except (TimeoutError, ConnectionResetError, URLError) as error:
+        cause = getattr(error, "reason", error)
+        if isinstance(error, HTTPError) or not isinstance(cause, (TimeoutError, ConnectionResetError)):
+            raise
+        event("retry_download", document=document, kind=type(cause).__name__, timeout=timeout)
+    time.sleep(10)
+    return download()
 
 
 # Before SNIFA introduced Presentación-Anexos these seven reviewed ZIPs
