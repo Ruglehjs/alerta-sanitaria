@@ -3,7 +3,6 @@ import {
   RiTriangleFill as Triangle,
   RiWaterFlashFill as Waves,
   RiArrowRightSLine as ChevronRight,
-  RiArrowRightUpLine as ExternalLink,
 } from '@remixicon/react'
 import {
   Select,
@@ -99,7 +98,7 @@ export function Surroundings({
                     target="_blank"
                     rel="noreferrer"
                   >
-                    SMA · Anexo <ExternalLink />
+                    SMA · Anexo
                   </a>
                   <a className="link" href={stationPath(gauge)}>
                     Ver medición <ChevronRight />
@@ -127,7 +126,7 @@ export function Surroundings({
             potable.
           </p>
           <a className="link" href={catastro} target="_blank" rel="noreferrer">
-            Sernageomin · {nearest.id} <ExternalLink />
+            Sernageomin · {nearest.id}
           </a>
         </section>
       </div>

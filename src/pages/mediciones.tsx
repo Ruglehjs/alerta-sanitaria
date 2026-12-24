@@ -4,6 +4,7 @@ import {
   useEffect,
   useState,
   type ComponentProps,
+  type ReactNode,
 } from 'react'
 import {
   RiArrowLeftRightLine,
@@ -299,13 +300,40 @@ function Readings({
   onPick: (r: Reading) => void
 }) {
   const { primary, selected, parameter, unit } = model.display
+  const points = primary.points.slice().reverse()
+  const byField = points.length <= 2
+  const dateLink = (p: Reading) => (
+    <button
+      className="ex-link"
+      onClick={() => onPick(p)}
+      aria-label={'Ver ' + stamp(p) + ' en gráfico'}
+    >
+      {short(p.day)}
+    </button>
+  )
+  const fields: [string, (p: Reading) => ReactNode][] = [
+    ['Hora', (p) => p.time || '—'],
+    ['Resultado', (p) => <strong>{p.raw}</strong>],
+    ['Referencia', (p) => verdict(model.display, p).title],
+    [
+      'Fuente',
+      (p) => (
+        <a href={p.url} target="_blank" rel="noreferrer">
+          {p.sample || p.source}
+        </a>
+      ),
+    ],
+  ]
+  if (byField) fields.unshift(['Lugar', () => primary.label])
   return (
     <div className="ex-table">
       <div className="ex-split">
         <strong>
           {parameter} {unit && '· ' + unit}
         </strong>
-        <span>{primary.points.length} registros</span>
+        <span>
+          {points.length === 1 ? '1 registro' : points.length + ' registros'}
+        </span>
       </div>
       <div
         className="ex-scroll"
@@ -316,40 +344,38 @@ function Readings({
         <table>
           <thead>
             <tr>
-              <th>Fecha</th>
-              <th>Hora</th>
-              <th>Resultado</th>
-              <th>Referencia</th>
-              <th>Fuente</th>
+              <th scope="col">Fecha</th>
+              {byField
+                ? points.map((p, i) => (
+                    <th scope="col" key={i}>
+                      {dateLink(p)}
+                    </th>
+                  ))
+                : fields.map(([name]) => (
+                    <th scope="col" key={name}>
+                      {name}
+                    </th>
+                  ))}
             </tr>
           </thead>
-          <tbody>
-            {primary.points
-              .slice()
-              .reverse()
-              .map((p, i) => (
-                <tr key={i} data-active={p === selected}>
-                  <td>
-                    <button
-                      className="ex-link"
-                      onClick={() => onPick(p)}
-                      aria-label={'Ver ' + stamp(p) + ' en gráfico'}
-                    >
-                      {short(p.day)}
-                    </button>
-                  </td>
-                  <td>{p.time || '—'}</td>
-                  <td>
-                    <strong>{p.raw}</strong>
-                  </td>
-                  <td>{verdict(model.display, p).title}</td>
-                  <td>
-                    <a href={p.url} target="_blank" rel="noreferrer">
-                      {p.sample || p.source} ↗
-                    </a>
-                  </td>
-                </tr>
-              ))}
+          <tbody key={link(model.state)}>
+            {byField
+              ? fields.map(([name, value]) => (
+                  <tr key={name}>
+                    <th scope="row">{name}</th>
+                    {points.map((p, i) => (
+                      <td key={i}>{value(p)}</td>
+                    ))}
+                  </tr>
+                ))
+              : points.map((p, i) => (
+                  <tr key={i} data-active={p === selected}>
+                    <td>{dateLink(p)}</td>
+                    {fields.map(([name, value]) => (
+                      <td key={name}>{value(p)}</td>
+                    ))}
+                  </tr>
+                ))}
           </tbody>
         </table>
       </div>
@@ -374,10 +400,10 @@ function InlineChoice({
   onPick: (value: string) => void
 }) {
   const current = choices.find(([key]) => key === value)?.[1]
-  if (choices.length < 2) return <span>{current}</span>
+  if (choices.length < 2) return <span key={value}>{current}</span>
   return (
     <label className="ex-choice">
-      <span>{current}</span>
+      <span key={value}>{current}</span>
       <RiArrowDropDownLine aria-hidden />
       <select
         aria-label={label}
@@ -408,6 +434,10 @@ function Graph({
   const entries =
     !secondary && state.period === '7' ? model.data : model.entries
   const index = entries.indexOf(selected)
+  // La serie cambia con los filtros. Recorrerla solo renueva la lectura
+  // y el marcador, sin desmontar el control que tiene el foco.
+  const seriesKey = link({ ...state, ...keyAt() })
+  const readingKey = link(state)
   const pick = (r: Reading) =>
     change({
       ...keyAt(r),
@@ -489,7 +519,7 @@ function Graph({
           )}
           {entries.length > 1 ? (
             <label>
-              <span>
+              <span key={readingKey}>
                 {secondary ? short(selected.day) : stamp(selected)}
                 {positions.has(selected) && (
                   <small className="ex-occurrence">
@@ -516,7 +546,9 @@ function Graph({
               </select>
             </label>
           ) : (
-            <span>{secondary ? short(selected.day) : stamp(selected)}</span>
+            <span key={readingKey}>
+              {secondary ? short(selected.day) : stamp(selected)}
+            </span>
           )}
           {entries.length > 1 && (
             <button
@@ -531,17 +563,15 @@ function Graph({
       </div>
       <div aria-live="polite" aria-atomic="true">
         {notice && <p className="ex-notice">{notice}</p>}
-        <Values display={display} />
+        <Values key={readingKey} display={display} />
       </div>
-      <Plot display={display} entries={model.entries} onPick={pick} />
-      {secondary && (
-        <button
-          className="ex-closeCompare"
-          onClick={() => change({ view: 'grafico' })}
-        >
-          Volver a una serie
-        </button>
-      )}
+      <Plot
+        display={display}
+        seriesKey={seriesKey}
+        entries={model.entries}
+        onPick={pick}
+        onCloseCompare={() => change({ view: 'grafico' })}
+      />
     </div>
   )
 }
@@ -572,7 +602,7 @@ function StudyChoice({
   if (choices.length < 2) return null
   return (
     <label className="ex-study">
-      Estudio<span> · {study.title}</span>
+      Estudio<span key={study.id}> · {study.title}</span>
       <RiArrowDropDownLine aria-hidden />
       <select
         aria-label="Estudio y fuente"
@@ -822,35 +852,6 @@ export default function Measurements({
         ?.querySelector('.ex-gates')
         ?.scrollIntoView({ block: 'start' })
   }, [gates])
-  // Cuando los controles quedan debajo del gráfico, mostrar el resultado
-  // de la acción sin mover el foco del botón ni saltar al cambiar de fecha.
-  const displayMode = [state.view, state.peer, state.peerSite].join('/')
-  const previousMode = useRef(displayMode)
-  useEffect(() => {
-    if (previousMode.current === displayMode) return
-    previousMode.current = displayMode
-    const result = root.current?.querySelector('.ex-graph, .ex-table')
-    if (
-      result &&
-      result.getBoundingClientRect().top <
-        (document.querySelector('header.siteHeader')?.clientHeight ?? 0)
-    )
-      result.scrollIntoView({ block: 'start' })
-    const focused = root.current?.querySelector('.ex-controls :focus-visible')
-    if (
-      focused &&
-      focused.getBoundingClientRect().bottom > window.innerHeight - 8
-    )
-      focused.scrollIntoView({ block: 'nearest' })
-  }, [displayMode])
-  const previous = useRef(topic)
-  useEffect(() => {
-    if (previous.current !== topic) {
-      previous.current = topic
-      if ((root.current?.getBoundingClientRect().top ?? 0) < 0)
-        root.current?.scrollIntoView({ block: 'start' })
-    }
-  }, [topic])
   const url = new URL(
     link({
       ...state,
@@ -892,7 +893,7 @@ export default function Measurements({
         })}
       </nav>
       <div className="ex-explain">
-        <p>{topics[topic].text}</p>
+        <p key={topic}>{topics[topic].text}</p>
         {!food && (
           <StudyChoice model={model} studies={studies} change={change} />
         )}
@@ -928,10 +929,25 @@ export default function Measurements({
             onToggle={(e) => {
               const open = e.currentTarget.open
               setExpanded(open)
-              if (open && !advanced && !location.hash)
-                e.currentTarget
-                  .querySelector('.ex-insight')
-                  ?.scrollIntoView({ block: 'nearest' })
+              if (open && !advanced && !location.hash) {
+                const panel = e.currentTarget
+                // El contenido sigue recortado al iniciarse la apertura.
+                // Solo al abrir, deja a la vista los controles que queden abajo.
+                requestAnimationFrame(() => {
+                  const bounds = panel
+                    .querySelector('.ex-insight')
+                    ?.getBoundingClientRect()
+                  if (!panel.open || !bounds || bounds.bottom <= innerHeight)
+                    return
+                  window.scrollBy({
+                    top: bounds.bottom - innerHeight + 16,
+                    behavior: matchMedia('(prefers-reduced-motion: reduce)')
+                      .matches
+                      ? 'instant'
+                      : 'smooth',
+                  })
+                })
+              }
               if (!open && (explicit || gates)) change({ view: 'grafico' })
             }}
           >
@@ -941,7 +957,7 @@ export default function Measurements({
               <RiArrowDropDownLine aria-hidden />
             </summary>
             <Controls model={model} change={change} />
-            <Insight display={display} />
+            <Insight key={link(state)} display={display} />
             <StudyDetails model={model} data={data} change={change} />
             {topic === 'potable' && (
               <details className="ex-network ex-fold">

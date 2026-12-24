@@ -220,7 +220,7 @@ html[data-filtros]
   filter: saturate(0.85);
 }
 .shortcuts a:first-child img {
-  object-position: 40% 74%;
+  object-position: 50% 24%;
 }
 .shortcuts svg {
   color: var(--color-primary);
@@ -526,9 +526,6 @@ footer > div:last-child {
   }
   .bullet strong {
     display: none;
-  }
-  .bullet a > svg:last-child {
-    margin-left: auto;
   }
   .bullet a {
     font-size: 12px;

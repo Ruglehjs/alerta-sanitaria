@@ -43,7 +43,7 @@ interface Props {
 function Original({ url, label }: { url: string; label: string }) {
   return (
     <a href={url} target="_blank" rel="noreferrer">
-      {label} ↗
+      {label}
     </a>
   )
 }
@@ -317,7 +317,7 @@ export function Sources({
         {study.id === 'sma' && (
           <div className="ex-links">
             <a href={riverPath(site as Station, metal as Metal)}>
-              Ver este punto y parámetro en portada ↗
+              Ver este punto y parámetro en portada
             </a>
           </div>
         )}

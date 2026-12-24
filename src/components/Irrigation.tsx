@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import {
-  RiArrowRightUpLine,
   RiDownload2Fill,
   RiListCheck,
   RiBarChartHorizontalFill,
@@ -50,7 +49,6 @@ import { normalize as normal } from '@/geo'
 import './irrigation.css'
 
 const out = { target: '_blank', rel: 'noreferrer' }
-const arr = <RiArrowRightUpLine size={16} />
 function Pick({
   icon: Icon,
   label,
@@ -107,7 +105,6 @@ function Numbers({
           {pageList.map((n) => (
             <a key={n} href={c.source.pdf + '#page=' + n} {...out}>
               PDF · p. {n}
-              {arr}
             </a>
           ))}
         </div>
@@ -168,7 +165,7 @@ function Numbers({
       )}
       <div className="stamp">
         <a href={standard} {...out}>
-          NCh 1333 · Riego {arr}
+          NCh 1333 · Riego
         </a>
         {c.parameters.some((p) => referenceFor(p).kind === 'salinity') && (
           <Salinity />
@@ -294,7 +291,7 @@ function ByParam({ campaign: c }: { campaign: Campaign }) {
         />
         <div>{p.unit || 'Sin unidad'} · Hora de Santiago</div>
         <a href={c.source.pdf} {...out}>
-          Informe PDF {arr}
+          Informe PDF
         </a>
       </div>
       {c.sites.length > 6 && (
@@ -316,7 +313,7 @@ function ByParam({ campaign: c }: { campaign: Campaign }) {
         {ref.kind === 'salinity' && <Salinity />}
         {ref.kind !== 'none' && (
           <a href={p.code === 'pH' ? irrigationSource : standard} {...out}>
-            NCh 1333 · Riego {arr}
+            NCh 1333 · Riego
           </a>
         )}
       </div>
@@ -494,7 +491,7 @@ export function Irrigation() {
       )}
       <div className="origin">
         <a {...out} href={source.pdf}>
-          {source.title} · {date(source.dated)} {arr}
+          {source.title} · {date(source.dated)}
         </a>
         <a href={url} download>
           <RiDownload2Fill size={16} />
@@ -511,7 +508,7 @@ export function Irrigation() {
           de las descargas. La coma separa decimales y el punto separa miles.
         </p>
         <a {...out} href={source.index}>
-          Publicación original {arr}
+          Publicación original
         </a>
       </details>
     </section>

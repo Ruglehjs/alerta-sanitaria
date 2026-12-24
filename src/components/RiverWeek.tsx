@@ -1,5 +1,4 @@
 import type { CSSProperties } from 'react'
-import { RiArrowRightUpLine as ExternalLink } from '@remixicon/react'
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog'
 import { SampleDetail } from '@/components/SampleDetail'
 import { riverPath, visit } from '@/navigation'
@@ -25,7 +24,7 @@ export function RiverWeek({
         />
         <small>mg/L</small>
         <a href={ficha} target="_blank" rel="noreferrer">
-          Expediente SMA <ExternalLink size={13} />
+          Expediente SMA
         </a>
       </figcaption>
       <div className="weekPlot" key={station + metal}>

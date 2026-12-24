@@ -1,10 +1,12 @@
-import { useEffect, useId, useRef, useState, Fragment } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { exceedance, num } from '@/data'
 import { dayNumber, refLabel, pretty, short, stamp, unique } from './model'
 import type { Display, Reading } from './types'
 
 type Props = {
   display: Display
+  seriesKey: string
+  onCloseCompare: () => void
   entries: Reading[]
   onPick: (r: Reading) => void
 }
@@ -26,15 +28,22 @@ function scaleStep(top: number) {
 }
 const amount = (r: Reading) => r.value ?? r.limit!
 
-export function Plot({ display, entries, onPick }: Props) {
+export function Plot({
+  display,
+  seriesKey,
+  entries,
+  onPick,
+  onCloseCompare,
+}: Props) {
   const { primary, secondary, selected, reference } = display
   const svg = useRef<SVGSVGElement>(null)
   const id = useId()
-  const [width, setWidth] = useState(640)
+  const [{ width, height }, setSize] = useState({ width: 640, height: 230 })
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) => {
-      if (entry.contentRect.width > 0)
-        setWidth(Math.round(entry.contentRect.width))
+      const { width, height } = entry.contentRect
+      if (width > 0 && height > 0)
+        setSize({ width: Math.round(width), height: Math.round(height) })
     })
     observer.observe(svg.current!)
     return () => observer.disconnect()
@@ -62,7 +71,6 @@ export function Plot({ display, entries, onPick }: Props) {
   const step = scaleStep(
     Math.max(...rows.map(amount), reference?.value ?? 0) || 1,
   )
-  const height = small ? 181 : 230
   const base = height - (week ? 49 : 34)
   const left = week
     ? width / (2 * days)
@@ -140,7 +148,7 @@ export function Plot({ display, entries, onPick }: Props) {
         <svg
           ref={svg}
           width="100%"
-          height={height}
+          height="100%"
           viewBox={`0 0 ${width} ${height}`}
           aria-hidden="true"
           onClick={(e) => {
@@ -285,8 +293,20 @@ export function Plot({ display, entries, onPick }: Props) {
           )}
           {sets.map(({ study, points }, layer) => {
             const color = layer ? 'var(--sky)' : 'var(--sun)'
+            // En series largas se ilumina la capa completa en una sola pasada.
+            const timing = (i: number) =>
+              points.length > 28
+                ? undefined
+                : ({
+                    '--delay': Math.round((220 * i) / points.length) + 'ms',
+                  } as CSSProperties)
             return (
-              <g key={layer} stroke={color} strokeWidth={2}>
+              <g
+                key={seriesKey + ':' + layer}
+                className="ex-series"
+                stroke={color}
+                strokeWidth={2}
+              >
                 {!times &&
                   study.mode !== 'spot' &&
                   (!secondary || secondary.study === primary.study) &&
@@ -301,7 +321,7 @@ export function Plot({ display, entries, onPick }: Props) {
                       return null
                     const d = `M${X(prev)},${Y(prev)} L${X(r)},${Y(r)}`
                     return (
-                      <Fragment key={r.day}>
+                      <g key={r.day} style={timing(i)}>
                         {!secondary && (
                           <path
                             d={d + ` V${base} H${X(prev)} Z`}
@@ -315,7 +335,7 @@ export function Plot({ display, entries, onPick }: Props) {
                           strokeWidth={2.6}
                           fill="none"
                         />
-                      </Fragment>
+                      </g>
                     )
                   })}
                 {points.map((r, i) => {
@@ -326,6 +346,7 @@ export function Plot({ display, entries, onPick }: Props) {
                   return (
                     <g
                       key={i}
+                      style={timing(i)}
                       transform={`translate(${X(r)} ${Y(r)})`}
                       fill={selectedDay ? color : 'var(--graph)'}
                     >
@@ -334,6 +355,7 @@ export function Plot({ display, entries, onPick }: Props) {
                       </title>
                       {selectedDay && (
                         <circle
+                          className="ex-marker"
                           r={11}
                           opacity={0.2}
                           stroke="none"
@@ -364,7 +386,7 @@ export function Plot({ display, entries, onPick }: Props) {
             )
           })}
           {(!week || compressed) && !secondary && (
-            <g>
+            <g className="ex-annotation" key={seriesKey + ':' + cursor}>
               <rect
                 x={labelX - w / 2}
                 y={labelY}
@@ -400,12 +422,15 @@ export function Plot({ display, entries, onPick }: Props) {
             Límite de {reference.use} · {refLabel(reference)}
           </span>
         )}
-        {!secondary && (
+        {secondary ? (
+          <button className="ex-closeCompare" onClick={onCloseCompare}>
+            Volver a una serie
+          </button>
+        ) : (
           <a href={selected.url} target="_blank" rel="noreferrer">
             {primary.study.id === 'sma'
               ? 'Anglo American · SMA'
-              : primary.study.short}{' '}
-            ↗
+              : primary.study.short}
           </a>
         )}
         {!!lt && (

@@ -59,6 +59,7 @@
       filter var(--quick);
   }
   [data-slot='tabs-content'][data-state='active'],
+  #dga tbody,
   .measureData tbody,
   .measureData .reading,
   .weekPlot,

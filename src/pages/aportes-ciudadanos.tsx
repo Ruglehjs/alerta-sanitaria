@@ -1,6 +1,5 @@
 import {
   RiArrowRightLine as ArrowRight,
-  RiArrowRightUpLine as ArrowUpRight,
   RiBookOpenFill as BookOpen,
 } from '@remixicon/react'
 import { Source } from '@/components/Source'
@@ -52,7 +51,7 @@ export default function Contributions() {
           </p>
           <Button asChild>
             <a href={article} target="_blank" rel="noreferrer">
-              Leer el artículo completo <ArrowUpRight />
+              Leer el artículo completo
             </a>
           </Button>
           <div className="authorNote">

@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import {
   RiDownload2Fill,
-  RiArrowRightUpLine as ArrowUpRight,
   RiCalendarScheduleFill as CalendarClock,
   RiMapPin2Fill as MapPin,
 } from '@remixicon/react'
@@ -83,7 +82,7 @@ export function NetworkDetails() {
             target="_blank"
             rel="noreferrer"
           >
-            Comunicado de la SISS · {date(report.publicacion)} <ArrowUpRight />
+            Comunicado de la SISS · {date(report.publicacion)}
           </a>
         </div>
         <Alert role="note" className="waterCutoff">
@@ -181,10 +180,10 @@ export function NetworkDetails() {
       </p>
       <div className="citations">
         <a className="link" href={waterSheet}>
-          SISS · Planilla XLSX <ArrowUpRight />
+          SISS · Planilla XLSX
         </a>
         <a className="link" href={waterCharts} target="_blank" rel="noreferrer">
-          Gráficos de la SISS · PDF <ArrowUpRight />
+          Gráficos de la SISS · PDF
         </a>
       </div>
       {!entries ? (
@@ -271,10 +270,10 @@ export function NetworkDetails() {
             target="_blank"
             rel="noreferrer"
           >
-            SISS · {date(report.publicacion)} <ArrowUpRight />
+            SISS · {date(report.publicacion)}
           </a>
           <a className="link" href={siss} target="_blank" rel="noreferrer">
-            SISS · 14 dic 2026 <ArrowUpRight />
+            SISS · 14 dic 2026
           </a>
           <a href="/zona" className="link">
             <MapPin /> Buscar mi sanitaria

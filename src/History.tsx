@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
   RiArchive2Fill as Archive,
-  RiArrowRightUpLine as ExternalLink,
   RiFileExcel2Fill as FileSpreadsheet,
 } from '@remixicon/react'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -181,7 +180,7 @@ export function History({
           target="_blank"
           rel="noreferrer"
         >
-          Anexo 2 · SMA · {date(data.published)} <ExternalLink />
+          Anexo 2 · SMA · {date(data.published)}
         </a>
         <a href={url} className="link">
           Datos del archivo
@@ -212,7 +211,7 @@ export function History({
                   : ''}
               </p>
               <a href={sma + data.document} className="link">
-                SNIFA · MP-016-2026 · {date(data.published)} <ExternalLink />
+                SNIFA · MP-016-2026 · {date(data.published)}
               </a>
             </>
           )}
@@ -254,7 +253,7 @@ export function Regional() {
               <span>20 mg/L</span>
             </div>
             <a className="link" href={gore} target="_blank" rel="noreferrer">
-              GORE Santiago · 15 dic 2026 <ExternalLink />
+              GORE Santiago · 15 dic 2026
             </a>
           </figure>
         ))}
@@ -305,8 +304,7 @@ export function Regional() {
           target="_blank"
           rel="noreferrer"
         >
-          Segundo informe municipal · {date(followUp.published)}{' '}
-          <ExternalLink />
+          Segundo informe municipal · {date(followUp.published)}
         </a>
         <h4 className="mt-6">Primer muestreo · {date(municipal.day)}</h4>
         <p>
@@ -366,7 +364,7 @@ export function Regional() {
             target="_blank"
             rel="noreferrer"
           >
-            Anexo municipal · {date(municipal.published)} <ExternalLink />
+            Anexo municipal · {date(municipal.published)}
           </a>
           <a className="link" href="/data/lo-barnechea.json">
             Datos de Lo Barnechea · JSON

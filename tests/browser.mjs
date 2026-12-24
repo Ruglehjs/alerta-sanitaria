@@ -350,8 +350,26 @@ try {
       const station = combo('Punto de muestreo')
       const result = p.locator('.ex-number').first()
       const card = p.locator('.measureData summary')
-      const mode = (name) =>
-        p.locator('.ex-modes').getByRole('button', { name }).click()
+      const mode = async (name) => {
+        const button = p.locator('.ex-modes').getByRole('button', { name })
+        // Con la cabecera del gráfico fuera de pantalla, el cambio de
+        // vista no debe volver a ella ni sacar el foco de los controles.
+        await button.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+        const before = await p.evaluate(() => scrollY)
+        await button.click()
+        await p
+          .locator('.ex-modes')
+          .getByRole('button', { name, pressed: true })
+          .waitFor()
+        await p.evaluate(
+          () =>
+            new Promise((done) =>
+              requestAnimationFrame(() => requestAnimationFrame(done)),
+            ),
+        )
+        assert.equal(await p.evaluate(() => scrollY), before, name)
+        assert(await button.evaluate((el) => el === document.activeElement))
+      }
       const selectDay = async (day) => {
         const menu = combo('Fecha de muestra')
         const option = menu
@@ -443,6 +461,7 @@ try {
       await mode('Tabla')
       await p.locator('.ex-table').waitFor()
       assert.equal(await p.locator('.ex-table tbody tr').count(), 7)
+      await mode('Comparar')
       await mode('Gráfico')
       await p.locator('.ex-range').getByText('Todo', { exact: true }).click()
       await card.click()
@@ -547,6 +566,11 @@ try {
       await p.waitForURL((url) => url.searchParams.get('metal') === 'mo')
       assert((await result.innerText()).includes('Menos de'))
       assert.equal(await combo('Parámetro').inputValue(), 'mo')
+      const series = p.locator('.ex-series').first()
+      assert.equal(
+        await series.evaluate((el) => getComputedStyle(el).animationName),
+        'none',
+      )
       await p.emulateMedia({ reducedMotion: 'no-preference' })
       await station.evaluate((el) =>
         el.scrollIntoView({ block: 'center', behavior: 'instant' }),
@@ -555,6 +579,7 @@ try {
       const stationBox = await station.boundingBox()
       await station.focus()
       for (const site of ['SF-PMS', 'YL-ASF']) {
+        const previousSeries = await series.elementHandle()
         await station.selectOption(site)
         await p.waitForURL(
           (url) =>
@@ -562,6 +587,14 @@ try {
             url.searchParams.get('metal') === 'mo',
         )
         assert.equal(await station.inputValue(), site)
+        assert.equal(
+          await previousSeries.evaluate((el) => el.isConnected),
+          false,
+        )
+        assert.notEqual(
+          await series.evaluate((el) => getComputedStyle(el).animationName),
+          'none',
+        )
         assert.equal(
           await p.locator('main').evaluate((e) => e.getAnimations().length),
           0,
@@ -818,6 +851,21 @@ try {
         await p.locator('.ex-graph').waitFor()
         assert.equal(await p.locator('.ex-canals').isVisible(), false)
         await p.locator('.ex-advanced > summary').click()
+        const views = p.getByRole('group', { name: 'Vista', exact: true })
+        await views.getByRole('button', { name: 'Tabla' }).click()
+        const table = p.locator('.ex-table')
+        await table.getByText('2 registros', { exact: true }).waitFor()
+        assert.equal(await table.locator('thead button').count(), 2)
+        assert.deepEqual(await table.locator('tbody th').allTextContents(), [
+          'Lugar',
+          'Hora',
+          'Resultado',
+          'Referencia',
+          'Fuente',
+        ])
+        if (width === 390) await audit('tabla de dos muestras')
+        await table.locator('thead button').last().click()
+        await p.locator('.ex-graph').waitFor()
         await p.locator('.ex-gates > summary').click()
         const capture = p.locator('.ex-gates')
         assert.match(await capture.innerText(), /19 de diciembre de 2026/)
@@ -910,6 +958,13 @@ try {
         await p.locator('.foodBalance').waitFor()
         assert.equal(new URL(p.url()).searchParams.get('estudio'), 'alimentos')
         assert.equal(await p.locator('.foodStudy details[open]').count(), 0)
+        await p
+          .getByText('Qué cultivos abarca la medida', { exact: true })
+          .click()
+        const lettuce = p.locator('.foodFurrows img')
+        await lettuce.scrollIntoViewIfNeeded()
+        await lettuce.evaluate((el) => el.decode())
+        assert.equal(await lettuce.getAttribute('src'), '/photos/lechugas.webp')
         if (width === 390) await audit('alimentos')
         await topic('Riego')
         await p.locator('.ex-graph').waitFor()
@@ -926,7 +981,8 @@ try {
         await btn('Créditos de fotografías').click()
         for (const credit of [
           'Deensel',
-          'Matthew Laramie',
+          'Gwen Davies',
+          'Jeff Vanuga',
           'ErwinWoenckhaus',
           'Tony Trahar',
           'Lorenzo Menéndez',

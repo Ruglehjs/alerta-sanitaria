@@ -2,7 +2,6 @@ import {
   RiBuilding4Fill,
   RiDropFill,
   RiArrowRightSLine as ChevronRight,
-  RiArrowRightUpLine as ExternalLink,
 } from '@remixicon/react'
 import { ZoneMap, providerColor } from '@/ZoneMap'
 import { sit, waterReport, waterSheet } from '@/sources'
@@ -103,7 +102,7 @@ export function Network({
               : 'Ingresa tu dirección para precisar cuál te abastece.'}
           </p>
           <a className="link" href={sit} target="_blank" rel="noreferrer">
-            Territorios de la SISS · 2026 <ExternalLink />
+            Territorios de la SISS · 2026
           </a>
         </section>
         <section>
@@ -126,8 +125,7 @@ export function Network({
               target="_blank"
               rel="noreferrer"
             >
-              SISS {covered && '· XLSX '}· {date(report.publicacion)}{' '}
-              <ExternalLink />
+              SISS {covered && '· XLSX '}· {date(report.publicacion)}
             </a>
             <a className="link" href="/potable">
               {covered ? 'Ver análisis de la red' : 'Ver las 3 comunas'}{' '}

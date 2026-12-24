@@ -10,11 +10,7 @@ import {
   type Initial,
   type PageComponent,
 } from './navigation'
-import {
-  RiMegaphoneFill,
-  RiTimeFill as Clock3,
-  RiArrowRightUpLine as ExternalLink,
-} from '@remixicon/react'
+import { RiMegaphoneFill, RiTimeFill as Clock3 } from '@remixicon/react'
 import { Button } from '@/components/ui/button'
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
 import { Card } from '@/components/ui/card'
@@ -104,7 +100,6 @@ export function App({
                 <small>Minsal · 19 dic 2026</small>
               </span>
               <strong>Ver comunicado</strong>
-              <ExternalLink size={16} />
             </a>
           </aside>
         )}
@@ -139,7 +134,7 @@ export function App({
                 {hour(data.checkedAt)} h.{' '}
                 {pending && 'Puede haber nuevos informes. '}
                 <a href={ficha} target="_blank" rel="noreferrer">
-                  Ver expediente <ExternalLink size={13} />
+                  Ver expediente
                 </a>
                 {page === 'rio' && (
                   <>

@@ -37,6 +37,7 @@ test('Cada URL del sitemap entrega metadatos y tarjetas sin JavaScript', () => {
     const url = origin + path
     assert(sitemap.includes('<loc>' + url + '</loc>'))
     const text = html(path)
+    assert.doesNotMatch(text, /↗|ri-arrow-right-up-line/, path)
     const head = text.split('</head>')[0]
     assert.equal(text.match(/<h1\b/g)?.length, 1, path)
     assert.equal(head.match(/rel="canonical"/g)?.length, 1)
@@ -178,7 +179,7 @@ test('La portada enlaza Mediciones y Cronología con sus fotografías', () => {
     [...shortcuts.matchAll(/<a href="([^"]+)"/g)].map(([, href]) => href),
     ['/mediciones', '/cronologia'],
   )
-  for (const photo of ['mediciones.jpg', 'los-bronces.webp'])
+  for (const photo of ['mediciones.webp', 'los-bronces.webp'])
     assert(shortcuts.includes('src="/photos/' + photo + '"'))
   assert.doesNotMatch(home, /Fuente de la fotografía/)
 })

@@ -6,6 +6,8 @@
   --steel: var(--chart-grid);
   --silver: var(--chart-muted);
   --ex-radius: 6px;
+  --ex-panel: 470px;
+  overflow-anchor: none;
   width: 100%;
   padding: clamp(16px, 2vw, 28px) 0 15px;
   color: var(--ink);
@@ -185,9 +187,18 @@
   font-size: 14px;
   color: var(--silver);
 }
+/* Al cambiar de vista, el dibujo cede espacio a la segunda lectura.
+   Si el texto necesita más líneas, el panel puede seguir creciendo. */
 .ex-table,
 .ex-graph {
-  scroll-margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+}
+.ex-graph:has(+ .ex-advanced[open]) {
+  min-height: var(--ex-panel);
+}
+.ex-table {
+  height: var(--ex-panel);
 }
 .ex-insight,
 .ex-controls :focus-visible {
@@ -440,7 +451,7 @@
   border-bottom: 1px solid var(--rule);
 }
 .ex-closeCompare {
-  padding: 10px 0 0;
+  margin-left: auto;
   color: var(--sky);
   font-size: 14px;
   text-decoration: underline;
@@ -540,11 +551,19 @@
   margin-top: 5px;
 }
 .ex-plot {
+  position: relative;
+  flex: 1 0 230px;
   margin: 12px 0 6px;
   touch-action: pan-y;
   cursor: crosshair;
 }
+.ex-graph:has(.ex-pair) .ex-plot {
+  flex-basis: 144px;
+}
 .ex-plot > svg {
+  position: absolute;
+  inset: 0;
+  height: 100%;
   width: 100%;
   overflow: visible;
   display: block;
@@ -734,8 +753,12 @@
 }
 .ex-table .ex-scroll {
   overflow: auto;
-  max-height: 430px;
+  flex: 1;
+  min-height: 0;
   margin: 8px 0;
+}
+.ex-table table {
+  height: 100%;
 }
 .ex-table table,
 .ex-fold.measureData table {
@@ -762,11 +785,15 @@
 .explorer table :is(th, td):first-child {
   text-align: left;
 }
-.ex-table th {
+.ex-table thead th {
   position: sticky;
   top: 0;
   background: var(--panel);
   font-weight: 620;
+}
+.ex-table th[scope='row'] {
+  font-weight: 550;
+  color: var(--quiet);
 }
 .ex-table td:first-child {
   white-space: nowrap;
@@ -873,6 +900,9 @@
   }
 }
 @media (max-width: 560px) {
+  .ex-plot {
+    flex-basis: 181px;
+  }
   .explorer {
     padding-top: 16px;
   }
@@ -995,6 +1025,9 @@
   }
 }
 @media (max-width: 370px) {
+  .explorer {
+    --ex-panel: 528px;
+  }
   .ex-picker select {
     font-size: 12px;
   }
@@ -1059,5 +1092,95 @@
   .ex-step label > span {
     font-size: 13px;
     padding-inline: 3px;
+  }
+}
+
+/* Los puntos siempre están en su posición real. El recorrido solo cambia
+   la luz de cada tramo, sin trazar valores entre fechas sin muestra. */
+@keyframes exLight {
+  from {
+    opacity: 0.28;
+  }
+}
+@keyframes exMarker {
+  from {
+    transform: scale(0.6);
+    opacity: 0.5;
+  }
+}
+@keyframes exUnderline {
+  from {
+    transform: scaleX(0.3);
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ex-intro,
+  .ex-nav,
+  .ex-explain,
+  .ex-table,
+  .foodBalance,
+  .ex-advanced {
+    animation: surface var(--move) var(--ease) backwards;
+  }
+  .ex-nav {
+    animation-delay: 40ms;
+  }
+  .ex-explain {
+    animation-delay: 70ms;
+  }
+  .ex-graph {
+    animation: exLight var(--move) var(--ease);
+  }
+  .ex-table,
+  .foodBalance {
+    animation-delay: 100ms;
+  }
+  .ex-advanced {
+    animation-delay: 130ms;
+  }
+  .ex-nav [aria-current]::after {
+    animation: exUnderline var(--move) var(--ease);
+  }
+  .ex-reading,
+  .ex-pair,
+  .ex-notice,
+  .ex-compare,
+  .ex-dates,
+  .ex-explain p,
+  .ex-insight,
+  .ex-table tbody,
+  .ex-annotation {
+    animation: revealData var(--move) var(--ease);
+  }
+  .ex-choice > span,
+  .ex-step label > span,
+  .ex-step > span,
+  .ex-study > span,
+  .ex-series,
+  .ex-modes [aria-pressed='true'] svg {
+    animation: exLight var(--quick) ease-out;
+  }
+  .ex-series > g[style],
+  .foodStudy .foodMarks span {
+    animation: exLight var(--move) ease-out var(--delay) backwards;
+  }
+  .ex-marker {
+    animation: exMarker var(--move) var(--ease);
+  }
+  .explorer :is(a, button, select, summary, .ex-study, .ex-step label) {
+    transition:
+      background-color var(--quick),
+      color var(--quick),
+      border-color var(--quick),
+      box-shadow var(--quick),
+      scale var(--quick) var(--ease);
+  }
+  .ex-advanced > summary svg:last-child {
+    transition: transform var(--move) var(--ease);
+  }
+  .explorer :is(.ex-tools, .ex-step) button:enabled:active,
+  button.explorerShare:active {
+    scale: 0.96;
   }
 }

@@ -184,7 +184,7 @@ function ShareOptions({ display, url }: Props) {
           parameter,
           norm,
           host: import.meta.env.DEV
-            ? 'Vista previa local'
+            ? 'alertasanitaria.cl'
             : new URL(url).hostname,
         }),
       )

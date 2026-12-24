@@ -3,7 +3,6 @@ import {
   RiArrowDownLine as ArrowDown,
   RiArrowLeftLine as ArrowLeft,
   RiArrowRightLine as ArrowRight,
-  RiArrowRightUpLine as ArrowUpRight,
   RiArrowRightSLine as ChevronRight,
   RiMapPin2Fill as MapPin,
 } from '@remixicon/react'
@@ -152,7 +151,7 @@ function Company({ record }: { record: CompanyRecord }) {
         target="_blank"
         rel="noreferrer"
       >
-        {record.source[0]} <ArrowUpRight />
+        {record.source[0]}
       </a>
       {portrait && photoStatus === 'missing' && (
         <a
@@ -161,7 +160,7 @@ function Company({ record }: { record: CompanyRecord }) {
           target="_blank"
           rel="noreferrer"
         >
-          Ver retrato de {portrait.name} <ArrowUpRight />
+          Ver retrato de {portrait.name}
         </a>
       )}
     </section>
@@ -184,7 +183,7 @@ function EventSources({ item }: { item: Event }) {
             target="_blank"
             rel="noreferrer"
           >
-            {title} <ArrowUpRight />
+            {title}
           </a>
         ),
       )}

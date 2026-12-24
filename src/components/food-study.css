@@ -263,10 +263,13 @@
   gap: 18px 32px;
 }
 .foodStudy .foodFurrows {
-  max-width: 260px;
+  width: 100%;
+  max-width: 360px;
   justify-self: center;
 }
-.foodStudy .foodFurrows > svg[role='img'] {
+.foodStudy .foodFurrows img {
+  display: block;
+  border-radius: var(--ex-radius);
   width: 100%;
   height: auto;
 }

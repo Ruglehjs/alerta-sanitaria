@@ -452,13 +452,21 @@ export default function Sources({
             </Source>
           </div>
         ))}
-        <h3 className="mt-5">Mediciones y cronología</h3>
+        <h3 className="mt-5">Mediciones, alimentos y cronología</h3>
         <p>
-          La foto de Mediciones muestra una toma de agua en el río Boise
-          (Estados Unidos). Es una imagen ilustrativa de dominio público.
+          La foto de Mediciones muestra una medición en el lago Tahoe (Estados
+          Unidos). Es una imagen ilustrativa de dominio público.
         </p>
-        <Source href="https://www.usgs.gov/media/images/water-sample-collection-boise-river">
-          Toma de muestra · Matthew Laramie, USGS
+        <Source href="https://www.usgs.gov/media/images/usgs-employee-collects-data-lake-tahoe-nutrient-project">
+          Medición en el lago Tahoe · Gwen Davies, USGS
+        </Source>
+        <p>
+          En Alimentos, la fotografía de un cultivo de lechugas en Yuma, Estados
+          Unidos, ilustra el riego por surcos. Es de dominio público.
+        </p>
+        <Source href="https://commons.wikimedia.org/wiki/File:NRCSAZ02046_-_Arizona_%28375%29%28NRCS_Photo_Gallery%29.tif">
+          Riego de lechugas · Jeff Vanuga, USDA Natural Resources Conservation
+          Service
         </Source>
         <p>
           La imagen del campamento de Los Bronces que aparece en la portada y en

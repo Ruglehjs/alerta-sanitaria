@@ -108,8 +108,10 @@ Las imágenes son de contexto. No se infiere calidad del agua por su aspecto. La
 
 En «¿Qué quieres consultar?» se muestran fotografías de referencia. El encuadre se adapta al ancho de pantalla.
 
-- **Mediciones** · [Toma de muestra en el río Boise, Estados Unidos](https://www.usgs.gov/media/images/water-sample-collection-boise-river), Matthew Laramie, USGS. Dominio público. Es una foto ilustrativa.
+- **Mediciones** · [Medición en el lago Tahoe, Estados Unidos](https://www.usgs.gov/media/images/usgs-employee-collects-data-lake-tahoe-nutrient-project), Gwen Davies, USGS. Dominio público. Es una foto ilustrativa.
 - **Cronología** · La misma fotografía del campamento minero que se usa en la cronología, de [ErwinWoenckhaus](https://commons.wikimedia.org/wiki/File:Campamento_minero.JPG), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+
+En Alimentos, [el cultivo de lechugas con riego por surcos en Yuma, Estados Unidos](https://commons.wikimedia.org/wiki/File:NRCSAZ02046_-_Arizona_%28375%29%28NRCS_Photo_Gallery%29.tif) es una foto de referencia de Jeff Vanuga, USDA Natural Resources Conservation Service. Dominio público. Se adaptaron el formato y el tamaño para la web.
 
 ## Mi zona
 

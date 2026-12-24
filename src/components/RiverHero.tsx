@@ -1,7 +1,4 @@
-import {
-  RiArrowRightLine,
-  RiArrowRightUpLine as ExternalLink,
-} from '@remixicon/react'
+import { RiArrowRightLine } from '@remixicon/react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ficha, photos } from '@/data'
 import type { RiverReport } from '@/riverReport'
@@ -143,7 +140,7 @@ export function RiverHero({
               target="_blank"
               rel="noreferrer"
             >
-              Consultar SMA <ExternalLink />
+              Consultar SMA
             </a>
           )}
         </div>

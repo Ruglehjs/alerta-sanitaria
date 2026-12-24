@@ -1,6 +1,5 @@
 import { Badge } from '@/components/ui/badge'
 import { DialogTitle, DialogDescription } from '@/components/ui/dialog'
-import { RiArrowRightUpLine as ExternalLink } from '@remixicon/react'
 import {
   stations,
   metals,
@@ -59,7 +58,7 @@ export function SampleDetail({ p, metal }: { p: Point; metal: Metal }) {
       )}
       {limits[metal] !== undefined && (
         <a className="link" href={standard} target="_blank" rel="noreferrer">
-          NCh 1333 · Riego · {limitLabel(limits[metal]!)} <ExternalLink />
+          NCh 1333 · Riego · {limitLabel(limits[metal]!)}
         </a>
       )}
       <p className="text-sm">
@@ -76,10 +75,10 @@ export function SampleDetail({ p, metal }: { p: Point; metal: Metal }) {
         target="_blank"
         rel="noreferrer"
       >
-        Abrir anexo de la SMA (ZIP) <ExternalLink />
+        Abrir anexo de la SMA (ZIP)
       </a>
       <a className="link" href={ficha} target="_blank" rel="noreferrer">
-        Expediente MP-016-2026 <ExternalLink />
+        Expediente MP-016-2026
       </a>
     </>
   )

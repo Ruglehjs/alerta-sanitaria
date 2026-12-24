@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { RiArrowRightUpLine as ExternalLink } from '@remixicon/react'
 import { date } from '@/data'
 import { dgaLab } from '@/sources'
 import archive from '../../public/data/dga.json'
@@ -85,7 +84,7 @@ export function Dga() {
                       target="_blank"
                       rel="noreferrer"
                     >
-                      Informe {report.report} · PDF <ExternalLink />
+                      Informe {report.report} · PDF
                     </a>
                   </div>
                 </th>
@@ -105,7 +104,7 @@ export function Dga() {
       </details>
       <div className="flex flex-wrap gap-x-5 gap-y-2">
         <a className="link" href={dgaLab} target="_blank" rel="noreferrer">
-          Laboratorio Ambiental · DGA <ExternalLink />
+          Laboratorio Ambiental · DGA
         </a>
         <a className="link" href="/data/dga.json">
           Descargar datos de la DGA · JSON

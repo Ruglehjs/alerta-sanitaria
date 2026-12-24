@@ -19,10 +19,10 @@ export function GateDetails({ opened = false }: { opened?: boolean }) {
         <GatesReport />
         <div className="ex-links">
           <a target="_blank" rel="noreferrer" href={mapocho.url}>
-            Reporte Mapocho · DGA ↗
+            Reporte Mapocho · DGA
           </a>
           <a target="_blank" rel="noreferrer" href={mapocho.balance}>
-            Autorización de reapertura ↗
+            Autorización de reapertura
           </a>
           <a href="/mediciones?estudio=pre">Ver los cuatro canales</a>
         </div>
@@ -38,10 +38,10 @@ export function GateDetails({ opened = false }: { opened?: boolean }) {
         </p>
         <div className="ex-links">
           <a href={gatesResolution} target="_blank" rel="noreferrer">
-            Res. Ex. DGA RMS N.º 2425 · PDF ↗
+            Res. Ex. DGA RMS N.º 2425 · PDF
           </a>
           <a href={gates} target="_blank" rel="noreferrer">
-            Comunicado de la DGA · 20 dic 2026 ↗
+            Comunicado de la DGA · 20 dic 2026
           </a>
         </div>
       </div>

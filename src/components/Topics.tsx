@@ -5,7 +5,7 @@ const topics = [
     '/mediciones',
     'Mediciones',
     'Agua y alimentos por fecha y lugar',
-    'mediciones.jpg',
+    'mediciones.webp',
   ],
   [
     '/cronologia',
