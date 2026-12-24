@@ -10,6 +10,7 @@ from email.message import Message
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch, MagicMock
+from urllib.error import HTTPError, URLError
 
 from jsonschema import ValidationError
 from worker.extract import archive, extract, MB, result, verify_daily_report
@@ -84,6 +85,51 @@ class Worker(unittest.TestCase):
                 opener.return_value.open.return_value=resp
                 with self.assertRaises(ValueError):
                     fetch()
+                opener.return_value.open.assert_called_once()
+
+    @patch("worker.refresh.time.sleep")
+    @patch("worker.refresh.build_opener")
+    def test_slow_annex_restarts_from_scratch(self, opener, pause):
+        doc = "2071400009425"
+        broken = MagicMock()
+        broken.__enter__.return_value = broken
+        broken.status = 200
+        broken.headers = Message()
+        broken.headers["Content-Type"] = "application/zip"
+        broken.read.side_effect = TimeoutError()
+        fresh = io.BytesIO(b"complete")
+        fresh.status = 200
+        fresh.headers = broken.headers
+        get = opener.return_value.open
+        get.side_effect = [broken, fresh]
+        self.assertEqual(fetch(doc), b"complete")
+        broken.__exit__.assert_called_once()
+        pause.assert_called_once_with(10)
+        self.assertEqual(get.call_count, 2)
+        for call in get.call_args_list:
+            self.assertEqual(call.args[0].get_method(), "GET")
+            self.assertEqual(call.args[0].full_url, "https://snifa.sma.gob.cl/General/Descargar/"+doc)
+            self.assertEqual(call.kwargs["timeout"], 120)
+        self.assertIsNot(get.call_args_list[0].args[0], get.call_args_list[1].args[0])
+
+    @patch("worker.refresh.time.sleep")
+    @patch("worker.refresh.build_opener")
+    def test_download_retry_is_bounded_and_only_for_transport(self, opener, pause):
+        get = opener.return_value.open
+        for error, attempts in [(URLError(ConnectionResetError()), 2), (TimeoutError(), 2),
+                                (URLError("certificate error"), 1),
+                                (HTTPError("https://snifa.sma.gob.cl/", 429, "busy", {}, None), 1)]:
+            with self.subTest(error=error):
+                get.reset_mock()
+                pause.reset_mock()
+                get.side_effect = error
+                with self.assertRaises(type(error)):
+                    fetch("2071300009424")
+                self.assertEqual(get.call_count, attempts)
+                self.assertEqual(get.call_args.kwargs["timeout"], 40)
+                self.assertEqual(pause.call_count, attempts-1)
+                if isinstance(error, HTTPError):
+                    error.close()
 
     def test_method_and_limits(self):
         row=dict(C="Puntual",D="Manganeso Total",E="88",F="0.0001",G="Menor a",J="mg/L",K="017-01",L="017-01",M="017-01")
