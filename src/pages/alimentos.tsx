@@ -1,73 +1,72 @@
 import {
   RiSeedlingFill,
   RiInformationFill as Info,
-  RiRestaurantFill as Apple,
   RiWaterFlashFill as Dam,
 } from '@remixicon/react'
 import { Tabs, TabsContent, TabsTrigger, TabsList } from '@/components/ui/tabs'
 import { Card, CardTitle, CardHeader, CardContent } from '@/components/ui/card'
-import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
-import { GatesReport } from '@/components/MapochoReport'
-import report from '../../public/data/reporte-mapocho.json'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { GatesReport, mapocho } from '@/components/MapochoReport'
 import { Irrigation } from '@/components/Irrigation'
+import { FoodStudy } from '@/components/FoodStudy'
 import { Source } from '@/components/Source'
-import { health } from '@/data'
-import { sag, gates, gatesResolution } from '@/sources'
+import { gates, gatesResolution } from '@/sources'
+import { visit } from '@/navigation'
 
-export default function Food() {
+export default function Food({ search }: { search?: string }) {
+  const selected = new URLSearchParams(search).get('tab')
+  const tab =
+    selected === 'alimentos' || selected === 'captaciones'
+      ? selected
+      : 'muestreos'
   return (
     <div className="foodPage">
       <div className="kicker">
         <RiSeedlingFill /> Región Metropolitana
       </div>
       <h2>Riego y alimentos</h2>
-      <Tabs defaultValue="agua" className="foodTabs">
+      <Tabs
+        value={tab}
+        onValueChange={(value) =>
+          visit(
+            value === 'muestreos' ? '/alimentos' : '/alimentos?tab=' + value,
+          )
+        }
+        className="foodTabs"
+      >
         <TabsList variant="line" aria-label="Información de riego">
-          <TabsTrigger value="agua">Muestreos</TabsTrigger>
-          <TabsTrigger value="food">Alimentos</TabsTrigger>
-          <TabsTrigger value="gate">Captaciones</TabsTrigger>
+          <TabsTrigger value="muestreos">Muestreos</TabsTrigger>
+          <TabsTrigger value="alimentos">Alimentos</TabsTrigger>
+          <TabsTrigger value="captaciones">Captaciones</TabsTrigger>
         </TabsList>
-        <TabsContent value="agua" forceMount>
+        <TabsContent value="muestreos" forceMount>
           <Alert role="note" className="scope">
             <Info />
             <AlertDescription>
               Estas muestras son de agua de canal. No indican cuánto metal
               contiene un alimento.
+              <a className="link" href="/alimentos?tab=alimentos">
+                Ver el balance sobre las lechugas del 24 de diciembre
+              </a>
             </AlertDescription>
           </Alert>
           <Irrigation />
+          <div className="studyLinks mt-5">
+            <a className="link" href="/mediciones?estudio=anam">
+              Explorar las ocho tomas del 21 dic
+            </a>
+            <a className="link" href="/mediciones?estudio=pre">
+              Resultados preliminares del 22 y 23 dic
+            </a>
+            <a className="link" href="/fuentes#once">
+              Las cifras de Mallarauco del 11 dic
+            </a>
+          </div>
         </TabsContent>
-        <TabsContent value="food" className="foodText" forceMount>
-          <Card>
-            <CardHeader>
-              <Apple className="text-primary mb-2" />
-              <CardTitle>
-                <h3>Frutas y hortalizas</h3>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Alert role="note">
-                <Info />
-                <AlertTitle className="line-clamp-none">
-                  Sin resultados públicos verificados
-                </AlertTitle>
-                <AlertDescription>
-                  Este tablero no dispone de análisis por producto, lote y lugar
-                  de origen.
-                </AlertDescription>
-              </Alert>
-              <p>
-                El Ministerio de Salud informó que evaluaba los alimentos
-                regados con agua del Mapocho. La concentración de un metal en el
-                agua de riego no indica cuánto hay en un alimento.
-              </p>
-              <Source href={health}>Alerta Minsal · 19 dic 2026</Source>
-              <br />
-              <Source href={sag}>Servicio Agrícola y Ganadero</Source>
-            </CardContent>
-          </Card>
+        <TabsContent value="alimentos" forceMount>
+          <FoodStudy />
         </TabsContent>
-        <TabsContent value="gate" className="foodText" forceMount>
+        <TabsContent value="captaciones" className="foodText" forceMount>
           <Card>
             <CardHeader>
               <Dam className="text-primary mb-2" />
@@ -77,9 +76,17 @@ export default function Food() {
             </CardHeader>
             <CardContent>
               <GatesReport />
-              <Source href={report.url}>
-                DGA vía Gob.cl · Reporte Mapocho
-              </Source>
+              <div className="studyLinks">
+                <Source href={mapocho.url}>
+                  DGA vía Gob.cl · Reporte Mapocho
+                </Source>
+                <Source href={mapocho.balance}>
+                  Autorización de reapertura
+                </Source>
+                <a className="link" href="/mediciones?estudio=pre">
+                  Ver los cuatro canales
+                </a>
+              </div>
               <p>
                 El 19 de diciembre de 2026, la Dirección General de Aguas (DGA)
                 ordenó cerrar las bocatomas del río San Francisco y de los

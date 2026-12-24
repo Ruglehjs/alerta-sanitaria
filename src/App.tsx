@@ -65,6 +65,7 @@ export function App({
       station={station}
       metal={metal}
       news={initial.news}
+      search={mounted ? location.search : initial.search}
     />
   )
   return (

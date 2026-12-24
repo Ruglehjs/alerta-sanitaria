@@ -1,0 +1,408 @@
+import { useEffect, useId, useRef, useState, Fragment } from 'react'
+import { num } from '@/data'
+import {
+  dayNumber,
+  pretty,
+  refLabel,
+  short,
+  span,
+  stamp,
+  unique,
+} from './model'
+import type { Display, Reading } from './types'
+
+type Props = {
+  display: Display
+  entries: Reading[]
+  onPick: (r: Reading) => void
+}
+
+function position(p: Reading, clock: boolean) {
+  const day = dayNumber(p.day)
+  if (!clock || !p.time) return day
+  const [hour, min] = p.time.split(':').map(Number)
+  return day + (hour * 60 + min) / 1440
+}
+function scaleStep(top: number) {
+  const size = top / 3,
+    unit = 10 ** Math.floor(Math.log10(size))
+  return (
+    ([1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 10].find(
+      (n) => n * unit >= size,
+    ) ?? 10) * unit
+  )
+}
+const amount = (r: Reading) => r.value ?? r.limit!
+
+export function Plot({ display, entries, onPick }: Props) {
+  const { primary, secondary, selected, reference } = display
+  const svg = useRef<SVGSVGElement>(null)
+  const id = useId()
+  const [width, setWidth] = useState(640)
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width > 0)
+        setWidth(Math.round(entry.contentRect.width))
+    })
+    observer.observe(svg.current!)
+    return () => observer.disconnect()
+  }, [])
+  const sets = secondary ? [primary, secondary] : [primary]
+  const rows = sets.flatMap((s) => s.points)
+  const a = primary.points[0],
+    b = primary.points.at(-1)!
+  const days = dayNumber(b.day) - dayNumber(a.day) + 1
+  const times =
+    (days === 1 && rows.every((p) => p.time)) ||
+    sets.some((s) => new Set(s.points.map((p) => p.day)).size < s.points.length)
+  const week =
+    !secondary &&
+    !times &&
+    days > 1 &&
+    days <= 7 &&
+    rows.every((p) => p.raw.length <= (width / days > 56 ? 8 : 5))
+  const small = width < 490
+  const domain = unique(rows.map((p) => position(p, times))).sort(
+    (a, b) => a - b,
+  )
+  const min = domain[0],
+    max = domain.at(-1)!
+  const step = scaleStep(
+    Math.max(...rows.map(amount), reference?.value ?? 0) || 1,
+  )
+  const height = small ? 208 : 230
+  const base = height - (week ? 49 : 34)
+  const left = week
+    ? width / (2 * days)
+    : Math.max(32, num(step * 3).length * 7 + 9)
+  const right = width - (week ? left : 22)
+  const x = (v: number) =>
+    max === min ? width / 2 : left + ((v - min) / (max - min)) * (right - left)
+  const y = (v: number) => base - ((base - 18) * v) / (3 * step)
+  const X = (r: Reading) => x(position(r, times))
+  const Y = (r: Reading) => y(amount(r))
+  const labels = unique(domain.map((v) => (days === 1 ? v : Math.floor(v))))
+  // La distancia entre fechas de muestreo es irregular. Reservamos siempre
+  // ambos extremos y dejamos espacio para el texto entre dos marcas.
+  const ticks: number[] = []
+  const gap = small ? 46 : 57
+  for (const v of labels) {
+    const prev = ticks.at(-1)
+    if (
+      prev === undefined ||
+      v === labels.at(-1) ||
+      (right - x(v) >= 1.45 * gap &&
+        x(v) - (ticks.length === 1 ? left : x(prev)) >=
+          (ticks.length === 1 ? 1.45 : 1) * gap)
+    )
+      ticks.push(v)
+  }
+  const cursor = entries.indexOf(selected)
+  const selectedX = X(selected)
+  const selectedY = Y(selected)
+  const w = Math.max(48, selected.raw.length * 8 + 16)
+  const labelX = Math.min(width - w / 2, Math.max(left + w / 2 - 5, selectedX))
+  const labelY = selectedY > 47 ? selectedY - 35 : selectedY + 13
+  const lt = rows.filter((p) => p.value === null).length
+  return (
+    <>
+      <div
+        className="ex-plot"
+        tabIndex={0}
+        role="slider"
+        aria-label="Recorrer mediciones por fecha"
+        aria-valuemin={1}
+        aria-valuemax={entries.length}
+        aria-valuenow={cursor + 1}
+        aria-valuetext={stamp(selected) + ' · ' + pretty(selected)}
+        onKeyDown={(e) => {
+          const moves: Record<string, number> = {
+            Home: 0,
+            End: entries.length - 1,
+            ArrowRight: cursor + 1,
+            ArrowLeft: cursor - 1,
+            ArrowUp: cursor + 1,
+            ArrowDown: cursor - 1,
+          }
+          if (Object.hasOwn(moves, e.key)) {
+            e.preventDefault()
+            const target = entries[moves[e.key]]
+            if (target) onPick(target)
+          }
+        }}
+      >
+        <svg
+          ref={svg}
+          width="100%"
+          height={height}
+          viewBox={`0 0 ${width} ${height}`}
+          aria-hidden="true"
+          onClick={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect(),
+              px = ((e.clientX - rect.left) * width) / rect.width,
+              py = ((e.clientY - rect.top) * height) / rect.height
+            const distance = (p: Reading) =>
+              (X(p) - px) ** 2 + (Y(p) - py) ** 2 * (week ? 0 : 0.12)
+            const nearest = rows.reduce((best, p) =>
+              distance(p) < distance(best) ? p : best,
+            )
+            const next = secondary
+              ? entries.find((p) => p.day === nearest.day)
+              : nearest
+            if (next) onPick(next)
+          }}
+        >
+          <defs>
+            <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+              <stop stopColor="var(--sun)" stopOpacity=".28" />
+              <stop offset="1" stopColor="var(--sun)" stopOpacity=".02" />
+            </linearGradient>
+          </defs>
+          {[0, 1, 2, 3].map((i) => (
+            <g key={i}>
+              <line
+                x1={week ? 0 : left}
+                x2={week ? width : right}
+                y1={y(i * step)}
+                y2={y(i * step)}
+                stroke="var(--steel)"
+                strokeDasharray={i ? '3 5' : undefined}
+              />
+              {!week && (
+                <text
+                  x={left - 7}
+                  y={y(i * step) + 4}
+                  textAnchor="end"
+                  fontSize={small ? 10 : 12}
+                >
+                  {num(Number((i * step).toPrecision(9)))}
+                </text>
+              )}
+            </g>
+          ))}
+          {week
+            ? Array.from({ length: days }, (_, i) => {
+                const v = min + i,
+                  d = new Date(v * 86400000).toISOString().slice(0, 10),
+                  r = rows.find((p) => p.day === d),
+                  picked = r === selected
+                return (
+                  <g key={d}>
+                    <line
+                      x1={x(v)}
+                      x2={x(v)}
+                      y1="18"
+                      y2={base}
+                      stroke={picked ? 'var(--sun)' : 'var(--steel)'}
+                      strokeDasharray="3 4"
+                    />
+                    <text
+                      x={x(v)}
+                      y={base + 21}
+                      textAnchor="middle"
+                      fontWeight="650"
+                      fontSize={small ? 10.5 : 14}
+                      fill={picked ? 'var(--sun)' : '#fff'}
+                    >
+                      {r?.raw ?? '—'}
+                    </text>
+                    <text
+                      x={x(v)}
+                      y={base + 40}
+                      textAnchor="middle"
+                      fontSize={small ? 10 : 13}
+                      fill={picked ? 'var(--sun)' : undefined}
+                    >
+                      {short(d)}
+                    </text>
+                  </g>
+                )
+              })
+            : ticks.map((v, i) => {
+                const time =
+                  days === 1 && times
+                    ? rows.find((p) => position(p, times) === v)?.time
+                    : undefined
+                return (
+                  <text
+                    key={v}
+                    x={
+                      ticks.length === 1
+                        ? width / 2
+                        : i === 0
+                          ? left
+                          : i === ticks.length - 1
+                            ? right
+                            : x(v)
+                    }
+                    y={base + 24}
+                    fontSize={small ? 11 : 13}
+                    textAnchor={
+                      ticks.length === 1
+                        ? 'middle'
+                        : !i
+                          ? 'start'
+                          : i === ticks.length - 1
+                            ? 'end'
+                            : 'middle'
+                    }
+                  >
+                    {time ||
+                      short(
+                        new Date(Math.floor(v) * 86400000)
+                          .toISOString()
+                          .slice(0, 10),
+                      )}
+                  </text>
+                )
+              })}
+          {!week && !secondary && (
+            <line
+              x1={selectedX}
+              x2={selectedX}
+              y1="18"
+              y2={base}
+              stroke="var(--sun)"
+              strokeDasharray="3 5"
+            />
+          )}
+          {reference && (
+            <line
+              x1={week ? 0 : left}
+              x2={week ? width : right}
+              y1={y(reference.value)}
+              y2={y(reference.value)}
+              stroke="var(--salmon)"
+              strokeDasharray="6 5"
+              strokeWidth="1.5"
+            />
+          )}
+          {sets.map(({ study, points }, layer) => {
+            const color = layer ? 'var(--sky)' : 'var(--sun)'
+            return (
+              <g key={layer} stroke={color} strokeWidth={2}>
+                {!times &&
+                  study.mode !== 'spot' &&
+                  (!secondary || secondary.study === primary.study) &&
+                  points.map((r, i) => {
+                    const prev = points[i - 1]
+                    if (
+                      !prev ||
+                      prev.value === null ||
+                      r.value === null ||
+                      dayNumber(r.day) - dayNumber(prev.day) !== 1
+                    )
+                      return null
+                    const d = `M${X(prev)},${Y(prev)} L${X(r)},${Y(r)}`
+                    return (
+                      <Fragment key={r.day}>
+                        {!secondary && (
+                          <path
+                            d={d + ` V${base} H${X(prev)} Z`}
+                            fill={'url(#' + id + ')'}
+                            stroke="none"
+                          />
+                        )}
+                        <path
+                          d={d}
+                          strokeDasharray={layer ? '5 3' : undefined}
+                          strokeWidth={2.6}
+                          fill="none"
+                        />
+                      </Fragment>
+                    )
+                  })}
+                {points.map((r, i) => {
+                  const selectedDay = secondary
+                    ? selected.day === r.day
+                    : r === selected
+                  const size = selectedDay ? 5 : rows.length > 28 ? 2.5 : 3.8
+                  return (
+                    <g
+                      key={i}
+                      transform={`translate(${X(r)} ${Y(r)})`}
+                      fill={selectedDay ? color : 'var(--graph)'}
+                    >
+                      <title>
+                        {[study.short, stamp(r), pretty(r)].join(' · ')}
+                      </title>
+                      {selectedDay && (
+                        <circle
+                          r={11}
+                          opacity={0.2}
+                          stroke="none"
+                          fill={color}
+                        />
+                      )}
+                      {r.value === null ? (
+                        <path
+                          d="M-4 -3 H4 L0 4 Z"
+                          fill="var(--graph)"
+                          strokeWidth={1.5}
+                        />
+                      ) : layer ? (
+                        <rect
+                          transform="rotate(45)"
+                          x={-size}
+                          y={-size}
+                          width={2 * size}
+                          height={2 * size}
+                        />
+                      ) : (
+                        <circle r={size} />
+                      )}
+                    </g>
+                  )
+                })}
+              </g>
+            )
+          })}
+          {!week && !secondary && (
+            <g>
+              <rect
+                x={labelX - w / 2}
+                y={labelY}
+                width={w}
+                height="23"
+                rx="4"
+                fill="var(--sun)"
+              />
+              <text
+                x={labelX}
+                y={labelY + 16}
+                textAnchor="middle"
+                fontSize="12"
+                fontWeight="700"
+                fill="var(--graph)"
+              >
+                {selected.raw}
+              </text>
+            </g>
+          )}
+        </svg>
+      </div>
+      <div className="ex-legend">
+        <span>
+          {reference ? (
+            <>
+              <i />
+              Límite de {reference.use} · {refLabel(reference)}
+            </>
+          ) : (
+            <>Sin límite aplicado</>
+          )}
+        </span>
+        <span>
+          {span(a.day, b.day)} ·{' '}
+          {rows.length === 1 ? '1 registro' : rows.length + ' registros'}
+        </span>
+        {!!lt && (
+          <span>
+            ▽ {lt} con «&lt;» · El símbolo marca el límite informado. El valor
+            real es menor.
+          </span>
+        )}
+      </div>
+    </>
+  )
+}

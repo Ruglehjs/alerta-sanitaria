@@ -127,16 +127,16 @@ try {
       .getAttribute('datetime')
     assert.equal(await p.locator('.shortcuts a').count(), 3)
     assert(
-      await p.locator('.shortcuts a').evaluateAll((cards) =>
-        cards.every((card) => getComputedStyle(card).borderTopWidth === '0px'),
-      ),
+      await p
+        .locator('.shortcuts a')
+        .evaluateAll((cards) =>
+          cards.every(
+            (card) => getComputedStyle(card).borderTopWidth === '0px',
+          ),
+        ),
     )
     assert.equal(await p.locator('.measureData').count(), 0)
     const amount = await p.locator('.weekDay b').last().innerText()
-    const parameter = btn(/^Evolución por parámetro/)
-    const results = btn(/^Resultados de la muestra/)
-    const studies = btn(/^Otros estudios de la cuenca/)
-    const files = btn(/^Ficha y descargas/)
     const headline = await p.locator('.heroNumber').innerText()
     assert.equal(await p.locator('.weekDay').count(), 7)
     assert.equal(await p.getByRole('switch').isChecked(), true)
@@ -321,6 +321,7 @@ try {
       const full = p.getByRole('link', { name: 'Ver mediciones', exact: true })
       await full.click()
       await p.waitForURL('**/mediciones?estacion=SF-PMS&metal=cu')
+      await p.locator('.measureData summary').click()
       await p
         .locator('tr[data-selected=true]')
         .getByText('Cobre total')
@@ -334,75 +335,90 @@ try {
       await p.waitForURL((url) => url.pathname === '/' && !url.search)
       await full.click()
       await p.waitForURL('**/mediciones')
-      await p.locator('.measureData table').first().waitFor()
-      assert.equal(await results.getAttribute('aria-expanded'), 'true')
-      assert.equal(
-        await p.locator('.measureData [data-slot=table] tbody tr').count(),
-        7,
-      )
-      // Revisit the same certificates even as new reports move the weekly window.
-      const december = async () => {
-        if (await p.getByRole('combobox', { name: 'Mes de muestreo' }).count())
-          await choose('Mes de muestreo', /diciembre.*2026/i)
-      }
-      await december()
-      await choose('Fecha de muestra', /^21 dic 2026/)
-      assert.equal(
-        await p
-          .locator('.measureData [data-slot=table] tbody td:nth-child(2)')
+      const combo = (name) => p.getByRole('combobox', { name, exact: true })
+      const study = combo('Estudio y fuente')
+      const station = combo('Punto de muestreo')
+      const result = p.locator('.ex-number').first()
+      const card = p.locator('.measureData summary')
+      const mode = (name) =>
+        p.locator('.ex-modes').getByRole('button', { name }).click()
+      const selectDay = async (day) => {
+        const menu = combo('Fecha de muestra')
+        const option = menu
+          .locator('option')
+          .filter({ hasText: day + ' dic 2026' })
           .first()
-          .innerText(),
-        '4,80',
-      )
-      await btn('Ir a la última').click()
-      await parameter.click()
-      await p.locator('.recharts-area-curve').waitFor()
-      assert.equal(await p.locator('.reading strong').innerText(), amount)
-      const status = await p.locator('.evolution .statusTag').innerText()
-      const factor = status.match(/^([\d.,]+) veces/)?.[1]
+        await menu.selectOption(await option.getAttribute('value'))
+        await p.waitForURL(
+          (url) => url.searchParams.get('fecha') === '2026-12-' + day,
+        )
+      }
+      await result.waitFor()
+      assert((await result.innerText()).includes(amount))
+      const factor = (await p.locator('.ex-reading strong').innerText()).match(
+        /^([\d.,]+)×/,
+      )?.[1]
       assert(headline.includes(factor ?? amount))
-      await december()
-      await choose('Fecha de muestra', /^22 dic 2026/)
+      await shot('mediciones')
+      if (width === 390) await audit('mediciones')
+      await mode('Tabla')
+      await p.locator('.ex-table').waitFor()
+      assert.equal(await p.locator('.ex-table tbody tr').count(), 7)
+      await mode('Gráfico')
+      await p.locator('.ex-range').getByText('Todo', { exact: true }).click()
+      await card.click()
+      assert.equal(await p.locator('.measureData tbody tr').count(), 7)
       for (const [day, sample] of [
         [22, '73681-1/2026.0'],
         [21, '73118-1/2026.0'],
         [20, '72604-1/2026.0'],
       ]) {
-        await btn(new RegExp(`^${day} dic 2026`)).click()
+        await selectDay(day)
+        if (day === 21) assert.equal(await result.innerText(), '4,80 mg/L')
+        await btn('Ver certificado y límites').click()
         await p.getByRole('dialog').getByText(sample, { exact: true }).waitFor()
         if (width === 390 && day === 22) await audit('detail')
         await p.keyboard.press('Escape')
       }
-      await btn(/^Tabla$/).click()
-      assert.equal(await p.locator('.tablewrap tbody tr').count(), 7)
-      await p
-        .getByRole('row')
-        .filter({ hasText: '17 dic' })
-        .getByText('Ficha')
-        .click()
+      await selectDay(17)
+      await btn('Ver certificado y límites').click()
       await p.getByText(/La planilla indica/).waitFor()
       await p.keyboard.press('Escape')
-      await btn('Gráfico').click()
-      await p.getByRole('radio', { name: '1 mes', exact: true }).click()
-      await p.locator('.archiveRows button').first().waitFor()
-      await btn('Tabla').click()
-      await p
-        .getByRole('navigation', { name: 'Muestras certificadas' })
-        .getByLabel('Página siguiente')
-        .click()
-      assert.equal(await p.locator('.tablewrap tbody tr').count(), 7)
-      await btn('Gráfico').click()
-      await p.getByRole('radio', { name: '1 año', exact: true }).click()
-      await p.getByRole('combobox', { name: 'Laboratorio histórico' }).click()
-      await p.getByRole('option', { name: /023-01/ }).click()
-      await p.locator('.archiveRows button').first().click()
-      await p.getByText(/DatosMonitoreo · fila/).waitFor()
+      await card.click()
+      await mode('Comparar')
+      const pair = p.locator('.ex-pair')
+      assert.match(
+        await pair.innerText(),
+        /2,44 mg\/L.*10:48.*1,180 mg\/L.*11:05/s,
+      )
+      await shot('comparar')
+      if (width === 390) await audit('comparar')
+      await p.locator('.explorerShare').click()
+      const direct = new URL(
+        await p.getByLabel('Enlace de la selección').inputValue(),
+      )
+      assert.equal(direct.searchParams.get('fecha'), '2026-12-17')
+      assert.equal(direct.searchParams.get('con'), 'nsca')
+      await p.locator('img.sharePreview').waitFor()
+      const saved = p.waitForEvent('download')
+      await p.getByRole('link', { name: 'Guardar imagen' }).click()
+      assert.equal(
+        (await saved).suggestedFilename(),
+        'alerta-sma-mn-2026-12-17-comparacion.png',
+      )
       await p.keyboard.press('Escape')
-      await p.locator('.archive').scrollIntoViewIfNeeded()
+      const csv = p.waitForEvent('download')
+      await btn('Descargar CSV').click()
+      assert.equal(
+        (await csv).suggestedFilename(),
+        'alerta-sma-mn-2026-12-17-comparacion.csv',
+      )
+      await study.selectOption('arc023-01')
+      await card.click()
+      await p.locator('.ex-provenance').getByText(/Fila /).waitFor()
       await shot('archivo')
       if (width === 390) await audit('archivo')
-      assert.equal(await p.locator('.reading strong').innerText(), '3,30')
-      await studies.click()
+      await p.locator('.ex-legacy > summary').click()
       const dga = p.locator('#dga')
       await dga.locator('summary').click()
       assert.equal(await dga.locator('tbody a').count(), 7)
@@ -430,54 +446,42 @@ try {
       await shot('municipal')
       if (width === 390) await audit('municipio')
       await municipal.locator('summary').click()
-      await results.click()
-      await choose('Fecha de muestra', /^20 dic 2026/)
+      await study.selectOption('sma')
+      await p.waitForURL((url) => !url.searchParams.has('estudio'))
+      if ((await station.inputValue()) !== 'RM-LA') {
+        await station.selectOption('RM-LA')
+        await p.waitForURL((url) => !url.searchParams.has('estacion'))
+      }
+      await p.locator('.ex-range').getByText('Todo', { exact: true }).click()
+      await selectDay(20)
+      await card.click()
       await btn(/Molibdeno total/).click()
-      await p.locator('.reading strong').waitFor()
-      assert((await p.locator('.reading strong').innerText()).includes('<'))
-      assert(
-        (
-          await p
-            .getByRole('combobox', { name: 'Parámetro del río' })
-            .innerText()
-        ).includes('Molibdeno'),
-      )
+      await p.waitForURL((url) => url.searchParams.get('metal') === 'mo')
+      assert((await result.innerText()).includes('<'))
+      assert.equal(await combo('Parámetro').inputValue(), 'mo')
       await p.emulateMedia({ reducedMotion: 'no-preference' })
-      const station = p.getByRole('combobox', { name: 'Estación de monitoreo' })
-      await p.locator('.measureData').evaluate(async (el) => {
-        await Promise.allSettled(
-          el
-            .getAnimations({ subtree: true })
-            .filter((a) =>
-              Number.isFinite(a.effect.getComputedTiming().endTime),
-            )
-            .map((a) => a.finished),
-        )
-      })
       await station.evaluate((el) =>
         el.scrollIntoView({ block: 'center', behavior: 'instant' }),
       )
       const originalTop = await p.evaluate(() => scrollY)
       const stationBox = await station.boundingBox()
-      await station.click()
-      await p.getByRole('option', { name: /SF-PMS/ }).click()
-      await p.waitForURL('**/mediciones?estacion=SF-PMS&metal=mo')
-      assert.match(await station.innerText(), /SF-PMS/)
-      assert.equal(
-        await p.locator('main').evaluate((e) => e.getAnimations().length),
-        0,
-      )
-      await p.getByRole('listbox').waitFor({ state: 'hidden' })
-      assert.deepEqual(await station.boundingBox(), stationBox)
-      assert(await station.evaluate((e) => e === document.activeElement))
-      await station.click()
-      await p.getByRole('option', { name: /YL-ASF/ }).click()
-      await p.waitForURL('**/mediciones?estacion=YL-ASF&metal=mo')
-      assert.match(await station.innerText(), /YL-ASF/)
-      await p.getByRole('listbox').waitFor({ state: 'hidden' })
-      assert.deepEqual(await station.boundingBox(), stationBox)
+      await station.focus()
+      for (const site of ['SF-PMS', 'YL-ASF']) {
+        await station.selectOption(site)
+        await p.waitForURL(
+          (url) =>
+            url.searchParams.get('estacion') === site &&
+            url.searchParams.get('metal') === 'mo',
+        )
+        assert.equal(await station.inputValue(), site)
+        assert.equal(
+          await p.locator('main').evaluate((e) => e.getAnimations().length),
+          0,
+        )
+        assert.deepEqual(await station.boundingBox(), stationBox)
+        assert(await station.evaluate((el) => el === document.activeElement))
+      }
       assert.equal(await p.evaluate(() => scrollY), originalTop)
-      await files.click()
       await p.emulateMedia({ reducedMotion: 'reduce' })
       const dl = p.waitForEvent('download')
       await p.getByRole('link', { name: 'Descargar mediciones CSV' }).click()
@@ -722,7 +726,11 @@ try {
         assert.equal(totalReadings, 72)
         await irrigation.getByText('<0,00004', { exact: true }).waitFor()
         await tab('Alimentos')
-        await p.getByText('Sin resultados públicos verificados').waitFor()
+        await p.getByText('12 muestras analizadas').waitFor()
+        assert.equal(await p.locator('.foodMarks span').count(), 12)
+        assert.equal(new URL(p.url()).searchParams.get('tab'), 'alimentos')
+        await shot('alimentos')
+        if (width === 390) await audit('alimentos')
         await tab('Captaciones')
         const capture = p
           .locator('[data-slot=card]')
@@ -847,9 +855,17 @@ try {
       timestamps.toSorted((a, b) => b - a),
     )
     assert.equal(dates.at(-1), '30 may 2000')
-    assert.equal(dates[0], '22 dic 2026')
+    assert.equal(dates[0], '24 dic 2026')
     const atStep = async (date) => {
-      const index = dates.length - dates.indexOf(date)
+      const index = await archive
+        .locator('button')
+        .evaluateAll(
+          (els) =>
+            els.findIndex((el) => el.getAttribute('aria-pressed') === 'true') +
+            1,
+        )
+      assert(index > 0)
+      assert.equal(dates[index - 1], date)
       await p.getByText('Hito ' + index + ' de ' + dates.length).waitFor()
       assert.equal(await p.locator('.story time').innerText(), date)
       assert.equal(
@@ -879,6 +895,8 @@ try {
       )
       return portraits
     }
+    await atStep('24 dic 2026')
+    await archive.getByText('30 may 2000').click()
     const firstPositions = await atStep('30 may 2000')
     await shot('historia')
     await btn(/Michelle Bachelet/).click()
@@ -898,7 +916,7 @@ try {
     ])
     await p.locator('.story a[href$="/Sancionatorio/Ficha/3981"]').waitFor()
     assert.equal(await p.locator('.mapEvent[aria-pressed=true]').count(), 0)
-    await btn('Siguiente').click()
+    await btn('Hito anterior').click()
     await atStep('2 jun 2025')
     await p.locator('.story a[href$="/if_61.pdf#page=2"]').waitFor()
     await archive.getByText('26 sep 2025').click()
@@ -910,28 +928,38 @@ try {
     await btn('Ir al hito de San Francisco').click()
     await atStep('7 dic 2026')
     await btn(/José Antonio Kast/).click()
-    const lastPositions = await atStep('12 mar 2026')
+    const lastPositions = await atStep('24 dic 2026')
     assert(lastPositions[2].x < firstPositions[2].x)
-    await btn('Siguiente').click()
+    await archive.getByText('12 mar 2026').click()
+    await atStep('12 mar 2026')
+    await btn('Hito anterior').click()
     await atStep('25 nov 2026')
     assert.match(await p.locator('.company').innerText(), /Arman Singh Barha/)
     await btn('Ir al hito de Los Almendros').click()
+    await atStep('17 dic 2026')
+    await p
+      .locator('.story a[href*="423"]')
+      .or(p.locator('.story a[href*="nsca"]'))
+      .first()
+      .waitFor()
+    await archive.getByText(/Salud anuncia la alerta/).click()
     await atStep('19 dic 2026')
-    await btn('Siguiente').click()
+    await archive.getByText('20 dic 2026').click()
     await atStep('20 dic 2026')
     assert.match(await p.locator('.company').innerText(), /Carla Carreño Ramos/)
-    await btn('Siguiente').click()
+    await btn('Hito anterior').click()
     await atStep('21 dic 2026')
     await shot('kst')
-    await btn('Siguiente').click()
+    await archive.getByText(/El CDE anuncia/).click()
     await atStep('22 dic 2026')
     assert.match(
       await p.locator('.story').innerText(),
       /Cuarto Juzgado de Garantía/,
     )
     if (width === 390) await audit('cronologia')
+    await archive.getByText('30 may 2000').click()
     await btn('Reiniciar').click()
-    await atStep('30 may 2000')
+    await atStep('24 dic 2026')
     await btn('Ir al derrame de 2026').click()
     await atStep('25 nov 2026')
     await btn('Ver los tres cargos').click()
@@ -965,7 +993,7 @@ try {
     await shot('contacto')
     if (width === 390) {
       await p.goBack()
-      await atStep('30 may 2000')
+      await atStep('24 dic 2026')
       await p.goForward()
       await p.locator('#email').waitFor()
       assert.equal(

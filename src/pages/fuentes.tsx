@@ -1,5 +1,7 @@
 import report from '../../public/data/reporte-mapocho.json'
 import { Source } from '@/components/Source'
+import { StudyNotes } from '@/components/StudyNotes'
+import { mapocho } from '@/components/MapochoReport'
 import { campaigns, irrigationSource } from '@/irrigation'
 import municipal from '../../public/data/lo-barnechea.json'
 import { Card } from '@/components/ui/card'
@@ -97,39 +99,40 @@ export default function Sources({
         <Source href={sma + '2071300009399'}>Carta del 20 dic 2026</Source>
         <h3 className="mt-5">Laboratorio Ambiental de la DGA</h3>
         <p>
-          La DGA informó de 13 campañas. Identificamos siete informes de la
-          emergencia con 25 muestras de ríos, esteros y canales del 26 de
-          noviembre al 10 de diciembre. Comprobamos los datos del portal con
-          cada PDF. Se consultan aparte de la serie que entregó la empresa.
+          El comunicado de la DGA del 22 de diciembre describía 13 campañas. El
+          reporte del 24 contabiliza 14. La descarga original reúne siete
+          informes con 25 muestras de ríos, esteros y canales entre el 26 de
+          noviembre y el 10 de diciembre. A esos informes se suman el 418/26 y
+          el 423/26 en Mediciones. Cada PDF se coteja por separado de la serie
+          que entregó la empresa.
         </p>
         <Source href={dgaCampaigns}>DGA · Comunicado del 22 dic 2026</Source>
         <br />
         <Source href={dgaLab}>DGA · Informes de laboratorio</Source>
         <br />
-        <Source href="/data/dga.json">Muestras de la DGA · JSON</Source>
+        <Source href="/data/dga.json">DGA hasta el 10 dic · JSON</Source>
       </>,
     ],
     [
       'Cómo leer las series y los colores',
       <>
         <p>
-          Comparamos una estación, matriz, fracción y método por vez. Elige 7
-          días, 1 mes o 1 año a partir de la última muestra. La curva solo reúne
-          valores cotejados con certificado y método DI-212 v2. La planilla
+          Cada serie identifica el estudio, el punto, la matriz y el parámetro.
+          La curva de la empresa en el expediente de la SMA reúne valores
+          cotejados con certificado y método DI-212 v2. La planilla
           complementaria del 17 dic cubre fechas anteriores al 9 dic. Sus
           registros se presentan por laboratorio, sin unirlos en una tendencia
           porque no se indica el método de cada análisis. Los huecos no valen
-          cero. El símbolo «&lt;» conserva el límite de cuantificación del
-          laboratorio y la ficha distingue el de detección. La variación
-          porcentual compara las dos últimas muestras cuantificadas
-          consecutivas.
+          cero. Cuando el laboratorio informa «&lt;», el triángulo señala el
+          límite indicado. La concentración real es menor. La ficha distingue
+          los límites de detección y cuantificación cuando están disponibles.
         </p>
         <p>
-          En la gráfica de evolución, cuando hay un límite de riego, un rombo
-          marca los valores que lo superan y un círculo los que están dentro del
-          límite. Si la comparación no corresponde, la ficha explica el motivo.
-          El múltiplo se obtiene dividiendo la concentración por el límite. Los
-          colores no califican la seguridad sanitaria de un lugar.
+          En la vista Comparar, los círculos y los rombos distinguen las dos
+          series en las fechas que tienen en común. La línea de referencia
+          corresponde al uso del agua que se indica en la leyenda. El múltiplo
+          se obtiene dividiendo la concentración por el límite. Los colores no
+          califican la seguridad sanitaria de un lugar.
         </p>
         <Source href={standard}>
           NCh 1333 · Tabla 3 reproducida en SNIFA, p. 17
@@ -252,25 +255,43 @@ export default function Sources({
       <>
         <h3 className="mt-2">Bocatoma San Enrique</h3>
         <p>
-          El Reporte Mapocho de Gob.cl atribuye a la SISS el dato de manganeso
-          en agua cruda de las {report.intake.time} h del {date(report.day)}. No
-          publica la fracción, el método ni el ID de muestra. Conservamos la
-          hora del dato y la de consulta por separado. Estas lecturas puntuales
-          quedan fuera de las series de laboratorio de la SMA y la DGA.
+          El {date(mapocho.day)} la SISS informó {mapocho.reading} mg/L de
+          manganeso en agua cruda a las {mapocho.time} h. Aguas Andinas registró
+          un máximo parcial de {mapocho.peak} mg/L hasta esa hora. El balance
+          del Gobierno también menciona 0,83 mg/L sin precisar hora. Esa cifra
+          queda fuera de las lecturas con hora conocida.
+        </p>
+        <p>
+          Gob.cl no publica la fracción, el método ni el identificador de la
+          muestra de la SISS. La consulta se realizó a las{' '}
+          {hour(mapocho.checkedAt)} h. La edición anterior corresponde al{' '}
+          {date(report.day)} y registra {report.intake.value} mg/L a las{' '}
+          {report.intake.time} h.
         </p>
         <p>
           El límite de {report.intake.intakeLimit} mg/L que cita Gob.cl se
           refiere a esa captación. No corresponde al límite de riego ni a la
           norma de agua potable NCh409/1.
         </p>
-        <Source href={report.url}>Gob.cl · Reporte Mapocho</Source>
+        <Source href={mapocho.url}>Gob.cl · Reporte Mapocho</Source>
+        <br />
+        <Source href={mapocho.balance}>Gob.cl · Balance del 24 dic</Source>
+        <br />
+        <a className="link" href="/mediciones?estudio=peak">
+          Aguas Andinas · Máximos diarios
+        </a>
+        <br />
+        <a className="link" href="/mediciones?estudio=siss">
+          SISS · Lecturas puntuales
+        </a>
         <br />
         <Source href={report.intake.earlier.url}>
-          Gob.cl · Lectura de las {report.intake.earlier.time} h
+          Gob.cl · Lectura del {date(report.day, false)} a las{' '}
+          {report.intake.earlier.time} h
         </Source>
         <br />
         <a className="link" href="/data/reporte-mapocho.json" download>
-          Descargar datos del reporte (JSON)
+          Descargar datos del reporte del {date(report.day, false)} (JSON)
         </a>
         <h3 className="mt-5">Agua potable de la red</h3>
         <p>
@@ -489,9 +510,10 @@ export default function Sources({
   ]
   return (
     <>
-      <section className="station">
+      <StudyNotes />
+      <section className="station" id="archivo">
         <div>
-          <h2>Fuentes y metodología</h2>
+          <h2>Metodología y archivo</h2>
           <p>
             SNIFA revisado el {date(data.checkedAt)} · {hour(data.checkedAt)} h
             · {age(data.checkedAt, clock)}

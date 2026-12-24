@@ -1,0 +1,37 @@
+button.explorerShare {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 9px 16px;
+  border-radius: var(--ex-radius, 4px);
+  color: var(--graph, #191a1b);
+  background: var(--sun, #ffdb60);
+  font-size: 14px;
+  font-weight: 650;
+}
+button.explorerShare:hover {
+  background: #f8cd5c;
+  text-decoration: none;
+}
+button.explorerShare[data-slot] svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+.explorerShareSheet[data-slot] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.explorerShareSheet .shareButtons > * {
+  font-size: 13px;
+  padding-inline: 10px;
+}
+@media (max-width: 520px) {
+  button.explorerShare {
+    gap: 6px;
+    min-height: 36px;
+    padding: 8px 11px;
+    font-size: 12px;
+  }
+}

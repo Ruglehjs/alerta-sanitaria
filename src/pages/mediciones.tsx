@@ -1,626 +1,628 @@
-import { StationSelect, MetalSelect } from '@/components/RiverFilters'
+import { useMemo, useRef, useEffect, type ComponentProps } from 'react'
 import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@/components/ui/accordion'
-import {
-  RiWaterFlashFill,
-  RiBookOpenFill,
-  RiDownload2Fill,
+  RiArrowLeftRightLine,
+  RiCalendarLine,
+  RiLineChartLine,
+  RiTableView,
+  RiArrowDropDownLine,
+  RiArrowLeftSLine,
+  RiArrowRightSLine,
+  RiInformationLine,
 } from '@remixicon/react'
-import { SampleDetail } from '@/components/SampleDetail'
-import { Dga } from '@/components/Dga'
-import { visit, riverPath } from '@/navigation'
-import { Skeleton } from '@/components/ui/skeleton'
-import { Badge } from '@/components/ui/badge'
+import { visit, type PageComponent } from '@/navigation'
+import { date, exceedance, num } from '@/data'
+import { catalog } from '@/explorer/catalog'
+import { Share } from '@/explorer/Export'
+import { Plot } from '@/explorer/Plot'
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
-import { History, Regional, startDay } from '@/History'
-import { Pages } from '@/Pages'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { useState, useEffect, useRef, lazy, Suspense } from 'react'
-import {
-  RiArrowRightSLine as ChevronRight,
-  RiArrowRightUpLine as ArrowUpRight,
-  RiArrowRightDownLine as ArrowDownRight,
-  RiTableFill as Table2,
-  RiLineChartFill as ChartNoAxesCombined,
-  RiFlaskFill as FlaskConical,
-  RiFolder3Fill as FileText,
-  RiArrowRightUpLine as ExternalLink,
-  RiInformationFill as Info,
-  RiCalendarEventFill as CalendarDays,
-} from '@remixicon/react'
-import { Card } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent } from '@/components/ui/dialog'
-import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-} from '@/components/ui/select'
-import {
-  stations,
-  metals,
-  series,
-  date,
-  hour,
-  num,
-  limitLabel,
+  areas,
+  keyAt,
+  link,
+  parameter,
+  place,
+  pretty,
+  readSelection,
+  refLabel,
+  selectData,
+  short,
+  span,
+  stamp,
+  studyURL,
+  unique,
+  type Model,
+  type Selection,
+} from '@/explorer/model'
+import { StudyDetails, Sources } from '@/explorer/Details'
+import type { Display, Reading, Study, Area, Series } from '@/explorer/types'
+import '@/explorer/explorer.css'
+
+function Picker({
+  label,
   value,
-  age,
-  sma,
-  ficha,
-  limits,
-  standard,
-  compare,
-  type Snapshot,
-  type Station,
-  type Metal,
-  type Point,
-} from '@/data'
-
-const Chart = lazy(() => import('@/Chart'))
-
-function SamplePicker({
-  points,
-  latest,
-  change,
+  choices,
+  onPick,
 }: {
-  points: Point[]
-  latest: Point
-  change: (id: string) => void
+  label: string
+  value: string
+  choices: [string, string][]
+  onPick: (id: string) => void
 }) {
-  const recent = points.toReversed()
-  const months = [...new Set(recent.map(({ day }) => day.slice(0, 7)))]
-  const month = latest.day.slice(0, 7)
-  const longSeries = recent.length > 31 && months.length > 1
-  const options = longSeries
-    ? recent.filter((p) => p.day.startsWith(month))
-    : recent
+  return (
+    <label className="ex-picker">
+      {label}
+      <span>
+        <select
+          aria-label={label}
+          value={value}
+          title={choices.find(([k]) => k === value)?.[1]}
+          disabled={choices.length < 2}
+          onChange={(e) => onPick(e.target.value)}
+        >
+          {choices.map(([key, name]) => (
+            <option key={key} value={key}>
+              {name}
+            </option>
+          ))}
+        </select>
+        {choices.length > 1 && <RiArrowDropDownLine aria-hidden />}
+      </span>
+    </label>
+  )
+}
+
+function Values({ display }: { display: Display }) {
+  const { primary, secondary, selected: r, unit, reference: ref } = display
+  if (secondary) {
+    const col = (series: Series) => {
+      const readings = series.points.filter((p) => p.day === r.day)
+      const methods = unique(
+        readings.map((p) =>
+          p.method === 'Sin informar' ? 'Método sin informar' : p.method,
+        ),
+      )
+      return (
+        <div>
+          <strong>
+            <i />
+            {primary.study === secondary.study
+              ? series.label
+              : series.study.short}
+          </strong>
+          {readings.length === 1 ? (
+            <>
+              <span className="ex-number">
+                {readings[0].raw} <small>{unit}</small>
+              </span>
+              <span className="ex-method">
+                {readings[0].time ? readings[0].time + ' h' : 'Sin hora'} ·{' '}
+                {methods[0]}
+              </span>
+            </>
+          ) : (
+            <>
+              {readings.map((p, i) => (
+                <div className="ex-subsample" key={i}>
+                  <span>{p.time || 'Sin hora'}</span>
+                  <b>{pretty(p)}</b>
+                </div>
+              ))}
+              <span className="ex-method">{methods.join(' · ')}</span>
+            </>
+          )}
+        </div>
+      )
+    }
+    return (
+      <div className="ex-pair">
+        {col(primary)}
+        {col(secondary)}
+      </div>
+    )
+  }
+  let verdict = 'Sin referencia aplicada'
+  let detail = primary.study.short
+  if (r.value === null) {
+    verdict = 'Valor exacto desconocido'
+    detail = 'Resultado informado con «<»'
+  } else if (ref) {
+    verdict =
+      r.value > ref.value
+        ? exceedance(r.value, ref.value) + '× el límite de ' + ref.use
+        : r.value === ref.value
+          ? 'En el límite de ' + ref.use
+          : 'Bajo el límite de ' + ref.use
+    detail = 'Referencia de ' + refLabel(ref)
+  } else if (r.parameter === 'ph' && primary.study.id === 'anam') {
+    verdict = 'pH · Sin unidad'
+    detail = 'Rango de riego de 5,5 a 9,0'
+  } else if (r.parameter.endsWith('x')) verdict = 'Fracción sin informar'
+  else if (r.parameter.endsWith('d')) detail = 'Fracción disuelta'
+  return (
+    <div className="ex-reading">
+      <span className="ex-number">
+        {r.raw} <small>{unit}</small>
+      </span>
+      <div>
+        <strong>{verdict}</strong>
+        <span>{detail}</span>
+      </div>
+    </div>
+  )
+}
+
+function Insight({ display }: { display: Display }) {
+  const { primary, secondary, selected: r } = display
+  const { points, study } = primary
+  const prev = points[points.indexOf(r) - 1]
+  let message = study.info,
+    note = r.note
+  if (secondary) {
+    message =
+      study === secondary.study
+        ? 'Cada símbolo identifica un lugar. Las horas pueden variar entre puntos del mismo día.'
+        : 'Son tomas independientes en ' +
+          primary.label +
+          '. Los horarios y métodos de análisis son distintos.'
+  } else if (study.area === 'potable') {
+    message =
+      points.filter((p) => p.value === null).length +
+      ' de ' +
+      points.length +
+      ' resultados visibles tienen el signo «<».'
+    note =
+      'Puede haber varias tomas por día y comuna. Cada fila corresponde a un resultado del laboratorio.'
+  } else if (r.value === null) {
+    message =
+      'El valor real es inferior a ' +
+      pretty(r).slice(1) +
+      '. No se puede calcular una variación exacta.'
+  } else if (study.id === 'peak') {
+    message =
+      'El gráfico original del 22 de diciembre no tiene cifra rotulada. El máximo del 24 abarca hasta las 12:00.'
+  } else if (
+    (study.id === 'sma' || study.id === 'anam') &&
+    prev &&
+    prev.value !== null &&
+    prev.value > 0 &&
+    r.parameter !== 'ph' &&
+    Date.parse(r.day) - Date.parse(prev.day) <= 86400000
+  ) {
+    const pct = (r.value / prev.value - 1) * 100
+    const when =
+      r.day === prev.day ? 'las ' + prev.time : 'al ' + short(prev.day)
+    const change =
+      pct === 0
+        ? 'Sin variación'
+        : Math.abs(pct) < 0.05
+          ? 'Cambio inferior al 0,1 %'
+          : (pct > 0 ? 'Subió ' : 'Bajó ') +
+            num(+Math.abs(pct).toFixed(1), 1) +
+            ' %'
+    message =
+      change +
+      ' respecto ' +
+      (r.day === prev.day ? 'de ' : '') +
+      when +
+      ' (' +
+      pretty(prev) +
+      ').'
+    if (study.id === 'sma' && !note) {
+      const high = points.reduce((a, b) =>
+        (a.value ?? -1) > (b.value ?? -1) ? a : b,
+      )
+      note =
+        'Máximo cuantificado del período · ' +
+        pretty(high) +
+        ' el ' +
+        short(high.day) +
+        '.'
+    }
+  }
+  return (
+    <div className="ex-insight">
+      <RiInformationLine aria-hidden />
+      <div>
+        {message}
+        {note && <p>{note}</p>}
+      </div>
+    </div>
+  )
+}
+function Readings({
+  model,
+  onPick,
+}: {
+  model: Model
+  onPick: (r: Reading) => void
+}) {
+  const { primary, selected, parameter, unit } = model.display
+  return (
+    <div className="ex-table">
+      <div className="ex-split">
+        <strong>
+          {parameter} {unit && '· ' + unit}
+        </strong>
+        <span>{primary.points.length} registros</span>
+      </div>
+      <div
+        className="ex-scroll"
+        tabIndex={0}
+        role="region"
+        aria-label="Tabla de resultados"
+      >
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Hora</th>
+              <th>Resultado</th>
+              <th>Fuente</th>
+            </tr>
+          </thead>
+          <tbody>
+            {primary.points
+              .slice()
+              .reverse()
+              .map((p, i) => (
+                <tr key={i} data-active={p === selected}>
+                  <td>
+                    <button
+                      className="ex-link"
+                      onClick={() => onPick(p)}
+                      aria-label={'Ver ' + stamp(p) + ' en gráfico'}
+                    >
+                      {short(p.day)}
+                    </button>
+                  </td>
+                  <td>{p.time || '—'}</td>
+                  <td>
+                    <strong>{p.raw}</strong>
+                  </td>
+                  <td>
+                    <a href={p.url} target="_blank" rel="noreferrer">
+                      {p.sample || p.source} ↗
+                    </a>
+                  </td>
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="ex-note">
+        Elige una fecha para verla en el gráfico. Hora de Chile.
+      </p>
+    </div>
+  )
+}
+
+type Change = (next: Partial<Selection>) => void
+function Graph({ model, change }: { model: Model; change: Change }) {
+  const { display, entries } = model
+  const { primary, secondary, selected } = display
+  const index = entries.indexOf(selected)
+  const pick = (r: Reading) => change(keyAt(r))
+  const times = entries.map(stamp)
+  const multiple = unique(times).length !== entries.length
+  return (
+    <div className="ex-graph">
+      <div className="ex-split ex-head">
+        <div>
+          <b>{primary.label}</b>
+          {display.parameter}
+          {selected.parameter.endsWith('x') && ' · Fracción sin informar'}
+          {primary.study.mode === 'max' &&
+            ' · ' + (selected.sample || 'Máximo diario')}
+        </div>
+        <div className="ex-step">
+          {index >= 0 && entries.length > 1 && (
+            <button
+              aria-label="Medición anterior"
+              disabled={!index}
+              onClick={() => pick(entries[index - 1])}
+            >
+              <RiArrowLeftSLine />
+            </button>
+          )}
+          {entries.length > 1 ? (
+            <label>
+              <span>
+                {secondary ? short(selected.day) : stamp(selected)}{' '}
+                <RiArrowDropDownLine aria-hidden />
+              </span>
+              <select
+                aria-label="Fecha de muestra"
+                value={index}
+                onChange={(e) => pick(entries[Number(e.target.value)])}
+              >
+                {entries
+                  .map((p, i) => (
+                    <option key={i} value={i}>
+                      {date(p.day)}
+                      {!secondary && p.time && ' · ' + p.time}
+                      {multiple && ' · ' + (p.sample || p.row)}
+                    </option>
+                  ))
+                  .reverse()}
+              </select>
+            </label>
+          ) : (
+            <span>{secondary ? short(selected.day) : stamp(selected)}</span>
+          )}
+          {entries.length > 1 && (
+            <button
+              aria-label="Medición siguiente"
+              disabled={index === entries.length - 1}
+              onClick={() => pick(entries[index + 1])}
+            >
+              <RiArrowRightSLine />
+            </button>
+          )}
+        </div>
+      </div>
+      <div aria-live="polite">
+        <Values display={display} />
+      </div>
+      <Plot display={display} entries={entries} onPick={pick} />
+    </div>
+  )
+}
+
+function Controls({
+  model,
+  change,
+  studies,
+}: {
+  model: Model
+  change: Change
+  studies: Study[]
+}) {
+  const { state, study, sites, keys, pairs, pair, days, daysLong } = model
+  const { view, period, from, to } = state
+  const compare = (i: number) =>
+    change({
+      view: 'comparar',
+      peer: pairs[i].study.id,
+      peerSite: pairs[i].site,
+    })
+  const goStudy = (id: string, site = state.site) => {
+    const dest = selectData(studies, {
+      study: id,
+      site,
+      metal: state.metal,
+      ...keyAt(model.display.selected),
+    })
+    const carry =
+      dest.state.day === model.display.selected.day
+        ? keyAt(dest.display.selected)
+        : keyAt()
+    visit(link({ ...dest.state, ...carry }))
+  }
   return (
     <>
-      {longSeries && (
-        <Select
-          value={month}
-          onValueChange={(m) =>
-            change(recent.find((p) => p.day.startsWith(m))!.sample)
+      <div className="ex-filters">
+        <Picker
+          label="Estudio y fuente"
+          value={study.id}
+          onPick={(id) => goStudy(id)}
+          choices={studies
+            .filter((s) => s.area === study.area)
+            .map((s) => [s.id, s.title])}
+        />
+        <Picker
+          label={
+            study.area === 'potable'
+              ? 'Comuna'
+              : study.area === 'riego'
+                ? 'Canal'
+                : 'Punto de muestreo'
           }
-        >
-          <SelectTrigger aria-label="Mes de muestreo">
-            <CalendarDays />
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent position="popper">
-            {months.map((m) => (
-              <SelectItem key={m} value={m}>
-                {new Intl.DateTimeFormat('es-CL', {
-                  month: 'long',
-                  year: 'numeric',
-                  timeZone: 'UTC',
-                }).format(new Date(m + '-01'))}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          value={state.site}
+          onPick={(site) => goStudy(study.id, site)}
+          choices={sites.map((id) => [id, place(id)])}
+        />
+        <Picker
+          label="Parámetro"
+          value={state.metal}
+          onPick={(metal) =>
+            change({ metal, sample: undefined, row: undefined })
+          }
+          choices={keys.map((id) => [id, parameter(id)])}
+        />
+      </div>
+      <div className="ex-split ex-tools">
+        <div className="ex-modes" role="group" aria-label="Vista">
+          <button
+            aria-pressed={view === 'grafico'}
+            onClick={() => change({ view: 'grafico' })}
+          >
+            <RiLineChartLine />
+            Gráfico
+          </button>
+          {!!pairs.length && (
+            <button
+              aria-pressed={view === 'comparar'}
+              onClick={() => compare(pair ? pairs.indexOf(pair) : 0)}
+            >
+              <RiArrowLeftRightLine />
+              Comparar
+            </button>
+          )}
+          <button
+            aria-pressed={view === 'tabla'}
+            onClick={() => change({ view: 'tabla' })}
+          >
+            <RiTableView />
+            Tabla
+          </button>
+        </div>
+        {!pair && days.length > 1 && (
+          <div className="ex-range" role="group" aria-label="Período">
+            {(['7', '30', 'todo'] as const)
+              .filter((n) => n === 'todo' || daysLong > Number(n))
+              .map((n) => (
+                <button
+                  key={n}
+                  aria-pressed={period === n}
+                  onClick={() => change({ period: n, ...keyAt() })}
+                >
+                  {n === 'todo' ? 'Todo' : n + ' días'}
+                </button>
+              ))}
+            <button
+              aria-label="Elegir fechas"
+              title="Elegir fechas"
+              aria-pressed={period === 'fechas'}
+              onClick={() =>
+                change({
+                  period: 'fechas',
+                  from: model.display.primary.points[0].day,
+                  to: model.display.primary.points.at(-1)!.day,
+                })
+              }
+            >
+              <RiCalendarLine />
+            </button>
+          </div>
+        )}
+      </div>
+      {!pair && period === 'fechas' && (
+        <div className="ex-dates">
+          <Picker
+            label="Desde"
+            value={from}
+            choices={days.map((d) => [d, date(d)])}
+            onPick={(d) => change({ from: d, to: d > to ? days.at(-1) : to })}
+          />
+          <Picker
+            label="Hasta"
+            value={to}
+            choices={days.filter((d) => d >= from).map((d) => [d, date(d)])}
+            onPick={(d) => change({ to: d })}
+          />
+        </div>
       )}
-      <Select value={latest.sample} onValueChange={change}>
-        <SelectTrigger aria-label="Fecha de muestra">
-          <CalendarDays />
-          <SelectValue>
-            {date(latest.day)} · {hour(latest.sampledAt)} h
-          </SelectValue>
-        </SelectTrigger>
-        <SelectContent position="popper">
-          {options.map((p) => (
-            <SelectItem value={p.sample} key={p.sample}>
-              {date(p.day)} · {hour(p.sampledAt)} h
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      {pair && (
+        <div className="ex-compare">
+          <Picker
+            label="Comparar con"
+            value={String(pairs.indexOf(pair))}
+            onPick={(v) => compare(Number(v))}
+            choices={pairs.map((c, i) => [
+              String(i),
+              (c.study === study ? '' : c.study.short + ' · ') +
+                place(c.site) +
+                ' · ' +
+                (c.days.size === 1
+                  ? short(c.points[0].day)
+                  : c.days.size + ' fechas'),
+            ])}
+          />
+          <p className="ex-note">
+            {pair.days.size === 1
+              ? 'Una fecha en común'
+              : pair.days.size + ' fechas en común'}{' '}
+            · {model.display.parameter}
+            {model.display.unit && ' en ' + model.display.unit}. Cada toma
+            conserva su hora.
+          </p>
+        </div>
+      )}
     </>
   )
+}
+const defaults: Record<Area, string> = {
+  rio: 'sma',
+  captacion: 'peak',
+  riego: 'anam',
+  potable: 'red',
+}
+const titles: Record<Area, string> = {
+  rio: 'Ríos y esteros',
+  captacion: 'Agua de captación',
+  riego: 'Agua de riego',
+  potable: 'Red de agua potable',
 }
 
 export default function Measurements({
   data,
-  clock,
+  search = '',
   station,
   metal,
-}: {
-  data: Snapshot
-  clock: number
-  station: Station
-  metal: Metal
-}) {
-  const evolution = useRef<HTMLButtonElement>(null)
-  const panels = useRef<HTMLDivElement>(null)
-  const [fold, show] = useState('results')
-  const [sampleId, choose] = useState('')
-  useEffect(() => {
-    function reveal() {
-      if (['#lo-barnechea', '#dga'].includes(location.hash)) {
-        show('studies')
-      }
-    }
-    reveal()
-    window.addEventListener('hashchange', reveal)
-    return () => window.removeEventListener('hashchange', reveal)
-  }, [])
-  useEffect(() => {
-    if (fold !== 'studies') return
-    const link = location.hash.slice(1)
-    if (!['dga', 'lo-barnechea'].includes(link)) return
-    // Al abrir un enlace antiguo se mueven dos paneles antes de quedar en su lugar.
-    let active = true
-    const frame = requestAnimationFrame(async () => {
-      const motions = panels.current?.getAnimations({ subtree: true }) ?? []
-      await Promise.allSettled(
-        motions
-          .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
-          .map((a) => a.finished),
-      )
-      if (active && location.hash.slice(1) === link)
-        document.getElementById(link)?.scrollIntoView()
-    })
-    return () => {
-      active = false
-      cancelAnimationFrame(frame)
-    }
-  }, [fold])
-  const [range, period] = useState('7')
-  const [page, move] = useState(1)
-  function setMetal(next: Metal) {
-    if (next !== metal) visit(riverPath(station, next, 'mediciones'))
-    move(1)
-  }
-  const [detail, setDetail] = useState<Point | null>(null)
-  const [table, setTable] = useState(false)
-  const points = series(data, station),
-    latest = points.find((p) => p.sample === sampleId) ?? points.at(-1)
-  const filters = (
-    <div className="measureHead">
-      <div>
-        <div className="kicker">
-          <RiWaterFlashFill /> Agua superficial
-        </div>
-        <h1>Mediciones por estación</h1>
-        <p>
-          Consulta los metales del Mapocho y sus afluentes. Elige un parámetro
-          en la tabla para ver su evolución.
-        </p>
-      </div>
-      <div className="measureFilters">
-        <StationSelect
-          station={station}
-          onChange={(next) => {
-            choose('')
-            move(1)
-            setDetail(null)
-            visit(riverPath(next, metal, 'mediciones'))
-          }}
-        />
-        {latest && (
-          <SamplePicker
-            points={points}
-            latest={latest}
-            change={(id) => {
-              choose(id)
-              move(1)
-            }}
-          />
-        )}
-      </div>
-      {latest && (
-        <div className="sampleSummary">
-          <span>
-            {points.length}{' '}
-            {points.length === 1
-              ? 'muestra disponible'
-              : 'muestras disponibles'}
-          </span>
-          {latest === points.at(-1) ? (
-            <span>Última muestra</span>
-          ) : (
-            <button
-              className="link"
-              onClick={() => {
-                choose('')
-                move(1)
-              }}
-            >
-              Ir a la última
-            </button>
-          )}
-        </div>
-      )}
-    </div>
+}: ComponentProps<PageComponent>) {
+  const studies = useMemo(
+    () => catalog(data).filter((s) => s.points.length),
+    [data],
   )
-  if (!latest)
-    return (
-      <section className="measures">
-        {filters}
-        <div className="notice">
-          Sin mediciones disponibles.{' '}
-          <a className="link" href={ficha}>
-            Consultar SNIFA
-          </a>
-        </div>
-      </section>
-    )
-  const start = startDay(latest.day, range)
-  const through = points.slice(0, points.indexOf(latest) + 1)
-  const shown = through.filter((p) => p.day >= start)
-  const r = latest.results[metal],
-    last = through.at(-2)?.results[metal],
-    diff =
-      last?.op === '=' && last.value > 0 && r.op === '='
-        ? (r.value / last.value - 1) * 100
-        : null
+  const model = useMemo(
+    () => selectData(studies, readSelection(search, station, metal)),
+    [studies, search, station, metal],
+  )
+  const { display, state, study, days } = model
+  const { selected } = display
+  const root = useRef<HTMLElement>(null)
+  const change: Change = (next) => {
+    const dest = link(selectData(studies, { ...state, ...next }).state)
+    if (dest !== location.pathname + location.search) visit(dest)
+  }
+  const previous = useRef(study.id)
+  useEffect(() => {
+    if (previous.current !== study.id) {
+      previous.current = study.id
+      if ((root.current?.getBoundingClientRect().top ?? 0) < 0)
+        root.current?.scrollIntoView({ block: 'start' })
+    }
+  }, [study.id])
+  const url = new URL(
+    link({
+      ...state,
+      ...keyAt(selected),
+      ...(!display.secondary &&
+        ['7', '30'].includes(state.period) && {
+          period: 'fechas' as const,
+          from: display.primary.points[0].day,
+          to: display.primary.points.at(-1)!.day,
+        }),
+    }),
+    typeof window === 'undefined'
+      ? 'https://alertasanitaria.cl'
+      : window.location.origin,
+  ).href
   return (
-    <>
-      <section className="measures" id="mediciones" tabIndex={-1}>
-        {filters}
-        <Accordion
-          ref={panels}
-          className="measureData"
-          type="single"
-          collapsible
-          value={fold}
-          onValueChange={show}
-        >
-          <AccordionItem value="results">
-            <AccordionTrigger>
-              <FlaskConical />
-              Resultados de la muestra
-              <small>{Object.keys(latest.results).length} parámetros</small>
-            </AccordionTrigger>
-            <AccordionContent>
-              <Table aria-label="Resultados de la muestra">
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Parámetro</TableHead>
-                    <TableHead>mg/L</TableHead>
-                    <TableHead>Referencia de riego</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody key={station + latest.sample + metal + range + page}>
-                  {(Object.keys(metals) as Metal[]).map((k) => {
-                    const reading = latest.results[k]
-                    const comp = compare(k, reading)
-                    return (
-                      <TableRow key={k} data-selected={metal === k}>
-                        <TableCell>
-                          <button
-                            className="parameter"
-                            onClick={() => {
-                              setMetal(k)
-                              show('evolution')
-                              evolution.current?.focus({ preventScroll: true })
-                              panels.current?.scrollIntoView({
-                                block: 'nearest',
-                                behavior: matchMedia(
-                                  '(prefers-reduced-motion: reduce)',
-                                ).matches
-                                  ? 'instant'
-                                  : 'smooth',
-                              })
-                            }}
-                            title="Ver evolución"
-                          >
-                            {metals[k][1]} <ChevronRight size={16} />
-                          </button>
-                        </TableCell>
-                        <TableCell>{value(reading)}</TableCell>
-                        <TableCell data-level={comp.state}>
-                          {comp.factor ? (
-                            <>
-                              <span className="sr-only">{comp.text}</span>
-                              <span aria-hidden="true">
-                                Sobre · {comp.factor}×
-                              </span>
-                            </>
-                          ) : comp.state === 'within' ? (
-                            'Dentro del límite'
-                          ) : reading.op === '<' ? (
-                            'Sin cuantificar'
-                          ) : (
-                            'Sin referencia'
-                          )}
-                          {limits[k] !== undefined && (
-                            <small className="measureLimit">
-                              Máx. {limitLabel(limits[k]!)}
-                            </small>
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    )
-                  })}
-                </TableBody>
-              </Table>
-              <div className="measureLinks">
-                <a
-                  className="link"
-                  href={standard}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  NCh 1333 · Riego <ExternalLink />
-                </a>
-                <Button variant="ghost" onClick={() => setDetail(latest)}>
-                  Ver ficha de la muestra <ChevronRight />
-                </Button>
-              </div>
-            </AccordionContent>
-          </AccordionItem>
-          <AccordionItem value="evolution">
-            <AccordionTrigger ref={evolution}>
-              <ChartNoAxesCombined />
-              Evolución por parámetro
-              <small>
-                {fold === 'evolution' ? date(latest.day) : metals[metal][1]}
-              </small>
-            </AccordionTrigger>
-            <AccordionContent>
-              <Card
-                className="panel evolution"
-                data-level={compare(metal, r).state}
-              >
-                <div className="chartTools">
-                  <MetalSelect metal={metal} onChange={setMetal} />
-                  <Button
-                    variant="outline"
-                    className="view"
-                    onClick={() => setTable(!table)}
-                  >
-                    {table ? <ChartNoAxesCombined /> : <Table2 />}
-                    {table ? 'Gráfico' : 'Tabla'}
-                  </Button>
-                </div>
-                <div
-                  className="reading"
-                  key={station + metal + latest.sample}
-                  aria-live="polite"
-                >
-                  <strong data-level={compare(metal, r).state}>
-                    {value(r)}
-                  </strong>
-                  <span>mg/L</span>
-                  {diff !== null && (
-                    <div className="diff">
-                      <b>
-                        {diff > 0 ? (
-                          <ArrowUpRight />
-                        ) : diff < 0 ? (
-                          <ArrowDownRight />
-                        ) : null}
-                        {num(+Math.abs(diff).toFixed(2))} %
-                      </b>{' '}
-                      vs. {date(through.at(-2)!.day, false)}
-                    </div>
-                  )}
-                </div>
-                <Badge
-                  variant="secondary"
-                  data-level={compare(metal, r).state}
-                  className="statusTag"
-                >
-                  {compare(metal, r).text}
-                </Badge>
-                <Button
-                  variant="ghost"
-                  className="small-link"
-                  onClick={() => setDetail(latest)}
-                >
-                  Muestra del {date(latest.day)} · {hour(latest.sampledAt)} h{' '}
-                  <ChevronRight />
-                </Button>
-                <div className="range">
-                  <ToggleGroup
-                    type="single"
-                    value={range}
-                    onValueChange={(v) => {
-                      if (v) {
-                        period(v)
-                        move(1)
-                      }
-                    }}
-                    aria-label="Período de mediciones"
-                  >
-                    {Object.entries({
-                      '7': '7 días',
-                      mes: '1 mes',
-                      anual: '1 año',
-                    }).map(([v, t]) => (
-                      <ToggleGroupItem key={v} value={v}>
-                        {t}
-                      </ToggleGroupItem>
-                    ))}
-                  </ToggleGroup>
-                  <span>
-                    {shown.length} {shown.length === 1 ? 'muestra' : 'muestras'}{' '}
-                    con certificado
-                  </span>
-                </div>
-                {range !== '7' && (
-                  <p className="note mb-2">
-                    Curva del {date(shown[0].day, false)} al {date(latest.day)}.{' '}
-                    {start < '2026-12-09' && (
-                      <a href="#historial" className="link">
-                        Ver registros anteriores
-                      </a>
-                    )}
-                  </p>
-                )}
-                {table ? (
-                  <div className="tablewrap">
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Muestreo</TableHead>
-                          <TableHead>mg/L</TableHead>
-                          <TableHead>Fuente</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody
-                        key={station + latest.sample + metal + range + page}
-                      >
-                        {shown
-                          .toReversed()
-                          .slice((page - 1) * 7, page * 7)
-                          .map((p) => (
-                            <TableRow key={p.sample}>
-                              <TableCell>
-                                {date(p.day)} · {hour(p.sampledAt)}
-                              </TableCell>
-                              <TableCell
-                                data-level={
-                                  compare(metal, p.results[metal]).state
-                                }
-                              >
-                                {value(p.results[metal])}
-                              </TableCell>
-                              <TableCell>
-                                <Button
-                                  variant="link"
-                                  className="link"
-                                  onClick={() => setDetail(p)}
-                                >
-                                  Ficha <ChevronRight />
-                                </Button>
-                              </TableCell>
-                            </TableRow>
-                          ))}
-                      </TableBody>
-                    </Table>
-                    <Pages
-                      current={page}
-                      total={Math.ceil(shown.length / 7)}
-                      change={move}
-                      label="Muestras certificadas"
-                    />
-                  </div>
-                ) : (
-                  <Suspense fallback={<Skeleton className="chart" />}>
-                    <Chart
-                      key={station + metal + latest.sample + range}
-                      points={shown}
-                      metal={metal}
-                      open={setDetail}
-                    />
-                  </Suspense>
-                )}
-                {shown.some((p) => p.results[metal].op === '<') && (
-                  <p className="note mb-2">
-                    «&lt;» indica un resultado bajo el límite de cuantificación.
-                    No se representa como cero.
-                  </p>
-                )}
-                {limits[metal] !== undefined ? (
-                  <a
-                    href={standard}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="reference"
-                  >
-                    <i /> Límite para riego · {limitLabel(limits[metal]!)}{' '}
-                    <span>NCh 1333</span>
-                    <ExternalLink />
-                  </a>
-                ) : (
-                  <p className="reference">
-                    <Info /> La referencia de riego del manganeso total no se
-                    aplica a esta fracción.
-                  </p>
-                )}
-              </Card>
-              {start < '2026-12-09' && (
-                <History
-                  key={start + metal + station}
-                  station={station}
-                  metal={metal}
-                  start={start}
-                />
-              )}
-            </AccordionContent>
-          </AccordionItem>
-          <AccordionItem value="file">
-            <AccordionTrigger>
-              <FileText />
-              Ficha y descargas<small>Certificado y CSV</small>
-            </AccordionTrigger>
-            <AccordionContent>
-              <p>
-                {stations[station]} · {date(latest.day)} ·{' '}
-                {hour(latest.sampledAt)} h · {age(latest.sampledAt, clock)}
-              </p>
-              <div className="measureLinks">
-                <Button variant="outline" onClick={() => setDetail(latest)}>
-                  Muestra {latest.sample}
-                  <ChevronRight />
-                </Button>
-                <a className="link" href={sma + latest.document}>
-                  Anexo de la SMA (ZIP) <ExternalLink />
-                </a>
-                <a
-                  className="link"
-                  href="/data/mediciones.csv"
-                  download
-                  aria-label="Descargar mediciones CSV del río y sus afluentes"
-                >
-                  <RiDownload2Fill /> Descargar CSV
-                </a>
-              </div>
-              <div className="provenance">
-                <Info />
-                <p>
-                  Laboratorio acreditado ETFA 017-01. Anglo American reportó
-                  estos análisis a la SMA. Publicados el{' '}
-                  {date(latest.published)}.{' '}
-                  <a
-                    href={ficha}
-                    className="link"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Ver expediente <ExternalLink />
-                  </a>
-                </p>
-              </div>
-              <a className="link" href="/fuentes">
-                Conoce cómo verificamos las mediciones <ChevronRight />
-              </a>
-            </AccordionContent>
-          </AccordionItem>
-          <AccordionItem value="studies">
-            <AccordionTrigger>
-              <RiBookOpenFill />
-              Otros estudios de la cuenca
-              <small>DGA, Gobierno de Santiago y Lo Barnechea</small>
-            </AccordionTrigger>
-            <AccordionContent>
-              <Dga />
-              <Regional />
-            </AccordionContent>
-          </AccordionItem>
-        </Accordion>
-      </section>
-      <Dialog open={!!detail} onOpenChange={(open) => !open && setDetail(null)}>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto">
-          {detail && <SampleDetail p={detail} metal={metal} />}
-        </DialogContent>
-      </Dialog>
-    </>
+    <section className="explorer" ref={root} id="mediciones">
+      <div className="ex-split ex-intro">
+        <div>
+          <h1>Mediciones</h1>
+          <p>
+            {titles[study.area]} · {span(days[0], days.at(-1)!)} de{' '}
+            {days.at(-1)!.slice(0, 4)}
+          </p>
+        </div>
+        <Share display={display} url={url} />
+      </div>
+      <nav className="ex-nav" aria-label="Tipo de estudio">
+        {(Object.keys(areas) as Area[]).map((area) => (
+          <a
+            key={area}
+            aria-current={study.area === area ? 'page' : undefined}
+            href={study.area === area ? link(state) : studyURL(defaults[area])}
+          >
+            {areas[area]}
+          </a>
+        ))}
+        <a href="/alimentos?tab=alimentos">Alimentos</a>
+      </nav>
+      <Controls model={model} change={change} studies={studies} />
+      {state.view === 'tabla' ? (
+        <Readings
+          model={model}
+          onPick={(r) => change({ view: 'grafico', ...keyAt(r) })}
+        />
+      ) : (
+        <Graph model={model} change={change} />
+      )}
+      <Insight display={display} />
+      <StudyDetails model={model} data={data} change={change} />
+      <Sources model={model} studies={studies} change={change} />
+    </section>
   )
 }

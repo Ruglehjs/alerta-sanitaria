@@ -1,4 +1,6 @@
 import { sma, health } from './data'
+import { studyDocuments } from './components/StudyNotes'
+import { mapocho } from './components/MapochoReport'
 import {
   acquisition,
   announcement,
@@ -20,6 +22,8 @@ import {
   miningMeasures,
   cdeComplaint,
   cdeEnvironmentalAction,
+  gates,
+  gatesResolution,
 } from './sources'
 export type Event = {
   president: number
@@ -27,8 +31,8 @@ export type Event = {
   title: string
   text: string
   scope: string
-  place: 0 | 1 | 2 | 3 | 'Donoso y Las Tórtolas'
-  company: CompanyRecord
+  place: 0 | 1 | 2 | 3 | string
+  company?: CompanyRecord
   anchor?: 'spill' | 'charges'
   charges?: { severity: 'Grave' | 'Gravísimo' | 'Leve'; detail: string }[]
   refs: [string, string][]
@@ -342,6 +346,19 @@ export const events: Event[] = [
   },
   {
     president: 4,
+    date: '11 dic 2026',
+    title: 'Salud RM toma muestras de agua en canales de riego',
+    text: 'La Minuta 12 de ACHIPIA documenta la campaña de la Seremi de Salud. El 24 de diciembre, Tu Día difundió una tabla atribuida a la toma del 11 en Mallarauco.',
+    scope:
+      'La fecha de toma no indica cuándo se emitieron los resultados ni cuándo los recibió cada autoridad. Falta cotejar la tabla con el informe original.',
+    place: 'Canales de riego',
+    refs: [
+      ['ACHIPIA · Campaña, p. 8', studyDocuments.campaign],
+      ['Entender las tres cifras del 11', '/fuentes#once'],
+    ],
+  },
+  {
+    president: 4,
     date: '12 dic 2026',
     title: 'Anglo American designa un coordinador para la emergencia',
     text: 'La compañía anunció un plan para estabilizar el manejo de aguas de Los Bronces y la formación de un grupo asesor externo.',
@@ -391,6 +408,22 @@ export const events: Event[] = [
   },
   {
     president: 4,
+    date: '15 dic 2026',
+    title: 'La DGA toma siete muestras en afluentes del Mapocho',
+    text: 'La Dirección General de Aguas tomó muestras en los esteros y ríos de la cuenca para el seguimiento del derrame de Los Bronces.',
+    scope:
+      'El Laboratorio Ambiental de la DGA emitió el informe 418/26 el 22 de diciembre. Cada muestra conserva su hora de toma del día 15.',
+    place: 'Afluentes del Mapocho',
+    refs: [
+      ['DGA · Informe 418/26', studyDocuments.spill],
+      [
+        'Ver la campaña del 15',
+        '/mediciones?estudio=dga&punto=Estero+Plomito&fecha=2026-12-15',
+      ],
+    ],
+  },
+  {
+    president: 4,
     date: '17 dic 2026',
     anchor: 'charges',
     company: representative,
@@ -424,6 +457,23 @@ export const events: Event[] = [
   },
   {
     president: 4,
+    date: '17 dic 2026',
+    title: 'Dos equipos toman muestras en Los Almendros',
+    text: 'El certificado que la empresa entregó a la SMA registra una toma a las 10:48. La DGA tomó otra muestra a las 11:05 para el seguimiento de la norma secundaria del Maipo.',
+    scope:
+      'La DGA emitió el informe 423/26 el 22 de diciembre. Corresponde al programa NSCA Maipo y se consulta por separado del seguimiento del derrame.',
+    place: 3,
+    refs: [
+      ['SMA · Anexo del 17', sma + '2071200009393'],
+      ['DGA · Informe 423/26', studyDocuments.maipo],
+      [
+        'Comparar las dos tomas',
+        '/mediciones?vista=comparar&con=nsca&otro=RM-LA&fecha=2026-12-17',
+      ],
+    ],
+  },
+  {
+    president: 4,
     date: '19 dic 2026',
     company: interim,
     title: 'Salud anuncia la alerta y se paralizan operaciones en Los Bronces',
@@ -439,10 +489,31 @@ export const events: Event[] = [
       ],
       ['Declaraciones de Orrego · La Tercera', criticism],
       ['Medidas · MP-018-2026', caseTwo],
-      ['Certificado del Segundo Tribunal Ambiental · Rol S-87-2026', 'https://snifa.sma.gob.cl/General/Descargar/2072600009404'],
+      [
+        'Certificado del Segundo Tribunal Ambiental · Rol S-87-2026',
+        'https://snifa.sma.gob.cl/General/Descargar/2072600009404',
+      ],
       ['Paralización y medidas · Sernageomin', miningMeasures],
-      ['Confirmación de la suspensión · Anglo American', 'https://www.angloamerican.com/media/press-releases/2026/21-12-2026'],
+      [
+        'Confirmación de la suspensión · Anglo American',
+        'https://www.angloamerican.com/media/press-releases/2026/21-12-2026',
+      ],
       ['Declaración de la empresa', announcement('2026-12-19')],
+    ],
+  },
+  {
+    president: 4,
+    date: '19 dic 2026',
+    title: 'La DGA ordena el cierre de bocatomas',
+    text: 'La resolución 2425 ordenó cerrar las bocatomas del río San Francisco y de los cauces, canales y sistemas que reciben sus aguas. La DGA difundió la medida el día 20.',
+    scope:
+      'El 19, Aguas Andinas registró un máximo diario de manganeso de 47,7 mg/L en San Enrique. La cifra corresponde a agua cruda del río antes del tratamiento.',
+    place: 'Bocatomas de la cuenca',
+    refs: [
+      ['Resolución de la DGA', gatesResolution],
+      ['Comunicado del 20 dic', gates],
+      ['Aguas Andinas', mapocho.chart],
+      ['Ver máximos diarios', '/mediciones?estudio=peak'],
     ],
   },
   {
@@ -486,6 +557,20 @@ export const events: Event[] = [
   },
   {
     president: 4,
+    date: '21 dic 2026',
+    title: 'Dos campañas estudian el agua de riego y los cultivos',
+    text: 'La Seremi de Agricultura RM encargó a ANAM el análisis de dos tomas de agua de cada uno de cuatro canales. En Curacaví y alrededores, el INTA y la Seremi de Salud RM empezaron a tomar muestras de hortalizas y suelos.',
+    scope:
+      'Las ocho tomas de agua aparecen en la Minuta 12 del día 22. El anuncio del INTA describe el muestreo y deja pendientes los resultados.',
+    place: 'Riego y cultivos',
+    refs: [
+      ['ACHIPIA · Agua de riego', studyDocuments.channels],
+      ['Estudio del INTA', studyDocuments.inta],
+      ['Ver las ocho tomas', '/mediciones?estudio=anam'],
+    ],
+  },
+  {
+    president: 4,
     date: '22 dic 2026',
     title: 'El CDE anuncia una querella penal por las descargas de Los Bronces',
     text: 'El Consejo de Defensa del Estado informó que el 21 de diciembre presentó una querella contra dos gerentes ante el Cuarto Juzgado de Garantía de Santiago.',
@@ -502,6 +587,73 @@ export const events: Event[] = [
     refs: [
       ['Querella penal · CDE', cdeComplaint],
       ['Acciones penales y ambientales · CDE', cdeEnvironmentalAction],
+    ],
+  },
+  {
+    president: 4,
+    date: '22 dic 2026',
+    title: 'ACHIPIA estima la exposición al cadmio',
+    text: 'La Minuta técnica 12 describe cómo ACHIPIA usó datos de agua de riego para estimar con un modelo la concentración de cadmio en lechuga.',
+    scope:
+      'La estimación es independiente del análisis de cobre en una lechuga que el Gobierno comunicó el 24 de diciembre.',
+    place: 'Riego y cultivos',
+    refs: [
+      ['ACHIPIA · Minuta 12, p. 3', studyDocuments.model],
+      ['Resultados y estudios de alimentos', '/alimentos?tab=alimentos'],
+    ],
+  },
+  {
+    president: 4,
+    date: '23 dic 2026',
+    title: 'Se toman muestras de agua en tres canales',
+    text: 'El reporte identifica tomas en Las Mercedes a las 17:25, Mallarauco a las 18:20 y Lo Aguirre a las 19:40. El canal Esperanza Bajo estaba seco y su última muestra corresponde al 22 a las 17:40.',
+    scope:
+      'El Reporte Mapocho consultado el 24 de diciembre presenta los resultados de ANAM como preliminares.',
+    place: 'Canales de riego',
+    refs: [
+      ['Gob.cl · Reporte Mapocho', mapocho.url],
+      ['Resultados preliminares', '/mediciones?estudio=pre'],
+    ],
+  },
+  {
+    president: 4,
+    date: '24 dic 2026',
+    title: 'Tu Día difunde una tabla de Mallarauco en televisión',
+    text: 'El programa mostró cifras atribuidas a la campaña del 11 de diciembre. La tabla indica 1,06 mg/L de manganeso en el canal Mallarauco.',
+    scope:
+      'El 24 corresponde a la difusión en televisión. Falta el informe original para verificar esa medición e incorporarla al gráfico de riego.',
+    place: 'Canal Mallarauco',
+    refs: [
+      ['Canal 13 · Tu Día', studyDocuments.video],
+      ['Revisar la tabla y el cálculo del 530 %', '/fuentes#once'],
+    ],
+  },
+  {
+    president: 4,
+    date: '24 dic 2026',
+    title: 'El Minsal autoriza reabrir Mallarauco',
+    text: 'La bocatoma registró cuatro días consecutivos con niveles de metales bajo los límites de riego. La DGA informó que 18 de 19 bocatomas seguían cerradas.',
+    scope:
+      'Las 12:00 corresponden al corte del reporte de la DGA. Falta confirmar la hora efectiva de apertura y el inicio del riego.',
+    place: 'Canal Mallarauco',
+    refs: [
+      ['DGA vía Gob.cl', mapocho.url],
+      ['Autorización del Minsal', mapocho.balance],
+      ['Ver captaciones', '/alimentos?tab=captaciones'],
+    ],
+  },
+  {
+    president: 4,
+    date: '24 dic 2026',
+    title: 'El Gobierno informa un hallazgo de cobre en una lechuga',
+    text: 'Una de las 12 muestras analizadas, una lechuga, presentó más cobre de lo esperado. El Minsal anunció que pedirá suspender la venta de lechugas regadas por surcos con agua de la cuenca del Mapocho.',
+    scope:
+      'El 24 es la fecha del anuncio. El balance no precisa cuándo se tomaron las muestras ni si el resultado se relaciona con el riego o el suelo.',
+    place: 'Cuenca del Mapocho',
+    refs: [
+      ['Balance oficial', mapocho.balance],
+      ['Vocería', studyDocuments.briefing],
+      ['Alcance de la medida', '/alimentos?tab=alimentos'],
     ],
   },
 ]

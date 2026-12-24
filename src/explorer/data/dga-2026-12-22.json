@@ -1,0 +1,150 @@
+[
+  {
+    "report": "418/26",
+    "day": "2026-12-15",
+    "issued": "2026-12-22",
+    "pdf": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/informes/Informe%20de%20ensayo%20418-26.pdf",
+    "sha256": "21e2a1ab1e85f2dd4b322f47d56aa61080e94f879705dc3ed14c53854f1a0a1f",
+    "samples": [
+      {
+        "number": 1,
+        "station": "P1 Estero Plomito",
+        "time": "11:11",
+        "values": {
+          "Mn": "0,139",
+          "Mn-d": "0,138",
+          "Cu": "0,018",
+          "Cu-d": "0,009",
+          "Cd": "<0,007",
+          "As": "0,002",
+          "Fe": "0,097",
+          "Mo": "<0,007",
+          "ph": "6,50"
+        }
+      },
+      {
+        "number": 2,
+        "station": "P2 Estero Dolores",
+        "time": "11:31",
+        "values": {
+          "Mn": "13,600",
+          "Mn-d": "12,700",
+          "Cu": "10,000",
+          "Cu-d": "0,403",
+          "Cd": "0,018",
+          "As": "<0,001",
+          "Fe": "4,460",
+          "Mo": "<0,007",
+          "ph": "6,50"
+        }
+      },
+      {
+        "number": 3,
+        "station": "P3 Plomito/Dolores",
+        "time": "12:17",
+        "values": {
+          "Mn": "4,390",
+          "Mn-d": "4,020",
+          "Cu": "3,260",
+          "Cu-d": "0,253",
+          "Cd": "<0,007",
+          "As": "0,006",
+          "Fe": "1,440",
+          "Mo": "<0,007",
+          "ph": "6,70"
+        }
+      },
+      {
+        "number": 4,
+        "station": "P4 Confluencia/ La Disputada",
+        "time": "13:01",
+        "values": {
+          "Mn": "12,800",
+          "Mn-d": "12,700",
+          "Cu": "11,400",
+          "Cu-d": "9,940",
+          "Cd": "0,017",
+          "As": "0,002",
+          "Fe": "2,060",
+          "Mo": "<0,007",
+          "ph": "5,10"
+        }
+      },
+      {
+        "number": 5,
+        "station": "P5 Rio San Francisco antes de Yerba Loca",
+        "time": "14:04",
+        "values": {
+          "Mn": "5,610",
+          "Mn-d": "5,450",
+          "Cu": "4,920",
+          "Cu-d": "3,170",
+          "Cd": "0,009",
+          "As": "0,003",
+          "Fe": "2,380",
+          "Mo": "<0,007",
+          "ph": "5,80"
+        }
+      },
+      {
+        "number": 6,
+        "station": "P6 Estero Yerba loca antes de Junta San Francisco",
+        "time": "14:26",
+        "values": {
+          "Mn": "0,525",
+          "Mn-d": "0,508",
+          "Cu": "2,610",
+          "Cu-d": "1,550",
+          "Cd": "<0,007",
+          "As": "0,006",
+          "Fe": "0,601",
+          "Mo": "<0,007",
+          "ph": "6,40"
+        }
+      },
+      {
+        "number": 7,
+        "station": "P7 Rio Molina antes de Junta San Francisco",
+        "time": "14:48",
+        "values": {
+          "Mn": "0,073",
+          "Mn-d": "0,009",
+          "Cu": "<0,007",
+          "Cu-d": "<0,007",
+          "Cd": "<0,007",
+          "As": "0,002",
+          "Fe": "1,740",
+          "Mo": "<0,007",
+          "ph": "7,20"
+        }
+      }
+    ],
+    "program": "RM- SEG. DERRAME LOS BRONCES"
+  },
+  {
+    "report": "423/26",
+    "day": "2026-12-17",
+    "issued": "2026-12-22",
+    "pdf": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/informes/Informe%20de%20ensayo%20423-26.pdf",
+    "sha256": "e69dc49c48f0bf05a50e6daa80ddd95d3dba9a1346dce7e955738710757747e5",
+    "samples": [
+      {
+        "number": 1,
+        "station": "MP1 - NSCA C - RIO MAPOCHO EN LOS ALMENDROS",
+        "time": "11:05",
+        "values": {
+          "Mn": "1,180",
+          "Mn-d": "0,898",
+          "Cu": "1,380",
+          "Cu-d": "0,051",
+          "Cd": "<0,007",
+          "As": "0,005",
+          "Fe": "5,120",
+          "Mo": "<0,007",
+          "ph": "7,01"
+        }
+      }
+    ],
+    "program": "RM - NSCA MAIPO SEGUIMIENTO"
+  }
+]

@@ -1,0 +1,474 @@
+import type { Reading, Study } from './types'
+import { hour, sma, type Snapshot } from '../data'
+import { campaigns, magnitude } from '../irrigation'
+import type archiveFile from '../../public/data/archivo/RM-LA-mn.json'
+import dga from '../../public/data/dga.json'
+import regional from '../../public/data/gore.json'
+import municipal from '../../public/data/lo-barnechea.json'
+import potable from '../../public/data/potable.json'
+import report from '../../public/data/reporte-mapocho.json'
+import irrigation from '../../public/data/riego.json'
+import schema from '../../public/data/schema.json'
+import additionalReports from './data/dga-2026-12-22.json'
+import government from './data/gob-2026-12-24.json'
+
+const archive = import.meta.glob<typeof archiveFile>(
+  '../../public/data/archivo/*.json',
+  {
+    eager: true,
+    import: 'default',
+  },
+)
+
+function study(
+  id: string,
+  area: Study['area'],
+  title: string,
+  short: string,
+  info: string,
+  mode: Study['mode'] = 'spot',
+): Study {
+  return { id, area, title, short, info, mode, points: [] }
+}
+
+type Sample = Omit<
+  Reading,
+  'study' | 'parameter' | 'raw' | 'value' | 'limit' | 'method' | 'time'
+> & {
+  method?: string
+  time?: string
+}
+type Numeric = {
+  op: string
+  value: number
+  row: number
+  ld?: number
+  lq?: number
+}
+
+const decimals = new Intl.NumberFormat('es-CL', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 9,
+})
+const integers = new Intl.NumberFormat('es-CL')
+function digits(n: number) {
+  return (Number.isInteger(n) ? integers : decimals).format(n)
+}
+
+// Un «<» conserva el umbral publicado. Una celda ausente no aporta una lectura.
+function add(
+  target: Study,
+  sample: Sample,
+  parameter: string,
+  result: string | Numeric | null,
+) {
+  if (result == null) return
+  const text = typeof result === 'string'
+  const censored = text ? result.startsWith('<') : result.op === '<'
+  const n = text ? magnitude(result.replace(/^<\s*/, '')) : result.value
+  if (n === null || !Number.isFinite(n) || !parameter)
+    throw Error(`Resultado inválido en ${sample.source} · ${parameter}`)
+  target.points.push({
+    study: target.id,
+    time: '',
+    method: 'Sin informar',
+    dateLabel: 'Publicado',
+    ...sample,
+    parameter,
+    raw: text ? result : (censored ? '<' : '') + digits(n),
+    value: censored ? null : n,
+    limit: censored ? n : null,
+    ...(!text && { row: result.row, ld: result.ld, lq: result.lq }),
+  })
+}
+
+function snifa(document: string, published: string) {
+  return { source: 'SNIFA · ' + document, url: sma + document, published }
+}
+
+function daily(snapshot: Snapshot) {
+  const series = study(
+    'sma',
+    'rio',
+    'Anglo American · SMA',
+    'Anglo American',
+    'Muestras entregadas por la empresa a la SMA. Laboratorio ETFA 017-01. El límite de riego sirve como referencia de uso del agua.',
+    'daily',
+  )
+  // El estado inicial de SSR solo contiene batches y checkedAt.
+  const method =
+    'method' in snapshot && typeof snapshot.method === 'string'
+      ? snapshot.method
+      : schema.properties.method.const
+  for (const batch of snapshot.batches) {
+    const document = snifa(batch.document, batch.published)
+    for (const s of batch.samples) {
+      const time = hour(s.sampledAt)
+      const sample = {
+        ...document,
+        method,
+        site: s.station,
+        day: batch.day,
+        time,
+        sample: s.sample,
+        note: s.fieldReport
+          ? `El certificado y el acta de terreno señalan las ${time}. La planilla registra las ${hour(s.sheetAt)}.`
+          : undefined,
+      }
+      for (const [key, result] of Object.entries(s.results))
+        add(series, sample, key, result)
+    }
+  }
+  return series
+}
+
+function dgaSite(name: string, id: string) {
+  if (/Los Almendros/i.test(name)) return 'RM-LA'
+  if (/San Francisco antes/i.test(name) || id === '391/26') return 'DGA-SF'
+  if (/Yerba Loca antes/i.test(name)) return 'DGA-YL'
+  if (/Molina antes/i.test(name)) return 'DGA-MO'
+  return name.replace(/^P\d+\s*[-–]?\s*/, '').replace(/\s*\(Bidón.*$/, '')
+}
+
+function dgaStudies() {
+  const spill = study(
+    'dga',
+    'rio',
+    'DGA · Seguimiento del derrame',
+    'DGA · Derrame',
+    'Laboratorio Ambiental DGA. Cada punto conserva su hora y número de informe. Los días sin muestreo quedan vacíos.',
+  )
+  const nsca = study(
+    'nsca',
+    'rio',
+    'DGA · Seguimiento NSCA Maipo',
+    'DGA · NSCA',
+    'Campaña de seguimiento del Maipo. Estación MP1, BNA 05722002-3. El informe no establece la causa del resultado.',
+  )
+  const canals = study(
+    'dagua',
+    'riego',
+    'DGA · Canales de riego',
+    'DGA · Canales',
+    'Campañas de la DGA del 7 y 9 de diciembre. Los puntos se identifican según cada informe.',
+  )
+  for (const { report: id, day, samples, issued, pdf } of [
+    ...dga.reports,
+    ...additionalReports,
+  ]) {
+    const target =
+      id === '423/26'
+        ? nsca
+        : ['407/26', '408/26'].includes(id)
+          ? canals
+          : spill
+    for (const s of samples) {
+      const sample = {
+        site: dgaSite(s.station, id),
+        fullSite: s.station,
+        day,
+        time: s.time,
+        sample: 'Muestra ' + s.number,
+        source: 'Informe DGA ' + id,
+        url: pdf,
+        published: issued,
+        dateLabel: 'Emitido',
+        note:
+          target === nsca
+            ? 'Control 20261309 · Seguimiento NSCA Maipo.'
+            : undefined,
+      }
+      for (const [key, raw] of Object.entries(s.values)) {
+        const method =
+          key === 'ph' || key === 'As'
+            ? dga.methods[key]
+            : dga.methods.metalsExceptAs
+        add(
+          target,
+          { ...sample, method },
+          key.toLowerCase().replace('-', ''),
+          raw,
+        )
+      }
+    }
+  }
+  return [spill, nsca, canals]
+}
+
+const municipalCodes: Record<string, string> = {
+  Manganeso: 'mn',
+  Cobre: 'cu',
+  Cadmio: 'cd',
+  Hierro: 'fe',
+  Cobalto: 'co',
+  Aluminio: 'al',
+  Zinc: 'zn',
+  Níquel: 'ni',
+  pH: 'ph',
+}
+
+function localStudies() {
+  const gore = study(
+    'gore',
+    'rio',
+    'Gobierno de Santiago',
+    'GORE',
+    'Dos muestras del 4 de diciembre. La publicación no informa hora, método ni fracción.',
+  )
+  for (const p of regional.points) {
+    add(
+      gore,
+      {
+        site: p.station,
+        day: regional.day,
+        source: regional.publisher,
+        url: regional.source,
+        published: regional.published,
+      },
+      'mnx',
+      digits(p.value),
+    )
+  }
+
+  const first = study(
+    'muni',
+    'rio',
+    'Lo Barnechea · Informe inicial',
+    'AirTestLab',
+    `Análisis municipal de metales totales y pH. Cadena de custodia ${municipal.custody}.`,
+  )
+  for (const [i, p] of municipal.points.entries()) {
+    const sample = {
+      site: p.location,
+      fullSite: p.stream + ' · ' + p.location,
+      day: municipal.day,
+      time: p.time,
+      sample: 'Punto ' + p.point,
+      source: municipal.lab + ' ' + p.report,
+      url: municipal.source,
+      published: municipal.published,
+    }
+    for (const { parameter, values } of municipal.results)
+      add(first, sample, municipalCodes[parameter], values[i])
+  }
+
+  const follow = study(
+    'muni2',
+    'rio',
+    'Lo Barnechea · Segundo informe',
+    'AirTestLab',
+    'La segunda publicación omite la hora y la fracción de los metales. Los puntos se mantienen separados del primer informe.',
+  )
+  const { followUp } = municipal
+  for (const p of followUp.points) {
+    const sample = {
+      site: p.location,
+      fullSite: p.stream + ' · ' + p.location,
+      day: followUp.day,
+      source: followUp.lab + ' · Seguimiento municipal',
+      url: followUp.source,
+      published: followUp.published,
+    }
+    add(follow, sample, 'mnx', p.manganese)
+    add(follow, sample, 'cux', p.copper)
+  }
+  return [gore, first, follow]
+}
+
+function archiveStudies() {
+  const labs = new Map(
+    ['017-01', '023-01'].map((lab) => [
+      lab,
+      study(
+        'arc' + lab,
+        'rio',
+        'Archivo SMA · ETFA ' + lab,
+        'ETFA ' + lab,
+        `Planilla complementaria de la empresa. Laboratorio ${lab}. Se conservan las muestras simultáneas y sus códigos. Técnica instrumental sin informar.`,
+      ),
+    ]),
+  )
+  for (const file of Object.values(archive)) {
+    const document = snifa(file.document, file.published)
+    for (const r of file.readings) {
+      const target = labs.get(r.lab)
+      if (!target) throw Error('Laboratorio fuera de catálogo · ' + r.lab)
+      add(
+        target,
+        {
+          ...document,
+          site: file.station,
+          day: r.at.slice(0, 10),
+          time: r.at.slice(11, 16),
+          sample: r.sample,
+        },
+        file.metal,
+        r,
+      )
+    }
+  }
+  return [...labs.values()]
+}
+
+function intakeStudies() {
+  const maxima = study(
+    'peak',
+    'captacion',
+    'Aguas Andinas · Máximo diario',
+    'Aguas Andinas',
+    'Agua del río antes del tratamiento. El gráfico del Gobierno no rotula el 22 de diciembre. El 24 incluye solo datos hasta las 12:00.',
+    'max',
+  )
+  const { peak } = government
+  const { intake } = report
+  const { site, earlier } = intake
+  for (const [day, raw] of Object.entries(peak.values)) {
+    add(
+      maxima,
+      {
+        site,
+        day,
+        source: 'Aguas Andinas vía Gob.cl',
+        url: peak.url,
+        published: government.consulted,
+        dateLabel: 'Consultado',
+        sample:
+          day === peak.partialDay
+            ? 'Máximo hasta las ' + peak.until
+            : 'Máximo diario',
+      },
+      'mnx',
+      raw,
+    )
+  }
+  const siss = study(
+    'siss',
+    'captacion',
+    'SISS · Lecturas puntuales',
+    'SISS',
+    'Agua cruda de la captación. Cada registro corresponde a una hora concreta comunicada por el Gobierno. La fracción y el método no están publicados.',
+  )
+  const readings = [
+    { day: report.day, ...earlier },
+    {
+      day: report.day,
+      time: intake.time,
+      value: intake.value,
+      url: report.url,
+    },
+    { ...government.intake, url: government.url },
+  ]
+  for (const { day, time, value, url } of readings) {
+    add(
+      siss,
+      {
+        site,
+        day,
+        time,
+        source: 'SISS vía Gob.cl',
+        url,
+        published: day,
+        dateLabel: 'Reporte',
+      },
+      'mnx',
+      value,
+    )
+  }
+  return [maxima, siss]
+}
+
+function irrigationStudies() {
+  const anam = study(
+    'anam',
+    'riego',
+    'ANAM · Minuta de ACHIPIA',
+    'ANAM · ACHIPIA',
+    'Seremi de Agricultura RM. Las minutas presentan resultados de agua de riego, distintos de las concentraciones estimadas para los vegetales.',
+  )
+  for (const campaign of campaigns) {
+    const canals = [...campaign.sites].sort(
+      (a, b) => Number(b.code === 'MAL') - Number(a.code === 'MAL'),
+    )
+    for (const canal of canals) {
+      for (const { time, page, values } of canal.samples) {
+        const sample = {
+          site: canal.name,
+          day: campaign.day,
+          time,
+          sample: 'Canal ' + canal.code,
+          source: campaign.source.title + ' · pág. ' + page,
+          url: campaign.source.pdf + '#page=' + page,
+          published: campaign.source.dated,
+        }
+        for (const [i, { code }] of campaign.parameters.entries())
+          add(anam, sample, code.toLowerCase(), values[i])
+      }
+    }
+  }
+  const preliminary = study(
+    'pre',
+    'riego',
+    'ANAM · Preliminares en Gob.cl',
+    'ANAM · Preliminar',
+    'Resultados preliminares sin fracción informada. En Esperanza Bajo se tomó la última muestra el 22. El 23 el canal estaba seco.',
+  )
+  for (const [code, { day, time, values }] of Object.entries(
+    government.preliminary,
+  )) {
+    const canal = irrigation.sites.find((s) => s.code === code)
+    if (!canal) throw Error('Canal fuera de catálogo · ' + code)
+    const sample = {
+      site: canal.name,
+      day,
+      time,
+      sample: 'Preliminar',
+      source: 'Gob.cl · ANAM',
+      url: government.url,
+      published: government.consulted,
+      dateLabel: 'Consultado',
+    }
+    for (const [key, raw] of Object.entries(values))
+      add(preliminary, sample, key, raw)
+  }
+  return [anam, preliminary]
+}
+
+function network() {
+  const red = study(
+    'red',
+    'potable',
+    'SISS · Agua de la red',
+    'SISS · Red',
+    'Resultados agrupados por comuna. Puede haber varias direcciones y horas en el mismo día. No describen una vivienda particular.',
+  )
+  for (const r of potable.readings) {
+    add(
+      red,
+      {
+        site: r.town,
+        day: r.date.slice(0, 10),
+        time: r.date.slice(11, 16),
+        source: 'SISS · Hoja 1',
+        url: potable.source,
+        published: potable.published,
+        sample: 'Fila ' + r.row,
+      },
+      r.metal,
+      r,
+    )
+  }
+  return red
+}
+
+export function catalog(snapshot: Snapshot): Study[] {
+  // El orden de aparición define los selectores. El modelo ordena cada serie por fecha y hora.
+  return [
+    daily(snapshot),
+    ...dgaStudies(),
+    ...localStudies(),
+    ...archiveStudies(),
+    ...intakeStudies(),
+    ...irrigationStudies(),
+    network(),
+  ]
+}

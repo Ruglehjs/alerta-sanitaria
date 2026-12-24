@@ -27,6 +27,7 @@ export type PageComponent = ComponentType<{
   clock: number
   station: Station
   metal: Metal
+  search?: string
   news?: NewsPage
 }>
 
@@ -40,6 +41,7 @@ export function route(path: string) {
 export type Initial = {
   path: string
   selection?: ReturnType<typeof riverSelection>
+  search?: string
   news?: NewsPage
   clock: number
   data?: Snapshot

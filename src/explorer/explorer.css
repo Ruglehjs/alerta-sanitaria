@@ -1,0 +1,750 @@
+.explorer {
+  --graph: #191a1b;
+  --sun: #ffdb60;
+  --sky: #89d5ff;
+  --salmon: #ff9388;
+  --steel: #474849;
+  --silver: #c8c8ca;
+  --ex-radius: 6px;
+  width: min(100%, 1000px);
+  margin-inline: auto;
+  padding: clamp(20px, 2.8vw, 36px) 0 15px;
+  color: var(--ink);
+  font: 15px/1.45 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.explorer :is(a, button):focus-visible {
+  outline-offset: 2px;
+}
+.explorer svg:not(.ex-plot svg) {
+  width: 18px;
+  height: 18px;
+}
+.ex-split,
+.ex-nav,
+.ex-action,
+.ex-links,
+.ex-links > div,
+.ex-picker > span,
+.ex-tools > div,
+.ex-tools button,
+.ex-step,
+.ex-step button,
+.ex-step label > span,
+.ex-reading,
+.ex-legend,
+.ex-insight,
+.ex-pair strong,
+.explorer .ex-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.ex-split,
+.ex-legend,
+.explorer .ex-fold > summary,
+.ex-jump {
+  justify-content: space-between;
+}
+.ex-intro {
+  padding-bottom: 10px;
+}
+.ex-intro h1 {
+  font: 700 clamp(40px, 4vw, 54px)/1.05 var(--font-display);
+  letter-spacing: -0.025em;
+}
+.ex-intro p,
+.explorer .ex-note,
+.ex-insight p,
+.ex-provenance p {
+  color: var(--quiet);
+  margin-top: 5px;
+  font: 400 14px/1.42 var(--font-sans);
+}
+.ex-nav {
+  gap: clamp(24px, 4vw, 50px);
+  border-bottom: 1px solid var(--rule);
+}
+.ex-nav a {
+  display: flex;
+  position: relative;
+  align-items: center;
+  height: 47px;
+  font-weight: 560;
+  color: var(--quiet);
+  font-size: 15px;
+}
+.ex-nav [aria-current] {
+  color: var(--ink);
+  font-weight: 670;
+}
+.ex-nav [aria-current]::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--primary);
+}
+.ex-filters,
+.ex-dates {
+  display: grid;
+  grid-template-columns: 1.25fr 1.08fr 1fr;
+  gap: 14px;
+  margin: 19px 0 18px;
+}
+.ex-picker {
+  font-weight: 550;
+  font-size: 13px;
+  color: var(--quiet);
+  min-width: 0;
+}
+.ex-picker > span {
+  position: relative;
+  margin-top: 5px;
+}
+.ex-picker select {
+  appearance: none;
+  border-radius: var(--ex-radius);
+  border: 1px solid var(--line2);
+  padding: 10px 34px 10px 12px;
+  min-width: 0;
+  width: 100%;
+  color: var(--ink);
+  background: var(--panel);
+  font-size: 15px;
+  font-weight: 570;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  height: 45px;
+}
+.ex-picker select:disabled {
+  cursor: default;
+  opacity: 1;
+  padding-right: 10px;
+}
+.ex-picker select:not(:disabled):hover {
+  border-color: var(--quiet);
+}
+.ex-picker > span svg {
+  position: absolute;
+  pointer-events: none;
+  right: 8px;
+  transform: scale(1.3);
+}
+.ex-tools {
+  margin: 0 0 12px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ex-tools > div {
+  gap: 3px;
+}
+.ex-tools button {
+  color: var(--quiet);
+  font-size: 14px;
+  gap: 7px;
+  min-height: 37px;
+  justify-content: center;
+  padding: 6px 12px;
+  font-weight: 590;
+  border-radius: var(--ex-radius);
+}
+.ex-tools button:hover {
+  background: var(--lift);
+}
+.ex-modes button[aria-pressed='true'] {
+  color: var(--paper);
+  background: var(--ink);
+}
+.ex-range button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px var(--line2);
+  color: var(--ink);
+  background: var(--lift);
+}
+.ex-dates {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 0;
+}
+.ex-compare {
+  margin-bottom: 13px;
+}
+.ex-graph {
+  background: var(--graph);
+  padding: clamp(16px, 2vw, 26px);
+  border-radius: 10px;
+  color: #faf9f4;
+  color-scheme: dark;
+}
+.ex-graph :focus-visible {
+  outline-color: var(--sky);
+}
+.ex-head {
+  color: var(--silver);
+  font-size: 14px;
+}
+.ex-head b {
+  display: block;
+  font-size: 19px;
+  color: white;
+  line-height: 1.28;
+  font-weight: 630;
+  margin-bottom: 3px;
+}
+.ex-step {
+  gap: 5px;
+  font-weight: 560;
+  font-size: 14px;
+  color: #f9f9f8;
+  white-space: nowrap;
+}
+.ex-step button,
+.ex-step label > span {
+  min-height: 36px;
+  justify-content: center;
+  border: 1px solid var(--steel);
+  border-radius: 5px;
+  width: 36px;
+}
+.ex-step button:hover,
+.ex-step label:hover {
+  background: var(--steel);
+}
+.ex-step button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.ex-step label {
+  position: relative;
+  cursor: pointer;
+}
+.ex-step label > span {
+  width: auto;
+  padding: 5px 10px;
+  gap: 5px;
+}
+.ex-step label:focus-within {
+  outline: 2px solid var(--sky);
+  border-radius: 5px;
+}
+.ex-step select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+  background: var(--graph);
+  color: white;
+  max-width: 100%;
+}
+.ex-reading {
+  margin-top: 9px;
+  gap: 18px;
+  flex-wrap: wrap;
+  row-gap: 5px;
+}
+.ex-number {
+  font: 700 clamp(54px, 5.15vw, 72px)/1 var(--font-display);
+  letter-spacing: -0.025em;
+  color: var(--sun);
+}
+.ex-number small {
+  font: 550 17px var(--font-sans);
+  color: white;
+  letter-spacing: 0;
+}
+.ex-reading > div {
+  font-size: 14px;
+  color: var(--silver);
+}
+.ex-reading > div strong {
+  display: block;
+  color: white;
+  font-size: 16px;
+  margin-bottom: 2px;
+}
+.ex-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 17px 0 0;
+  gap: 16px;
+}
+.ex-pair > div + div {
+  border-left: 1px solid var(--steel);
+  padding-left: 18px;
+  --sun: var(--sky);
+}
+.ex-pair strong {
+  font-size: 14px;
+  font-weight: 560;
+  line-height: 1.3;
+}
+.ex-pair i {
+  background: var(--sun);
+  display: block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.ex-pair > div + div i {
+  border-radius: 1px;
+  transform: rotate(45deg);
+}
+.ex-pair .ex-number {
+  display: block;
+  font-size: 47px;
+  margin-top: 6px;
+}
+.ex-subsample {
+  display: flex;
+  align-items: baseline;
+  gap: 3px 8px;
+  flex-wrap: wrap;
+  margin-top: 5px;
+  color: var(--silver);
+  font-size: 13px;
+}
+.ex-subsample b {
+  color: var(--sun);
+  font-weight: 620;
+  font-size: 15px;
+}
+.ex-method {
+  color: var(--silver);
+  font-size: 13px;
+  display: block;
+  margin-top: 5px;
+}
+.ex-plot {
+  margin: 12px 0 6px;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+.ex-plot > svg {
+  width: 100%;
+  overflow: visible;
+  display: block;
+  fill: var(--silver);
+}
+.ex-legend {
+  border-top: 1px solid var(--steel);
+  padding-top: 12px;
+  color: var(--silver);
+  font-size: 13px;
+  gap: 7px 16px;
+  flex-wrap: wrap;
+}
+.ex-legend i {
+  display: inline-block;
+  width: 20px;
+  margin-right: 7px;
+  border-top: 2px dashed var(--salmon);
+  vertical-align: middle;
+}
+.ex-insight {
+  align-items: start;
+  margin: 14px 0;
+  gap: 9px;
+}
+.ex-insight svg {
+  color: var(--quiet);
+  margin-top: 2px;
+}
+.ex-insight p {
+  margin-top: 3px;
+}
+.explorer .ex-fold {
+  display: block;
+  border-top: 1px solid var(--rule);
+  border-radius: 0;
+  padding: 0;
+  background: none;
+}
+.explorer .ex-fold > summary {
+  list-style: none;
+  cursor: pointer;
+  font: 600 15px/1.4 var(--font-sans);
+  padding: 15px 0;
+  color: var(--ink);
+}
+.ex-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.ex-fold > summary:after {
+  content: '+';
+  font-size: 21px;
+  line-height: 1;
+  font-weight: 430;
+}
+.ex-fold[open] > summary:after {
+  content: '−';
+}
+.ex-fold[open] {
+  padding-bottom: 12px;
+}
+.ex-fold > summary:hover,
+.ex-action:hover,
+.ex-catalog:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ex-provenance {
+  padding-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+.ex-provenance + .ex-provenance {
+  padding-top: 12px;
+  border-top: 1px dashed var(--rule);
+}
+.ex-links,
+.ex-links > div {
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.ex-links {
+  margin-top: 10px;
+}
+.ex-links.ex-split {
+  margin: 0;
+  border-top: 1px solid var(--rule);
+  padding: 8px 0;
+}
+.ex-links a,
+.ex-provenance a,
+.ex-link,
+.ex-table td a {
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--quiet);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line2);
+}
+.ex-links a:hover,
+.ex-provenance a:hover,
+.ex-link:hover,
+.ex-table a:hover {
+  color: var(--ink);
+}
+.ex-action {
+  font-size: 14px;
+  font-weight: 610;
+  min-height: 34px;
+  gap: 8px;
+}
+.ex-call {
+  margin-top: 10px;
+  background: var(--lift);
+  padding: 18px;
+  border-radius: 8px;
+}
+.ex-call h2 {
+  font: 640 19px/1.3 var(--font-sans);
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+.ex-call p {
+  margin-top: 6px;
+  font-size: 14px;
+}
+.ex-call b {
+  white-space: nowrap;
+  font-weight: 650;
+}
+.ex-call .ex-action {
+  flex-shrink: 0;
+}
+.ex-tag {
+  font-size: 11px;
+  letter-spacing: 0.11em;
+  color: var(--quiet);
+  margin-bottom: 5px;
+  text-transform: uppercase;
+  font-weight: 660;
+}
+.ex-jump {
+  border-top: 1px solid var(--rule);
+  padding-block: 13px;
+  margin-top: 17px;
+  font-size: 15px;
+}
+.ex-directory {
+  margin-top: 17px;
+}
+.ex-directory summary small {
+  display: inline-block;
+  border-radius: 4px;
+  padding: 3px 8px;
+  background: var(--lift);
+  font-size: 12px;
+  font-weight: 500;
+  margin-left: 6px;
+}
+.ex-catalog {
+  display: grid;
+  grid-template-columns: 1fr auto 18px;
+  gap: 8px;
+  align-items: center;
+  padding-block: 13px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 14px;
+}
+.ex-catalog small {
+  display: block;
+  color: var(--quiet);
+  font-size: 12px;
+  margin-top: 3px;
+}
+.ex-catalog[aria-current] svg {
+  color: var(--primary);
+}
+.ex-catalog b {
+  font-weight: 600;
+}
+.ex-catalog:hover {
+  text-decoration: none;
+}
+.ex-table .ex-scroll {
+  overflow: auto;
+  max-height: 430px;
+  margin: 8px 0;
+}
+.ex-table table,
+.ex-fold.measureData table {
+  width: 100%;
+  text-align: right;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.ex-fold.measureData caption {
+  text-align: left;
+  font-weight: 600;
+  margin: 12px 0 6px;
+}
+.ex-table :is(td, th),
+.ex-fold.measureData :is(td, th) {
+  padding: 10px 7px;
+  border-bottom: 1px solid var(--rule);
+  text-align: right;
+}
+.ex-fold.measureData button.ex-link {
+  padding: 0;
+  color: inherit;
+}
+.explorer table :is(th, td):first-child {
+  text-align: left;
+}
+.ex-table th {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+  font-weight: 620;
+}
+.ex-table td:first-child {
+  white-space: nowrap;
+}
+.ex-table [data-active='true'],
+.ex-fold.measureData tr[data-selected='true'] {
+  background: var(--dim);
+}
+.ex-legacy[open] {
+  padding-bottom: 16px;
+}
+.ex-legacy .regional {
+  margin-bottom: 16px;
+}
+
+@media (max-width: 760px) {
+  .ex-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px 10px;
+    margin: 14px 0;
+  }
+  .ex-filters > .ex-picker:first-child {
+    grid-column: 1/-1;
+  }
+  .ex-picker select {
+    font-size: 14px;
+    padding: 6px 24px 6px 9px;
+    height: 42px;
+  }
+  .ex-picker > span svg {
+    right: 5px;
+  }
+  .ex-tools button {
+    font-size: 13px;
+    padding: 5px 9px;
+  }
+  .ex-head {
+    flex-wrap: wrap;
+  }
+  .ex-call.ex-split {
+    display: block;
+  }
+  .ex-call .ex-action {
+    margin-top: 8px;
+  }
+  .ex-pair .ex-number {
+    font-size: 38px;
+  }
+  .ex-legend {
+    font-size: 12px;
+  }
+  .ex-nav {
+    justify-content: space-between;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .ex-nav a {
+    font-size: clamp(11px, 3.35vw, 14px);
+  }
+  .ex-reading {
+    gap: 5px 14px;
+  }
+  .ex-number {
+    font-size: 49px;
+  }
+  .ex-reading > div strong {
+    font-size: 15px;
+  }
+  .ex-reading > div {
+    font-size: 13px;
+  }
+  .ex-table table,
+  .ex-fold.measureData table {
+    font-size: 13px;
+  }
+  .ex-table :is(td, th),
+  .ex-fold.measureData :is(td, th) {
+    padding: 9px 4px;
+  }
+}
+@media (max-width: 560px) {
+  .explorer {
+    padding-top: 16px;
+  }
+  .ex-intro {
+    padding-bottom: 3px;
+  }
+  .ex-intro h1 {
+    font-size: 36px;
+  }
+  .ex-intro p {
+    font-size: 12px;
+  }
+  .ex-nav a {
+    height: 42px;
+  }
+  .ex-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+  .ex-tools .ex-modes button {
+    flex: auto;
+  }
+  .ex-range::before {
+    content: 'Período';
+    margin-right: auto;
+    font-size: 13px;
+    color: var(--quiet);
+  }
+  .ex-modes {
+    background: var(--lift);
+    border-radius: var(--ex-radius);
+  }
+  .ex-step {
+    width: 100%;
+    min-width: 0;
+  }
+  .ex-step label {
+    flex: auto;
+    min-width: 0;
+  }
+  .ex-graph {
+    padding: 14px;
+  }
+  .ex-head b {
+    font-size: 17px;
+    margin: 0;
+  }
+  .ex-head {
+    font-size: 13px;
+  }
+  .ex-number {
+    font-size: 45px;
+  }
+  .ex-number small {
+    font-size: 14px;
+  }
+  .ex-reading > div strong {
+    font-size: 14px;
+  }
+  .ex-reading > div {
+    font-size: 12px;
+  }
+  .ex-pair {
+    gap: 8px;
+  }
+  .ex-pair > div + div {
+    padding-left: 10px;
+  }
+  .ex-pair strong {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .ex-pair .ex-number {
+    font-size: clamp(26px, 8.2vw, 36px);
+  }
+  .ex-pair .ex-method {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  .ex-pair .ex-number small {
+    font-size: 12px;
+  }
+  .ex-plot {
+    margin-top: 5px;
+  }
+  .ex-call {
+    padding: 14px;
+  }
+  .ex-catalog {
+    font-size: 13px;
+    grid-template-columns: minmax(0, 1fr) auto 16px;
+  }
+  .ex-catalog span:nth-child(2) {
+    font-size: 12px;
+  }
+  .ex-jump {
+    font-size: 14px;
+  }
+  .ex-dates {
+    gap: 9px;
+  }
+}
+@media (max-width: 370px) {
+  .ex-picker select {
+    font-size: 12px;
+  }
+  .ex-tools button {
+    padding-inline: 6px;
+    gap: 4px;
+  }
+  .ex-picker {
+    font-size: 12px;
+  }
+  .ex-head {
+    gap: 6px;
+  }
+  .ex-graph {
+    padding: 12px;
+  }
+  .ex-pair .ex-number small {
+    display: block;
+  }
+}

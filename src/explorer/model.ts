@@ -1,0 +1,379 @@
+import {
+  date,
+  num,
+  standard,
+  irrigationMaxima,
+  metals,
+  type Station,
+  type Metal,
+} from '@/data'
+import { riverPath } from '@/navigation'
+import { waterReport } from '@/sources'
+import potable from '../../public/data/resumen-potable.json'
+import report from '../../public/data/reporte-mapocho.json'
+import type { Area, Display, Reading, Reference, Series, Study } from './types'
+
+export const areas: Record<Area, string> = {
+  rio: 'Ríos',
+  captacion: 'Captación',
+  riego: 'Riego',
+  potable: 'Agua potable',
+}
+const names: Record<string, string> = {
+  mn: 'Manganeso total',
+  mnd: 'Manganeso disuelto',
+  mnx: 'Manganeso',
+  cu: 'Cobre total',
+  cud: 'Cobre disuelto',
+  cux: 'Cobre',
+  fe: 'Hierro total',
+  fex: 'Hierro',
+  as: 'Arsénico total',
+  cd: 'Cadmio total',
+  mo: 'Molibdeno total',
+  al: 'Aluminio total',
+  alx: 'Aluminio',
+  zn: 'Zinc total',
+  ni: 'Níquel total',
+  co: 'Cobalto total',
+  ph: 'pH',
+  so4: 'Sulfato',
+  ce: 'Conductividad',
+}
+const locations: Record<string, string> = {
+  'RM-LA': 'Los Almendros',
+  'SF-AYL': 'San Francisco antes de Yerba Loca',
+  'SF-VTO': 'San Francisco · SF-VTO',
+  'SF-PMS': 'San Francisco · SF-PMS',
+  'YL-ASF': 'Yerba Loca · YL-ASF',
+  'DGA-SF': 'San Francisco antes de Yerba Loca',
+  'DGA-YL': 'Yerba Loca antes de San Francisco',
+  'DGA-MO': 'Molina antes de San Francisco',
+}
+export const place = (site: string) => locations[site] ?? site
+export const parameter = (key: string) => names[key] ?? key
+export const unit = (key: string) =>
+  key === 'ph' ? '' : key === 'ce' ? 'µS/cm' : 'mg/L'
+export const pretty = (p: Reading) =>
+  [p.raw, unit(p.parameter)].filter(Boolean).join(' ')
+export const unique = <T>(v: T[]) => [...new Set(v)]
+export const dayNumber = (d: string) => Date.parse(d + 'T00:00:00Z') / 86400000
+export const short = (d: string) => date(d, false)
+export const stamp = (p: Reading) =>
+  short(p.day) + (p.time ? ' · ' + p.time : '')
+export const span = (a: string, b: string) =>
+  a === b
+    ? short(a)
+    : (a.slice(0, 7) === b.slice(0, 7)
+        ? Number(a.slice(-2))
+        : date(a, a.slice(0, 4) !== b.slice(0, 4))) +
+      ' – ' +
+      short(b)
+export const order = (a: Reading, b: Reading) =>
+  a.day.localeCompare(b.day) ||
+  a.time.localeCompare(b.time) ||
+  (a.sample || '').localeCompare(b.sample || '') ||
+  (a.row ?? 0) - (b.row ?? 0)
+
+export function reference(study: Study, key: string): Reference | undefined {
+  if (study.area === 'captacion')
+    return {
+      value: Number(report.intake.intakeLimit.replace(',', '.')),
+      use: 'captación',
+      source: 'Gob.cl',
+      url: report.url,
+    }
+  if (study.area === 'potable') {
+    const m = potable.metales[key as keyof typeof potable.metales]
+    if (m)
+      return {
+        value: m.referencia,
+        use: 'agua potable',
+        source: 'SISS',
+        url: waterReport,
+      }
+    return
+  }
+  // Gob.cl prints a separate irrigation reference with each preliminary result.
+  if (study.id === 'pre') {
+    const value = (
+      { mnx: 0.2, cux: 0.2, alx: 5, fex: 5 } as Record<string, number>
+    )[key]
+    if (value) return { value, use: 'riego', source: 'Gob.cl', url: report.url }
+    return
+  }
+  if (Object.hasOwn(irrigationMaxima, key)) {
+    return {
+      value: irrigationMaxima[key as keyof typeof irrigationMaxima],
+      use: 'riego',
+      url: standard,
+      source: 'NCh 1333',
+    }
+  }
+}
+export function refLabel(ref: Reference) {
+  return num(ref.value, ref.value < 1 ? 2 : 0) + ' mg/L'
+}
+export const sitesOf = (s: Study) => {
+  const places = unique(s.points.map((p) => p.site))
+  return places.includes('RM-LA')
+    ? ['RM-LA', ...places.filter((p) => p !== 'RM-LA')]
+    : places
+}
+
+type View = 'grafico' | 'tabla' | 'comparar'
+type Period = '7' | '30' | 'todo' | 'fechas'
+interface Pair {
+  study: Study
+  site: string
+  days: Set<string>
+  points: Reading[]
+}
+export interface Selection {
+  study: string
+  site: string
+  metal: string
+  view: View
+  period: Period
+  from: string
+  to: string
+  peer?: string
+  peerSite?: string
+  day?: string
+  time?: string
+  sample?: string
+  row?: number
+}
+export function keyAt(p?: Reading) {
+  return { day: p?.day, time: p?.time, sample: p?.sample, row: p?.row }
+}
+export function readSelection(
+  search: string,
+  station: Station,
+  metal: Metal,
+): Partial<Selection> {
+  const q = new URLSearchParams(search)
+  const study = q.get('estudio') || 'sma'
+  return {
+    study,
+    site: study === 'sma' ? station : (q.get('punto') ?? undefined),
+    metal: study === 'sma' ? metal : (q.get('parametro') ?? 'mn'),
+    view:
+      q.get('vista') === 'comparar'
+        ? 'comparar'
+        : q.get('vista') === 'tabla'
+          ? 'tabla'
+          : 'grafico',
+    period: ['7', '30', 'todo', 'fechas'].includes(q.get('periodo') ?? '')
+      ? (q.get('periodo') as Period)
+      : undefined,
+    from: q.get('desde') ?? undefined,
+    to: q.get('hasta') ?? undefined,
+    peer: q.get('con') ?? undefined,
+    peerSite: q.get('otro') ?? undefined,
+    day: q.get('fecha') ?? undefined,
+    time: q.get('hora') ?? undefined,
+    sample: q.get('muestra') ?? undefined,
+    row: q.has('fila') ? Number(q.get('fila')) : undefined,
+  }
+}
+export function studyURL(study: string, site?: string, key?: string) {
+  if (study === 'sma')
+    return riverPath(
+      (site ?? 'RM-LA') as Station,
+      key && Object.hasOwn(metals, key) ? (key as Metal) : 'mn',
+      'mediciones',
+    )
+  const q = new URLSearchParams({ estudio: study })
+  if (site) q.set('punto', site)
+  if (key) q.set('parametro', key)
+  return '/mediciones?' + q
+}
+export function link(sel: Selection) {
+  const url = new URL(
+    studyURL(sel.study, sel.site, sel.metal),
+    'https://alertasanitaria.cl',
+  )
+  const q = url.searchParams
+  if (sel.view !== 'grafico') q.set('vista', sel.view)
+  if (sel.view === 'comparar') {
+    if (sel.peer) q.set('con', sel.peer)
+    if (sel.peerSite) q.set('otro', sel.peerSite)
+  }
+  if (sel.period !== defaultPeriod(sel.study)) q.set('periodo', sel.period)
+  if (sel.period === 'fechas') {
+    q.set('desde', sel.from)
+    q.set('hasta', sel.to)
+  }
+  if (sel.day) {
+    q.set('fecha', sel.day)
+    if (sel.time) q.set('hora', sel.time)
+    if (sel.sample) q.set('muestra', sel.sample)
+    if (sel.row) q.set('fila', String(sel.row))
+  }
+  return url.pathname + url.search
+}
+
+function defaultPeriod(id: string): Period {
+  return id === 'sma' ? '7' : id.startsWith('arc') ? '30' : 'todo'
+}
+function series(study: Study, site: string, metal: string) {
+  return study.points
+    .filter((p) => p.site === site && p.parameter === metal)
+    .sort(order)
+}
+function matches(
+  catalog: Study[],
+  source: Study,
+  site: string,
+  key: string,
+  days: Set<string>,
+) {
+  const pairs: Pair[] = []
+  for (const peer of catalog) {
+    if (peer.area !== source.area) continue
+    const same = source.id === peer.id
+    // Only Los Almendros has a reviewed cross-program correspondence.
+    if (
+      !same &&
+      !(
+        site === 'RM-LA' &&
+        [source, peer].every((s) => ['sma', 'dga', 'nsca'].includes(s.id))
+      )
+    )
+      continue
+    for (const other of same ? sitesOf(peer) : [site]) {
+      if (same && other === site) continue
+      const points = series(peer, other, key).filter((p) => days.has(p.day))
+      if (points.length)
+        pairs.push({
+          study: peer,
+          site: other,
+          points,
+          days: new Set(points.map((p) => p.day)),
+        })
+    }
+  }
+  return pairs.sort(
+    (a, b) =>
+      Number(a.study === source) - Number(b.study === source) ||
+      b.points.at(-1)!.day.localeCompare(a.points.at(-1)!.day),
+  )
+}
+
+export function selectData(catalog: Study[], input: Partial<Selection>) {
+  const study = catalog.find((s) => s.id === input.study) ?? catalog[0]
+  const sites = sitesOf(study)
+  const site = sites.find((s) => s === input.site) ?? sites[0]
+  const present = new Set(
+    study.points.filter((p) => p.site === site).map((p) => p.parameter),
+  )
+  const keys = Object.keys(names).filter((k) => present.has(k))
+  const metal =
+    keys.find((k) => k === input.metal) ??
+    keys.find((k) => k.replace(/x$/, '') === input.metal?.replace(/x$/, '')) ??
+    keys[0]
+  const data = series(study, site, metal)
+  const days = unique(data.map((p) => p.day))
+  const last = days.at(-1)!
+  const daysLong = dayNumber(last) - dayNumber(days[0]) + 1
+  let period = input.period ?? defaultPeriod(study.id)
+  // Un enlace antiguo con una toma identificada sigue abriéndola después
+  // de que lleguen nuevos informes y se desplace la semana de portada.
+  if (
+    !input.period &&
+    input.day &&
+    days.includes(input.day) &&
+    dayNumber(last) - dayNumber(input.day) >= Number(period)
+  )
+    period = 'todo'
+  if (Number(period) >= daysLong || days.length === 1) period = 'todo'
+  const from =
+    period === 'fechas' && input.from && days.includes(input.from)
+      ? input.from
+      : days[0]
+  const to =
+    period === 'fechas' &&
+    input.to &&
+    days.includes(input.to) &&
+    input.to >= from
+      ? input.to
+      : last
+  const pairs = matches(catalog, study, site, metal, new Set(days))
+  const pair =
+    input.view === 'comparar'
+      ? pairs.find(
+          (p) =>
+            (!input.peer || p.study.id === input.peer) &&
+            (!input.peerSite || p.site === input.peerSite),
+        )
+      : undefined
+  const view: View = pair
+    ? 'comparar'
+    : input.view === 'tabla'
+      ? 'tabla'
+      : 'grafico'
+  const points = data.filter((p) =>
+    pair
+      ? pair.days.has(p.day)
+      : p.day >= from &&
+        p.day <= to &&
+        (!(Number(period) > 0) ||
+          dayNumber(last) - dayNumber(p.day) < Number(period)),
+  )
+  const entries = pair
+    ? points.filter((p, i) => points[i + 1]?.day !== p.day)
+    : points
+  const chosen =
+    entries.find(
+      (r) =>
+        r.day === input.day &&
+        r.time === input.time &&
+        (!input.sample || r.sample === input.sample) &&
+        (!input.row || r.row === input.row),
+    ) ?? entries.findLast((p) => p.day === input.day)
+  const selected = chosen ?? entries.at(-1)!
+  const primary: Series = { study, site, label: place(site), points }
+  const secondary: Series | undefined = pair
+    ? {
+        study: pair.study,
+        site: pair.site,
+        label: place(pair.site),
+        points: pair.points,
+      }
+    : undefined
+  const display: Display = {
+    primary,
+    secondary,
+    selected,
+    parameter: parameter(metal),
+    unit: unit(metal),
+    reference: reference(study, metal),
+  }
+  const state: Selection = {
+    study: study.id,
+    site,
+    metal,
+    period,
+    view,
+    from,
+    to,
+    peer: pair?.study.id,
+    peerSite: pair?.site,
+    ...keyAt(chosen),
+  }
+  return {
+    state,
+    display,
+    pairs,
+    pair,
+    entries,
+    sites,
+    keys,
+    data,
+    days,
+    daysLong,
+    study,
+  }
+}
+export type Model = ReturnType<typeof selectData>

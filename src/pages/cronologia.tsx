@@ -15,26 +15,26 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { Portrait, presidents } from '@/portraits'
-import { events } from '@/events'
+import { events as history, type Event } from '@/events'
 import { companyPhotos, minePhoto, type CompanyRecord } from '@/company'
 import rivers from '../../public/geo/rios.json'
 import { gauges } from '@/geo'
 
+// El lector y el índice siguen el mismo orden, del presente al pasado.
+const events = history.toReversed()
 const spill = events.findIndex((e) => e.anchor === 'spill')
 const charges = events.findIndex((e) => e.anchor === 'charges')
-// El índice se lee del presente al pasado. Cada botón conserva su paso del recorrido.
-const newestFirst = events.map((event, step) => ({ event, step })).reverse()
 const places = [
   { label: 'Pérez Caldera 2', point: [-70.343229, -33.221139], step: spill },
   {
     label: 'San Francisco',
     point: gauges['SF-AYL'],
-    step: events.findIndex((e, i) => i >= spill && e.place === 2),
+    step: events.findLastIndex((e, i) => i < spill && e.place === 2),
   },
   {
     label: 'Los Almendros',
     point: gauges['RM-LA'],
-    step: events.findIndex((e) => e.place === 3),
+    step: events.findLastIndex((e) => e.place === 3),
   },
 ]
 function project([x, y]: number[]) {
@@ -223,6 +223,30 @@ function Company({ record }: { record: CompanyRecord }) {
   )
 }
 
+function EventSources({ item }: { item: Event }) {
+  return (
+    <div className="citations">
+      {item.refs.map(([title, url]) =>
+        url.startsWith('/') ? (
+          <a className="link" key={url} href={url}>
+            {title} <ArrowRight />
+          </a>
+        ) : (
+          <a
+            className="link"
+            key={url}
+            href={url}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {title} <ArrowUpRight />
+          </a>
+        ),
+      )}
+    </div>
+  )
+}
+
 function Governments({
   current,
   go,
@@ -315,7 +339,7 @@ export default function Timeline() {
           width="1240"
           height="886"
         />
-        <div className="eyebrow">Cronología · 2000 — 2026</div>
+        <div className="eyebrow">Cronología · 2026 — 2000</div>
         <h2>Los Bronces y la crisis del Mapocho</h2>
         <div className="caseLinks">
           <button onClick={() => jump(spill)}>
@@ -406,22 +430,22 @@ export default function Timeline() {
                   ))}
                 </dl>
               )}
-              <p className="scope">{item.scope}</p>
-              <div className="citations">
-                {item.refs.map(([title, url]) => (
-                  <a
-                    className="link"
-                    key={url}
-                    href={url}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {title} <ArrowUpRight />
-                  </a>
-                ))}
-              </div>
+              {item.company && (
+                <>
+                  <p className="scope">{item.scope}</p>
+                  <EventSources item={item} />
+                </>
+              )}
             </article>
-            <Company record={item.company} />
+            {item.company ? (
+              <Company record={item.company} />
+            ) : (
+              <aside className="studyPanel studyNotice">
+                <div className="kicker">Alcance y fuentes</div>
+                <p>{item.scope}</p>
+                <EventSources item={item} />
+              </aside>
+            )}
           </div>
         </div>
         <p className="scopeNote">
@@ -433,9 +457,9 @@ export default function Timeline() {
       <div className="caseArchive">
         <div className="eventIndex">
           <h3>Todos los hitos</h3>
-          {newestFirst.map(({ event, step: index }) => (
+          {events.map((event, index) => (
             <Button
-              key={event.date}
+              key={event.title}
               variant="ghost"
               aria-pressed={step === index}
               onClick={() => jump(index)}

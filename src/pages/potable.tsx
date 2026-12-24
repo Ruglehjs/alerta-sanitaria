@@ -66,6 +66,17 @@ export default function Potable() {
           <h2>Agua potable</h2>
           <a
             className="link py-2"
+            href={
+              '/mediciones?estudio=red&parametro=' +
+              metal +
+              (town === allTowns ? '' : '&punto=' + encodeURIComponent(town))
+            }
+          >
+            Ver gráfico por comuna y fecha <ArrowUpRight />
+          </a>
+          {' · '}
+          <a
+            className="link py-2"
             href="/data/resumen-potable.json"
             aria-label="Descargar resumen de agua potable de las tres comunas (JSON)"
             download

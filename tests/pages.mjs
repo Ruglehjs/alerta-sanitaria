@@ -119,12 +119,15 @@ test('Cada URL pública conserva HTML, datos, tarjeta y dominio canónico', asyn
       assert.match(title, /^Alerta Sanitaria .*río Mapocho/)
       assert(site.alternateName.includes(new URL(origin).hostname))
       assert(html.includes('Cómo verificamos las mediciones'))
-      assert(!html.includes('class="measureData"'))
+      assert(!html.includes('class="measureData ex-fold"'))
       assert(html.includes('href="/mediciones"'))
     }
     if (path === '/mediciones') {
-      assert(html.includes('class="measureData"'))
+      assert(html.includes('class="measureData ex-fold"'))
       assert(html.includes('Resultados de la muestra'))
+      assert(html.includes('aria-label="Estudio y fuente"'))
+      assert(html.includes('class="ex-graph"'))
+      assert(html.includes('href="/fuentes#once"'))
       assert(!html.includes('class="hero"'))
       assert.equal(state(html).data.batches.at(-1).samples.length, 5)
     }
@@ -394,7 +397,7 @@ test('San Enrique mantiene su fuente y sus horas fuera de las series de laborato
   assert(intakeCard.includes('href="' + url + '"'))
   assert.match(
     words(intakeCard),
-    /Bocatoma San Enrique.*Agua cruda.*0,90 mg\/L.*SISS.*09:00.*0,6 mg\/L/,
+    /Bocatoma San Enrique.*Agua cruda.*24 dic 2026.*0,795 mg\/L.*SISS.*12:00.*0,938 mg\/L.*Máximo hasta las 12:00.*0,6 mg\/L.*23 dic.*09:00.*0,90 mg\/L.*18 de 19 bocatomas cerradas/,
   )
   assert(!home.split('class="bullet"')[0].includes('intakeReport'))
   for (const name of ['snapshot', 'dga', 'riego', 'potable']) {

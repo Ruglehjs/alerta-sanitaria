@@ -76,7 +76,7 @@ test('Drinking water has its own summary and download before JavaScript loads', 
   }
   assert(food.html.includes('Riego y captaciones'))
   assert(food.html.includes('Res-ex-2425-1.pdf'))
-  assert(food.html.includes('Sin resultados públicos verificados'))
+  assert(food.html.includes('12 muestras analizadas'))
   assert(food.html.includes('NCh 1333'))
   assert(food.html.includes('Máx. 0,20 mg/L'))
 })

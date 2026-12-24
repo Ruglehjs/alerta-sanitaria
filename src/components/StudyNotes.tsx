@@ -1,0 +1,294 @@
+import { useEffect, useRef } from 'react'
+import { RiArrowRightLine } from '@remixicon/react'
+import { Source } from '@/components/Source'
+import { mapocho } from '@/components/MapochoReport'
+import { date, ficha, hour, sma, standard } from '@/data'
+import { dgaLab } from '@/sources'
+import dgaReports from '@/explorer/data/dga-2026-12-22.json'
+import government from '@/explorer/data/gob-2026-12-24.json'
+import irrigation from '../../public/data/riego.json'
+import './food-study.css'
+
+const minute = irrigation.source.pdf
+export const studyDocuments = {
+  briefing: 'https://www.youtube.com/watch?v=zm6C4p6Rgs4',
+  furrows:
+    'https://www.indap.gob.cl/sites/default/files/2022-02/manual_pequenas_obras_de_riego.pdf#page=100',
+  inta: 'https://inta.uchile.cl/noticias/248792/emergencia-ambiental-inta-y-seremi-de-salud-toman-muestras-de-verduras',
+  video: 'https://www.youtube.com/watch?v=zf6Q7lrK7Y4',
+  clip: 'https://x.com/hernan_sr/status/2136090511165341971',
+  chamber:
+    'https://www.camara.cl/verDoc.aspx?prmID=38112&prmTipo=DOCUMENTO_COMISIONDOCUMENTO#page=5',
+  campaign: minute + '#page=8',
+  channels: minute + '#page=9',
+  model: minute + '#page=3',
+  annex: sma + '2072100009384',
+  spill: dgaReports.find((r) => r.report === '418/26')!.pdf,
+  maipo: dgaReports.find((r) => r.report === '423/26')!.pdf,
+}
+
+function DecemberEleven() {
+  const target = useRef<HTMLElement>(null)
+  useEffect(() => {
+    // La navegación directa puede resolver el fragmento antes de cargar SNIFA.
+    if (location.hash === '#once') {
+      target.current?.focus({ preventScroll: true })
+      target.current?.scrollIntoView({ block: 'start' })
+    }
+  }, [])
+
+  return (
+    <section
+      className="studyRule"
+      id="once"
+      tabIndex={-1}
+      ref={target}
+      aria-labelledby="three-sites"
+    >
+      <div className="kicker">11 de diciembre de 2026 · Manganeso</div>
+      <h2 id="three-sites">Tres cifras, tres lugares de muestreo</h2>
+      <p>
+        Los Almendros y San Enrique son dos puntos distintos del río Mapocho. La
+        tercera cifra corresponde al agua de un canal de riego.
+      </p>
+      <div className="studyPanel">
+        <div className="studyReading">
+          <div>
+            <b>Río Mapocho · Muestra puntual</b>
+            <h3>Los Almendros · 11:04</h3>
+            <p>
+              Manganeso total. Certificado 69836-1/2026.0 entregado por la
+              empresa a la SMA.
+            </p>
+            <div className="studyLinks">
+              <Source href={studyDocuments.annex}>Anexo del 11 dic</Source>
+              <a
+                className="link"
+                href="/mediciones?periodo=todo&fecha=2026-12-11"
+              >
+                Ver la toma en el gráfico
+              </a>
+            </div>
+          </div>
+          <strong>
+            5,07 <small>mg/L</small>
+          </strong>
+        </div>
+        <div className="studyReading">
+          <div>
+            <b>Captación · Máximo diario</b>
+            <h3>San Enrique</h3>
+            <p>
+              Agua cruda. El gráfico no precisa la hora del máximo ni la
+              fracción de manganeso.
+            </p>
+            <div className="studyLinks">
+              <Source href={mapocho.chart}>Aguas Andinas</Source>
+              <a
+                className="link"
+                href="/mediciones?estudio=peak&fecha=2026-12-11"
+              >
+                Ver máximos diarios
+              </a>
+            </div>
+          </div>
+          <strong>
+            {government.peak.values['2026-12-11']} <small>mg/L</small>
+          </strong>
+        </div>
+        <div className="studyReading">
+          <div>
+            <b>Riego · Pendiente de cotejo</b>
+            <h3>Canal Mallarauco</h3>
+            <p>
+              ACHIPIA documenta la campaña de Salud RM. La cifra procede de una
+              tabla que mostró el programa <i>Tu Día</i> el 24 de diciembre.
+            </p>
+            <div className="studyLinks">
+              <Source href={studyDocuments.campaign}>ACHIPIA · p. 8</Source>
+              <Source href={studyDocuments.video}>
+                Tabla televisada · Canal 13
+              </Source>
+            </div>
+          </div>
+          <strong>
+            1,06 <small>mg/L</small>
+          </strong>
+        </div>
+      </div>
+
+      <h3>¿De dónde sale el 530 %?</h3>
+      <p>
+        En Mallarauco, 1,06 mg/L dividido por el límite de riego de 0,20 mg/L da{' '}
+        <strong>5,3 veces el límite</strong>. Es el 530 % del límite, o un
+        <strong> 430 % por encima</strong>.
+      </p>
+      <table className="studyTable">
+        <caption className="sr-only">
+          Valores difundidos por Tu Día el 24 de diciembre para Mallarauco y
+          exceso calculado sobre cada límite de riego
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Metal</th>
+            <th scope="col">
+              En TV
+              <br />
+              mg/L
+            </th>
+            <th scope="col">
+              Límite de riego
+              <br />
+              mg/L
+            </th>
+            <th scope="col">Exceso</th>
+          </tr>
+        </thead>
+        <tbody>
+          {[
+            ['Manganeso', '1,06', '0,20', '430 %'],
+            ['Cobre', '0,47', '0,20', '135 %'],
+            ['Hierro', '28,05', '5,00', '461 %'],
+          ].map(([metal, shown, limit, excess]) => (
+            <tr key={metal}>
+              <th scope="row">{metal}</th>
+              <td>{shown}</td>
+              <td>{limit}</td>
+              <td>{excess}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="studyNote">
+        Los cálculos se basan en la tabla del programa. Falta comprobar la hora,
+        el identificador, la fracción y el método de la muestra del 11. Por eso
+        estas cifras quedan fuera de la serie de riego.
+      </p>
+      <div className="studyLinks">
+        <Source href={studyDocuments.clip}>Video en X</Source>
+        <Source href={studyDocuments.video}>Canal 13 · Tu Día</Source>
+        <Source href={standard}>Norma de riego · NCh 1333</Source>
+      </div>
+
+      <div className="studyPanel studyNotice">
+        <div className="kicker">Pendiente de verificación documental</div>
+        <h3>Mallarauco · 11 y 19 de diciembre</h3>
+        <p>
+          La presentación de Agricultura identifica la Minuta 174 de Salud RM y
+          los informes 2374 a 2383. Cita la Minuta 14 de Agricultura, anterior a
+          la 15 que se ve en televisión.
+        </p>
+        <p>
+          Para cotejar las cifras faltan los informes originales, sus anexos y
+          las cadenas de custodia. Las fechas de toma y de emisión por sí solas
+          no indican cuándo recibió los resultados cada autoridad.
+        </p>
+        <div className="studyLinks">
+          <Source href={studyDocuments.chamber}>Cámara · Lámina 5</Source>
+          <Source href={studyDocuments.campaign}>
+            ACHIPIA · Campaña en canales
+          </Source>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function StudyNotes() {
+  return (
+    <div className="studyNotes">
+      <section aria-labelledby="study-documents">
+        <h2 id="study-documents">Fuentes y datos pendientes</h2>
+        <p className="studyNote">
+          Revisión del {date(mapocho.checkedAt)} a las {hour(mapocho.checkedAt)}{' '}
+          h de Chile. El Reporte Mapocho y su gráfico cambian con cada
+          actualización.
+        </p>
+        <div className="studyTiles">
+          <article>
+            <h3>Alimentos · Resultado comunicado</h3>
+            <p>
+              El balance del 24 respalda la medida preventiva sobre la venta de
+              lechugas y la evaluación de riesgo por cobre. Faltan el informe
+              individual, la concentración y el detalle de las 12 muestras.
+            </p>
+            <div className="studyLinks">
+              <Source href={mapocho.balance}>Gobierno</Source>
+              <Source href={studyDocuments.briefing}>Vocería</Source>
+              <Source href={studyDocuments.model}>Modelo de cadmio</Source>
+              <Source href={studyDocuments.inta}>Estudio del INTA</Source>
+              <a className="link" href="/alimentos?tab=alimentos">
+                Alcance de la medida
+              </a>
+            </div>
+          </article>
+          <article>
+            <h3>Río Mapocho · Dos puntos de control</h3>
+            <p>
+              Los Almendros usa certificados del expediente de la SMA. En San
+              Enrique mostramos en escala lineal los máximos rotulados por Aguas
+              Andinas. El 22 no figura una cifra y el 24 solo incluye datos
+              hasta las 12:00. La SISS informa lecturas puntuales por separado.
+            </p>
+            <div className="studyLinks">
+              <Source href={ficha}>SMA · Ficha 536</Source>
+              <Source href={studyDocuments.annex}>Anexo del 11 dic</Source>
+              <Source href={mapocho.chart}>Gráfico original</Source>
+              <Source href={mapocho.url}>Reporte Mapocho</Source>
+              <a className="link" href="/mediciones?estudio=peak">
+                Máximos diarios
+              </a>
+            </div>
+          </article>
+          <article>
+            <h3>DGA · Dos campañas distintas</h3>
+            <p>
+              El informe 418/26 contiene siete muestras del 15 de diciembre para
+              el seguimiento del derrame. El 423/26 registra la toma del 17 en
+              Los Almendros para el seguimiento de la norma secundaria del
+              Maipo. La DGA emitió ambos el 22. El gráfico usa la fecha de toma.
+            </p>
+            <div className="studyLinks">
+              <Source href={studyDocuments.spill}>Informe 418/26</Source>
+              <Source href={studyDocuments.maipo}>Informe 423/26</Source>
+              <Source href={dgaLab}>Laboratorio Ambiental DGA</Source>
+              <a
+                className="link"
+                href="/mediciones?vista=comparar&con=nsca&otro=RM-LA&fecha=2026-12-17"
+              >
+                Comparar las dos tomas del 17
+              </a>
+            </div>
+          </article>
+          <article>
+            <h3>Agua de riego · Cuatro canales</h3>
+            <p>
+              La Minuta 12 de ACHIPIA, del 22 de diciembre, publica las ocho
+              tomas del 21. Gob.cl presenta resultados preliminares de ANAM del
+              22 y 23. El balance del 24 recoge la autorización para reabrir
+              Mallarauco.
+            </p>
+            <div className="studyLinks">
+              <Source href={studyDocuments.channels}>ACHIPIA · Tablas</Source>
+              <Source href={mapocho.url}>ANAM y DGA</Source>
+              <Source href={standard}>NCh 1333</Source>
+              <Source href={mapocho.balance}>Reapertura</Source>
+              <a className="link" href="/mediciones?estudio=anam">
+                Mediciones de riego
+              </a>
+            </div>
+          </article>
+        </div>
+        <div className="studyLinks">
+          <a className="link studyAction" href="#once">
+            ¿Por qué hay tres cifras el 11 de diciembre? <RiArrowRightLine />
+          </a>
+          <a className="link" href="#archivo">
+            Ir a metodología y archivo
+          </a>
+        </div>
+      </section>
+      <DecemberEleven />
+    </div>
+  )
+}

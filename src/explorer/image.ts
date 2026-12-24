@@ -1,0 +1,379 @@
+import { date, exceedance, num } from '@/data'
+import { dayNumber, order, pretty, short, unique } from './model'
+import type { Display, Reading } from './types'
+
+const paper = '#18191b'
+const ink = '#f7f6f1'
+const muted = '#c0c1c0'
+const yellow = '#ffdb60'
+const blue = '#88d5fc'
+const coral = '#ff9b91'
+const grid = '#494a49'
+const sans = '"IBM Plex Sans", sans-serif'
+const condensed = '"Barlow Condensed", sans-serif'
+
+function painter(ctx: CanvasRenderingContext2D) {
+  function text(
+    label: string,
+    x: number,
+    y: number,
+    size: number,
+    color = ink,
+    weight = 550,
+    width = 952,
+    align: CanvasTextAlign = 'left',
+    font = sans,
+  ) {
+    ctx.font = `${weight} ${size}px ${font}`
+    // Reducir primero el tamaño de los nombres largos para conservar las proporciones.
+    const fit = Math.max(
+      26,
+      Math.floor((size * width) / ctx.measureText(label).width),
+    )
+    if (fit < size) ctx.font = `${weight} ${fit}px ${font}`
+    ctx.fillStyle = color
+    ctx.textAlign = align
+    ctx.fillText(label, x, y, width)
+  }
+  function line(
+    x: number,
+    y: number,
+    endX: number,
+    endY: number,
+    color = grid,
+    width = 2,
+    dash: number[] = [],
+  ) {
+    ctx.beginPath()
+    ctx.moveTo(x, y)
+    ctx.lineTo(endX, endY)
+    ctx.lineWidth = width
+    ctx.strokeStyle = color
+    ctx.setLineDash(dash)
+    ctx.stroke()
+    ctx.setLineDash([])
+  }
+  function mark(
+    x: number,
+    y: number,
+    radius: number,
+    second: boolean,
+    below = false,
+  ) {
+    const color = second ? blue : yellow
+    ctx.beginPath()
+    if (below) {
+      ctx.moveTo(x - radius, y - radius * 0.65)
+      ctx.lineTo(x + radius, y - radius * 0.65)
+      ctx.lineTo(x, y + radius)
+      ctx.closePath()
+    } else if (second) {
+      ctx.moveTo(x, y - radius)
+      ctx.lineTo(x + radius, y)
+      ctx.lineTo(x, y + radius)
+      ctx.lineTo(x - radius, y)
+      ctx.closePath()
+    } else {
+      ctx.arc(x, y, radius, 0, 2 * Math.PI)
+    }
+    ctx.lineWidth = 3
+    ctx.strokeStyle = color
+    ctx.fillStyle = color
+    if (below || second) ctx.stroke()
+    else ctx.fill()
+  }
+
+  const fade = ctx.createLinearGradient(0, 734, 0, 974)
+  fade.addColorStop(0, yellow + '40')
+  fade.addColorStop(1, yellow + '04')
+  function segment(x: number, y: number, endX: number, endY: number) {
+    ctx.beginPath()
+    ctx.moveTo(x, 974)
+    ctx.lineTo(x, y)
+    ctx.lineTo(endX, endY)
+    ctx.lineTo(endX, 974)
+    ctx.fillStyle = fade
+    ctx.fill()
+    line(x, y, endX, endY, yellow, 4)
+  }
+  return { text, line, mark, segment }
+}
+
+function chart(
+  { primary, secondary, selected, reference }: Display,
+  { text, line, mark, segment }: ReturnType<typeof painter>,
+) {
+  const series = secondary ? [primary, secondary] : [primary]
+  const points = series.flatMap((s) => s.points).sort(order)
+  const first = points[0]
+  const last = points.at(-1)!
+  const single = first.day === last.day
+  const range = single
+    ? date(first.day)
+    : date(first.day) + ' – ' + date(last.day)
+  text(range, 64, 680, 27, muted)
+  text(
+    points.length === 1 ? '1 registro' : points.length + ' registros',
+    1016,
+    680,
+    27,
+    muted,
+    550,
+    300,
+    'right',
+  )
+
+  // Las fechas civiles mantienen los huecos. Nunca asignar una hora a una toma sin hora.
+  const multiple = series.some(({ points }) =>
+    points.some((p, i) => p.day === points[i - 1]?.day),
+  )
+  const timed = (single || multiple) && points.every((p) => p.time)
+  function position(p: Reading) {
+    const day = dayNumber(p.day)
+    if (!timed) return day
+    const [h, m] = p.time.split(':').map(Number)
+    return day + (h * 60 + m) / 1440
+  }
+  const start = position(first)
+  const end = position(last)
+  const peak = Math.max(
+    reference?.value ?? 0,
+    ...points.map((p) => p.value ?? p.limit ?? 0),
+  )
+  const x = (p: Reading) =>
+    start === end ? 550 : 147 + (814 * (position(p) - start)) / (end - start)
+  const y = (value: number) => 974 - (240 * value) / (peak || 1)
+  for (const tick of peak ? [0, peak / 2, peak] : [0]) {
+    line(147, y(tick), 961, y(tick), grid, 2, [5, 7])
+    text(num(tick), 128, y(tick) + 8, 24, muted, 500, 118, 'right')
+  }
+  if (reference)
+    line(147, y(reference.value), 961, y(reference.value), coral, 3, [12, 9])
+
+  if (!secondary && primary.study.mode !== 'spot' && !multiple) {
+    points.forEach((p, i) => {
+      const prev = points[i - 1]
+      if (
+        prev?.value == null ||
+        p.value == null ||
+        position(p) - position(prev) !== 1
+      )
+        return
+      segment(x(prev), y(prev.value), x(p), y(p.value))
+    })
+  }
+  for (const [index, group] of series.entries()) {
+    for (const p of group.points) {
+      const level = p.value ?? p.limit
+      if (level === null) continue
+      const active = secondary ? p.day === selected.day : p === selected
+      const radius = active ? 11 : points.length > 40 ? 4 : 7
+      mark(
+        x(p),
+        y(level),
+        index ? radius + 4 : radius,
+        !!index,
+        p.limit !== null,
+      )
+    }
+  }
+  const ticks =
+    start === end
+      ? [first]
+      : !multiple && !secondary && end - start <= 6
+        ? points
+        : [first, last]
+  for (const p of ticks) {
+    text(
+      single && timed ? p.time : short(p.day),
+      x(p),
+      1029,
+      26,
+      ink,
+      520,
+      125,
+      'center',
+    )
+  }
+}
+
+function qualifier({ selected, reference }: Display) {
+  if (selected.limit !== null) return 'Valor exacto desconocido'
+  if (!reference || selected.value === null) return ''
+  const label = 'límite de ' + reference.use
+  if (selected.value === reference.value) return 'En el ' + label
+  if (selected.value < reference.value) return 'Bajo el ' + label
+  return exceedance(selected.value, reference.value) + '× el ' + label
+}
+
+function method(p: Reading) {
+  return p.method === 'Sin informar' ? 'Método sin informar' : p.method
+}
+
+function partialMaximum(p: Reading) {
+  return p.sample?.replace('Máximo hasta', 'Máximo parcial hasta')
+}
+
+interface Labels {
+  area: string
+  parameter: string
+  norm: string
+  host: string
+}
+
+export async function measurementImage(display: Display, labels: Labels) {
+  const { primary, secondary, selected, reference, unit } = display
+  const { area, parameter, norm, host } = labels
+  const canvas = document.createElement('canvas')
+  canvas.width = 1080
+  canvas.height = 1350
+  const ctx = canvas.getContext('2d')
+  if (!ctx) throw Error('No se pudo crear el lienzo')
+  await document.fonts.ready
+  const draw = painter(ctx)
+  const { text, line, mark } = draw
+  ctx.fillStyle = paper
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+
+  const maxima = primary.study.mode === 'max'
+  const preliminary = selected.sample === 'Preliminar'
+  const partial =
+    maxima && primary.points.find((p) => p.sample?.includes('hasta'))
+  const differentSites = secondary && secondary.site !== primary.site
+  const title = differentSites ? 'Comparación de puntos' : primary.label
+  const time = selected.time ? selected.time + ' h' : 'Hora sin informar'
+  const stamp = [
+    area,
+    date(selected.day),
+    !secondary && !maxima && time,
+  ].filter(Boolean)
+  text('ALERTA SANITARIA', 64, 82, 45, ink, 700, 500, 'left', condensed)
+  text('MONITOREO CIUDADANO', 64, 116, 20, muted, 600)
+  text(
+    preliminary ? 'PRELIMINAR' : secondary ? 'COMPARACIÓN' : 'MEDICIONES',
+    1016,
+    83,
+    24,
+    yellow,
+    650,
+    390,
+    'right',
+  )
+  line(64, 150, 1016, 150)
+  text(stamp.join('   /   ').toUpperCase(), 64, 209, 30, yellow, 650)
+  text(title, 64, 305, 88, ink, 700, 952, 'left', condensed)
+  text(parameter + '  ·  ' + (unit || 'Sin unidad'), 64, 364, 39)
+
+  if (secondary) {
+    for (const [index, series] of [primary, secondary].entries()) {
+      const x = 64 + 494 * index
+      const day = series.points.filter((p) => p.day === selected.day)
+      const name = differentSites ? series.label : series.study.title
+      const color = index ? blue : yellow
+      mark(x + 12, 430, 11, !!index)
+      text(name, x + 38, 441, 33, color, 650, 418)
+      if (day.length <= 5) {
+        const compact = day.length > 2
+        day.forEach((p, i) => {
+          const stamp = p.time || 'Hora sin informar'
+          text(
+            stamp + '  ·  ' + pretty(p),
+            x,
+            compact ? 478 + 30 * i : 512 + 54 * i,
+            compact ? 30 : 46,
+            ink,
+            700,
+            458,
+            'left',
+            condensed,
+          )
+        })
+      } else {
+        text(day.length + ' tomas independientes', x, 509, 31, ink, 600, 458)
+        const times = day.map((p) => p.time).filter(Boolean)
+        if (times.length)
+          text(
+            times[0] + ' – ' + times.at(-1) + ' h',
+            x,
+            562,
+            34,
+            ink,
+            550,
+            458,
+          )
+      }
+      const methods = unique(day.map(method))
+      text(methods.join(' / '), x, 631, 26, muted, 510, 458)
+      text(
+        unique(day.map((p) => p.source)).join(' / '),
+        x,
+        1241,
+        27,
+        muted,
+        550,
+        458,
+      )
+    }
+  } else {
+    const study =
+      partial === selected
+        ? primary.study.short + ' · ' + partialMaximum(selected)
+        : primary.study.title
+    text(study, 64, 442, 33, yellow, 640)
+    text(pretty(selected), 64, 563, 125, yellow, 700, 952, 'left', condensed)
+    text(qualifier(display) || method(selected), 64, 619, 34, ink, 590)
+    text(
+      [selected.source, !maxima && !preliminary && selected.sample]
+        .filter(Boolean)
+        .join('  ·  '),
+      64,
+      1241,
+      28,
+      muted,
+    )
+  }
+
+  chart(display, draw)
+  text(norm, 64, 1097, 30, reference ? coral : muted, 590)
+  const censored = (p: Reading) => p.limit !== null
+  if (primary.points.some(censored) || secondary?.points.some(censored)) {
+    mark(76, 1140, 10, false, true)
+    text(
+      '«<» indica un valor menor que la cota marcada.',
+      105,
+      1150,
+      28,
+      muted,
+      500,
+      908,
+    )
+  } else if (maxima) {
+    const days = primary.points.map((p) => dayNumber(p.day))
+    const missing = days.at(-1)! - days[0] + 1 - days.length
+    const gaps = missing === 1 ? '1 día sin cifra' : missing + ' días sin cifra'
+    const note =
+      partial && partial !== selected
+        ? short(partial.day) + ' · ' + partialMaximum(partial)
+        : 'Máximos diarios'
+    text(missing > 0 ? note + ' · ' + gaps : note, 64, 1150, 28, muted)
+  } else {
+    const note = secondary ? 'Muestras independientes' : 'Muestras puntuales'
+    const local = selected.time && (!secondary || differentSites)
+    text(local ? note + ' · Hora de Chile' : note, 64, 1150, 28, muted)
+  }
+  line(64, 1190, 1016, 1190)
+  text(host, 64, 1304, 35, ink, 700, 465, 'left', condensed)
+  const credit = secondary
+    ? differentSites
+      ? primary.study.title
+      : 'Hora de Chile'
+    : [selected.dateLabel, date(selected.published)].filter(Boolean).join(' ')
+  text(credit, 1016, 1302, 24, muted, 500, 470, 'right')
+
+  return new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(
+      (png) => (png ? resolve(png) : reject(Error('PNG no disponible'))),
+      'image/png',
+    )
+  })
+}

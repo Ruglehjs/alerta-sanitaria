@@ -138,7 +138,7 @@ body :is(.link, .reference) > svg {
 }
 html[data-filtros]
   main[data-ready='false']
-  :is(.heroReading, .riverWeek, .heroActions, .measures) {
+  :is(.heroReading, .riverWeek, .heroActions, .explorer) {
   visibility: hidden;
 }
 .sectionPage {
