@@ -66,6 +66,7 @@ test('The map covers all RM communes and the matching address indexes', () => {
     'mapocho-680.webp',
     'mapocho.jpg',
     'mapocho.webp',
+    'mediciones.jpg',
     'pinera.jpg',
     'riego.webp',
     'san-francisco.jpg',

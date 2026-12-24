@@ -24,7 +24,6 @@ import { downloadCsv } from './Export'
 import {
   keyAt,
   parameter,
-  place,
   pretty,
   short,
   sitesOf,
@@ -165,22 +164,32 @@ export function StudyDetails({
           </DialogContent>
         </Dialog>
       )}
-      <div className="ex-links ex-split">
-        <div>
-          <Original url={selected.url} label={selected.source} />
-          {otherRow && otherRow.url !== selected.url ? (
-            <Original url={otherRow.url} label={otherRow.source} />
-          ) : (
-            reference &&
-            reference.url !== selected.url && (
-              <Original url={reference.url} label={reference.source} />
-            )
-          )}
+      <details className="ex-fold ex-downloads">
+        <summary>Fuentes y descargas</summary>
+        <div className="ex-links ex-split">
+          <div>
+            <Original url={selected.url} label={selected.source} />
+            {otherRow && otherRow.url !== selected.url ? (
+              <Original url={otherRow.url} label={otherRow.source} />
+            ) : (
+              reference &&
+              reference.url !== selected.url && (
+                <Original url={reference.url} label={reference.source} />
+              )
+            )}
+          </div>
+          <button className="ex-action" onClick={() => downloadCsv(display)}>
+            <RiDownload2Line /> Descargar CSV
+          </button>
         </div>
-        <button className="ex-action" onClick={() => downloadCsv(display)}>
-          <RiDownload2Line /> Descargar CSV
-        </button>
-      </div>
+        {study.id === 'sma' && (
+          <div className="ex-links">
+            <a href="/data/mediciones.csv" download>
+              Descargar serie completa del río y sus afluentes (CSV)
+            </a>
+          </div>
+        )}
+      </details>
     </>
   )
 }
@@ -215,15 +224,13 @@ function LegacyTables() {
 export function Sources({
   model,
   studies,
-  change,
-}: Props & { studies: Study[] }) {
-  const { study, state, pairs, display } = model
+}: {
+  model: Model
+  studies: Study[]
+}) {
+  const { study, state } = model
   const { site, metal } = state
-  const pair = pairs[0]
-  const peer = pair?.points.at(-1)
-  const own = peer && model.data.findLast((r) => r.day === peer.day)
   const list = studies.filter((s) => s.area === study.area)
-  const label = display.primary.label
   const earliest = report.intake.earlier
   const otherId = study.id === 'anam' ? 'pre' : 'anam'
   const otherIrrigation = studies
@@ -231,178 +238,144 @@ export function Sources({
     ?.points.find((p) => p.site === site)
   return (
     <>
-      {pair && own && peer && !display.secondary && (
-        <aside className="ex-call ex-split">
-          <div>
-            <div className="ex-tag">
-              {pair.study === study ? 'Otros puntos' : 'Otra fuente'} ·{' '}
-              {short(peer.day)}
-            </div>
-            <h2>
-              {pair.study === study
-                ? 'Comparar con ' + place(pair.site)
-                : 'Dos estudios en ' + label}
-            </h2>
-            <p>
-              {pair.study === study ? label : study.short} registró{' '}
-              <b>{pretty(own)}</b>
-              {own.time && ' a las ' + own.time}.{' '}
-              {pair.study === study ? place(pair.site) : pair.study.short}{' '}
-              registró <b>{pretty(peer)}</b>
-              {peer.time && ' a las ' + peer.time}.
-            </p>
-          </div>
-          <button
-            className="ex-action"
-            onClick={() => {
-              change({
-                view: 'comparar',
-                peer: pair.study.id,
-                peerSite: peer.site,
-                ...keyAt(own),
-              })
-              document.getElementById('mediciones')?.scrollIntoView()
-            }}
-          >
-            Comparar <RiArrowRightLine />
-          </button>
-        </aside>
-      )}
-      {study.area === 'captacion' && (
-        <aside className="ex-call">
-          <h2>Dos cifras por aclarar · 23 dic</h2>
-          <p>
-            La SISS informó {earliest.value} mg/L a las {earliest.time}. El
-            máximo diario de Aguas Andinas figura como{' '}
-            {government.peak.values['2026-12-23']} mg/L. Las fuentes no explican
-            la diferencia.
-          </p>
-          <div className="ex-links">
-            <Original url={government.peak.url} label="Máximos diarios" />
-            <Original url={earliest.url} label="Comunicado oficial" />
-          </div>
-          <a
-            className="ex-action"
-            href={studyURL(study.id === 'peak' ? 'siss' : 'peak')}
-          >
-            Ver {study.id === 'peak' ? 'lecturas puntuales' : 'máximos diarios'}{' '}
-            <RiArrowRightLine />
-          </a>
-        </aside>
-      )}
-      {study.area === 'riego' && (
-        <>
-          {otherIrrigation && study.id !== 'dagua' && (
-            <a
-              className="ex-action ex-jump"
-              href={studyURL(otherId, site, metal)}
-            >
-              Ver{' '}
-              {otherId === 'pre' ? 'el resultado preliminar' : 'las dos tomas'}{' '}
-              del {short(otherIrrigation.day)} en {site} <RiArrowRightLine />
-            </a>
-          )}
+      <details className="ex-fold ex-context" key={'context-' + study.id}>
+        <summary>Más sobre estos resultados</summary>
+        {study.area === 'captacion' && (
           <aside className="ex-call">
-            <h2>18 de 19 bocatomas cerradas</h2>
+            <h2>Dos cifras por aclarar · 23 dic</h2>
             <p>
-              El Minsal autorizó reabrir Mallarauco. La DGA informó el estado el
-              24 dic a las 12:00. Esa hora corresponde al reporte. Falta
-              confirmar el inicio efectivo del riego.
+              La SISS informó {earliest.value} mg/L a las {earliest.time}. El
+              máximo diario de Aguas Andinas figura como{' '}
+              {government.peak.values['2026-12-23']} mg/L. Las fuentes no
+              explican la diferencia.
             </p>
             <div className="ex-links">
-              <Original url={report.url} label="Reporte Mapocho" />
-              <a href="/alimentos?tab=alimentos">
-                Ver el estudio de alimentos →
-              </a>
+              <Original url={government.peak.url} label="Máximos diarios" />
+              <Original url={earliest.url} label="Comunicado oficial" />
             </div>
-          </aside>
-        </>
-      )}
-      {study.id === 'dga' && site === 'RM-LA' && (
-        <aside className="ex-call">
-          <h2>DGA · Siete tomas en afluentes</h2>
-          <p>
-            El informe 418/26 incluye siete puntos del 15 de diciembre. Los
-            Almendros no figura en esa campaña.
-          </p>
-          <a
-            className="ex-action"
-            href={studyURL('dga', 'Estero Plomito', metal)}
-          >
-            Explorar esta campaña <RiArrowRightLine />
-          </a>
-        </aside>
-      )}
-      {['riego', 'rio'].includes(study.area) && (
-        <a className="ex-action ex-jump" href="/fuentes#once">
-          11 de diciembre · ¿Por qué hay tres cifras de manganeso?
-          <RiArrowRightLine />
-        </a>
-      )}
-      {study.id === 'sma' && (
-        <div className="ex-links">
-          <a href={riverPath(site as Station, metal as Metal)}>
-            Ver este punto y parámetro en portada ↗
-          </a>
-          <a href="/data/mediciones.csv" download>
-            Descargar mediciones CSV del río y sus afluentes
-          </a>
-        </div>
-      )}
-      <details key={study.id} className="ex-fold ex-directory">
-        <summary>
-          <span>
-            Estudios disponibles{' '}
-            <small>
-              {list.length === 1 ? '1 estudio' : list.length + ' estudios'}
-            </small>
-          </span>
-        </summary>
-        <p className="ex-note">
-          Elige un estudio para ver sus fechas, puntos y parámetros.
-        </p>
-        {list.map((src) => {
-          const days = unique(src.points.map((p) => p.day)).sort()
-          const count = sitesOf(src).length
-          return (
             <a
-              key={src.id}
-              className="ex-catalog"
-              aria-current={src === study ? 'true' : undefined}
-              href={studyURL(
-                src.id,
-                sitesOf(src).includes(site) ? site : undefined,
-                metal,
-              )}
+              className="ex-action"
+              href={studyURL(study.id === 'peak' ? 'siss' : 'peak')}
             >
-              <span>
-                <b>{src.title}</b>
-                <small>
-                  {count}{' '}
-                  {src.area === 'potable'
-                    ? 'comunas'
-                    : count === 1
-                      ? 'punto'
-                      : 'puntos'}{' '}
-                  · {days.length === 1 ? '1 fecha' : days.length + ' fechas'}
-                  {src.id === 'nsca'
-                    ? ' · Informe 423/26'
-                    : src.id === 'dga'
-                      ? ' · Incluye 418/26'
-                      : ''}
-                </small>
-              </span>
-              <span>{span(days[0], days.at(-1)!)}</span>
-              {src === study ? <RiCheckLine /> : <RiArrowRightSLine />}
+              Ver{' '}
+              {study.id === 'peak' ? 'lecturas puntuales' : 'máximos diarios'}{' '}
+              <RiArrowRightLine />
             </a>
-          )
-        })}
+          </aside>
+        )}
+        {study.area === 'riego' && (
+          <>
+            {otherIrrigation && study.id !== 'dagua' && (
+              <a
+                className="ex-action ex-jump"
+                href={studyURL(otherId, site, metal)}
+              >
+                Ver{' '}
+                {otherId === 'pre'
+                  ? 'el resultado preliminar'
+                  : 'las dos tomas'}{' '}
+                del {short(otherIrrigation.day)} en {site} <RiArrowRightLine />
+              </a>
+            )}
+            <aside className="ex-call">
+              <h2>18 de 19 bocatomas cerradas</h2>
+              <p>
+                El Minsal autorizó reabrir Mallarauco. La DGA informó el estado
+                el 24 dic a las 12:00. Esa hora corresponde al reporte. Falta
+                confirmar el inicio efectivo del riego.
+              </p>
+              <div className="ex-links">
+                <Original url={report.url} label="Reporte Mapocho" />
+                <a href="/alimentos?tab=alimentos">
+                  Ver el estudio de alimentos →
+                </a>
+              </div>
+            </aside>
+          </>
+        )}
+        {study.id === 'dga' && site === 'RM-LA' && (
+          <aside className="ex-call">
+            <h2>DGA · Siete tomas en afluentes</h2>
+            <p>
+              El informe 418/26 incluye siete puntos del 15 de diciembre. Los
+              Almendros no figura en esa campaña.
+            </p>
+            <a
+              className="ex-action"
+              href={studyURL('dga', 'Estero Plomito', metal)}
+            >
+              Explorar esta campaña <RiArrowRightLine />
+            </a>
+          </aside>
+        )}
+        {['riego', 'rio'].includes(study.area) && (
+          <a className="ex-action ex-jump" href="/fuentes#once">
+            11 de diciembre · ¿Por qué hay tres cifras de manganeso?
+            <RiArrowRightLine />
+          </a>
+        )}
+        {study.id === 'sma' && (
+          <div className="ex-links">
+            <a href={riverPath(site as Station, metal as Metal)}>
+              Ver este punto y parámetro en portada ↗
+            </a>
+          </div>
+        )}
+        <div className="ex-links">
+          <a href="/cronologia">Cronología</a>
+          <a href="/fuentes">Fuentes y datos pendientes →</a>
+        </div>
       </details>
+      {list.length > 1 && (
+        <details key={study.id} className="ex-fold ex-directory">
+          <summary>
+            <span>
+              Fechas y puntos por estudio{' '}
+              <small>{list.length + ' estudios'}</small>
+            </span>
+          </summary>
+          <p className="ex-note">
+            Elige un estudio para ver sus fechas, puntos y parámetros.
+          </p>
+          {list.map((src) => {
+            const days = unique(src.points.map((p) => p.day)).sort()
+            const count = sitesOf(src).length
+            return (
+              <a
+                key={src.id}
+                className="ex-catalog"
+                aria-current={src === study ? 'true' : undefined}
+                href={studyURL(
+                  src.id,
+                  sitesOf(src).includes(site) ? site : undefined,
+                  metal,
+                )}
+              >
+                <span>
+                  <b>{src.title}</b>
+                  <small>
+                    {count}{' '}
+                    {src.area === 'potable'
+                      ? 'comunas'
+                      : count === 1
+                        ? 'punto'
+                        : 'puntos'}{' '}
+                    · {days.length === 1 ? '1 fecha' : days.length + ' fechas'}
+                    {src.id === 'nsca'
+                      ? ' · Informe 423/26'
+                      : src.id === 'dga'
+                        ? ' · Incluye 418/26'
+                        : ''}
+                  </small>
+                </span>
+                <span>{span(days[0], days.at(-1)!)}</span>
+                {src === study ? <RiCheckLine /> : <RiArrowRightSLine />}
+              </a>
+            )
+          })}
+        </details>
+      )}
       {study.area === 'rio' && <LegacyTables />}
-      <div className="ex-links">
-        <a href="/cronologia">Cronología</a>
-        <a href="/fuentes">Fuentes y datos pendientes →</a>
-      </div>
     </>
   )
 }

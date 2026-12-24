@@ -1,14 +1,7 @@
 import {
   RiArrowRightLine,
-  RiCameraFill as Camera,
   RiArrowRightUpLine as ExternalLink,
 } from '@remixicon/react'
-import { Button } from '@/components/ui/button'
-import {
-  Popover,
-  PopoverTrigger,
-  PopoverContent,
-} from '@/components/ui/popover'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ficha, photos } from '@/data'
 import type { RiverReport } from '@/riverReport'
@@ -38,38 +31,6 @@ function Photo({ id }: { id: keyof typeof photos }) {
           fetchPriority="high"
         />
       </picture>
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button
-            className="credit"
-            aria-label={'Fuente de la fotografía · ' + photo.by}
-          >
-            <Camera />
-            <span>{photo.by}</span>
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent align="end">
-          <p className="text-sm mb-2">Foto de contexto · {photo.name}</p>
-          {photo.license && (
-            <p className="text-xs mb-2">
-              Encuadre adaptado ·{' '}
-              <a
-                className="link"
-                href={photo.license}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {id === 'mapocho'
-                  ? 'Licencia CC BY 2.0'
-                  : 'Licencia CC BY-SA 3.0'}
-              </a>
-            </p>
-          )}
-          <a className="link" href={photo.url} target="_blank" rel="noreferrer">
-            {photo.by} <ExternalLink />
-          </a>
-        </PopoverContent>
-      </Popover>
     </div>
   )
 }

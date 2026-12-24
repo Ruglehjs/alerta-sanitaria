@@ -12,6 +12,7 @@ import {
   RiScales3Fill as Scale,
   RiOrganizationChart as Network,
   RiImage2Fill as Images,
+  RiMap2Fill as MapIcon,
 } from '@remixicon/react'
 import {
   Accordion,
@@ -54,6 +55,18 @@ import {
 } from '@/sources'
 import { presidents } from '@/portraits'
 import { companyPhotos, minePhoto } from '@/company'
+
+const archivedPortraits = [
+  [
+    'Tony Trahar · Memoria 2001, p. 4',
+    'https://www.sharedata.co.za/Data/000238/pdfs/ANGLO_areview_01.pdf#page=6',
+  ],
+  [
+    'Lorenzo Menéndez · Reporte 2007, p. 68',
+    'https://chile.angloamerican.com/~/media/Files/A/Anglo-American-Group-v9/Chile/medios/reportes/chile-sd-report-2007-sp.pdf#page=68',
+  ],
+] as const
+
 export default function Sources({
   data,
   clock,
@@ -379,21 +392,38 @@ export default function Sources({
       </>,
     ],
     [
-      'Mapa y fotografías',
+      'Mapas y cobertura territorial',
       <>
         <p>
-          El mapa de Mi zona combina límites comunales del MINVU, territorios de
-          la SISS, tranques de Sernageomin y direcciones de OpenStreetMap.
+          El mapa de Mi comuna combina límites comunales del MINVU, territorios
+          de la SISS, tranques de Sernageomin y direcciones de OpenStreetMap.
           Coordenadas de las estaciones según PuntosMonitoreo del anexo del 20
           dic, huso 19 sur. Consulta las capas y su cobertura en{' '}
           <a className="link" href="/zona">
-            Mi zona
+            Mi comuna
           </a>
           .
         </p>
         <p>
-          Las fotografías dan contexto al curso de agua o su valle. No
-          representan necesariamente la estación ni el día de la muestra.
+          Los trazados de la cuenca corresponden a{' '}
+          <a className="link" href="https://www.openstreetmap.org/copyright">
+            © colaboradores de OpenStreetMap, ODbL
+          </a>
+          . Las ubicaciones señalan sectores de referencia, no representan una
+          pluma de contaminación. Pérez Caldera 2 figura con el identificador
+          0700-RM en el catastro de Sernageomin. SF-AYL y RM-LA provienen del
+          anexo del 20 de diciembre.
+        </p>
+        <Source href="/geo/rios.json">Trazados de la cuenca</Source>
+      </>,
+    ],
+    [
+      'Créditos de fotografías',
+      <>
+        <h3>Ríos y esteros</h3>
+        <p>
+          Las fotos de referencia muestran el río o su valle. Pueden
+          corresponder a otro punto o fecha.
         </p>
         <p>
           La portada muestra una vista adaptada de Gran Torre Santiago, de
@@ -422,53 +452,14 @@ export default function Sources({
             </Source>
           </div>
         ))}
+        <h3 className="mt-5">Mediciones y cronología</h3>
         <p>
-          En «¿Qué quieres consultar?» usamos dos fotos ilustrativas con tamaño
-          y encuadre adaptados. La{' '}
-          <a
-            className="link"
-            href="https://commons.wikimedia.org/wiki/File:Filling_a_glass_with_water_in_a_kitchen_sink_closeup.jpg"
-          >
-            foto del vaso de agua
-          </a>{' '}
-          es de Nenad Stojković (Shixart1985), con licencia{' '}
-          <a
-            className="link"
-            href="https://creativecommons.org/licenses/by/2.0/"
-          >
-            CC BY 2.0
-          </a>
-          . La{' '}
-          <a
-            className="link"
-            href="https://commons.wikimedia.org/wiki/File:Irrigation_through_sprinkler.jpg"
-          >
-            foto del riego por aspersión
-          </a>{' '}
-          es de Abhay iari. La imagen y su adaptación se distribuyen bajo{' '}
-          <a
-            className="link"
-            href="https://creativecommons.org/licenses/by-sa/4.0/"
-          >
-            CC BY-SA 4.0
-          </a>
-          .
+          La foto de Mediciones muestra una toma de agua en el río Boise
+          (Estados Unidos). Es una imagen ilustrativa de dominio público.
         </p>
-        <p>
-          El{' '}
-          <a className="link" href="/cronologia">
-            recorrido por la cronología
-          </a>{' '}
-          reúne los documentos de cada decisión. Los retratos presidenciales son
-          recortes en blanco y negro de las siguientes fotografías.
-        </p>
-        {presidents.map((p) => (
-          <div key={p.id}>
-            <Source href={p.url}>
-              {p.name} · {p.author}
-            </Source>
-          </div>
-        ))}
+        <Source href="https://www.usgs.gov/media/images/water-sample-collection-boise-river">
+          Toma de muestra · Matthew Laramie, USGS
+        </Source>
         <p>
           La imagen del campamento de Los Bronces que aparece en la portada y en
           la cronología es de {minePhoto.year}. Se adaptaron el tamaño y el
@@ -481,6 +472,18 @@ export default function Sources({
         <Source href={minePhoto.page}>
           {minePhoto.name} · {minePhoto.author}
         </Source>
+        <h3 className="mt-5">Retratos de la cronología</h3>
+        <p>
+          Los retratos presidenciales se recortaron y se pasaron a blanco y
+          negro.
+        </p>
+        {presidents.map((p) => (
+          <div key={p.id}>
+            <Source href={p.url}>
+              {p.name} · {p.author}
+            </Source>
+          </div>
+        ))}
         <p>
           Los retratos de representantes y ejecutivos se cargan desde sus
           fuentes originales. Son imágenes de referencia. Cada hito identifica
@@ -494,17 +497,11 @@ export default function Sources({
             </Source>
           </div>
         ))}
-        <p>
-          Los trazados de la cuenca corresponden a{' '}
-          <a className="link" href="https://www.openstreetmap.org/copyright">
-            © colaboradores de OpenStreetMap, ODbL
-          </a>
-          . Las ubicaciones señalan sectores de referencia, no representan una
-          pluma de contaminación. Pérez Caldera 2 figura con el identificador
-          0700-RM en el catastro de Sernageomin. SF-AYL y RM-LA provienen del
-          anexo del 20 de diciembre.
-        </p>
-        <Source href="/geo/rios.json">Trazados de la cuenca</Source>
+        {archivedPortraits.map(([name, href]) => (
+          <div key={href}>
+            <Source href={href}>{name}</Source>
+          </div>
+        ))}
       </>,
     ],
   ]
@@ -522,33 +519,34 @@ export default function Sources({
       </section>
       <Card className="panel">
         <Accordion type="multiple">
-          {items.map(([title, content], i) => (
-            <AccordionItem key={title} value={String(i)}>
-              <AccordionTrigger>
-                <span className="flex items-center gap-3">
-                  {[
-                    LibraryBig,
-                    Scale,
-                    FileClock,
-                    ScrollText,
-                    Network,
-                    Images,
-                  ].map((Icon, j) =>
-                    i === j ? (
-                      <Icon key={j} className="size-5 text-primary" />
-                    ) : null,
-                  )}
-                  {title}
-                </span>
-              </AccordionTrigger>
-              <AccordionContent
-                forceMount={i === 0 ? true : undefined}
-                className={i === 0 ? 'sourcesArchive' : undefined}
-              >
-                {content}
-              </AccordionContent>
-            </AccordionItem>
-          ))}
+          {items.map(([title, content], i) => {
+            const Icon = [
+              LibraryBig,
+              Scale,
+              FileClock,
+              ScrollText,
+              Network,
+              MapIcon,
+              Images,
+            ][i]
+            const archive = i === 0 || i === items.length - 1
+            return (
+              <AccordionItem key={title} value={String(i)}>
+                <AccordionTrigger>
+                  <span className="flex items-center gap-3">
+                    <Icon className="size-5 text-primary" />
+                    {title}
+                  </span>
+                </AccordionTrigger>
+                <AccordionContent
+                  forceMount={archive || undefined}
+                  className={archive ? 'sourcesArchive' : undefined}
+                >
+                  {content}
+                </AccordionContent>
+              </AccordionItem>
+            )
+          })}
         </Accordion>
       </Card>
     </>

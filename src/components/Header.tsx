@@ -29,6 +29,8 @@ function keyboard(event: KeyboardEvent<HTMLDetailsElement>) {
 }
 
 function Sections({ page, station, metal }: NavigationProps) {
+  const current =
+    page === 'potable' || page === 'alimentos' ? 'mediciones' : page
   const nav = useRef<HTMLElement>(null)
   const [open, setOpen] = useState(false)
   function close() {
@@ -62,7 +64,7 @@ function Sections({ page, station, metal }: NavigationProps) {
             : '/' + id
         }
         key={id}
-        aria-current={id === page ? 'page' : undefined}
+        aria-current={id === current ? 'page' : undefined}
         onClick={close}
       >
         {links.find(([key]) => key === id)?.[1]}
@@ -72,7 +74,7 @@ function Sections({ page, station, metal }: NavigationProps) {
   function group(title: string, items: Section[]) {
     return (
       <details name="secciones" onKeyDown={keyboard}>
-        <summary role="button" data-current={items.includes(page)}>
+        <summary role="button" data-current={items.includes(current)}>
           {title}
           <RiArrowDownSLine size={16} />
         </summary>
@@ -104,17 +106,12 @@ function Sections({ page, station, metal }: NavigationProps) {
       </Button>
       <ul id="siteMenu" data-open={open}>
         <li>{link('rio')}</li>
-        <li>{link('zona')}</li>
         <li>{link('mediciones')}</li>
-        <li>{group('Agua y alimentos', ['potable', 'alimentos'])}</li>
+        <li>{link('cronologia')}</li>
+        <li>{link('noticias')}</li>
         <li>
-          {group('Los Bronces', [
-            'cronologia',
-            'noticias',
-            'aportes-ciudadanos',
-          ])}
+          {group('Más', ['zona', 'fuentes', 'aportes-ciudadanos', 'contacto'])}
         </li>
-        <li>{group('Más', ['fuentes', 'contacto'])}</li>
       </ul>
     </nav>
   )

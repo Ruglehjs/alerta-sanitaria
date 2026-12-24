@@ -76,12 +76,12 @@ try {
     const nav = async (name) => {
       const menu = sections.getByRole('button', { name: 'Menú' })
       if (await menu.isVisible()) await menu.click()
-      if (['Agua potable', 'Riego y alimentos'].includes(name))
-        await sections.getByRole('button', { name: 'Agua y alimentos' }).click()
-      if (['Fuentes', 'Contacto'].includes(name))
+      if (
+        ['Mi comuna', 'Fuentes', 'Aportes ciudadanos', 'Contacto'].includes(
+          name,
+        )
+      )
         await sections.getByRole('button', { name: 'Más' }).click()
-      if (['Cronología', 'Noticias', 'Aportes ciudadanos'].includes(name))
-        await sections.getByRole('button', { name: 'Los Bronces' }).click()
       await sections.getByRole('link', { name, exact: true }).click()
       await sections.locator('details[open]').waitFor({ state: 'hidden' })
     }
@@ -125,7 +125,18 @@ try {
     const sampleDay = await p
       .locator('.samplePlace time')
       .getAttribute('datetime')
-    assert.equal(await p.locator('.shortcuts a').count(), 3)
+    assert.deepEqual(await p.locator('.shortcuts h3').allTextContents(), [
+      'Mediciones',
+      'Cronología',
+    ])
+    assert.deepEqual(
+      await sections.locator('li > a, summary').allTextContents(),
+      ['Inicio', 'Mediciones', 'Cronología', 'Noticias', 'Más'],
+    )
+    assert.deepEqual(
+      await sections.locator('.sectionMenu a').allTextContents(),
+      ['Mi comuna', 'Fuentes', 'Aportes ciudadanos', 'Contacto'],
+    )
     assert(
       await p
         .locator('.shortcuts a')
@@ -156,7 +167,7 @@ try {
         ),
       )
     }
-    assert.equal(await sections.locator('ul > li').count(), 6)
+    assert.equal(await sections.locator('ul > li').count(), 5)
     assert.equal(await p.locator('a[href="/links"]').count(), 0)
     assert.equal(await p.locator('.bullet svg:first-child').count(), 1)
     assert(
@@ -176,21 +187,21 @@ try {
         await p.locator('.skip').evaluate((e) => document.activeElement === e),
       )
       if (width === 390) await btn('Menú').click()
-      const archiveMenu = btn('Los Bronces')
+      const archiveMenu = btn('Más')
       await archiveMenu.focus()
       await p.keyboard.press('Enter')
-      await sections.getByRole('link', { name: 'Cronología' }).waitFor()
+      await sections.getByRole('link', { name: 'Mi comuna' }).waitFor()
       await p.keyboard.press('ArrowDown')
       assert.equal(
         await sections.locator('a:focus').getAttribute('href'),
-        '/cronologia',
+        '/zona',
       )
       await shot('secciones')
       if (width === 390) await audit('menú')
       await p.keyboard.press('ArrowUp')
       assert.equal(
         await sections.locator('a:focus').getAttribute('href'),
-        '/aportes-ciudadanos',
+        '/contacto',
       )
       await p.keyboard.press('Escape')
       assert.equal(await sections.locator('details[open]').count(), 0)
@@ -239,10 +250,7 @@ try {
       await p.getByRole('switch').click()
       await shot('noche')
       if (width === 390) await audit('dark')
-      await btn(/Fuente de la fotografía/).click()
-      await p.getByRole('link', { name: /Deensel/ }).waitFor()
-      await p.keyboard.press('Escape')
-      await p.locator('.credit:focus').waitFor()
+      assert.equal(await p.locator('.credit').count(), 0)
       await share.focus()
       await p.keyboard.press('Enter')
       // Comprobar una franja entre el título y el número, sin texto ni gráfica.
@@ -362,7 +370,15 @@ try {
         /([\d.,]+) veces el límite/,
       )?.[1]
       assert(headline.includes(factor ?? amount))
-      assert.equal(await study.isVisible(), false)
+      assert.equal(await study.isVisible(), true)
+      assert.equal(await study.inputValue(), 'sma')
+      await study.selectOption('nsca')
+      await p.waitForURL((url) => url.searchParams.get('estudio') === 'nsca')
+      assert.equal(await result.innerText(), '1,180 mg/L')
+      assert.equal(await p.locator('.ex-advanced[open]').count(), 0)
+      await study.selectOption('sma')
+      await p.waitForURL((url) => !url.searchParams.has('estudio'))
+      await selectDay(Number(sampleDay.slice(-2)))
       assert.equal(await card.isVisible(), false)
       assert.equal(await p.locator('.ex-graph').isVisible(), true)
       assert.equal(await p.locator('.ex-advanced').getAttribute('open'), null)
@@ -378,14 +394,50 @@ try {
         /límite de riego|Sin conclusión/,
       )
       await shot('mediciones')
+      const chartColors = () =>
+        p
+          .locator('.ex-graph')
+          .evaluate((el) => [
+            getComputedStyle(el).backgroundColor,
+            getComputedStyle(el.querySelector('.ex-number')).color,
+            getComputedStyle(el.querySelector('.ex-plot svg')).fill,
+          ])
+      const darkChart = await chartColors()
+      const shareColor = () =>
+        p
+          .locator('.explorerShare')
+          .evaluate((el) => getComputedStyle(el).backgroundColor)
+      assert.equal(darkChart[1], 'rgb(255, 218, 96)')
+      assert.equal(await shareColor(), darkChart[1])
+      await p.getByRole('switch').click()
+      const lightChart = await chartColors()
+      assert.equal(lightChart[1], 'rgb(196, 22, 32)')
+      assert.equal(await shareColor(), lightChart[1])
+      await p.locator('.explorerShare').hover()
+      await checkContrast(p.locator('.explorerShare'))
+      assert(lightChart.every((color, i) => color !== darkChart[i]))
+      await checkContrast(p.locator('.ex-graph'))
+      await shot('mediciones-claro')
+      if (width === 390) await audit('gráfico claro')
+      await p.getByRole('switch').click()
+      assert.deepEqual(await chartColors(), darkChart)
       if (width === 390) await audit('mediciones')
       await btn('Medición anterior').click()
-      await p.waitForURL((url) => url.searchParams.has('fecha'))
+      await p.waitForURL(
+        (url) =>
+          url.searchParams.has('fecha') &&
+          url.searchParams.get('fecha') !== sampleDay,
+      )
       assert.notEqual(await result.innerText(), amount + ' mg/L')
       await btn('Medición siguiente').click()
       await p.waitForURL((url) => url.searchParams.get('fecha') === sampleDay)
       assert((await result.innerText()).includes(amount))
       await advanced.click()
+      await p.waitForFunction(
+        () =>
+          document.querySelector('.ex-tools').getBoundingClientRect().bottom <=
+          innerHeight,
+      )
       await study.waitFor()
       if (width === 390) await audit('opciones de mediciones')
       await mode('Tabla')
@@ -418,6 +470,14 @@ try {
         await pair.innerText(),
         /2,44 mg\/L.*10:48.*1,180 mg\/L.*11:05/s,
       )
+      assert.deepEqual(
+        await pair.locator('.ex-pair-status').allTextContents(),
+        ['Sobre el límite de riego', 'Sobre el límite de riego'],
+      )
+      assert.match(
+        await pair.locator('.ex-caution').innerText(),
+        /Los Almendros.*10:48.*10:26/,
+      )
       await shot('comparar')
       if (width === 390) await audit('comparar')
       await p.locator('.explorerShare').click()
@@ -434,6 +494,7 @@ try {
         'alerta-sma-mn-2026-12-17-comparacion.png',
       )
       await p.keyboard.press('Escape')
+      await p.locator('.ex-downloads > summary').click()
       const csv = p.waitForEvent('download')
       await btn('Descargar CSV').click()
       assert.equal(
@@ -512,9 +573,16 @@ try {
       }
       assert.equal(await p.evaluate(() => scrollY), originalTop)
       await p.emulateMedia({ reducedMotion: 'reduce' })
-      const dl = p.waitForEvent('download')
-      await p.getByRole('link', { name: 'Descargar mediciones CSV' }).click()
-      assert.equal((await dl).suggestedFilename(), 'mediciones.csv')
+      const downloads = p.locator('.ex-downloads')
+      if (!(await downloads.evaluate((el) => el.open)))
+        await downloads.locator('summary').click()
+      const [dl] = await Promise.all([
+        p.waitForEvent('download'),
+        downloads
+          .getByRole('link', { name: /Descargar serie completa/ })
+          .click(),
+      ])
+      assert.equal(dl.suggestedFilename(), 'mediciones.csv')
     }
     await nav('Mi comuna')
     await p.locator('#address').waitFor()
@@ -604,9 +672,16 @@ try {
       'Aportes ciudadanos',
       'Fuentes',
     ]) {
-      await nav(name)
       const simple = ['Agua potable', 'Riego y alimentos'].includes(name)
+      await nav(simple ? 'Mediciones' : name)
       if (simple) {
+        await p
+          .locator('.ex-nav')
+          .getByRole('link', {
+            name: name === 'Agua potable' ? name : 'Alimentos',
+            exact: true,
+          })
+          .click()
         await p.locator('.explorer h1').waitFor()
         await p
           .locator(name === 'Agua potable' ? '.ex-graph' : '.foodBalance')
@@ -833,7 +908,7 @@ try {
         await irrigation.getByText('<0,00004', { exact: true }).waitFor()
         await topic('Alimentos')
         await p.locator('.foodBalance').waitFor()
-        assert.equal(new URL(p.url()).searchParams.get('tab'), 'alimentos')
+        assert.equal(new URL(p.url()).searchParams.get('estudio'), 'alimentos')
         assert.equal(await p.locator('.foodStudy details[open]').count(), 0)
         if (width === 390) await audit('alimentos')
         await topic('Riego')
@@ -848,6 +923,21 @@ try {
         }
       }
       if (name === 'Fuentes' && [390, 1440].includes(width)) {
+        await btn('Créditos de fotografías').click()
+        for (const credit of [
+          'Deensel',
+          'Matthew Laramie',
+          'ErwinWoenckhaus',
+          'Tony Trahar',
+          'Lorenzo Menéndez',
+          'TIMining',
+        ]) {
+          await p
+            .getByRole('link', { name: new RegExp(credit) })
+            .first()
+            .waitFor()
+        }
+        await btn('Créditos de fotografías').click()
         await btn('Los Bronces y la fiscalización').click()
         await p.locator('a[href$="/Sancionatorio/Ficha/3981"]').waitFor()
         await p.locator('a[href$="/if_61.pdf#page=17"]').waitFor()
@@ -927,7 +1017,7 @@ try {
         await p.emulateMedia({ reducedMotion: 'reduce' })
       }
     }
-    // Simula un origen externo sin conexión. La ficha y su crédito deben seguir disponibles.
+    // Simula un origen externo sin conexión. La ficha y un enlace alternativo siguen disponibles.
     await p.route(
       /^https:\/\/(?:chile\.angloamerican|www\.timining|consejominero|www\.enel|i0\.wp)\./,
       (route) => route.abort(),
@@ -996,7 +1086,10 @@ try {
     assert.match(await p.locator('.company').innerText(), /Lorenzo Menéndez/)
     await p.keyboard.press('ArrowRight')
     await atStep('19 jul 2019')
-    await p.getByText(/Ver retrato en TIMining/).waitFor()
+    await p.getByText('Ver retrato de Juan Carlos Román').waitFor()
+    assert.equal(await p.locator('.portraitFrame').innerText(), 'JCR')
+    assert.equal(await p.locator('.company a[href*="timining.com"]').count(), 1)
+    assert.equal(await btn(/Crédito/).count(), 0)
     await archive.getByText('20 dic 2024').click()
     await atStep('20 dic 2024')
     await p.getByText('Gobierno de Gabriel Boric').waitFor()

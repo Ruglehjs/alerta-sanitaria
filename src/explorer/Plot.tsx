@@ -208,7 +208,7 @@ export function Plot({ display, entries, onPick }: Props) {
                       textAnchor="middle"
                       fontWeight="650"
                       fontSize={small ? 10.5 : 14}
-                      fill={picked ? 'var(--sun)' : '#fff'}
+                      fill={picked ? 'var(--sun)' : 'var(--ink)'}
                     >
                       {r?.raw ?? '—'}
                     </text>
@@ -371,12 +371,12 @@ export function Plot({ display, entries, onPick }: Props) {
                 width={w}
                 height="23"
                 rx="4"
-                fill={compressed ? 'var(--salmon)' : 'var(--sun)'}
+                fill={compressed ? 'var(--chart-warning)' : 'var(--sun)'}
               />
               {compressed && (
                 <path
                   d={'M' + (selectedX - 4) + ' ' + (labelY + 22) + 'h8l-4 5z'}
-                  fill="var(--salmon)"
+                  fill="var(--chart-warning)"
                 />
               )}
               <text

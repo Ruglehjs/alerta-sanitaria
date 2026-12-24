@@ -6,14 +6,8 @@ import {
   RiArrowRightUpLine as ArrowUpRight,
   RiArrowRightSLine as ChevronRight,
   RiMapPin2Fill as MapPin,
-  RiCameraFill as Camera,
 } from '@remixicon/react'
 import { Button } from '@/components/ui/button'
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover'
 import { Portrait, presidents } from '@/portraits'
 import { events as history, type Event } from '@/events'
 import { companyPhotos, minePhoto, type CompanyRecord } from '@/company'
@@ -112,40 +106,6 @@ function Basin({
     </figure>
   )
 }
-function MineCredit() {
-  return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button
-          className="mineCredit"
-          aria-label="Crédito de la foto de Los Bronces"
-        >
-          <Camera /> <span>Los Bronces · {minePhoto.year}</span>
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent align="end">
-        {minePhoto.name} · {minePhoto.year}. Fotografía de contexto, con tamaño
-        y encuadre adaptados.{' '}
-        <a
-          className="link"
-          href={minePhoto.page}
-          target="_blank"
-          rel="noreferrer"
-        >
-          {minePhoto.author} <ArrowUpRight />
-        </a>
-        <a
-          className="link"
-          href={minePhoto.license}
-          target="_blank"
-          rel="noreferrer"
-        >
-          CC BY-SA 3.0 <ArrowUpRight />
-        </a>
-      </PopoverContent>
-    </Popover>
-  )
-}
 
 function Company({ record }: { record: CompanyRecord }) {
   const portrait = record.photo && companyPhotos[record.photo]
@@ -194,29 +154,14 @@ function Company({ record }: { record: CompanyRecord }) {
       >
         {record.source[0]} <ArrowUpRight />
       </a>
-      {portrait && (
+      {portrait && photoStatus === 'missing' && (
         <a
-          className="portraitCredit"
+          className="link"
           href={portrait.page}
           target="_blank"
           rel="noreferrer"
         >
-          <Camera size={14} />{' '}
-          {photoStatus === 'missing'
-            ? 'Ver retrato en '
-            : 'Foto de referencia · '}
-          {portrait.source}
-          <ArrowUpRight size={14} />
-        </a>
-      )}
-      {record.archive && (
-        <a
-          className="portraitCredit"
-          href={record.archive[1]}
-          target="_blank"
-          rel="noreferrer"
-        >
-          <Camera size={14} /> {record.archive[0]} <ArrowUpRight size={14} />
+          Ver retrato de {portrait.name} <ArrowUpRight />
         </a>
       )}
     </section>
@@ -297,7 +242,7 @@ function Governments({
             <span className="silhouette">
               <Portrait index={i} />
             </span>
-            <span className="surname">{p.name.split(' ').at(-1)}</span>
+            <span className="surname">{p.name.split(' ').at(-1)}</span>{' '}
             <small>{p.period}</small>
           </Button>
         )
@@ -349,7 +294,6 @@ export default function Timeline() {
             Ver los tres cargos <ArrowDown size={16} />
           </button>
         </div>
-        <MineCredit />
       </div>
       <div
         ref={reader}
@@ -395,25 +339,6 @@ export default function Timeline() {
               <div className="byline">
                 <time>{item.date}</time>
                 <span>Gobierno de {person.name}</span>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button variant="ghost" aria-label="Crédito del retrato">
-                      <Camera />
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent>
-                    Retrato de {person.name} · {person.author}. Recorte en
-                    blanco y negro.{' '}
-                    <a
-                      className="link"
-                      href={person.url}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Ver original y licencia <ArrowUpRight />
-                    </a>
-                  </PopoverContent>
-                </Popover>
               </div>
               <h3 className="historyTitle">{item.title}</h3>
               <p>{item.text}</p>

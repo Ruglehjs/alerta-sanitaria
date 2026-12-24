@@ -38,6 +38,7 @@ import {
   pretty,
   readSelection,
   selectData,
+  span,
   short,
   stamp,
   studyURL,
@@ -87,6 +88,21 @@ function Picker({
   )
 }
 
+function PairStatus({
+  display,
+  reading,
+}: {
+  display: Display
+  reading: Reading
+}) {
+  const { title, tone } = verdict(display, reading)
+  return (
+    <span className="ex-pair-status" data-tone={tone}>
+      {title}
+    </span>
+  )
+}
+
 function Values({ display }: { display: Display }) {
   const { primary, secondary, selected: r, unit } = display
   if (secondary) {
@@ -105,27 +121,31 @@ function Values({ display }: { display: Display }) {
               ? series.label
               : series.study.short}
           </strong>
-          {readings.length === 1 ? (
-            <>
-              <span className="ex-number">
-                {readings[0].raw} <small>{unit}</small>
-              </span>
-              <span className="ex-method">
-                {readings[0].time ? readings[0].time + ' h' : 'Sin hora'} ·{' '}
-                {methods[0]}
-              </span>
-            </>
-          ) : (
-            <>
-              {readings.map((p, i) => (
-                <div className="ex-subsample" key={i}>
-                  <span>{p.time || 'Sin hora'}</span>
-                  <b>{pretty(p)}</b>
-                </div>
-              ))}
-              <span className="ex-method">{methods.join(' · ')}</span>
-            </>
-          )}
+          <div>
+            {readings.length === 1 ? (
+              <>
+                <span className="ex-number">
+                  {readings[0].raw} <small>{unit}</small>
+                </span>
+                <PairStatus display={display} reading={readings[0]} />
+                <span className="ex-method">
+                  {readings[0].time ? readings[0].time + ' h' : 'Sin hora'} ·{' '}
+                  {methods[0]}
+                </span>
+              </>
+            ) : (
+              <>
+                {readings.map((p, i) => (
+                  <div className="ex-subsample" key={i}>
+                    <span>{p.time || 'Sin hora'}</span>
+                    <b>{pretty(p)}</b>
+                    <PairStatus display={display} reading={p} />
+                  </div>
+                ))}
+                <span className="ex-method">{methods.join(' · ')}</span>
+              </>
+            )}
+          </div>
         </div>
       )
     }
@@ -133,6 +153,19 @@ function Values({ display }: { display: Display }) {
       <div className="ex-pair">
         {col(primary)}
         {col(secondary)}
+        {unique(
+          [primary, secondary].flatMap((series) =>
+            series.study.id === 'sma'
+              ? series.points
+                  .filter((p) => p.day === r.day && p.note)
+                  .map((p) => series.label + ' · ' + p.note)
+              : [],
+          ),
+        ).map((note) => (
+          <p className="ex-caution" key={note}>
+            {note}
+          </p>
+        ))}
       </div>
     )
   }
@@ -186,6 +219,7 @@ function Insight({ display }: { display: Display }) {
   let message = study.info,
     note = r.note
   if (secondary) {
+    note = undefined
     message =
       study === secondary.study
         ? 'Cada símbolo identifica un lugar. Las horas pueden variar entre puntos del mismo día.'
@@ -512,15 +546,62 @@ function Graph({
   )
 }
 
-function Controls({
+function StudyChoice({
   model,
-  change,
   studies,
+  change,
 }: {
   model: Model
-  change: Change
   studies: Study[]
+  change: Change
 }) {
+  const { study, display } = model
+  const choices = useMemo(
+    () =>
+      studies
+        .filter((s) => s.area === study.area)
+        .map((s) => {
+          const days = unique(s.points.map((p) => p.day)).sort()
+          return {
+            id: s.id,
+            name: s.title + ' · ' + span(days[0], days.at(-1)!),
+          }
+        }),
+    [studies, study.area],
+  )
+  if (choices.length < 2) return null
+  return (
+    <label className="ex-study">
+      Estudio<span> · {study.title}</span>
+      <RiArrowDropDownLine aria-hidden />
+      <select
+        aria-label="Estudio y fuente"
+        title={study.title}
+        value={study.id}
+        onChange={(e) =>
+          change({
+            study: e.target.value,
+            view: 'grafico',
+            period: undefined,
+            from: undefined,
+            to: undefined,
+            ...keyAt(),
+            day: display.selected.day,
+            time: display.selected.time,
+          })
+        }
+      >
+        {choices.map(({ id, name }) => (
+          <option value={id} key={id}>
+            {name}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
+function Controls({ model, change }: { model: Model; change: Change }) {
   const { state, study, pairs, pair, days, daysLong } = model
   const { view, period, from, to } = state
   const compare = (i: number) =>
@@ -530,29 +611,8 @@ function Controls({
       peerSite: pairs[i].site,
     })
 
-  const options = studies.filter((s) => s.area === study.area)
   return (
-    <>
-      {options.length > 1 && (
-        <div className="ex-filters">
-          <Picker
-            label="Estudio y fuente"
-            value={study.id}
-            onPick={(id) =>
-              change({
-                study: id,
-                metal: state.metal,
-                view: 'grafico',
-                period: undefined,
-                from: undefined,
-                to: undefined,
-                ...keyAt(model.display.selected),
-              })
-            }
-            choices={options.map((s) => [s.id, s.title])}
-          />
-        </div>
-      )}
+    <div className="ex-controls">
       <div className="ex-split ex-tools">
         <div className="ex-modes" role="group" aria-label="Vista">
           <button
@@ -581,6 +641,7 @@ function Controls({
         </div>
         {!pair && days.length > 1 && (
           <div className="ex-range" role="group" aria-label="Período">
+            <span>Período</span>
             {(['7', '30', 'todo'] as const)
               .filter((n) => n === 'todo' || daysLong > Number(n))
               .map((n) => (
@@ -604,7 +665,7 @@ function Controls({
                 })
               }
             >
-              <RiCalendarLine />
+              <RiCalendarLine aria-hidden />
             </button>
           </div>
         )}
@@ -651,7 +712,7 @@ function Controls({
           </p>
         </div>
       )}
-    </>
+    </div>
   )
 }
 
@@ -660,12 +721,12 @@ const topics = {
   rio: {
     id: 'sma',
     icon: RiMistLine,
-    text: 'Agua sin tratar de ríos y esteros. Se compara con el límite para regar.',
+    text: 'Agua de ríos y esteros antes de cualquier tratamiento.',
   },
   captacion: {
     id: 'peak',
     icon: RiFloodLine,
-    text: 'La captación es donde se recoge agua del río antes de hacerla potable.',
+    text: 'Aquí se recoge agua del río antes de hacerla potable.',
   },
   riego: {
     id: 'anam',
@@ -761,6 +822,27 @@ export default function Measurements({
         ?.querySelector('.ex-gates')
         ?.scrollIntoView({ block: 'start' })
   }, [gates])
+  // Cuando los controles quedan debajo del gráfico, mostrar el resultado
+  // de la acción sin mover el foco del botón ni saltar al cambiar de fecha.
+  const displayMode = [state.view, state.peer, state.peerSite].join('/')
+  const previousMode = useRef(displayMode)
+  useEffect(() => {
+    if (previousMode.current === displayMode) return
+    previousMode.current = displayMode
+    const result = root.current?.querySelector('.ex-graph, .ex-table')
+    if (
+      result &&
+      result.getBoundingClientRect().top <
+        (document.querySelector('header.siteHeader')?.clientHeight ?? 0)
+    )
+      result.scrollIntoView({ block: 'start' })
+    const focused = root.current?.querySelector('.ex-controls :focus-visible')
+    if (
+      focused &&
+      focused.getBoundingClientRect().bottom > window.innerHeight - 8
+    )
+      focused.scrollIntoView({ block: 'nearest' })
+  }, [displayMode])
   const previous = useRef(topic)
   useEffect(() => {
     if (previous.current !== topic) {
@@ -809,7 +891,12 @@ export default function Measurements({
           )
         })}
       </nav>
-      <p className="ex-explain">{topics[topic].text}</p>
+      <div className="ex-explain">
+        <p>{topics[topic].text}</p>
+        {!food && (
+          <StudyChoice model={model} studies={studies} change={change} />
+        )}
+      </div>
       {food ? (
         <>
           <FoodStudy />
@@ -841,6 +928,10 @@ export default function Measurements({
             onToggle={(e) => {
               const open = e.currentTarget.open
               setExpanded(open)
+              if (open && !advanced && !location.hash)
+                e.currentTarget
+                  .querySelector('.ex-insight')
+                  ?.scrollIntoView({ block: 'nearest' })
               if (!open && (explicit || gates)) change({ view: 'grafico' })
             }}
           >
@@ -849,7 +940,7 @@ export default function Measurements({
               Opciones avanzadas
               <RiArrowDropDownLine aria-hidden />
             </summary>
-            <Controls model={model} change={change} studies={studies} />
+            <Controls model={model} change={change} />
             <Insight display={display} />
             <StudyDetails model={model} data={data} change={change} />
             {topic === 'potable' && (
@@ -864,7 +955,7 @@ export default function Measurements({
                 <CanalDetails />
               </>
             )}
-            <Sources model={model} studies={studies} change={change} />
+            <Sources model={model} studies={studies} />
             {study.id === 'sma' && (
               <p className="ex-note">
                 Última consulta a{' '}

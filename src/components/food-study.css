@@ -175,11 +175,11 @@
 
 /* Alimentos */
 .foodStudy .foodBalance {
-  --food-accent: #ffdb60;
+  --food-accent: var(--chart-first);
   padding: clamp(16px, 2.5vw, 26px);
   margin-bottom: 16px;
-  background: #191a1b;
-  color: #faf9f4;
+  background: var(--chart-bg);
+  color: var(--ink);
   border-radius: 10px;
   font-size: 16px;
   line-height: 1.45;
@@ -196,14 +196,14 @@
 .foodStudy .foodDate {
   margin-top: 5px;
   font-size: 14px;
-  color: #c8c8ca;
+  color: var(--chart-muted);
 }
 .foodStudy .foodBalance > p:last-child {
   text-wrap: balance;
 }
 .foodStudy .foodBalance figure {
   margin-block: 20px 14px;
-  border-bottom: 1px solid #474849;
+  border-bottom: 1px solid var(--chart-grid);
   padding-bottom: 14px;
 }
 .foodStudy .foodMarks {
@@ -213,9 +213,9 @@
 }
 .foodStudy .foodMarks span,
 .foodStudy .foodBalance li::before {
-  border: 1px solid #a6a7a8;
+  border: 1px solid var(--chart-control);
   border-radius: 3px;
-  background: #393a3b;
+  background: color-mix(in srgb, var(--ink) 14%, var(--chart-bg));
 }
 .foodStudy .foodMarks span {
   height: clamp(26px, 3vw, 36px);

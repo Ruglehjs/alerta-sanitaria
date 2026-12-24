@@ -82,10 +82,6 @@ export const events: Event[] = [
     place: 1,
     company: {
       name: 'Tony Trahar',
-      archive: [
-        'Retrato de Trahar · Memoria 2001, p. 4',
-        'https://www.sharedata.co.za/Data/000238/pdfs/ANGLO_areview_01.pdf#page=6',
-      ],
       role: 'Presidente ejecutivo del grupo Anglo American',
       context:
         'En el anuncio de mayo, Trahar explicó el interés del grupo en ampliar su negocio del cobre en Chile. La compra se cerró en noviembre.',
@@ -109,10 +105,6 @@ export const events: Event[] = [
         'https://www.ciperchile.cl/wp-content/uploads/6481_2007_11_26_RE.pdf#page=1',
       ],
       photo: 'quinones',
-      archive: [
-        'Foto de Menéndez · Reporte 2007, p. 68',
-        'https://chile.angloamerican.com/~/media/Files/A/Anglo-American-Group-v9/Chile/medios/reportes/chile-sd-report-2007-sp.pdf#page=68',
-      ],
     },
     title: 'La Conama aprueba Desarrollo Los Bronces',
     text: 'La Dirección Ejecutiva de la Comisión Nacional del Medio Ambiente calificó favorablemente el proyecto de Anglo American mediante la resolución ambiental 3159/2007.',

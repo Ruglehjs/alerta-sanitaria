@@ -106,11 +106,10 @@ Las imágenes son de contexto. No se infiere calidad del agua por su aspecto. La
 | San Francisco | [Río San Francisco, Elmergruñon, 3 feb 2013](https://commons.wikimedia.org/wiki/File:Rio_San_Francisco.jpg). [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). El encuadre y las composiciones para compartir que usan esta fotografía se distribuyen bajo la misma licencia. |
 | Valle y estero Yerba Loca | [Consejo de Monumentos Nacionales, vista aérea del Santuario, página 6](https://www.monumentos.gob.cl/sites/default/files/2024-12/Apuntes%20%20para%20el%20Aula%20Yerba%20Loca%202022.pdf#page=6). |
 
-En «¿Qué quieres consultar?» se muestran fotografías de referencia. Los archivos se sirven en WebP con tamaño y encuadre adaptados.
+En «¿Qué quieres consultar?» se muestran fotografías de referencia. El encuadre se adapta al ancho de pantalla.
 
-- **Agua potable** · [Vaso de agua bajo la llave](https://commons.wikimedia.org/wiki/File:Filling_a_glass_with_water_in_a_kitchen_sink_closeup.jpg), Nenad Stojković (Shixart1985), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
-- **Riego y alimentos** · [Riego por aspersión](https://commons.wikimedia.org/wiki/File:Irrigation_through_sprinkler.jpg), Abhay iari. La foto y su adaptación se distribuyen bajo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-- **Caso Los Bronces** · La misma fotografía del campamento minero que se usa en la cronología, de [ErwinWoenckhaus](https://commons.wikimedia.org/wiki/File:Campamento_minero.JPG), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+- **Mediciones** · [Toma de muestra en el río Boise, Estados Unidos](https://www.usgs.gov/media/images/water-sample-collection-boise-river), Matthew Laramie, USGS. Dominio público. Es una foto ilustrativa.
+- **Cronología** · La misma fotografía del campamento minero que se usa en la cronología, de [ErwinWoenckhaus](https://commons.wikimedia.org/wiki/File:Campamento_minero.JPG), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 
 ## Mi zona
 

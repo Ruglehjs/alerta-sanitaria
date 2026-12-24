@@ -272,22 +272,6 @@ header.siteHeader {
 .hero .wrap > * {
   width: 49%;
 }
-.hero .credit {
-  position: absolute;
-  z-index: 1;
-  pointer-events: auto;
-  right: max(5.5%, (100vw - 1160px)/2);
-  bottom: 38px;
-  border: 1px solid #ffffff50;
-  background: var(--credit-bg);
-  border-radius: 3px;
-  min-height: 44px;
-  justify-content: center;
-  padding-inline: 12px;
-  font-size: 11px;
-  color: white;
-  gap: 7px;
-}
 .hero :is(a, button):focus-visible {
   outline: 3px solid var(--highlight);
   outline-offset: 3px;
@@ -486,8 +470,7 @@ header.siteHeader {
   filter: brightness(1.08);
 }
 :root:not(.dark) {
-  .heroActions .share:hover,
-  .hero .credit:is(:hover, [data-state='open']) {
+  .heroActions .share:hover {
     background: var(--primary-hover);
   }
   .heroActions a svg,
@@ -633,18 +616,6 @@ header.siteHeader {
   .heroActions a {
     padding-inline: 9px;
   }
-  .hero .credit {
-    top: 19px;
-    right: 4.5%;
-    bottom: auto;
-    padding: 0;
-    border-radius: 50%;
-    width: 44px;
-    height: 44px;
-  }
-  .credit span {
-    display: none;
-  }
 }
 @media (max-width: 374px) {
   .heroActions a,
@@ -684,9 +655,6 @@ header.siteHeader {
   }
   .riverWeek {
     --plot: 69px;
-  }
-  .hero .credit {
-    top: 12px;
   }
 }
 /* La curva ya está completa al abrir la página. La luz recorre los tramos
@@ -776,6 +744,10 @@ header.siteHeader {
 .shareButtons > * {
   flex: 1;
   min-height: 44px;
+}
+.shareButtons [data-variant='default']:not(:disabled, :hover) {
+  background: var(--highlight);
+  color: var(--on-highlight);
 }
 
 @media (max-width: 1015px) and (scripting: none) {

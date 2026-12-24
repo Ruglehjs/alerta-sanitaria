@@ -80,7 +80,6 @@ export type CompanyRecord = {
   context: string
   source: [string, string]
   photo?: keyof typeof companyPhotos
-  archive?: [string, string]
 }
 
 export const acquisition =

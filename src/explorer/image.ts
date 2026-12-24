@@ -2,17 +2,22 @@ import { date, exceedance, num } from '@/data'
 import { dayNumber, order, pretty, short, unique } from './model'
 import type { Display, Reading } from './types'
 
-const paper = '#18191b'
-const ink = '#f7f6f1'
-const muted = '#c0c1c0'
-const yellow = '#ffdb60'
-const blue = '#88d5fc'
-const coral = '#ff9b91'
-const grid = '#494a49'
 const sans = '"IBM Plex Sans", sans-serif'
 const condensed = '"Barlow Condensed", sans-serif'
 
 function painter(ctx: CanvasRenderingContext2D) {
+  const theme = getComputedStyle(document.documentElement)
+  const color = (name: string) => theme.getPropertyValue(name).trim()
+  const palette = {
+    paper: color('--chart-bg'),
+    ink: color('--ink'),
+    muted: color('--chart-muted'),
+    first: color('--chart-first'),
+    second: color('--chart-second'),
+    limit: color('--chart-limit'),
+    grid: color('--chart-grid'),
+  }
+  const { ink, first, second: comparison, grid } = palette
   function text(
     label: string,
     x: number,
@@ -60,7 +65,7 @@ function painter(ctx: CanvasRenderingContext2D) {
     second: boolean,
     below = false,
   ) {
-    const color = second ? blue : yellow
+    const color = second ? comparison : first
     ctx.beginPath()
     if (below) {
       ctx.moveTo(x - radius, y - radius * 0.65)
@@ -84,8 +89,8 @@ function painter(ctx: CanvasRenderingContext2D) {
   }
 
   const fade = ctx.createLinearGradient(0, 734, 0, 974)
-  fade.addColorStop(0, yellow + '40')
-  fade.addColorStop(1, yellow + '04')
+  fade.addColorStop(0, `color-mix(in srgb, ${first} 25%, transparent)`)
+  fade.addColorStop(1, 'transparent')
   function segment(x: number, y: number, endX: number, endY: number) {
     ctx.beginPath()
     ctx.moveTo(x, 974)
@@ -94,15 +99,16 @@ function painter(ctx: CanvasRenderingContext2D) {
     ctx.lineTo(endX, 974)
     ctx.fillStyle = fade
     ctx.fill()
-    line(x, y, endX, endY, yellow, 4)
+    line(x, y, endX, endY, first, 4)
   }
-  return { text, line, mark, segment }
+  return { text, line, mark, segment, palette }
 }
 
 function chart(
   { primary, secondary, selected, reference }: Display,
-  { text, line, mark, segment }: ReturnType<typeof painter>,
+  { text, line, mark, segment, palette }: ReturnType<typeof painter>,
 ) {
+  const { ink, muted, grid, limit } = palette
   const series = secondary ? [primary, secondary] : [primary]
   const points = series.flatMap((s) => s.points).sort(order)
   const first = points[0]
@@ -148,7 +154,7 @@ function chart(
     text(num(tick), 128, y(tick) + 8, 24, muted, 500, 118, 'right')
   }
   if (reference)
-    line(147, y(reference.value), 961, y(reference.value), coral, 3, [12, 9])
+    line(147, y(reference.value), 961, y(reference.value), limit, 3, [12, 9])
 
   if (!secondary && primary.study.mode !== 'spot' && !multiple) {
     points.forEach((p, i) => {
@@ -232,6 +238,7 @@ export async function measurementImage(display: Display, labels: Labels) {
   await document.fonts.ready
   const draw = painter(ctx)
   const { text, line, mark } = draw
+  const { paper, ink, muted, first, second, limit } = draw.palette
   ctx.fillStyle = paper
   ctx.fillRect(0, 0, canvas.width, canvas.height)
 
@@ -254,13 +261,13 @@ export async function measurementImage(display: Display, labels: Labels) {
     1016,
     83,
     24,
-    yellow,
+    first,
     650,
     390,
     'right',
   )
   line(64, 150, 1016, 150)
-  text(stamp.join('   /   ').toUpperCase(), 64, 209, 30, yellow, 650)
+  text(stamp.join('   /   ').toUpperCase(), 64, 209, 30, first, 650)
   text(title, 64, 305, 88, ink, 700, 952, 'left', condensed)
   text(parameter + '  ·  ' + (unit || 'Sin unidad'), 64, 364, 39)
 
@@ -269,7 +276,7 @@ export async function measurementImage(display: Display, labels: Labels) {
       const x = 64 + 494 * index
       const day = series.points.filter((p) => p.day === selected.day)
       const name = differentSites ? series.label : series.study.title
-      const color = index ? blue : yellow
+      const color = index ? second : first
       mark(x + 12, 430, 11, !!index)
       text(name, x + 38, 441, 33, color, 650, 418)
       if (day.length <= 5) {
@@ -319,8 +326,8 @@ export async function measurementImage(display: Display, labels: Labels) {
       partial === selected
         ? primary.study.short + ' · ' + partialMaximum(selected)
         : primary.study.title
-    text(study, 64, 442, 33, yellow, 640)
-    text(pretty(selected), 64, 563, 125, yellow, 700, 952, 'left', condensed)
+    text(study, 64, 442, 33, first, 640)
+    text(pretty(selected), 64, 563, 125, first, 700, 952, 'left', condensed)
     text(qualifier(display) || method(selected), 64, 619, 34, ink, 590)
     text(
       [selected.source, !maxima && !preliminary && selected.sample]
@@ -334,7 +341,7 @@ export async function measurementImage(display: Display, labels: Labels) {
   }
 
   chart(display, draw)
-  text(norm, 64, 1097, 30, reference ? coral : muted, 590)
+  text(norm, 64, 1097, 30, reference ? limit : muted, 590)
   const censored = (p: Reading) => p.limit !== null
   if (primary.points.some(censored) || secondary?.points.some(censored)) {
     mark(76, 1140, 10, false, true)

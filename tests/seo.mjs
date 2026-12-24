@@ -104,20 +104,18 @@ test('El menú incluye todos sus destinos antes de cargar JavaScript', () => {
   const nav = html('/').match(
     /<nav aria-label="Secciones"[^>]*>(.*?)<\/nav>/s,
   )[1]
-  assert.equal(nav.match(/<details\b/g)?.length, 3)
+  assert.equal(nav.match(/<details\b/g)?.length, 1)
   const destinations = [...nav.matchAll(/<a href="([^"]+)"/g)].map(
     ([, path]) => path,
   )
   assert.deepEqual(destinations, [
     '/',
-    '/zona',
     '/mediciones',
-    '/potable',
-    '/alimentos',
     '/cronologia',
     '/noticias',
-    '/aportes-ciudadanos',
+    '/zona',
     '/fuentes',
+    '/aportes-ciudadanos',
     '/contacto',
   ])
 })
@@ -172,9 +170,15 @@ test('El HTML precarga las dos tipografías locales sin intercambios tardíos', 
   }
 })
 
-test('La portada incluye las tres fotos de consulta sin enlaces a iniciativas', () => {
+test('La portada enlaza Mediciones y Cronología con sus fotografías', () => {
   const home = html('/')
   assert.doesNotMatch(home, /href="\/links"/)
-  for (const photo of ['agua-potable', 'riego', 'los-bronces'])
-    assert(home.includes('src="/photos/' + photo + '.webp"'))
+  const shortcuts = home.match(/<div class="shortcuts">(.*?)<\/section>/s)[1]
+  assert.deepEqual(
+    [...shortcuts.matchAll(/<a href="([^"]+)"/g)].map(([, href]) => href),
+    ['/mediciones', '/cronologia'],
+  )
+  for (const photo of ['mediciones.jpg', 'los-bronces.webp'])
+    assert(shortcuts.includes('src="/photos/' + photo + '"'))
+  assert.doesNotMatch(home, /Fuente de la fotografía/)
 })

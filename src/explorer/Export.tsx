@@ -266,11 +266,7 @@ function ShareOptions({ display, url }: Props) {
           Copiar enlace
         </Button>
         {typeof navigator !== 'undefined' && !!navigator.share && (
-          <Button
-            variant="outline"
-            onClick={send}
-            disabled={image === undefined}
-          >
+          <Button onClick={send} disabled={image === undefined}>
             <RiShareFill aria-hidden="true" /> Compartir en otra app
           </Button>
         )}

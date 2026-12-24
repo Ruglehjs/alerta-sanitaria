@@ -7,13 +7,13 @@ button.explorerShare {
   min-height: 40px;
   padding: 9px 16px;
   border-radius: var(--ex-radius, 4px);
-  color: var(--graph, #191a1b);
-  background: var(--sun, #ffdb60);
+  color: var(--on-highlight);
+  background: var(--highlight);
   font-size: 14px;
   font-weight: 650;
 }
 button.explorerShare:hover {
-  background: #f8cd5c;
+  background: var(--primary-hover);
   text-decoration: none;
 }
 button.explorerShare[data-slot] svg {

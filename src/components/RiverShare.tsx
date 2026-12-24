@@ -133,11 +133,7 @@ function ShareOptions({ report }: { report: RiverReport }) {
           {status === 'Enlace copiado' ? <Check /> : <Copy />} Copiar enlace
         </Button>
         {typeof navigator !== 'undefined' && !!navigator.share && (
-          <Button
-            variant="outline"
-            onClick={send}
-            disabled={image === undefined}
-          >
+          <Button onClick={send} disabled={image === undefined}>
             <Share2 /> Compartir en otra app
           </Button>
         )}

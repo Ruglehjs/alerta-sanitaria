@@ -2,22 +2,16 @@ import { RiArrowRightLine } from '@remixicon/react'
 
 const topics = [
   [
-    '/potable',
-    'Agua potable',
-    'Controles de la red por comuna',
-    'agua-potable',
-  ],
-  [
-    '/alimentos',
-    'Riego y alimentos',
-    'Canales, captaciones y cultivos',
-    'riego',
+    '/mediciones',
+    'Mediciones',
+    'Agua y alimentos por fecha y lugar',
+    'mediciones.jpg',
   ],
   [
     '/cronologia',
-    'Caso Los Bronces',
-    'Cronología, noticias y documentos',
-    'los-bronces',
+    'Cronología',
+    'Los hitos del caso Los Bronces',
+    'los-bronces.webp',
   ],
 ] as const
 
@@ -28,7 +22,7 @@ export function Topics() {
       <div className="shortcuts">
         {topics.map(([url, title, detail, photo]) => (
           <a href={url} key={url}>
-            <img src={`/photos/${photo}.webp`} alt="" loading="lazy" />
+            <img src={`/photos/${photo}`} alt="" loading="lazy" />
             <div>
               <h3>{title}</h3>
               <p>{detail}</p>

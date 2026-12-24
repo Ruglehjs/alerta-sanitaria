@@ -69,7 +69,7 @@ export function RiverWeek({
               <span className="weekGuide" aria-hidden="true">
                 {top !== null && <i style={{ top: top + '%' }} />}
               </span>
-              <b data-long={label.length > 5}>{label.replace('< ', '<')}</b>
+              <b data-long={label.length > 5}>{label.replace('< ', '<')}</b>{' '}
               <time dateTime={day}>{date(day, false)}</time>
             </>
           )
@@ -78,7 +78,7 @@ export function RiverWeek({
               <DialogTrigger asChild>
                 <button
                   className="weekDay"
-                  aria-label={`Ver muestra del ${date(day)}, ${label} mg/L de ${metals[metal][1].toLowerCase()}`}
+                  title={`Ver muestra del ${date(day)}, ${label} mg/L de ${metals[metal][1].toLowerCase()}`}
                 >
                   {content}
                 </button>

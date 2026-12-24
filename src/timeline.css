@@ -9,11 +9,34 @@
   position: absolute;
   z-index: -1;
   inset: 0 0 0 auto;
-  width: 54%;
+  width: 61%;
   height: 100%;
   object-fit: cover;
-  object-position: center 55%;
-  mask-image: linear-gradient(90deg, transparent, black 49%);
+  object-position: center 56%;
+  /* El fundido más largo queda junto al título. Los otros bordes se
+     disuelven en el fondo de cada tema sin teñir el centro de la foto. */
+  mask-image:
+    linear-gradient(
+      to right,
+      transparent,
+      #0001 12%,
+      #000e 49%,
+      black 58% 72%,
+      #000d 82%,
+      #0001 96%,
+      transparent
+    ),
+    linear-gradient(
+      to bottom,
+      transparent,
+      #0001 6%,
+      #000d 31%,
+      black 40% 58%,
+      #000d 70%,
+      #0001 93%,
+      transparent
+    );
+  mask-composite: intersect;
   animation: panorama 1.25s var(--ease) both;
 }
 .caseIntro h2 {
@@ -28,7 +51,6 @@
   flex-wrap: wrap;
   width: fit-content;
   column-gap: clamp(15px, 2vw, 34px);
-  margin-right: 50px;
 }
 .caseLinks button {
   font-size: 14px;
@@ -43,25 +65,10 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.caseIntro .mineCredit {
-  background: var(--mine-credit);
-  color: white;
-  display: flex;
-  gap: 8px;
-  position: absolute;
-  bottom: 10px;
-  right: 10px;
-  padding: 8px;
-  height: 36px;
-  font-size: 12px;
-}
 :root:not(.dark) {
   .caseIntro > img,
   .portraitFrame img {
     filter: grayscale(1);
-  }
-  .caseIntro .mineCredit:is(:hover, [data-state='open']) {
-    background: var(--primary-hover);
   }
   .basinMap text {
     paint-order: stroke;
@@ -277,18 +284,13 @@
   font-size: 15px;
   line-height: 1.55;
 }
-.company .link,
-.portraitCredit {
+.company .link {
   display: flex;
   align-items: center;
   width: fit-content;
   gap: 6px;
   min-height: 30px;
   font-size: 14px;
-}
-.portraitCredit {
-  color: var(--quiet);
-  font-size: 12px;
 }
 .scopeNote {
   padding-block: 16px 21px;
@@ -318,11 +320,6 @@
   color: var(--high);
   border-right: 1px solid var(--rule);
   padding-right: 12px;
-}
-.byline button {
-  padding: 4px;
-  width: 32px;
-  height: 32px;
 }
 .historyTitle {
   font-size: clamp(26px, 3.3vw, 38px);
@@ -539,14 +536,9 @@
     font-size: clamp(26px, 7vw, 37px);
   }
   .caseIntro > img {
-    width: 52%;
-    mask-image: linear-gradient(90deg, transparent, #0004 41%, black 85%);
+    width: 49%;
+    object-position: 69% center;
   }
-  .caseIntro .mineCredit {
-    right: 6px;
-    bottom: 6px;
-  }
-  .caseIntro .mineCredit span,
   .presidents small,
   .storyControls button span {
     display: none;
@@ -582,9 +574,6 @@
   }
   .byline time {
     padding-right: 7px;
-  }
-  .byline button {
-    width: 29px;
   }
   .companyPerson > div > .role {
     font-size: 13px;

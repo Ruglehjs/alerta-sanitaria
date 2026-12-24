@@ -57,6 +57,29 @@
   --danger: #b42e1a;
 }
 
+/* La gráfica interactiva y su PNG comparten la misma paleta. */
+:root {
+  --chart-bg: #f5f6f7;
+  --chart-first: var(--highlight);
+  --chart-second: var(--quiet);
+  --chart-limit: var(--threshold);
+  --chart-warning: var(--high);
+  --chart-grid: #c4c7ca;
+  --chart-muted: var(--quiet);
+  --chart-control: #858788;
+  --chart-ok: #096344;
+}
+:root.dark {
+  --chart-bg: #191a1b;
+  --chart-second: #89d5ff;
+  --chart-limit: #ff9388;
+  --chart-warning: var(--chart-limit);
+  --chart-grid: #474849;
+  --chart-muted: #c8c8ca;
+  --chart-control: #797b7e;
+  --chart-ok: #86e7ba;
+}
+
 /* Portada, gráfica semanal e imagen de Compartir */
 :root {
   --hero-bg: var(--paper);
@@ -67,7 +90,6 @@
   --hero-reference: var(--quiet);
   --hero-divider: var(--line2);
   --date-divider: var(--line2);
-  --credit-bg: #111e;
   --week-rule: var(--line2);
   --week-guide: var(--line2);
   --week-unit: var(--quiet);
@@ -92,7 +114,6 @@
   --hero-reference: #cedae3;
   --hero-divider: #81929d;
   --date-divider: #abbcca;
-  --credit-bg: #081722cf;
   --photo-shade: #08172285;
   --photo-mobile:
     linear-gradient(98deg, #11100ee3, #11100e70 62%, #11100e23),
@@ -124,7 +145,6 @@
   --bullet-rule: color-mix(in srgb, var(--high) 30%, var(--paper));
   --grid-rule: var(--rule);
   --row-rule: var(--rule);
-  --mine-credit: var(--credit-bg);
   --portrait-bg: var(--primary);
   --portrait-shadow: #0005;
   --basin-river: var(--primary);
@@ -135,7 +155,6 @@
   --bullet-rule: #56383b;
   --grid-rule: #334861;
   --row-rule: #e1eaf2;
-  --mine-credit: #071f2bd9;
   --portrait-bg: #c83423;
   --portrait-shadow: #14233140;
   --basin-river: #4d99b2;
