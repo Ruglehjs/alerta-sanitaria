@@ -1,8 +1,32 @@
 import { waterReport, dgaCampaigns, gates, miningMeasures, cdeComplaint, cdeEnvironmentalAction } from './sources'
 import { siss, order, charges, criticism, response, review } from './sources'
 import { gore, health, ficha } from './data'
-const editionDate = '2026-12-23'
+const editionDate = '2026-12-24'
 const reports = [
+  [
+    "2026-12-23",
+    "Prensa",
+    "24 Horas · TVN",
+    "Minería anuncia la clausura temporal de Los Bronces por decisión de Sernageomin",
+    "El ministro de Minería informó que Sernageomin decidió clausurar la operación por incumplimientos de las exigencias de seguridad constatados durante la fiscalización. La medida queda condicionada al cumplimiento de las disposiciones pendientes.",
+    "https://www.24horas.cl/actualidad/nacional/ministro-mas-por-los-bronces-sernageomin-decide-clausurar-la-operacion-mina",
+  ],
+  [
+    "2026-12-23",
+    "Prensa",
+    "Diario Financiero",
+    "El Tribunal Ambiental inspecciona Los Bronces para evaluar las cautelares solicitadas por el CDE",
+    "Diario Financiero informó que el Segundo Tribunal Ambiental realizó una visita inspectiva para conocer las condiciones de la faena y las obras de contención. El tribunal aclaró que la diligencia no anticipaba su decisión sobre las cautelares.",
+    "https://www.df.cl/empresas/mineria/sernageomin-decreta-clausura-de-los-bronces-ministro-mas-dijo-que-no-se",
+  ],
+  [
+    "2026-12-23",
+    "Oficial",
+    "Gobierno de Santiago",
+    "Gobernador y alcaldes rurales solicitan apoyo inmediato para los agricultores afectados",
+    "El Gobierno de Santiago informó que, tras reunirse con agricultores, apicultores y regantes de Talagante, las autoridades locales solicitaron al Ejecutivo ayuda económica ante las pérdidas asociadas a la interrupción del riego.",
+    "https://www.gobiernosantiago.cl/2026/12/23/gobernador-orrego-y-alcaldes-rurales-emplazan-al-ejecutivo-a-transparentar-las-mediciones-del-rio-mapocho-aguas-abajo/",
+  ],
   [
     '2026-12-23',
     'Oficial',
