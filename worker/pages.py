@@ -14,7 +14,7 @@ from pathlib import Path
 from urllib.request import Request, build_opener
 
 from worker.refresh import (
-    BASE, FILES, PUBLIC, LocalOnly, atomic, check, encode, event, run, save, to_csv, validate,
+    BASE, FILES, PUBLIC, LocalOnly, atomic, check, encode, event, failure, run, save, to_csv, validate,
 )
 
 PROJECT = 'alerta-sanitaria'
@@ -104,8 +104,5 @@ if __name__ == '__main__':
         check(os.environ.get('ALERTA_PAGES_PROJECT') == PROJECT, 'explicit target required')
         cycle(Path.home(), existing=args.existing)
     except Exception as error:
-        frame = sys.exc_info()[2]
-        while frame.tb_next:
-            frame = frame.tb_next
-        event('pages_failed', kind=type(error).__name__, stage=frame.tb_frame.f_code.co_name, line=frame.tb_lineno)
+        failure('pages_failed', error)
         sys.exit(1)

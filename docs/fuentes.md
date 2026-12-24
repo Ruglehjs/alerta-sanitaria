@@ -45,6 +45,10 @@ La [tabla 3 reproducida en un informe público alojado por la SMA, página PDF 1
 
 El [informe regional publicado el 15 de diciembre](https://www.gobiernosantiago.cl/2026/12/15/informe-del-gobierno-de-santiago-revela-que-el-manganeso-en-el-rio-mapocho-alcanzo-casi-94-veces-el-limite-para-riego/) aporta las dos lecturas del 4 de diciembre. Se preservan en [un conjunto independiente](../public/data/gore.json), con hora y fracción desconocidas.
 
+### Revisión del 24 de diciembre de 2026
+
+La ficha 536 incluye dos ZIP del 21 de diciembre con la clase «Presentación-Anexos». El [informe diario](https://snifa.sma.gob.cl/General/Descargar/2071200009411) contiene las mediciones. El [otro ZIP](https://snifa.sma.gob.cl/General/Descargar/2071200009415) acompaña la [respuesta al requerimiento de información de la SMA](https://snifa.sma.gob.cl/General/Descargar/2071100009409). El recolector separa estos adjuntos cuando el título completo después de «Anexos» y la fecha de presentación coinciden con los de una respuesta identificada en la ficha. Si dos informes diarios compiten por la misma fecha, detiene la actualización y conserva la serie anterior.
+
 ### Revisión del 23 de diciembre de 2026
 
 Las filas 45 y 48 de la ficha 536 ya contienen los anexos del 21 y 22. Las cartas del [21](https://snifa.sma.gob.cl/General/Descargar/2071300009408) y del [22](https://snifa.sma.gob.cl/General/Descargar/2071300009412) figuran por separado. La numeración de las filas puede cambiar. El recolector identifica los ZIP por clase documental y fecha de muestreo y comprueba su contenido antes de publicar. Los siete anexos del 9 al 15 figuran como «Otros-Otros» y se reconocen por sus identificadores revisados.

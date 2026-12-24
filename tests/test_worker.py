@@ -13,7 +13,7 @@ from unittest.mock import patch, MagicMock
 
 from jsonschema import ValidationError
 from worker.extract import archive, extract, MB, result
-from worker.refresh import discover, encode, run, fetch, validate, PUBLIC, save, update, FILES, to_csv
+from worker.refresh import discover, encode, failure, run, fetch, validate, PUBLIC, save, update, FILES, to_csv
 from worker.schedule import next_run
 
 SNAP = json.loads((PUBLIC/"snapshot.json").read_bytes())
@@ -144,6 +144,37 @@ class Worker(unittest.TestCase):
         for change in (dict(document="2072100009999"), dict(name="Reporte del 13 de diciembre")):
             with self.assertRaises(ValueError):
                 discover(index([dict(legacy, **change)]))
+
+    def test_response_attachments_are_not_daily_monitoring(self):
+        day = date(2026, 12, 21)
+        daily = dict(day=day.isoformat(), published=day.isoformat(), document="2071200009411",
+                     name="Anexos carta 21 de diciembre de 2026")
+        title = ("CARTA ANGLO AMERICAN 21 DICIEMBRE. Entrega de información requerida "
+                 "en el resuelvo cuarto, punto 1, de la Resolución Exenta N°3472")
+        response = dict(daily, kind="Presentación-Respuesta a requerimiento de información",
+                        document="2071100009409", name=title)
+        attachment = dict(daily, document="2071200009415", name="Anexos " + title)
+        for rows in ([daily, response, attachment], [attachment, response, daily]):
+            self.assertEqual(discover(index(rows)), {day: (day, daily["document"])})
+        with self.assertRaisesRegex(ValueError, "empty listing"):
+            discover(index([response, attachment]))
+        for changes in (dict(name="Otra carta"), dict(published="2026-12-22"),
+                        dict(kind="Presentación-Reporte Titular"), dict(document="2071300009408")):
+            with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, "review annex date"):
+                discover(index([daily, dict(response, **changes), attachment]))
+        with self.assertRaisesRegex(ValueError, "ambiguous correction"):
+            discover(index([response, attachment, daily, dict(daily, document="2071200009999")]))
+
+    def test_failed_check_reports_the_parser_without_document_text(self):
+        with patch("worker.refresh.event") as log:
+            try:
+                discover(index([dict(day="2026-12-21", published="2026-12-21",
+                                     document="2071200009411", name="Título sin fecha")]))
+            except ValueError as error:
+                failure("pages_failed", error)
+        log.assert_called_once()
+        self.assertEqual(log.call_args.kwargs["stage"], "annex_day")
+        self.assertEqual(set(log.call_args.kwargs), {"stage", "line", "kind"})
 
     def test_history_before_title_change(self):
         history = {**SNAP, "batches": [b for b in SNAP["batches"] if b["day"] <= "2026-12-20"]}

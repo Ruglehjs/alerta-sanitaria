@@ -39,6 +39,14 @@ def event(name, **fields):
     print(json.dumps(dict(at=now(), event=name, **fields)), flush=True)
 
 
+def failure(name, error):
+    # Report the failing check's call site without logging external document contents.
+    frame = error.__traceback__
+    while frame.tb_next and frame.tb_next.tb_frame.f_code is not check.__code__:
+        frame = frame.tb_next
+    event(name, kind=type(error).__name__, stage=frame.tb_frame.f_code.co_name, line=frame.tb_lineno)
+
+
 class LocalOnly(HTTPRedirectHandler):
     def redirect_request(self, *args):
         raise ValueError("redirect")
@@ -83,20 +91,34 @@ def annex_day(name, published):
     return date(int(year) if year else published.year - int(month > published.month), month, int(number))
 
 
+def listing_rows(html):
+    for block in html.split("<tr>")[1:]:
+        row = block.split("</tr>")[0]
+        cells = re.findall(r'<td data-label="([^"]+)"[^>]*>([^<]*)</td>', row)
+        fields = {k: " ".join(v.casefold().split()) for k, v in cells}
+        links = re.findall(r'href="/General/Descargar/([^"]*)"', row)
+        yield fields, links, len(fields) == len(cells) and len(links) == 1
+
+
 def discover(data):
     html = unescape(data.decode("utf-8"))
     check("Expediente: MP-016-2026" in html, "case")
     candidates, documents = {}, {}
     today = datetime.now(CHILE).date()
-    for block in html.split("<tr>")[1:]:
-        row = block.split("</tr>")[0]
-        cells = re.findall(r'<td data-label="([^"]+)"[^>]*>([^<]*)</td>', row)
-        fields = {k: " ".join(v.casefold().split()) for k, v in cells}
+    rows = list(listing_rows(html))
+    # SNIFA also labels attachments to information requests as Presentación-Anexos.
+    # Match the typed parent by full title and filing date, independent of row order.
+    responses = {
+        (fields["Fecha"], "anexos " + fields["Nombre Documento"])
+        for fields, links, valid in rows
+        if valid and fields.get("Tipo Documento") == "presentación-respuesta a requerimiento de información"
+        and fields.get("Fecha") and fields.get("Nombre Documento") and re.fullmatch("20711[0-9]{8}", links[0])
+    }
+    for fields, links, valid in rows:
         kind = fields.get("Tipo Documento")
-        links = re.findall(r'href="/General/Descargar/([^"]*)"', row)
         if kind != "presentación-anexos" and not (kind == "otros-otros" and any(d in LEGACY for d in links)):
             continue
-        check(len(fields) == len(cells) and len(links) == 1, "ambiguous annex row")
+        check(valid, "ambiguous annex row")
         doc = links[0]
         published = datetime.strptime(fields["Fecha"], "%d-%m-%Y").date()
         name = fields.get("Nombre Documento", "")
@@ -106,6 +128,9 @@ def discover(data):
                 check(annex_day(name, published) == day, "conflicting historical date")
         else:
             check(re.fullmatch("20712[0-9]{8}", doc), "annex id")
+            if (fields["Fecha"], name) in responses:
+                event("response_attachment", document=doc)
+                continue
             day = annex_day(name, published)
         check(FIRST <= day <= published <= today, "annex date")
         check(documents.setdefault(doc, day) == day, "conflicting dates")
@@ -263,9 +288,5 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as err:
-        # External exception messages may include attached document contents.
-        tb = sys.exc_info()[2]
-        while tb.tb_next:
-            tb = tb.tb_next
-        event("failed", kind=type(err).__name__, stage=tb.tb_frame.f_code.co_name, line=tb.tb_lineno)
+        failure("failed", err)
         sys.exit(1)
