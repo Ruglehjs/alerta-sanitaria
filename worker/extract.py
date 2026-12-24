@@ -12,6 +12,7 @@ from pypdf import PdfReader
 
 CHILE = ZoneInfo("America/Santiago")
 MB = 1024 * 1024
+MONTHS = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
 STATIONS = ("RM-LA", "SF-AYL", "SF-PMS", "SF-VTO", "YL-ASF")
 PARAMETERS = {
     "Manganeso Total": ("88", "mn"),
@@ -136,7 +137,32 @@ def result(text, row, index):
     return key, dict(value=value, op="<" if match[0] else "=", ld=ld, lq=lq, row=index)
 
 
-def extract(data, day):
+def verify_daily_report(z, folder, day, letter):
+    # Presentación-Otros is not a monitoring class. Verify the cover
+    # against its separate filing and the daily report inside the same ZIP.
+    parent, separator, _ = folder.rstrip("/").rpartition("/")
+    root = parent + separator
+    files = [n for n in z.namelist() if n.startswith(root) and "/" not in n[len(root):]
+             and n.casefold().endswith(".pdf")]
+    cover = one((n for n in files if n[len(root):].casefold().startswith("carta conductora")), "cover")
+    report = one((n for n in files if n[len(root):].casefold().startswith("reporte diario")), "daily report")
+    check(letter.startswith(b"%PDF-") and read(z, cover) == letter, "different cover letter")
+
+    def first_page(data):
+        text = PdfReader(io.BytesIO(data)).pages[0].extract_text()
+        return " ".join(text.casefold().split())
+
+    text = first_page(letter)
+    dates = re.findall(r"registros diarios correspondientes al día (\d{1,2} de [a-z]+ de \d{4})", text)
+    expected = f"{day.day} de {MONTHS[day.month-1]} de {day.year}"
+    check("reporte diario" in text and re.search(r"\b3291\b", text) and
+          [d.lstrip("0") for d in dates] == [expected], "daily letter date")
+    title = first_page(read(z, report))
+    check("reporte diario" in title and "3291/2026" in title and
+          re.findall(r"fecha: (\d{2}/\d{2}/\d{4})", title) == [day.strftime("%d/%m/%Y")], "daily report date")
+
+
+def extract(data, day, letter=None):
     z = archive(data)
     if len(z.filelist) == 1 and z.namelist()[0].endswith(".zip"):
         z = archive(read(z, z.namelist()[0], 72))
@@ -145,6 +171,8 @@ def extract(data, day):
         r"(?:^|/)Anexo ?2_Calidad (?:de )?Agua Superficial SF/3\.3 Calidad Agua Superficial SF_\d{4}\.xlsx$", n)), "annex")
     check(path.endswith("_"+suffix+".xlsx"), "annex date")
     folder = path[:path.rindex("/")+1]
+    if letter is not None:
+        verify_daily_report(z, folder, day, letter)
     samples, certificates = {}, {}
     for index, row in monitoring_rows(read(z, path)):
         station, sample = row["A"], row["N"]

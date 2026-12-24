@@ -166,8 +166,11 @@ test('La portada usa el último muestreo y Fuentes conserva todos los anexos', (
   )
   assert.deepEqual(state(file('mediciones.html')).data.batches, batches)
   const sources = file('fuentes.html')
-  for (const { document } of batches) {
+  for (const { document, letter } of batches) {
     assert(sources.includes(`href="https://snifa.sma.gob.cl/General/Descargar/${document}"`))
+    if (letter) {
+      assert(sources.includes(`href="https://snifa.sma.gob.cl/General/Descargar/${letter}"`))
+    }
   }
 })
 

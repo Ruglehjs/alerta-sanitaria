@@ -82,6 +82,12 @@ export default function Sources({
               Muestreo {date(b.day)} · publicación {date(b.published)} · Anexo
               ZIP
             </Source>
+            {b.letter && (
+              <>
+                {' · '}
+                <Source href={sma + b.letter}>Carta del {date(b.day)}</Source>
+              </>
+            )}
           </div>
         ))}
         <Source href={sma + '2071300009412'}>Carta del 22 dic 2026</Source>

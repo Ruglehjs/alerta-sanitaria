@@ -60,7 +60,16 @@
         "sha256",
         "samples"
       ],
+      "if": {
+        "properties": { "document": { "type": "string", "pattern": "^20714" } }
+      },
+      "then": {
+        "properties": { "letter": { "type": "string", "pattern": "^20713[0-9]{8}$" } },
+        "required": ["letter"]
+      },
+      "else": { "properties": { "letter": false } },
       "properties": {
+        "letter": true,
         "day": {
           "$ref": "#/definitions/date"
         },
@@ -69,7 +78,7 @@
         },
         "document": {
           "type": "string",
-          "pattern": "^207(?:12|21)[0-9]{8}$"
+          "pattern": "^207(?:12|14|21)[0-9]{8}$"
         },
         "sha256": {
           "type": "string",

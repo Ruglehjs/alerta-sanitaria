@@ -1,6 +1,6 @@
 # Registro de fuentes y decisiones editoriales
 
-Revisión del 23 de diciembre de 2026, hora de Santiago. La serie diaria procede de los documentos públicos del titular. Las mediciones de la DGA, las del municipio y las de la red de agua potable se presentan por separado. La autoridad fiscalizadora aloja el expediente. El tablero es independiente.
+Revisión del 24 de diciembre de 2026, hora de Santiago. La serie diaria procede de los documentos públicos del titular. Las mediciones de la DGA, las del municipio y las de la red de agua potable se presentan por separado. La autoridad fiscalizadora aloja el expediente. El tablero es independiente.
 
 ## Agua superficial
 
@@ -22,6 +22,7 @@ Revisión del 23 de diciembre de 2026, hora de Santiago. La serie diaria procede
 | 20 | 21 dic | [2071200009400](https://snifa.sma.gob.cl/General/Descargar/2071200009400) |
 | 21 | 21 dic | [2071200009411](https://snifa.sma.gob.cl/General/Descargar/2071200009411) |
 | 22 | 22 dic | [2071200009413](https://snifa.sma.gob.cl/General/Descargar/2071200009413) |
+| 23 | 23 dic | [2071400009425](https://snifa.sma.gob.cl/General/Descargar/2071400009425) |
 
 La [instantánea](../public/data/snapshot.json) contiene los hashes de los anexos, el número de muestra, la fila de planilla y los límites analíticos en mg/L. El [CSV](../public/data/mediciones.csv) desagrega cada resultado. Se seleccionaron RM-LA, SF-AYL, SF-PMS, SF-VTO e YL-ASF. Son cinco estaciones de la cuenca y no se afirma que equivalgan a los cinco controles del San Francisco ordenados por la SMA. El punto del día 17 usa la planilla diaria, sin mezclar la planilla complementaria histórica del mismo paquete.
 
@@ -46,6 +47,10 @@ La [tabla 3 reproducida en un informe público alojado por la SMA, página PDF 1
 El [informe regional publicado el 15 de diciembre](https://www.gobiernosantiago.cl/2026/12/15/informe-del-gobierno-de-santiago-revela-que-el-manganeso-en-el-rio-mapocho-alcanzo-casi-94-veces-el-limite-para-riego/) aporta las dos lecturas del 4 de diciembre. Se preservan en [un conjunto independiente](../public/data/gore.json), con hora y fracción desconocidas.
 
 ### Revisión del 24 de diciembre de 2026
+
+En la ficha 536, el [anexo del 23](https://snifa.sma.gob.cl/General/Descargar/2071400009425) figura como «Presentación-Otros». El recolector lo vincula por título y fecha a una única [carta diaria](https://snifa.sma.gob.cl/General/Descargar/2071300009424) de clase «Presentación-Reporte Titular». Verifica que la carta dentro del ZIP sea idéntica al PDF de la ficha y que el reporte diario de la Resolución 3291 corresponda al día de muestreo. La propiedad `letter` del JSON conserva el identificador de esa carta.
+
+La segunda lectura de DatosMonitoreo y de los cinco certificados confirmó los 35 resultados del 23, todos con operador de igualdad. La [carta complementaria del 24](https://snifa.sma.gob.cl/General/Descargar/2071300009426) responde al requerimiento sobre instalaciones y flujos internos. Se excluye de la serie de agua superficial.
 
 La ficha 536 incluye dos ZIP del 21 de diciembre con la clase «Presentación-Anexos». El [informe diario](https://snifa.sma.gob.cl/General/Descargar/2071200009411) contiene las mediciones. El [otro ZIP](https://snifa.sma.gob.cl/General/Descargar/2071200009415) acompaña la [respuesta al requerimiento de información de la SMA](https://snifa.sma.gob.cl/General/Descargar/2071100009409). El recolector separa estos adjuntos cuando el título completo después de «Anexos» y la fecha de presentación coinciden con los de una respuesta identificada en la ficha. Si dos informes diarios compiten por la misma fecha, detiene la actualización y conserva la serie anterior.
 

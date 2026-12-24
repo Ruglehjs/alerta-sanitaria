@@ -37,6 +37,7 @@ type Batch = {
   day: string
   published: string
   document: string
+  letter?: string
   samples: Sample[]
 }
 export type Point = Omit<Batch, 'samples'> & Sample

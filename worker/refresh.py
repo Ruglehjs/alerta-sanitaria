@@ -14,10 +14,11 @@ import tempfile
 from datetime import date, datetime, timezone
 from html import unescape
 from pathlib import Path
+from typing import NamedTuple
 from urllib.request import build_opener, HTTPRedirectHandler, Request
 
 from jsonschema import Draft7Validator, FormatChecker
-from worker.extract import check, CHILE, extract, MB, PARAMETERS, STATIONS
+from worker.extract import check, CHILE, extract, MB, MONTHS, PARAMETERS, STATIONS
 
 BASE = Path(__file__).resolve().parents[1]
 PUBLIC = BASE / "public/data"
@@ -26,7 +27,7 @@ HOST = "https://snifa.sma.gob.cl"
 INDEX = "/MedidaProvisional/Ficha/536"
 DOWNLOAD = "/General/Descargar/"
 FIRST = date(2026, 12, 9)
-MONTHS = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
+FULL_LIMIT = 15
 SCHEMA = Draft7Validator(json.loads((PUBLIC / "schema.json").read_text()), format_checker=FormatChecker())
 FILES = ("snapshot.json", "mediciones.csv", "revision.json")
 
@@ -53,10 +54,14 @@ class LocalOnly(HTTPRedirectHandler):
 
 
 def fetch(document=None):
-    check(document is None or re.fullmatch("207(?:12|21)[0-9]{8}", document), "document")
+    check(document is None or re.fullmatch("207(?:12|13|14|21)[0-9]{8}", document), "document")
     path = DOWNLOAD+document if document else INDEX
-    limit = (72 if document else 2)*MB
-    types = ("application/x-zip-compressed", "application/zip") if document else ("text/html",)
+    if not document:
+        limit, types = 2*MB, ("text/html",)
+    elif document.startswith("20713"):
+        limit, types = 5*MB, ("application/pdf",)
+    else:
+        limit, types = 72*MB, ("application/x-zip-compressed", "application/zip")
     req = Request(HOST+path, headers={"User-Agent": "MedicionAgua/1.0", "Accept-Encoding": "identity"})
     with build_opener(LocalOnly).open(req, timeout=40) as response:
         length = int(response.headers.get("Content-Length", "0"))
@@ -100,6 +105,12 @@ def listing_rows(html):
         yield fields, links, len(fields) == len(cells) and len(links) == 1
 
 
+class Filing(NamedTuple):
+    published: date
+    document: str
+    letter: str | None = None
+
+
 def discover(data):
     html = unescape(data.decode("utf-8"))
     check("Expediente: MP-016-2026" in html, "case")
@@ -114,27 +125,44 @@ def discover(data):
         if valid and fields.get("Tipo Documento") == "presentación-respuesta a requerimiento de información"
         and fields.get("Fecha") and fields.get("Nombre Documento") and re.fullmatch("20711[0-9]{8}", links[0])
     }
+    # A generic attachment must have a unique matching daily cover letter.
+    # Join on the complete title and filing date, never on adjacent row numbers.
+    letters = {}
+    for fields, links, valid in rows:
+        if fields.get("Tipo Documento") == "presentación-reporte titular":
+            key = (fields.get("Fecha"), "anexos " + fields.get("Nombre Documento", ""))
+            letters.setdefault(key, set()).add(links[0] if valid else None)
     for fields, links, valid in rows:
         kind = fields.get("Tipo Documento")
-        if kind != "presentación-anexos" and not (kind == "otros-otros" and any(d in LEGACY for d in links)):
+        name = fields.get("Nombre Documento", "")
+        letter = None
+        if kind == "presentación-otros":
+            if not re.fullmatch(r"anexos carta anglo american sur s\.? ?a\.? " + ANNEX_DATE.pattern, name):
+                continue
+            key = (fields.get("Fecha"), name)
+            parents = letters.get(key, set())
+            check(len(parents) == 1 and key not in responses, "ambiguous daily letter")
+            letter, = parents
+            check(letter and re.fullmatch("20713[0-9]{8}", letter), "daily letter id")
+        elif kind != "presentación-anexos" and not (kind == "otros-otros" and any(d in LEGACY for d in links)):
             continue
         check(valid, "ambiguous annex row")
         doc = links[0]
         published = datetime.strptime(fields["Fecha"], "%d-%m-%Y").date()
-        name = fields.get("Nombre Documento", "")
         if kind == "otros-otros":
             day = date(2026, 12, LEGACY[doc])
             if re.search(r"\d", name):
                 check(annex_day(name, published) == day, "conflicting historical date")
         else:
-            check(re.fullmatch("20712[0-9]{8}", doc), "annex id")
+            check(re.fullmatch("20714[0-9]{8}" if letter else "20712[0-9]{8}", doc), "annex id")
             if (fields["Fecha"], name) in responses:
                 event("response_attachment", document=doc)
                 continue
             day = annex_day(name, published)
         check(FIRST <= day <= published <= today, "annex date")
         check(documents.setdefault(doc, day) == day, "conflicting dates")
-        check(candidates.setdefault(day, (published, doc)) == (published, doc), "ambiguous correction")
+        filing = Filing(published, doc, letter)
+        check(candidates.setdefault(day, filing) == filing, "ambiguous correction")
     check(candidates and len(candidates) <= 730, "empty listing")
     return candidates
 
@@ -148,6 +176,9 @@ def validate(snapshot):
         check(last < day <= batch["published"] <= datetime.now(CHILE).date().isoformat()
               and batch["document"] not in docs, "batch order")
         docs.add(batch["document"])
+        if "letter" in batch:
+            check(batch["letter"] not in docs, "duplicate letter")
+            docs.add(batch["letter"])
         last = day
         check([s["station"] for s in batch["samples"]] == list(STATIONS), "station order")
         for sample in batch["samples"]:
@@ -166,23 +197,26 @@ def update(old, candidates, download=fetch, full=False):
     check(set(prev).issubset(d.isoformat() for d in candidates), "listing shrank")
     batches = []
     count = 0
-    for day, (published, doc) in sorted(candidates.items()):
+    for day, (published, doc, letter) in sorted(candidates.items()):
         current = prev.get(day.isoformat())
-        check(not current or current["document"] == doc, "review replacement annex")
+        check(not current or (current["document"] == doc and current.get("letter") == letter),
+              "review replacement annex")
         if current and current["published"] == published.isoformat() and day < max(candidates) and not full:
             batches.append(current)
             continue
         count += 1
-        check(count <= (14 if full or not old else 8), "download budget")
-        event("checking", document=doc)
+        check(count <= (FULL_LIMIT if full or not old else 8), "download budget")
+        event("checking", document=doc, letter=letter)
         data = download(doc)
         digest = hashlib.sha256(data).hexdigest()
-        if current and current["sha256"] == digest and current["document"] == doc and current["published"] == published.isoformat() and not full:
+        if current and not letter and current["sha256"] == digest and current["published"] == published.isoformat() and not full:
             batches.append(current)
             continue
         check(not current or published.isoformat() >= current["published"], "revision order")
         batch = dict(day=day.isoformat(), published=published.isoformat(), document=doc,
-                     sha256=digest, samples=extract(data, day))
+                     sha256=digest, samples=extract(data, day, download(letter) if letter else None))
+        if letter:
+            batch["letter"] = letter
         if current and current != batch:
             event("correction", date=batch["day"], document=doc, replaces=current["document"])
         batches.append(batch)
@@ -267,7 +301,7 @@ def run(root=PUBLIC, state=STATE, get=fetch, full=False, rollback=None):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--full", action="store_true", help="Recheck up to 14 archives")
+    parser.add_argument("--full", action="store_true", help=f"Recheck up to {FULL_LIMIT} archives")
     parser.add_argument("--rollback", metavar="VERSION")
     targets = parser.add_mutually_exclusive_group()
     targets.add_argument("--publish", action="store_true")

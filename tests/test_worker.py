@@ -12,8 +12,8 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch, MagicMock
 
 from jsonschema import ValidationError
-from worker.extract import archive, extract, MB, result
-from worker.refresh import discover, encode, failure, run, fetch, validate, PUBLIC, save, update, FILES, to_csv
+from worker.extract import archive, extract, MB, result, verify_daily_report
+from worker.refresh import Filing, discover, encode, failure, run, fetch, validate, PUBLIC, save, update, FILES, to_csv
 from worker.schedule import next_run
 
 SNAP = json.loads((PUBLIC/"snapshot.json").read_bytes())
@@ -22,11 +22,21 @@ CACHE = Path(os.getenv("SNIFA_ARCHIVES", ".cache"))
 
 def index(batches):
     rows = ["Expediente: MP-016-2026"]
+
+    def row(name, kind, day, document):
+        rows.append(f'<tr><td data-label="Nombre Documento">{name}</td><td data-label="Tipo Documento">{kind}</td>'
+                    f'<td data-label="Fecha" nowrap>{day}</td><a href="/General/Descargar/{document}"></a></tr>')
+
     for b in batches:
-        name = b.get("name", "Adjunto informe carta "+b["day"][-2:]+" de diciembre")
-        kind = b.get("kind", "Otros-Otros" if b["day"] <= "2026-12-15" else "Presentación-Anexos")
         day = date.fromisoformat(b["published"]).strftime("%d-%m-%Y")
-        rows.append(f'<tr><td data-label="Nombre Documento">{name}</td><td data-label="Tipo Documento">{kind}</td><td data-label="Fecha" nowrap>{day}</td><a href="/General/Descargar/{b["document"]}"></a></tr>')
+        if b.get("letter"):
+            title = "CARTA ANGLO AMERICAN SUR S.A " + b["day"][-2:] + " DE DICIEMBRE DE 2026"
+            row(title, "Presentación-Reporte Titular", day, b["letter"])
+            row("ANEXOS " + title, "Presentación-Otros", day, b["document"])
+        else:
+            name = b.get("name", "Adjunto informe carta "+b["day"][-2:]+" de diciembre")
+            kind = b.get("kind", "Otros-Otros" if b["day"] <= "2026-12-15" else "Presentación-Anexos")
+            row(name, kind, day, b["document"])
     return ''.join(rows).encode()
 
 
@@ -123,10 +133,10 @@ class Worker(unittest.TestCase):
             dict(rows[2], kind="Presentación-Reporte Titular", document="2071300009412", name="Adjunto informe carta 22 de diciembre"),
             dict(rows[2], kind="Otros-Otros", document="2072100009999"),
         ]
-        expected = {date.fromisoformat(r["day"]): (date.fromisoformat(r["published"]), r["document"]) for r in rows}
+        expected = {date.fromisoformat(r["day"]): Filing(date.fromisoformat(r["published"]), r["document"]) for r in rows}
         self.assertEqual(discover(index(letters+rows[::-1]+rows)), expected)
         self.assertEqual(discover(index([dict(rows[2], name="Anexo 2: AGUA  22 DICIEMBRE 2026 (titular)")])),
-                         {date(2026,12,22): (date(2026,12,22), rows[2]["document"])})
+                         {date(2026,12,22): Filing(date(2026,12,22), rows[2]["document"])})
         for name in ("", "Anexos", "21 y 22 de diciembre", "Anexo 21-22 de diciembre", "21 de diciembre al 22 de diciembre",
                      "22 de diciembre de 2025", "23 de diciembre", "32 de diciembre"):
             with self.subTest(name=name), self.assertRaises(ValueError):
@@ -140,7 +150,7 @@ class Worker(unittest.TestCase):
 
     def test_generic_class_requires_reviewed_id(self):
         legacy = dict(day="2026-12-14", published="2026-12-14", name="Reporte del titular", document="2072100009387")
-        self.assertEqual(discover(index([legacy])), {date(2026,12,14): (date(2026,12,14), legacy["document"])})
+        self.assertEqual(discover(index([legacy])), {date(2026,12,14): Filing(date(2026,12,14), legacy["document"])})
         for change in (dict(document="2072100009999"), dict(name="Reporte del 13 de diciembre")):
             with self.assertRaises(ValueError):
                 discover(index([dict(legacy, **change)]))
@@ -155,7 +165,7 @@ class Worker(unittest.TestCase):
                         document="2071100009409", name=title)
         attachment = dict(daily, document="2071200009415", name="Anexos " + title)
         for rows in ([daily, response, attachment], [attachment, response, daily]):
-            self.assertEqual(discover(index(rows)), {day: (day, daily["document"])})
+            self.assertEqual(discover(index(rows)), {day: Filing(day, daily["document"])})
         with self.assertRaisesRegex(ValueError, "empty listing"):
             discover(index([response, attachment]))
         for changes in (dict(name="Otra carta"), dict(published="2026-12-22"),
@@ -164,6 +174,61 @@ class Worker(unittest.TestCase):
                 discover(index([daily, dict(response, **changes), attachment]))
         with self.assertRaisesRegex(ValueError, "ambiguous correction"):
             discover(index([response, attachment, daily, dict(daily, document="2071200009999")]))
+
+    def test_other_attachment_requires_unique_daily_letter(self):
+        day = date(2026,12,23)
+        letter = dict(day=day.isoformat(), published=day.isoformat(), document="2071300009424",
+                      kind="Presentación-Reporte Titular", name="CARTA ANGLO AMERICAN SUR S.A 23 DE DICIEMBRE DE 2026")
+        annex = dict(letter, document="2071400009425", kind="Presentación-Otros", name="ANEXOS " + letter["name"])
+        extra = dict(letter, document="2071300009426", published="2026-12-24",
+                     name="CARTA ANGLO AMERICAN SUR S.A. 24 DE DICIEMBRE Complementa presentación de 21 de diciembre de 2026")
+        others = [extra, dict(extra, document="2071400009427", kind="Presentación-Otros",
+                              name="ANEXOS " + extra["name"]), dict(annex, name="Caudales internos 23 de diciembre")]
+        expected = {day: Filing(day, "2071400009425", "2071300009424")}
+        for rows in ([letter, annex], [annex, letter], [letter, annex, letter, annex]):
+            self.assertEqual(discover(index(others + rows)), expected)
+        for change in (dict(published="2026-12-24"), dict(name="CARTA ANGLO AMERICAN SUR S.A 22 DE DICIEMBRE DE 2026"),
+                       dict(kind="Presentación-Respuesta a requerimiento de información"), dict(document="2071100009424")):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                discover(index([dict(letter, **change), annex]))
+        for rows in ([letter], [annex], others, [letter, annex, dict(letter, document="2071300009999")],
+                     [letter, annex, dict(annex, document="2071400009999")],
+                     [letter, dict(annex, document="2071200009425")],
+                     [letter, dict(annex, kind="Presentación-Anexos")]):
+            with self.assertRaises(ValueError):
+                discover(index(rows))
+
+    def test_other_attachment_requires_two_matching_pdf_dates(self):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("Reporte/Carta conductora.pdf", b"%PDF-cover")
+            z.writestr("Reporte/Reporte diario.pdf", b"%PDF-report")
+        letter = "Reporte diario 3291. Registros diarios correspondientes al día 23 de diciembre de 2026"
+        report = "Reporte diario Res. Ex. SMA 3291/2026 Fecha: 23/12/2026"
+
+        def verify(cover, title):
+            with patch("worker.extract.PdfReader") as reader:
+                reader.return_value.pages[0].extract_text.side_effect = [cover, title]
+                verify_daily_report(archive(buf.getvalue()), "Reporte/Anexo 2/", date(2026,12,23), b"%PDF-cover")
+
+        verify(letter, report)
+        for cover, title in ((letter.replace("23", "22"), report), (letter, report.replace("23/", "24/")),
+                             (letter, report.replace("3291", "3472")), (letter, report + " Fecha: 22/12/2026")):
+            with self.subTest(cover=cover, title=title), self.assertRaises(ValueError):
+                verify(cover, title)
+
+    def test_other_attachment_preserves_history_and_provenance(self):
+        history = {**SNAP, "batches": [b for b in SNAP["batches"] if b["day"] <= "2026-12-22"]}
+        self.assertEqual(hashlib.sha256(encode(history)).hexdigest(),
+                         "5702ecca05c1206626ca8b38df3a502fd7535d94ffd044ad69a454005fbfc41e")
+        self.assertTrue((PUBLIC/"mediciones.csv").read_bytes().startswith(to_csv(history)))
+        batch = next(b for b in SNAP["batches"] if b["day"] == "2026-12-23")
+        self.assertEqual((batch["document"],batch["letter"]), ("2071400009425","2071300009424"))
+        self.assertEqual(sum(len(s["results"]) for s in batch["samples"]), 35)
+        for bad in ({k:v for k,v in batch.items() if k != "letter"}, dict(batch, letter=batch["document"]),
+                    dict(batch, document="2071200009425")):
+            with self.assertRaises(ValidationError):
+                validate({**SNAP,"batches":[bad]})
 
     def test_failed_check_reports_the_parser_without_document_text(self):
         with patch("worker.refresh.event") as log:
@@ -182,7 +247,7 @@ class Worker(unittest.TestCase):
                          "db024ba94abfd034899c0844fe702f283bac4be2073e169fb372cb757934b2b6")
         self.assertTrue((PUBLIC/"mediciones.csv").read_bytes().startswith(to_csv(history)))
         listing = discover(index(history["batches"]))
-        listing[date(2026,12,20)] = date(2026,12,22), "2071200009999"
+        listing[date(2026,12,20)] = Filing(date(2026,12,22), "2071200009999")
         with self.assertRaisesRegex(ValueError, "review replacement"):
             update(history, listing, lambda doc: self.fail("unreviewed replacement"))
 
@@ -222,11 +287,12 @@ class Official(unittest.TestCase):
           (19,"2071200009398","13:44","72362-1/2026.0",[94.10,86.74,180,.087,.018,17.60]),
           (20,"2071200009400","13:06","72604-1/2026.0",[95.25,32.85,166,.138,.011,6.91]),
           (21,"2071200009411","13:59","73118-1/2026.0",[4.8,4.6,8.76,.0068,.0032,.002]),
-          (22,"2071200009413","13:13","73681-1/2026.0",[3.3,3.12,5.58,.0044,.0032,.968])]:
+          (22,"2071200009413","13:13","73681-1/2026.0",[3.3,3.12,5.58,.0044,.0032,.968]),
+          (23,"2071400009425","14:35","74435-1/2026.0",[2.34,2.27,3.18,.003,.0024,.977])]:
             raw=self.file(doc)
             batch=next(b for b in SNAP["batches"] if b["document"]==doc)
             self.assertEqual(hashlib.sha256(raw).hexdigest(),batch["sha256"])
-            samples=extract(raw,date(2026,12,day))
+            samples=extract(raw,date(2026,12,day),self.file(batch["letter"]) if "letter" in batch else None)
             self.assertEqual(samples,batch["samples"])
             point=samples[0]
             self.assertEqual((point["sample"],point["sampledAt"][11:16]),(number,when))
@@ -243,6 +309,18 @@ class Official(unittest.TestCase):
         self.assertEqual((len(results), sum(r["op"] == "<" for r in results)), (70, 4))
         with self.assertRaisesRegex(ValueError, "annex date"):
             update(history, listing, lambda doc: self.file("2071200009413"))
+
+    def test_other_attachment_content_and_replay(self):
+        old = {**SNAP, "batches": [b for b in SNAP["batches"] if b["day"] <= "2026-12-22"]}
+        current = {**SNAP, "batches": [b for b in SNAP["batches"] if b["day"] <= "2026-12-23"]}
+        listing = discover(index(current["batches"]))
+        self.assertEqual(update(old, listing, self.file), current)
+        self.assertEqual(update(current, listing, self.file), current)
+        def different_letter(doc):
+            return b"%PDF-other" if doc.startswith("20713") else self.file(doc)
+        for snapshot in (old, current):
+            with self.assertRaisesRegex(ValueError, "different cover letter"):
+                update(snapshot, listing, different_letter)
 
     def test_idempotent(self):
         sub={**SNAP,"batches":[b for b in SNAP["batches"] if b["day"] in ("2026-12-19","2026-12-20")]}
