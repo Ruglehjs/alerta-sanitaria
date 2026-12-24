@@ -108,10 +108,12 @@ async function start() {
     { at: number; result: ReturnType<typeof prepareView> }
   >()
   function preload(url: URL) {
-    const river = ['rio', 'mediciones'].includes(route(url.pathname).page)
-    if (river && active.path === url.pathname)
+    const filters = ['rio', 'mediciones', 'potable', 'alimentos'].includes(
+      route(url.pathname).page,
+    )
+    if (filters && active.path === url.pathname)
       return Promise.all([active, loadPage(url.pathname)])
-    const key = river ? url.pathname : url.pathname + url.search
+    const key = filters ? url.pathname : url.pathname + url.search
     const found = cache.get(key)
     if (found && Date.now() - found.at < 30000) return found.result
     if (cache.size >= 8) cache.delete(cache.keys().next().value!)

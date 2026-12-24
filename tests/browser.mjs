@@ -321,6 +321,8 @@ try {
       const full = p.getByRole('link', { name: 'Ver mediciones', exact: true })
       await full.click()
       await p.waitForURL('**/mediciones?estacion=SF-PMS&metal=cu')
+      const advanced = p.locator('.ex-advanced > summary')
+      await advanced.click()
       await p.locator('.measureData summary').click()
       await p
         .locator('tr[data-selected=true]')
@@ -355,12 +357,37 @@ try {
       }
       await result.waitFor()
       assert((await result.innerText()).includes(amount))
-      const factor = (await p.locator('.ex-reading strong').innerText()).match(
-        /^([\d.,]+)×/,
+      const reading = p.locator('.ex-reading')
+      const factor = (await reading.innerText()).match(
+        /([\d.,]+) veces el límite/,
       )?.[1]
       assert(headline.includes(factor ?? amount))
+      assert.equal(await study.isVisible(), false)
+      assert.equal(await card.isVisible(), false)
+      assert.equal(await p.locator('.ex-graph').isVisible(), true)
+      assert.equal(await p.locator('.ex-advanced').getAttribute('open'), null)
+      assert.equal(await p.locator('.ex-modes').isVisible(), false)
+      assert.equal(
+        await p
+          .locator('.ex-graph')
+          .evaluate((el) => el.offsetWidth === el.closest('.wrap').clientWidth),
+        true,
+      )
+      assert.match(
+        await reading.locator('strong').innerText(),
+        /límite de riego|Sin conclusión/,
+      )
       await shot('mediciones')
       if (width === 390) await audit('mediciones')
+      await btn('Medición anterior').click()
+      await p.waitForURL((url) => url.searchParams.has('fecha'))
+      assert.notEqual(await result.innerText(), amount + ' mg/L')
+      await btn('Medición siguiente').click()
+      await p.waitForURL((url) => url.searchParams.get('fecha') === sampleDay)
+      assert((await result.innerText()).includes(amount))
+      await advanced.click()
+      await study.waitFor()
+      if (width === 390) await audit('opciones de mediciones')
       await mode('Tabla')
       await p.locator('.ex-table').waitFor()
       assert.equal(await p.locator('.ex-table tbody tr').count(), 7)
@@ -457,7 +484,7 @@ try {
       await card.click()
       await btn(/Molibdeno total/).click()
       await p.waitForURL((url) => url.searchParams.get('metal') === 'mo')
-      assert((await result.innerText()).includes('<'))
+      assert((await result.innerText()).includes('Menos de'))
       assert.equal(await combo('Parámetro').inputValue(), 'mo')
       await p.emulateMedia({ reducedMotion: 'no-preference' })
       await station.evaluate((el) =>
@@ -478,7 +505,9 @@ try {
           await p.locator('main').evaluate((e) => e.getAnimations().length),
           0,
         )
-        assert.deepEqual(await station.boundingBox(), stationBox)
+        const box = await station.boundingBox()
+        assert.equal(box.x, stationBox.x)
+        assert.equal(box.y, stationBox.y)
         assert(await station.evaluate((el) => el === document.activeElement))
       }
       assert.equal(await p.evaluate(() => scrollY), originalTop)
@@ -576,7 +605,23 @@ try {
       'Fuentes',
     ]) {
       await nav(name)
-      await p.getByRole('heading', { name, level: 2 }).waitFor()
+      const simple = ['Agua potable', 'Riego y alimentos'].includes(name)
+      if (simple) {
+        await p.locator('.explorer h1').waitFor()
+        await p
+          .locator(name === 'Agua potable' ? '.ex-graph' : '.foodBalance')
+          .waitFor()
+        assert.equal(await p.locator('.explorer details[open]').count(), 0)
+        assert.equal(await p.locator('.explorer table:visible').count(), 0)
+        assert.equal(
+          await p
+            .locator('.explorer')
+            .evaluate(
+              (el) => el.offsetWidth === el.closest('.wrap').clientWidth,
+            ),
+          true,
+        )
+      } else await p.getByRole('heading', { name, level: 2 }).waitFor()
       await p
         .locator('[data-slot=skeleton]')
         .first()
@@ -590,6 +635,48 @@ try {
         await p.getByRole('heading', { name: 'Comparte una fuente' }).waitFor()
         await p.getByRole('link', { name: 'Ver aportes ciudadanos' }).click()
         await p.getByRole('heading', { name: 'El acuerdo de 2012' }).waitFor()
+      }
+      if (name === 'Agua potable') {
+        assert.match(
+          await p.locator('.ex-verdict').innerText(),
+          /Manganeso bajo el límite/,
+        )
+        if (width === 390) {
+          const dateMenu = p.getByRole('combobox', { name: 'Fecha de muestra' })
+          const selectTime = async (pattern) => {
+            const option = dateMenu
+              .locator('option')
+              .filter({ hasText: pattern })
+              .first()
+            await dateMenu.selectOption(await option.getAttribute('value'))
+          }
+          await selectTime(/^12 dic 2026/)
+          await p.waitForURL(
+            (url) => url.searchParams.get('fecha') === '2026-12-12',
+          )
+          const town = p.getByRole('combobox', { name: 'Comuna', exact: true })
+          await town.selectOption('Las Condes')
+          await p.waitForURL(
+            (url) => url.searchParams.get('punto') === 'Las Condes',
+          )
+          assert.equal(new URL(p.url()).searchParams.get('fecha'), '2026-12-12')
+          await selectTime(/^8 dic 2026 · 10:30 · Muestra 1 de 2/)
+          await p
+            .locator('.ex-occurrence')
+            .filter({ hasText: '1 de 2' })
+            .waitFor()
+          const row = new URL(p.url()).searchParams.get('fila')
+          await btn('Medición siguiente').click()
+          await p
+            .locator('.ex-occurrence')
+            .filter({ hasText: '2 de 2' })
+            .waitFor()
+          assert.notEqual(new URL(p.url()).searchParams.get('fila'), row)
+          assert.equal(await p.locator('.ex-advanced[open]').count(), 0)
+        }
+        await p.locator('.ex-advanced > summary').click()
+        await p.locator('.ex-network > summary').click()
+        await p.locator('.tapTable tbody tr').first().waitFor()
       }
       if (name === 'Agua potable' && width >= 740) {
         const bars = await p
@@ -646,6 +733,25 @@ try {
         )
       }
       if (name === 'Riego y alimentos') {
+        const topics = p.getByRole('navigation', { name: 'Tipo de medición' })
+        const topic = (name) =>
+          topics.getByRole('link', { name, exact: true }).click()
+        await p.getByText('12 muestras analizadas').waitFor()
+        assert.equal(await p.locator('.foodMarks span').count(), 12)
+        await shot('alimentos')
+        await topic('Riego')
+        await p.locator('.ex-graph').waitFor()
+        assert.equal(await p.locator('.ex-canals').isVisible(), false)
+        await p.locator('.ex-advanced > summary').click()
+        await p.locator('.ex-gates > summary').click()
+        const capture = p.locator('.ex-gates')
+        assert.match(await capture.innerText(), /19 de diciembre de 2026/)
+        assert.equal(
+          await capture.locator('a[href$="Res-ex-2425-1.pdf"]').count(),
+          1,
+        )
+        await p.locator('.ex-gates > summary').click()
+        await p.locator('.ex-canals > summary').click()
         const irrigation = p.getByRole('region', { name: 'Agua de riego' })
         const tab = (name) => p.getByRole('tab', { name, exact: true }).click()
         assert.equal(await irrigation.locator('.barRow').count(), 4)
@@ -716,7 +822,7 @@ try {
           'Mallarauco',
         ]) {
           if (width < 701) {
-            await p.getByRole('combobox', { name: 'Canal' }).click()
+            await irrigation.getByRole('combobox', { name: 'Canal' }).click()
             await p.getByRole('option', { name: canal }).click()
           } else await btn(canal).click()
           totalReadings += await irrigation
@@ -725,28 +831,14 @@ try {
         }
         assert.equal(totalReadings, 72)
         await irrigation.getByText('<0,00004', { exact: true }).waitFor()
-        await tab('Alimentos')
-        await p.getByText('12 muestras analizadas').waitFor()
-        assert.equal(await p.locator('.foodMarks span').count(), 12)
+        await topic('Alimentos')
+        await p.locator('.foodBalance').waitFor()
         assert.equal(new URL(p.url()).searchParams.get('tab'), 'alimentos')
-        await shot('alimentos')
+        assert.equal(await p.locator('.foodStudy details[open]').count(), 0)
         if (width === 390) await audit('alimentos')
-        await tab('Captaciones')
-        const capture = p
-          .locator('[data-slot=card]')
-          .filter({ hasText: 'Riego y captaciones' })
-        assert.match(await capture.innerText(), /19 de diciembre de 2026/)
-        assert.equal(
-          await capture.locator('a[href$="Res-ex-2425-1.pdf"]').count(),
-          1,
-        )
-        assert.equal(
-          await p
-            .locator('main table:not(.irrigation table), .tapMetals')
-            .count(),
-          0,
-        )
-        await tab('Muestreos')
+        await topic('Riego')
+        await p.locator('.ex-graph').waitFor()
+        assert.equal(await p.locator('.ex-advanced[open]').count(), 0)
         await overflow('riego')
         if ([390, 1440].includes(width)) {
           await p.getByRole('switch').click()

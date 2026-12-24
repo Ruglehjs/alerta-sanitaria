@@ -2,6 +2,10 @@
 
 Para proponer un cambio, crea un fork, abre una rama y envía un pull request a `main`. La persona responsable del proyecto revisa las propuestas antes de incorporarlas. Para compartir una fuente sin usar GitHub, usa [Contacto](https://alertasanitaria.cl/contacto).
 
+## Lectura simple
+
+Sigue la [regla de producto](AGENTS.md) en todo el sitio. Una persona debe poder entender el resultado, su alcance, el lugar y la fecha al entrar desde el teléfono. Deja el análisis técnico y las descargas en opciones cerradas por defecto.
+
 ## Evidencia
 
 Incluye el enlace directo, la institución o autor, la fecha de publicación y el lugar exacto donde aparece el dato. Para una medición indica estación, matriz, unidad, fracción, método y fecha y hora de muestreo si constan. Explica cualquier discrepancia entre planilla y certificado. Mantén los límites con «<» y los vacíos. Distingue mediciones, decisiones administrativas, opiniones y declaraciones de empresa.

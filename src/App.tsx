@@ -89,7 +89,8 @@ export function App({
       >
         {report ? (
           <RiverHero report={report} loading={!data && !error} />
-        ) : page !== 'mediciones' || !data ? (
+        ) : !['mediciones', 'alimentos', 'potable'].includes(page) ||
+          (page === 'mediciones' && !data) ? (
           <h1 className="sr-only">
             {links.find((l) => l[0] === page)?.[1]} · Río Mapocho
           </h1>
@@ -129,34 +130,31 @@ export function App({
               {content}
             </div>
           )}
-          {data &&
-            (page === 'rio' ||
-              page === 'mediciones' ||
-              (page === 'fuentes' && pending)) && (
-              <div className="review" role="note">
-                <Clock3 size={15} />
-                <p>
-                  {pending && <strong>Revisión pendiente · </strong>}
-                  Última consulta a SNIFA el {date(data.checkedAt)} a las{' '}
-                  {hour(data.checkedAt)} h.{' '}
-                  {pending && 'Puede haber nuevos informes. '}
-                  <a href={ficha} target="_blank" rel="noreferrer">
-                    Ver expediente <ExternalLink size={13} />
-                  </a>
-                  {page === 'rio' && (
-                    <>
-                      {' '}
-                      · <a href="/fuentes">
-                        Cómo verificamos las mediciones
-                      </a> ·{' '}
-                      <a href="/data/mediciones.csv" download>
-                        Descargar CSV
-                      </a>
-                    </>
-                  )}
-                </p>
-              </div>
-            )}
+          {data && (page === 'rio' || (page === 'fuentes' && pending)) && (
+            <div className="review" role="note">
+              <Clock3 size={15} />
+              <p>
+                {pending && <strong>Revisión pendiente · </strong>}
+                Última consulta a SNIFA el {date(data.checkedAt)} a las{' '}
+                {hour(data.checkedAt)} h.{' '}
+                {pending && 'Puede haber nuevos informes. '}
+                <a href={ficha} target="_blank" rel="noreferrer">
+                  Ver expediente <ExternalLink size={13} />
+                </a>
+                {page === 'rio' && (
+                  <>
+                    {' '}
+                    · <a href="/fuentes">
+                      Cómo verificamos las mediciones
+                    </a> ·{' '}
+                    <a href="/data/mediciones.csv" download>
+                      Descargar CSV
+                    </a>
+                  </>
+                )}
+              </p>
+            </div>
+          )}
 
           {page === 'zona' && !mounted && (
             <section className="sectionIntro">

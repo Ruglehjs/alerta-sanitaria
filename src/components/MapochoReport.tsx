@@ -27,11 +27,21 @@ function ReportTime({ at, on = day }: { at: string; on?: string }) {
 }
 
 export function IntakeReport() {
+  const measured = Number(mapocho.reading.replace(',', '.'))
+  const limit = Number(intake.intakeLimit.replace(',', '.'))
+  const status =
+    measured > limit
+      ? 'Sobre el límite'
+      : measured < limit
+        ? 'Bajo el límite'
+        : measured === limit
+          ? 'En el límite'
+          : 'Límite'
   return (
     <section className="intakeReport" aria-labelledby="intake-title">
       <div>
         <h2 id="intake-title">{intake.site}</h2>
-        <p>{intake.matrix}</p>
+        <p>{intake.matrix}, antes de tratarla.</p>
         <p>{date(mapocho.day)} · Manganeso</p>
         <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
           <a className="link" href="/mediciones?estudio=peak">
@@ -52,34 +62,47 @@ export function IntakeReport() {
           SISS · Lectura puntual a las{' '}
           <ReportTime on={mapocho.day} at={mapocho.time} /> h
         </p>
-        <p className="intakeReading mt-2">
-          <strong>
-            {mapocho.peak} {unit}
-          </strong>
-        </p>
-        <p>
-          Aguas Andinas · Máximo hasta las{' '}
-          <ReportTime on={current.peak.partialDay} at={current.peak.until} /> h
-        </p>
+        <details>
+          <summary>Máximo de la jornada</summary>
+          <p className="intakeReading">
+            <strong>
+              {mapocho.peak} {unit}
+            </strong>
+          </p>
+          <p>
+            Aguas Andinas · Máximo hasta las{' '}
+            <ReportTime on={current.peak.partialDay} at={current.peak.until} />{' '}
+            h
+          </p>
+        </details>
       </div>
       <div>
         <p>
-          El límite de {intake.intakeLimit} {unit} que cita Gob.cl se refiere
-          solo a esta captación, antes del tratamiento. El {date(day, false)} a
-          las <ReportTime at={time} /> h, la SISS informó{' '}
-          <span className="whitespace-nowrap">
-            {value} {unit}
-          </span>
-          .
+          <strong className="text-foreground">
+            {status} de {intake.intakeLimit} {unit}
+          </strong>
+          <br />
+          Esta referencia solo vale para la captación.
         </p>
-        <p>
-          Consulta del {date(mapocho.checkedAt, false)} a las{' '}
-          {hour(mapocho.checkedAt)} h de Chile.
-        </p>
-        <div className="flex flex-wrap gap-x-4">
-          <Source href={mapocho.url}>Reporte Mapocho · Gob.cl</Source>
-          <Source href={mapocho.chart}>Gráfico original</Source>
-        </div>
+        <details>
+          <summary>Lectura anterior y fuentes</summary>
+          <p>
+            El {date(day, false)} a las <ReportTime at={time} /> h, la SISS
+            informó{' '}
+            <span className="whitespace-nowrap">
+              {value} {unit}
+            </span>
+            .
+          </p>
+          <p>
+            Consulta del {date(mapocho.checkedAt, false)} a las{' '}
+            {hour(mapocho.checkedAt)} h de Chile.
+          </p>
+          <div className="flex flex-wrap gap-x-4">
+            <Source href={mapocho.url}>Reporte Mapocho · Gob.cl</Source>
+            <Source href={mapocho.chart}>Gráfico original</Source>
+          </div>
+        </details>
       </div>
       <aside
         aria-label="Estado del riego"

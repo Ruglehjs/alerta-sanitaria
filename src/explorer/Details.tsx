@@ -191,6 +191,8 @@ function LegacyTables() {
     function show() {
       const id = location.hash.slice(1)
       if ((id === 'dga' || id === 'lo-barnechea') && ref.current) {
+        const parent = ref.current.closest<HTMLDetailsElement>('.ex-advanced')
+        if (parent) parent.open = true
         ref.current.open = true
         requestAnimationFrame(() =>
           document.getElementById(id)?.scrollIntoView(),
@@ -315,19 +317,6 @@ export function Sources({
             </div>
           </aside>
         </>
-      )}
-      {study.area === 'potable' && (
-        <aside className="ex-call">
-          <h2>Alcance de los análisis</h2>
-          <p>
-            La planilla de la SISS incluye {study.points.length} resultados de
-            tres metales en Las Condes, Vitacura y Lo Barnechea. El balance de
-            2.402 análisis incluye otros parámetros.
-          </p>
-          <a href="/potable" className="ex-action">
-            Más sobre la red <RiArrowRightLine />
-          </a>
-        </aside>
       )}
       {study.id === 'dga' && site === 'RM-LA' && (
         <aside className="ex-call">

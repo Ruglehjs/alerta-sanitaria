@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react'
-import { RiArrowRightLine } from '@remixicon/react'
 import { Source } from '@/components/Source'
 import { mapocho } from '@/components/MapochoReport'
 import { date, ficha, hour, sma, standard } from '@/data'
@@ -28,23 +27,22 @@ export const studyDocuments = {
 }
 
 function DecemberEleven() {
-  const target = useRef<HTMLElement>(null)
+  const target = useRef<HTMLDetailsElement>(null)
   useEffect(() => {
-    // La navegación directa puede resolver el fragmento antes de cargar SNIFA.
-    if (location.hash === '#once') {
-      target.current?.focus({ preventScroll: true })
-      target.current?.scrollIntoView({ block: 'start' })
+    function show() {
+      if (location.hash === '#once' && target.current) {
+        target.current.open = true
+        target.current.querySelector('summary')?.focus({ preventScroll: true })
+        target.current.scrollIntoView({ block: 'start' })
+      }
     }
+    show()
+    window.addEventListener('hashchange', show)
+    return () => window.removeEventListener('hashchange', show)
   }, [])
-
   return (
-    <section
-      className="studyRule"
-      id="once"
-      tabIndex={-1}
-      ref={target}
-      aria-labelledby="three-sites"
-    >
+    <details className="studyFold" id="once" ref={target}>
+      <summary>¿Por qué hay tres cifras el 11 de diciembre?</summary>
       <div className="kicker">11 de diciembre de 2026 · Manganeso</div>
       <h2 id="three-sites">Tres cifras, tres lugares de muestreo</h2>
       <p>
@@ -190,7 +188,7 @@ function DecemberEleven() {
           </Source>
         </div>
       </div>
-    </section>
+    </details>
   )
 }
 
@@ -204,89 +202,87 @@ export function StudyNotes() {
           h de Chile. El Reporte Mapocho y su gráfico cambian con cada
           actualización.
         </p>
-        <div className="studyTiles">
-          <article>
-            <h3>Alimentos · Resultado comunicado</h3>
-            <p>
-              El balance del 24 respalda la medida preventiva sobre la venta de
-              lechugas y la evaluación de riesgo por cobre. Faltan el informe
-              individual, la concentración y el detalle de las 12 muestras.
-            </p>
-            <div className="studyLinks">
-              <Source href={mapocho.balance}>Gobierno</Source>
-              <Source href={studyDocuments.briefing}>Vocería</Source>
-              <Source href={studyDocuments.model}>Modelo de cadmio</Source>
-              <Source href={studyDocuments.inta}>Estudio del INTA</Source>
-              <a className="link" href="/alimentos?tab=alimentos">
-                Alcance de la medida
-              </a>
-            </div>
-          </article>
-          <article>
-            <h3>Río Mapocho · Dos puntos de control</h3>
-            <p>
-              Los Almendros usa certificados del expediente de la SMA. En San
-              Enrique mostramos en escala lineal los máximos rotulados por Aguas
-              Andinas. El 22 no figura una cifra y el 24 solo incluye datos
-              hasta las 12:00. La SISS informa lecturas puntuales por separado.
-            </p>
-            <div className="studyLinks">
-              <Source href={ficha}>SMA · Ficha 536</Source>
-              <Source href={studyDocuments.annex}>Anexo del 11 dic</Source>
-              <Source href={mapocho.chart}>Gráfico original</Source>
-              <Source href={mapocho.url}>Reporte Mapocho</Source>
-              <a className="link" href="/mediciones?estudio=peak">
-                Máximos diarios
-              </a>
-            </div>
-          </article>
-          <article>
-            <h3>DGA · Dos campañas distintas</h3>
-            <p>
-              El informe 418/26 contiene siete muestras del 15 de diciembre para
-              el seguimiento del derrame. El 423/26 registra la toma del 17 en
-              Los Almendros para el seguimiento de la norma secundaria del
-              Maipo. La DGA emitió ambos el 22. El gráfico usa la fecha de toma.
-            </p>
-            <div className="studyLinks">
-              <Source href={studyDocuments.spill}>Informe 418/26</Source>
-              <Source href={studyDocuments.maipo}>Informe 423/26</Source>
-              <Source href={dgaLab}>Laboratorio Ambiental DGA</Source>
-              <a
-                className="link"
-                href="/mediciones?vista=comparar&con=nsca&otro=RM-LA&fecha=2026-12-17"
-              >
-                Comparar las dos tomas del 17
-              </a>
-            </div>
-          </article>
-          <article>
-            <h3>Agua de riego · Cuatro canales</h3>
-            <p>
-              La Minuta 12 de ACHIPIA, del 22 de diciembre, publica las ocho
-              tomas del 21. Gob.cl presenta resultados preliminares de ANAM del
-              22 y 23. El balance del 24 recoge la autorización para reabrir
-              Mallarauco.
-            </p>
-            <div className="studyLinks">
-              <Source href={studyDocuments.channels}>ACHIPIA · Tablas</Source>
-              <Source href={mapocho.url}>ANAM y DGA</Source>
-              <Source href={standard}>NCh 1333</Source>
-              <Source href={mapocho.balance}>Reapertura</Source>
-              <a className="link" href="/mediciones?estudio=anam">
-                Mediciones de riego
-              </a>
-            </div>
-          </article>
-        </div>
-        <div className="studyLinks">
-          <a className="link studyAction" href="#once">
-            ¿Por qué hay tres cifras el 11 de diciembre? <RiArrowRightLine />
-          </a>
-          <a className="link" href="#archivo">
-            Ir a metodología y archivo
-          </a>
-        </div>
+        <details className="studyFold">
+          <summary>Estudios de agua y alimentos</summary>
+          <div className="studyTiles">
+            <article>
+              <h3>Alimentos · Resultado comunicado</h3>
+              <p>
+                El balance del 24 respalda la medida preventiva sobre la venta
+                de lechugas y la evaluación de riesgo por cobre. Faltan el
+                informe individual, la concentración y el detalle de las 12
+                muestras.
+              </p>
+              <div className="studyLinks">
+                <Source href={mapocho.balance}>Gobierno</Source>
+                <Source href={studyDocuments.briefing}>Vocería</Source>
+                <Source href={studyDocuments.model}>Modelo de cadmio</Source>
+                <Source href={studyDocuments.inta}>Estudio del INTA</Source>
+                <a className="link" href="/alimentos?tab=alimentos">
+                  Alcance de la medida
+                </a>
+              </div>
+            </article>
+            <article>
+              <h3>Río Mapocho · Dos puntos de control</h3>
+              <p>
+                Los Almendros usa certificados del expediente de la SMA. En San
+                Enrique mostramos en escala lineal los máximos rotulados por
+                Aguas Andinas. El 22 no figura una cifra y el 24 solo incluye
+                datos hasta las 12:00. La SISS informa lecturas puntuales por
+                separado.
+              </p>
+              <div className="studyLinks">
+                <Source href={ficha}>SMA · Ficha 536</Source>
+                <Source href={studyDocuments.annex}>Anexo del 11 dic</Source>
+                <Source href={mapocho.chart}>Gráfico original</Source>
+                <Source href={mapocho.url}>Reporte Mapocho</Source>
+                <a className="link" href="/mediciones?estudio=peak">
+                  Máximos diarios
+                </a>
+              </div>
+            </article>
+            <article>
+              <h3>DGA · Dos campañas distintas</h3>
+              <p>
+                El informe 418/26 contiene siete muestras del 15 de diciembre
+                para el seguimiento del derrame. El 423/26 registra la toma del
+                17 en Los Almendros para el seguimiento de la norma secundaria
+                del Maipo. La DGA emitió ambos el 22. El gráfico usa la fecha de
+                toma.
+              </p>
+              <div className="studyLinks">
+                <Source href={studyDocuments.spill}>Informe 418/26</Source>
+                <Source href={studyDocuments.maipo}>Informe 423/26</Source>
+                <Source href={dgaLab}>Laboratorio Ambiental DGA</Source>
+                <a
+                  className="link"
+                  href="/mediciones?vista=comparar&con=nsca&otro=RM-LA&fecha=2026-12-17"
+                >
+                  Comparar las dos tomas del 17
+                </a>
+              </div>
+            </article>
+            <article>
+              <h3>Agua de riego · Cuatro canales</h3>
+              <p>
+                La Minuta 12 de ACHIPIA, del 22 de diciembre, publica las ocho
+                tomas del 21. Gob.cl presenta resultados preliminares de ANAM
+                del 22 y 23. El balance del 24 recoge la autorización para
+                reabrir Mallarauco.
+              </p>
+              <div className="studyLinks">
+                <Source href={studyDocuments.channels}>ACHIPIA · Tablas</Source>
+                <Source href={mapocho.url}>ANAM y DGA</Source>
+                <Source href={standard}>NCh 1333</Source>
+                <Source href={mapocho.balance}>Reapertura</Source>
+                <a className="link" href="/mediciones?estudio=anam">
+                  Mediciones de riego
+                </a>
+              </div>
+            </article>
+          </div>
+        </details>
       </section>
       <DecemberEleven />
     </div>

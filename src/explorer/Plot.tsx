@@ -1,14 +1,6 @@
 import { useEffect, useId, useRef, useState, Fragment } from 'react'
-import { num } from '@/data'
-import {
-  dayNumber,
-  pretty,
-  refLabel,
-  short,
-  span,
-  stamp,
-  unique,
-} from './model'
+import { exceedance, num } from '@/data'
+import { dayNumber, refLabel, pretty, short, stamp, unique } from './model'
 import type { Display, Reading } from './types'
 
 type Props = {
@@ -70,7 +62,7 @@ export function Plot({ display, entries, onPick }: Props) {
   const step = scaleStep(
     Math.max(...rows.map(amount), reference?.value ?? 0) || 1,
   )
-  const height = small ? 208 : 230
+  const height = small ? 181 : 230
   const base = height - (week ? 49 : 34)
   const left = week
     ? width / (2 * days)
@@ -100,8 +92,22 @@ export function Plot({ display, entries, onPick }: Props) {
   const cursor = entries.indexOf(selected)
   const selectedX = X(selected)
   const selectedY = Y(selected)
-  const w = Math.max(48, selected.raw.length * 8 + 16)
-  const labelX = Math.min(width - w / 2, Math.max(left + w / 2 - 5, selectedX))
+  // El eje lineal mantiene la magnitud de los picos. Si el límite y la
+  // lectura quedan a pocos píxeles, indica el múltiplo sobre la toma.
+  const compressed =
+    !secondary &&
+    reference &&
+    selected.value !== null &&
+    selected.value > reference.value &&
+    Math.abs(selectedY - y(reference.value)) < 10
+  const annotation = compressed
+    ? exceedance(selected.value!, reference.value) + '×'
+    : selected.raw
+  const w = Math.max(48, annotation.length * 7 + 18)
+  const labelX = Math.min(
+    width - w / 2,
+    Math.max((week ? 0 : left) + w / 2, selectedX),
+  )
   const labelY = selectedY > 47 ? selectedY - 35 : selectedY + 13
   const lt = rows.filter((p) => p.value === null).length
   return (
@@ -357,7 +363,7 @@ export function Plot({ display, entries, onPick }: Props) {
               </g>
             )
           })}
-          {!week && !secondary && (
+          {(!week || compressed) && !secondary && (
             <g>
               <rect
                 x={labelX - w / 2}
@@ -365,8 +371,14 @@ export function Plot({ display, entries, onPick }: Props) {
                 width={w}
                 height="23"
                 rx="4"
-                fill="var(--sun)"
+                fill={compressed ? 'var(--salmon)' : 'var(--sun)'}
               />
+              {compressed && (
+                <path
+                  d={'M' + (selectedX - 4) + ' ' + (labelY + 22) + 'h8l-4 5z'}
+                  fill="var(--salmon)"
+                />
+              )}
               <text
                 x={labelX}
                 y={labelY + 16}
@@ -375,31 +387,30 @@ export function Plot({ display, entries, onPick }: Props) {
                 fontWeight="700"
                 fill="var(--graph)"
               >
-                {selected.raw}
+                {annotation}
               </text>
             </g>
           )}
         </svg>
       </div>
       <div className="ex-legend">
-        <span>
-          {reference ? (
-            <>
-              <i />
-              Límite de {reference.use} · {refLabel(reference)}
-            </>
-          ) : (
-            <>Sin límite aplicado</>
-          )}
-        </span>
-        <span>
-          {span(a.day, b.day)} ·{' '}
-          {rows.length === 1 ? '1 registro' : rows.length + ' registros'}
-        </span>
-        {!!lt && (
+        {reference && (
           <span>
-            ▽ {lt} con «&lt;» · El símbolo marca el límite informado. El valor
-            real es menor.
+            <i />
+            Límite de {reference.use} · {refLabel(reference)}
+          </span>
+        )}
+        {!secondary && (
+          <a href={selected.url} target="_blank" rel="noreferrer">
+            {primary.study.id === 'sma'
+              ? 'Anglo American · SMA'
+              : primary.study.short}{' '}
+            ↗
+          </a>
+        )}
+        {!!lt && (
+          <span className="ex-qualifier">
+            ▽ El valor es menor que la cifra marcada.
           </span>
         )}
       </div>

@@ -1,5 +1,4 @@
 /* Los tonos cálidos marcan medidas o datos pendientes, sin calificar el riesgo. */
-.foodStudy,
 .studyNotes,
 .timeline .studyPanel {
   --study-warm: light-dark(#865000, #ffda68);
@@ -8,45 +7,29 @@
   line-height: 1.55;
 }
 
-.foodStudy {
-  max-width: 870px;
-  padding-top: 26px;
-}
-.foodStudy > header {
-  border-bottom: 0;
-}
 .studyNotes {
   margin-block: 24px 36px;
 }
 .studyNotes #once {
-  max-width: 850px;
   scroll-margin-top: 14px;
 }
-.studyNotes #once:focus {
-  outline: none;
+.studyNotes #once > p {
+  max-width: 70ch;
 }
-:is(.studyNotes, .foodStudy) .kicker {
+.studyNotes .kicker {
   margin-bottom: 6px;
   letter-spacing: 0.09em;
 }
-.foodStudy :is(header, section) > h3,
 .studyNotes #once h2 {
   font-size: clamp(28px, 3vw, 38px);
   text-wrap: balance;
 }
-.foodStudy h4 {
-  font: 600 24px/1.12 var(--font-display);
-  text-transform: uppercase;
-  text-wrap: balance;
-}
-:is(.studyNotes, .foodStudy) :is(h2, h3, h4, p) + p,
-.studyNotes .studyLinks,
-.foodStudies .sourceLink {
+.studyNotes :is(h2, h3, h4, p) + p,
+.studyNotes .studyLinks {
   margin-top: 8px;
 }
 .studyNote,
-.studyReading p,
-.foodFurrows figcaption {
+.studyReading p {
   color: var(--quiet);
   font-size: 14px;
 }
@@ -56,7 +39,7 @@
   border-radius: 8px;
   background: var(--panel);
 }
-:is(.studyNotes, .foodStudy) .studyPanel {
+.studyNotes .studyPanel {
   margin-block: 20px 10px;
 }
 .studyNotice {
@@ -64,7 +47,6 @@
   border-color: color-mix(in srgb, var(--study-warm) 30%, var(--paper));
 }
 .studyNotice .kicker,
-.foodResult > strong,
 .studyReading:last-child b {
   color: var(--study-warm);
 }
@@ -81,83 +63,34 @@
   font-size: 14px;
   line-height: 1.4;
 }
-.link.studyAction {
-  min-height: 44px;
-  font-size: 15px;
-  margin-top: 10px;
+
+.studyFold {
+  border-bottom: 1px solid var(--rule);
 }
-.studyRule {
-  border-top: 1px solid var(--line2);
-  padding-top: 24px;
-  margin-top: 24px;
+.studyFold > summary {
+  cursor: pointer;
+  padding-block: 12px;
+  font-weight: 600;
+  color: var(--ink);
 }
-.foodScope,
-.foodStudies,
+.studyFold[open] {
+  padding-bottom: 18px;
+}
+.studyFold > summary::marker {
+  color: var(--quiet);
+}
+.studyFold > summary:hover {
+  text-decoration: underline;
+}
 .studyTiles {
   display: grid;
   gap: 22px 32px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.foodScope {
-  grid-template-columns: minmax(0, 1fr) 32%;
-  align-items: center;
-}
-.foodScope h4 {
-  font-size: clamp(24px, 2.4vw, 30px);
-}
-.foodFurrows svg {
-  width: 100%;
-  height: auto;
-}
-.foodFurrows figcaption {
-  margin-top: 10px;
-  font-size: 13px;
-  line-height: 1.45;
-}
-.foodStudy :is(figcaption, p) a {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.foodMarks {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: clamp(3px, 0.6vw, 6px);
-  margin: 16px 0;
-}
-.foodMarks span {
-  height: 20px;
-  border-radius: 3px;
-  border: 1px solid var(--study-leaf);
-  background: color-mix(in srgb, var(--study-leaf) 21%, var(--paper));
-}
-.foodMarks span:first-child {
-  border-color: var(--study-warm);
-  background: repeating-linear-gradient(
-    135deg,
-    var(--study-warm) 0 2px,
-    transparent 2px 5px
-  );
-}
-.foodResult {
-  display: grid;
-  grid-template-columns: 36px 1fr;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-.foodResult > strong,
 .studyReading > strong {
   font: 700 32px/1 var(--font-display);
   font-variant-numeric: tabular-nums;
 }
-.foodResult + .foodResult > strong {
-  color: var(--study-leaf);
-}
-.foodStudy summary {
-  cursor: pointer;
-  padding: 12px 0;
-  font-weight: 600;
-}
-.foodStudies,
 .studyTiles {
   margin-top: 18px;
 }
@@ -165,7 +98,6 @@
   border-top: 1px solid var(--rule);
   padding-top: 16px;
 }
-.foodStudies .kicker,
 .studyReading:nth-child(2) b {
   color: var(--study-blue);
 }
@@ -222,24 +154,9 @@
 }
 
 @media (max-width: 700px) {
-  .foodScope,
-  .foodStudies,
   .studyTiles {
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
-  }
-  .foodFurrows {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .foodFurrows svg {
-    width: 48%;
-    max-width: 200px;
-  }
-  .foodFurrows figcaption {
-    margin: 0;
-    font-size: 12px;
   }
   .studyReading > strong {
     font-size: 25px;
@@ -254,4 +171,126 @@
   .studyTable th:nth-child(3) {
     width: 29%;
   }
+}
+
+/* Alimentos */
+.foodStudy .foodBalance {
+  --food-accent: #ffdb60;
+  padding: clamp(16px, 2.5vw, 26px);
+  margin-bottom: 16px;
+  background: #191a1b;
+  color: #faf9f4;
+  border-radius: 10px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.foodStudy h2 {
+  font: 700 clamp(29px, 3.6vw, 42px) / 1.08 var(--font-display);
+  text-transform: none;
+  text-wrap: balance;
+}
+.foodStudy h2 em {
+  color: var(--food-accent);
+  font-style: normal;
+}
+.foodStudy .foodDate {
+  margin-top: 5px;
+  font-size: 14px;
+  color: #c8c8ca;
+}
+.foodStudy .foodBalance > p:last-child {
+  text-wrap: balance;
+}
+.foodStudy .foodBalance figure {
+  margin-block: 20px 14px;
+  border-bottom: 1px solid #474849;
+  padding-bottom: 14px;
+}
+.foodStudy .foodMarks {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(4px, 0.7vw, 8px);
+}
+.foodStudy .foodMarks span,
+.foodStudy .foodBalance li::before {
+  border: 1px solid #a6a7a8;
+  border-radius: 3px;
+  background: #393a3b;
+}
+.foodStudy .foodMarks span {
+  height: clamp(26px, 3vw, 36px);
+}
+.foodStudy .foodMarks span:first-child,
+.foodStudy .foodBalance li:first-child::before {
+  border-color: var(--food-accent);
+  background: var(--food-accent);
+}
+.foodStudy .foodBalance :is(figcaption, ul) {
+  display: flex;
+  align-items: center;
+  gap: 6px 16px;
+  flex-wrap: wrap;
+}
+.foodStudy .foodBalance figcaption {
+  justify-content: space-between;
+  margin-top: 10px;
+  font-size: 14px;
+}
+.foodStudy .foodBalance li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.foodStudy .foodBalance li::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+}
+.foodStudy details[open] {
+  padding-bottom: 14px;
+}
+.foodStudy details :is(h3, p) + p,
+.foodStudy .studyLinks,
+.foodStudy .foodStudies .sourceLink {
+  margin-top: 8px;
+}
+.foodStudy details p {
+  max-width: 75ch;
+}
+.foodStudy .foodScope,
+.foodStudy .foodStudies {
+  display: grid;
+  gap: 18px 32px;
+}
+.foodStudy .foodFurrows {
+  max-width: 260px;
+  justify-self: center;
+}
+.foodStudy .foodFurrows > svg[role='img'] {
+  width: 100%;
+  height: auto;
+}
+.foodStudy .foodFurrows figcaption {
+  margin-top: 10px;
+  color: var(--quiet);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.foodStudy .foodStudies h3 {
+  font: 600 17px/1.35 var(--font-sans);
+  text-transform: none;
+}
+@media (min-width: 701px) {
+  .foodStudy .foodScope {
+    grid-template-columns: 1fr 30%;
+    align-items: center;
+  }
+  .foodStudy .foodStudies {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+[data-state='closed'] > .sourcesArchive {
+  display: none;
 }

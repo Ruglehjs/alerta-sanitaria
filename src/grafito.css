@@ -689,3 +689,6 @@ footer > div:last-child {
     border-left: 1px solid var(--rule);
   }
 }
+
+.intakeReport summary {cursor:pointer;padding-block:9px;font-weight:550;color:var(--ink)}
+.intakeReport summary:hover {text-decoration:underline}

@@ -1,4 +1,3 @@
-import { RiArrowRightLine } from '@remixicon/react'
 import { Source } from '@/components/Source'
 import { mapocho } from '@/components/MapochoReport'
 import { studyDocuments } from '@/components/StudyNotes'
@@ -166,117 +165,105 @@ function Furrows() {
 export function FoodStudy() {
   return (
     <article className="foodStudy">
-      <header>
-        <div className="kicker">Balance del 24 dic 2026</div>
-        <h3>¿A qué lechugas se aplica la medida?</h3>
-      </header>
-      <div className="studyPanel studyNotice foodScope">
-        <div>
-          <div className="kicker">Venta · Medida preventiva</div>
-          <h4>Lechugas regadas por surcos con agua de la cuenca del Mapocho</h4>
-          <p>
-            El Ministerio de Salud anunció que pedirá a los agricultores que
-            suspendan la venta de estas lechugas.
-          </p>
-          <p>
-            La medida excluye a los demás cultivos y al resto de las lechugas.
-          </p>
-        </div>
-        <Furrows />
-      </div>
-      <div className="studyLinks">
-        <Source href={mapocho.balance}>Balance de Gobierno</Source>
-        <Source href={studyDocuments.briefing}>Vocería oficial</Source>
+      <div className="foodBalance">
+        <h2>
+          <em>Una lechuga</em> tenía más cobre de lo esperado
+        </h2>
+        <p className="foodDate">
+          Balance del Gobierno · <time dateTime="2026-12-24">24 dic 2026</time>
+        </p>
+        <figure>
+          <div className="foodMarks" aria-hidden="true">
+            {Array.from({ length: 12 }, (_, index) => (
+              <span key={index} />
+            ))}
+          </div>
+          <figcaption>
+            <b>12 muestras analizadas</b>
+            <ul>
+              <li>1 con más cobre</li>
+              <li>11 dentro de rango</li>
+            </ul>
+          </figcaption>
+        </figure>
+        <p>
+          Por precaución, el Minsal anunció que pedirá suspender la venta{' '}
+          <strong>
+            solo de lechugas regadas por surcos con agua de la cuenca del
+            Mapocho
+          </strong>
+          .
+        </p>
       </div>
 
-      <section className="studyRule" aria-labelledby="food-results">
-        <div className="kicker">Resultados comunicados el 24 dic</div>
-        <h3 id="food-results">12 muestras analizadas</h3>
-        <div
-          className="foodMarks"
-          role="img"
-          aria-label="1 de 12 muestras presentó más cobre de lo esperado. Las otras 11 estuvieron dentro de rango."
-        >
-          {Array.from({ length: 12 }, (_, index) => (
-            <span key={index} />
-          ))}
+      <details className="ex-fold">
+        <summary>Qué cultivos abarca la medida</summary>
+        <div className="foodScope">
+          <div>
+            <p>
+              La medida excluye a las demás lechugas y a los otros cultivos.
+              Según el Gobierno, las hortalizas regadas con agua de pozos
+              profundos pueden seguir produciéndose y vendiéndose.
+            </p>
+            <p>
+              El Gobierno anunció que se eliminarán en terreno las lechugas
+              incluidas en la medida. INDAP registrará y certificará su
+              eliminación.
+            </p>
+          </div>
+          <Furrows />
         </div>
-        <div className="foodResult">
-          <strong aria-hidden="true">1</strong>
-          <p>
-            <b>Una lechuga presentó más cobre de lo esperado.</b> Se investiga
-            si el resultado se relaciona con el riego o con las características
-            del suelo.
-          </p>
-        </div>
-        <div className="foodResult">
-          <strong aria-hidden="true">11</strong>
-          <p>
-            Según el Gobierno, las otras once muestras estuvieron dentro de los
-            rangos del Reglamento Sanitario de los Alimentos.
-          </p>
-        </div>
-        <p className="studyNote">
-          El balance no precisa cuántas muestras eran lechugas, la concentración
-          de cobre, el lote, el predio ni la fecha de toma. El 24 de diciembre
-          corresponde al anuncio.
-        </p>
-      </section>
-
-      <div className="studyPanel">
-        <div className="kicker">Evaluación de riesgo · Cobre</div>
-        <h3>ACHIPIA calificó el riesgo como «insignificante»</h3>
-        <p>
-          Es el nivel más bajo de su escala y se refiere al consumo de lechuga
-          con el nivel de cobre detectado, según el{' '}
-          <a href={mapocho.balance} target="_blank" rel="noreferrer">
-            balance oficial
-          </a>
-          . La medida preventiva se dirige a la venta.
-        </p>
-      </div>
-      <details>
-        <summary>Qué se anunció para los agricultores</summary>
-        <p>
-          El Gobierno anunció la eliminación en terreno de las lechugas
-          incluidas en la medida. INDAP registrará y certificará su eliminación.
-          Según el balance, las hortalizas regadas con agua de pozos profundos
-          pueden seguir produciéndose y vendiéndose.
-        </p>
-        <Source href={mapocho.balance}>Ver medidas anunciadas</Source>
       </details>
 
-      <section className="studyRule">
-        <h3>Otros estudios</h3>
+      <details className="ex-fold">
+        <summary>Evaluación de riesgo y fuentes</summary>
+        <p>
+          Según el Gobierno, ACHIPIA calificó como «insignificante» el riesgo de
+          consumir lechuga con la cantidad de cobre detectada. Es el nivel más
+          bajo de su escala. Las otras 11 muestras estaban dentro de los rangos
+          del Reglamento Sanitario de los Alimentos.
+        </p>
+        <p>
+          Se desconoce si el resultado se relaciona con el riego o con el suelo.
+          El balance no indica la concentración de cobre, el lote, el predio ni
+          cuántas muestras eran de lechuga.
+        </p>
+        <p>
+          El 24 de diciembre es la fecha del anuncio. El Gobierno no precisó
+          cuándo se tomaron las muestras.
+        </p>
+        <div className="studyLinks">
+          <Source href={mapocho.balance}>Balance del Gobierno</Source>
+          <Source href={studyDocuments.briefing}>Vocería oficial</Source>
+        </div>
+      </details>
+
+      <details className="ex-fold">
+        <summary>Otros estudios de alimentos</summary>
         <div className="foodStudies">
           <div>
-            <div className="kicker">22 dic · Estimación</div>
-            <h4>Cadmio en lechuga</h4>
+            <h3>Cadmio en lechuga · 22 dic</h3>
             <p>
-              ACHIPIA estimó la exposición al cadmio a partir de datos de agua
-              de riego. Calculó la concentración en lechuga con un modelo.
+              ACHIPIA estimó la exposición al cadmio con un modelo que calcula
+              la concentración en lechuga a partir de datos del agua de riego.
             </p>
             <Source href={studyDocuments.model}>
               ACHIPIA · Minuta 12, p. 3
             </Source>
           </div>
           <div>
-            <div className="kicker">21 dic · Toma de muestras</div>
-            <h4>Hortalizas y suelos en Curacaví</h4>
+            <h3>Hortalizas y suelos en Curacaví · 21 dic</h3>
             <p>
-              El INTA y la Seremi de Salud RM iniciaron una campaña sobre hojas,
-              raíces y suelos. El anuncio describe el muestreo y aún faltan los
-              resultados de esa campaña.
+              El INTA y la Seremi de Salud RM empezaron a tomar muestras de
+              hojas, raíces y suelos. El anuncio de esa campaña no incluye
+              resultados.
             </p>
             <Source href={studyDocuments.inta}>
               Universidad de Chile · INTA
             </Source>
           </div>
         </div>
-      </section>
-      <a className="link studyAction" href="/mediciones?estudio=anam">
-        Ver las mediciones del agua de riego <RiArrowRightLine />
-      </a>
+      </details>
     </article>
   )
 }

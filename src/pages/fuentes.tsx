@@ -521,7 +521,7 @@ export default function Sources({
         </div>
       </section>
       <Card className="panel">
-        <Accordion type="multiple" defaultValue={['0']}>
+        <Accordion type="multiple">
           {items.map(([title, content], i) => (
             <AccordionItem key={title} value={String(i)}>
               <AccordionTrigger>
@@ -541,7 +541,12 @@ export default function Sources({
                   {title}
                 </span>
               </AccordionTrigger>
-              <AccordionContent>{content}</AccordionContent>
+              <AccordionContent
+                forceMount={i === 0 ? true : undefined}
+                className={i === 0 ? 'sourcesArchive' : undefined}
+              >
+                {content}
+              </AccordionContent>
             </AccordionItem>
           ))}
         </Accordion>

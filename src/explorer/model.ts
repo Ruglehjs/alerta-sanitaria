@@ -215,7 +215,11 @@ export function link(sel: Selection) {
 }
 
 function defaultPeriod(id: string): Period {
-  return id === 'sma' ? '7' : id.startsWith('arc') ? '30' : 'todo'
+  return ['sma', 'peak', 'red'].includes(id)
+    ? '7'
+    : id.startsWith('arc')
+      ? '30'
+      : 'todo'
 }
 function series(study: Study, site: string, metal: string) {
   return study.points

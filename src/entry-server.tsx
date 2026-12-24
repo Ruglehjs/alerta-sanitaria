@@ -46,7 +46,8 @@ export function render(url: string, snapshot: Snapshot, template: string) {
   const props: Initial = { path: pathname, clock: Date.now() }
   if (page === 'rio' || page === 'mediciones')
     props.selection = riverSelection(pathname, searchParams.toString())
-  if (page === 'mediciones') props.search = searchParams.toString()
+  if (['mediciones', 'alimentos', 'potable'].includes(page))
+    props.search = searchParams.toString()
   if (page === 'noticias') props.news = selectNews(searchParams)
   if (
     page === 'rio' ||

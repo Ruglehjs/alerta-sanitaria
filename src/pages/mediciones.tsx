@@ -1,4 +1,10 @@
-import { useMemo, useRef, useEffect, type ComponentProps } from 'react'
+import {
+  useMemo,
+  useRef,
+  useEffect,
+  useState,
+  type ComponentProps,
+} from 'react'
 import {
   RiArrowLeftRightLine,
   RiCalendarLine,
@@ -8,9 +14,18 @@ import {
   RiArrowLeftSLine,
   RiArrowRightSLine,
   RiInformationLine,
+  RiCheckLine,
+  RiAlertLine,
+  RiMapPin2Line,
+  RiEqualizerLine,
+  RiFloodLine,
+  RiPlantLine,
+  RiDropLine,
+  RiRestaurantLine,
+  RiMistLine,
 } from '@remixicon/react'
 import { visit, type PageComponent } from '@/navigation'
-import { date, exceedance, num } from '@/data'
+import { date, num, ficha, hour } from '@/data'
 import { catalog } from '@/explorer/catalog'
 import { Share } from '@/explorer/Export'
 import { Plot } from '@/explorer/Plot'
@@ -22,10 +37,8 @@ import {
   place,
   pretty,
   readSelection,
-  refLabel,
   selectData,
   short,
-  span,
   stamp,
   studyURL,
   unique,
@@ -34,6 +47,10 @@ import {
 } from '@/explorer/model'
 import { StudyDetails, Sources } from '@/explorer/Details'
 import type { Display, Reading, Study, Area, Series } from '@/explorer/types'
+import { FoodStudy } from '@/components/FoodStudy'
+import { GateDetails, CanalDetails } from '@/explorer/WaterContext'
+import { NetworkDetails } from '@/explorer/NetworkDetails'
+import { verdict } from '@/explorer/verdict'
 import '@/explorer/explorer.css'
 
 function Picker({
@@ -71,7 +88,7 @@ function Picker({
 }
 
 function Values({ display }: { display: Display }) {
-  const { primary, secondary, selected: r, unit, reference: ref } = display
+  const { primary, secondary, selected: r, unit } = display
   if (secondary) {
     const col = (series: Series) => {
       const readings = series.points.filter((p) => p.day === r.day)
@@ -119,33 +136,45 @@ function Values({ display }: { display: Display }) {
       </div>
     )
   }
-  let verdict = 'Sin referencia aplicada'
-  let detail = primary.study.short
-  if (r.value === null) {
-    verdict = 'Valor exacto desconocido'
-    detail = 'Resultado informado con «<»'
-  } else if (ref) {
-    verdict =
-      r.value > ref.value
-        ? exceedance(r.value, ref.value) + '× el límite de ' + ref.use
-        : r.value === ref.value
-          ? 'En el límite de ' + ref.use
-          : 'Bajo el límite de ' + ref.use
-    detail = 'Referencia de ' + refLabel(ref)
-  } else if (r.parameter === 'ph' && primary.study.id === 'anam') {
-    verdict = 'pH · Sin unidad'
-    detail = 'Rango de riego de 5,5 a 9,0'
-  } else if (r.parameter.endsWith('x')) verdict = 'Fracción sin informar'
-  else if (r.parameter.endsWith('d')) detail = 'Fracción disuelta'
+
+  const result = verdict(display)
+  const network = primary.study.area === 'potable'
+  const Icon =
+    result.tone === 'above'
+      ? RiAlertLine
+      : result.tone === 'within' && !network
+        ? RiCheckLine
+        : RiInformationLine
+  const title =
+    network && result.tone !== 'neutral'
+      ? display.parameter.replace(' total', '') +
+        ' ' +
+        result.title.replace(' de agua potable', '').toLowerCase()
+      : result.title
+  const detail =
+    network && result.tone !== 'neutral'
+      ? 'Solo para esta muestra de la red.'
+      : result.detail
   return (
-    <div className="ex-reading">
-      <span className="ex-number">
-        {r.raw} <small>{unit}</small>
-      </span>
-      <div>
-        <strong>{verdict}</strong>
+    <div className="ex-reading" data-tone={result.tone}>
+      <div className="ex-verdict">
+        <strong>
+          <Icon aria-hidden />
+          {title}
+        </strong>
         <span>{detail}</span>
       </div>
+      <span className="ex-number">
+        {r.value === null ? (
+          <>
+            <small>Menos de </small>
+            {r.raw.slice(1).trim()}
+          </>
+        ) : (
+          r.raw
+        )}{' '}
+        <small>{unit}</small>
+      </span>
     </div>
   )
 }
@@ -256,6 +285,7 @@ function Readings({
               <th>Fecha</th>
               <th>Hora</th>
               <th>Resultado</th>
+              <th>Referencia</th>
               <th>Fuente</th>
             </tr>
           </thead>
@@ -278,6 +308,7 @@ function Readings({
                   <td>
                     <strong>{p.raw}</strong>
                   </td>
+                  <td>{verdict(model.display, p).title}</td>
                   <td>
                     <a href={p.url} target="_blank" rel="noreferrer">
                       {p.sample || p.source} ↗
@@ -296,22 +327,121 @@ function Readings({
 }
 
 type Change = (next: Partial<Selection>) => void
-function Graph({ model, change }: { model: Model; change: Change }) {
-  const { display, entries } = model
+
+function InlineChoice({
+  label,
+  choices,
+  value,
+  onPick,
+}: {
+  label: string
+  choices: [string, string][]
+  value: string
+  onPick: (value: string) => void
+}) {
+  const current = choices.find(([key]) => key === value)?.[1]
+  if (choices.length < 2) return <span>{current}</span>
+  return (
+    <label className="ex-choice">
+      <span>{current}</span>
+      <RiArrowDropDownLine aria-hidden />
+      <select
+        aria-label={label}
+        value={value}
+        onChange={(e) => onPick(e.target.value)}
+      >
+        {choices.map(([key, name]) => (
+          <option key={key} value={key}>
+            {name}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
+function Graph({
+  model,
+  change,
+  notice,
+}: {
+  model: Model
+  change: Change
+  notice: string
+}) {
+  const { display, state, study, sites, keys } = model
   const { primary, secondary, selected } = display
+  const entries =
+    !secondary && state.period === '7' ? model.data : model.entries
   const index = entries.indexOf(selected)
-  const pick = (r: Reading) => change(keyAt(r))
-  const times = entries.map(stamp)
-  const multiple = unique(times).length !== entries.length
+  const pick = (r: Reading) =>
+    change({
+      ...keyAt(r),
+      ...(!secondary &&
+        state.period === '7' &&
+        !model.entries.includes(r) && { period: 'todo' as const }),
+    })
+  // Dentro de una misma hora puede haber varias muestras. El identificador
+  // de laboratorio se conserva en la ficha y en el enlace compartido.
+  const positions = new Map<Reading, string>()
+  const byTime = new Map<string, Reading[]>()
+  if (!secondary) {
+    for (const row of entries) {
+      const key = row.day + ' ' + row.time
+      const group = byTime.get(key) ?? []
+      group.push(row)
+      byTime.set(key, group)
+    }
+    for (const group of byTime.values()) {
+      if (group.length > 1)
+        group.forEach((row, i) =>
+          positions.set(row, i + 1 + ' de ' + group.length),
+        )
+    }
+  }
+  const siteLabel =
+    study.area === 'potable'
+      ? 'Comuna'
+      : study.area === 'riego'
+        ? 'Canal'
+        : 'Punto de muestreo'
   return (
     <div className="ex-graph">
       <div className="ex-split ex-head">
-        <div>
-          <b>{primary.label}</b>
-          {display.parameter}
-          {selected.parameter.endsWith('x') && ' · Fracción sin informar'}
-          {primary.study.mode === 'max' &&
-            ' · ' + (selected.sample || 'Máximo diario')}
+        <div className="ex-where">
+          <div className="ex-site">
+            <RiMapPin2Line aria-hidden />
+            <InlineChoice
+              label={siteLabel}
+              value={state.site}
+              choices={sites.map((site) => [site, place(site)])}
+              onPick={(site) =>
+                change({
+                  site,
+                  view: 'grafico',
+                  ...keyAt(),
+                  day: selected.day,
+                  time: selected.time,
+                  peer: undefined,
+                  peerSite: undefined,
+                })
+              }
+            />
+          </div>
+          <div className="ex-element">
+            <InlineChoice
+              label="Parámetro"
+              value={state.metal}
+              choices={keys.map((key) => [key, parameter(key)])}
+              onPick={(metal) =>
+                change({ metal, sample: undefined, row: undefined })
+              }
+            />
+            {primary.study.mode === 'max' && (
+              <span> · {selected.sample || 'Máximo diario'}</span>
+            )}
+            {study.id === 'siss' && <span> · Toma puntual</span>}
+          </div>
         </div>
         <div className="ex-step">
           {index >= 0 && entries.length > 1 && (
@@ -326,7 +456,13 @@ function Graph({ model, change }: { model: Model; change: Change }) {
           {entries.length > 1 ? (
             <label>
               <span>
-                {secondary ? short(selected.day) : stamp(selected)}{' '}
+                {secondary ? short(selected.day) : stamp(selected)}
+                {positions.has(selected) && (
+                  <small className="ex-occurrence">
+                    <span className="sr-only">Muestra </span>
+                    {positions.get(selected)}
+                  </small>
+                )}
                 <RiArrowDropDownLine aria-hidden />
               </span>
               <select
@@ -339,7 +475,7 @@ function Graph({ model, change }: { model: Model; change: Change }) {
                     <option key={i} value={i}>
                       {date(p.day)}
                       {!secondary && p.time && ' · ' + p.time}
-                      {multiple && ' · ' + (p.sample || p.row)}
+                      {positions.has(p) && ' · Muestra ' + positions.get(p)}
                     </option>
                   ))
                   .reverse()}
@@ -359,10 +495,19 @@ function Graph({ model, change }: { model: Model; change: Change }) {
           )}
         </div>
       </div>
-      <div aria-live="polite">
+      <div aria-live="polite" aria-atomic="true">
+        {notice && <p className="ex-notice">{notice}</p>}
         <Values display={display} />
       </div>
-      <Plot display={display} entries={entries} onPick={pick} />
+      <Plot display={display} entries={model.entries} onPick={pick} />
+      {secondary && (
+        <button
+          className="ex-closeCompare"
+          onClick={() => change({ view: 'grafico' })}
+        >
+          Volver a una serie
+        </button>
+      )}
     </div>
   )
 }
@@ -376,7 +521,7 @@ function Controls({
   change: Change
   studies: Study[]
 }) {
-  const { state, study, sites, keys, pairs, pair, days, daysLong } = model
+  const { state, study, pairs, pair, days, daysLong } = model
   const { view, period, from, to } = state
   const compare = (i: number) =>
     change({
@@ -384,51 +529,30 @@ function Controls({
       peer: pairs[i].study.id,
       peerSite: pairs[i].site,
     })
-  const goStudy = (id: string, site = state.site) => {
-    const dest = selectData(studies, {
-      study: id,
-      site,
-      metal: state.metal,
-      ...keyAt(model.display.selected),
-    })
-    const carry =
-      dest.state.day === model.display.selected.day
-        ? keyAt(dest.display.selected)
-        : keyAt()
-    visit(link({ ...dest.state, ...carry }))
-  }
+
+  const options = studies.filter((s) => s.area === study.area)
   return (
     <>
-      <div className="ex-filters">
-        <Picker
-          label="Estudio y fuente"
-          value={study.id}
-          onPick={(id) => goStudy(id)}
-          choices={studies
-            .filter((s) => s.area === study.area)
-            .map((s) => [s.id, s.title])}
-        />
-        <Picker
-          label={
-            study.area === 'potable'
-              ? 'Comuna'
-              : study.area === 'riego'
-                ? 'Canal'
-                : 'Punto de muestreo'
-          }
-          value={state.site}
-          onPick={(site) => goStudy(study.id, site)}
-          choices={sites.map((id) => [id, place(id)])}
-        />
-        <Picker
-          label="Parámetro"
-          value={state.metal}
-          onPick={(metal) =>
-            change({ metal, sample: undefined, row: undefined })
-          }
-          choices={keys.map((id) => [id, parameter(id)])}
-        />
-      </div>
+      {options.length > 1 && (
+        <div className="ex-filters">
+          <Picker
+            label="Estudio y fuente"
+            value={study.id}
+            onPick={(id) =>
+              change({
+                study: id,
+                metal: state.metal,
+                view: 'grafico',
+                period: undefined,
+                from: undefined,
+                to: undefined,
+                ...keyAt(model.display.selected),
+              })
+            }
+            choices={options.map((s) => [s.id, s.title])}
+          />
+        </div>
+      )}
       <div className="ex-split ex-tools">
         <div className="ex-modes" role="group" aria-label="Vista">
           <button
@@ -530,17 +654,52 @@ function Controls({
     </>
   )
 }
-const defaults: Record<Area, string> = {
-  rio: 'sma',
-  captacion: 'peak',
-  riego: 'anam',
-  potable: 'red',
+
+type Topic = Area | 'alimentos'
+const topics = {
+  rio: {
+    id: 'sma',
+    icon: RiMistLine,
+    text: 'Agua sin tratar de ríos y esteros. Se compara con el límite para regar.',
+  },
+  captacion: {
+    id: 'peak',
+    icon: RiFloodLine,
+    text: 'La captación es donde se recoge agua del río antes de hacerla potable.',
+  },
+  riego: {
+    id: 'anam',
+    icon: RiPlantLine,
+    text: 'Agua de los canales que se usa para regar los cultivos.',
+  },
+  potable: {
+    id: 'red',
+    icon: RiDropLine,
+    text: 'Agua tratada que llega a las llaves de las casas.',
+  },
+  alimentos: {
+    id: 'alimentos',
+    icon: RiRestaurantLine,
+    text: 'Análisis de metales en las verduras que comemos.',
+  },
+} satisfies Record<Topic, { id: string; icon: typeof RiDropLine; text: string }>
+type Page = 'mediciones' | 'potable' | 'alimentos'
+
+function topicURL(topic: Topic, section: Page) {
+  if (section === 'alimentos') {
+    if (topic === 'riego') return '/alimentos?tab=muestreos'
+    if (topic === 'alimentos') return '/alimentos?tab=alimentos'
+  }
+  return studyURL(topics[topic].id)
 }
-const titles: Record<Area, string> = {
-  rio: 'Ríos y esteros',
-  captacion: 'Agua de captación',
-  riego: 'Agua de riego',
-  potable: 'Red de agua potable',
+
+function routeFor(section: Page, state: Selection) {
+  const href = link(state)
+  if (section === 'mediciones') return href
+  const q = new URLSearchParams(href.split('?')[1])
+  if (section === 'potable') q.delete('estudio')
+  if (section === 'alimentos') q.set('tab', 'muestreos')
+  return '/' + section + (q.size ? '?' + q : '')
 }
 
 export default function Measurements({
@@ -548,30 +707,68 @@ export default function Measurements({
   search = '',
   station,
   metal,
-}: ComponentProps<PageComponent>) {
+  clock,
+  section = 'mediciones',
+}: ComponentProps<PageComponent> & { section?: Page }) {
   const studies = useMemo(
     () => catalog(data).filter((s) => s.points.length),
     [data],
   )
-  const model = useMemo(
-    () => selectData(studies, readSelection(search, station, metal)),
-    [studies, search, station, metal],
-  )
-  const { display, state, study, days } = model
+  const query = new URLSearchParams(search)
+  const tab = query.get('tab')
+  const food =
+    section === 'alimentos'
+      ? !['muestreos', 'captaciones'].includes(tab ?? '')
+      : section === 'mediciones' && query.get('estudio') === 'alimentos'
+  const gates = section === 'alimentos' && tab === 'captaciones'
+  const model = useMemo(() => {
+    const q = new URLSearchParams(search)
+    if (section === 'potable') q.set('estudio', 'red')
+    if (
+      section === 'alimentos' &&
+      !studies.some((s) => s.area === 'riego' && s.id === q.get('estudio'))
+    )
+      q.set('estudio', 'anam')
+    return selectData(studies, readSelection(q.toString(), station, metal))
+  }, [studies, search, section, station, metal])
+  const { display, state, study } = model
   const { selected } = display
+  const topic: Topic = food ? 'alimentos' : study.area
   const root = useRef<HTMLElement>(null)
+  const [expanded, setExpanded] = useState(false)
+  const [notice, setNotice] = useState('')
+  const explicit = state.view !== 'grafico'
+  const advanced = explicit || expanded || gates
   const change: Change = (next) => {
-    const dest = link(selectData(studies, { ...state, ...next }).state)
+    const target = selectData(studies, { ...state, ...next })
+    const dest = routeFor(section, target.state)
+    setNotice(
+      next.site &&
+        next.site !== state.site &&
+        target.display.selected.day !== selected.day
+        ? 'Sin datos del ' +
+            short(selected.day) +
+            ' en este lugar. Se muestra el ' +
+            short(target.display.selected.day) +
+            '.'
+        : '',
+    )
     if (dest !== location.pathname + location.search) visit(dest)
   }
-  const previous = useRef(study.id)
   useEffect(() => {
-    if (previous.current !== study.id) {
-      previous.current = study.id
+    if (gates)
+      root.current
+        ?.querySelector('.ex-gates')
+        ?.scrollIntoView({ block: 'start' })
+  }, [gates])
+  const previous = useRef(topic)
+  useEffect(() => {
+    if (previous.current !== topic) {
+      previous.current = topic
       if ((root.current?.getBoundingClientRect().top ?? 0) < 0)
         root.current?.scrollIntoView({ block: 'start' })
     }
-  }, [study.id])
+  }, [topic])
   const url = new URL(
     link({
       ...state,
@@ -588,41 +785,113 @@ export default function Measurements({
       : window.location.origin,
   ).href
   return (
-    <section className="explorer" ref={root} id="mediciones">
+    <section className="explorer" id="mediciones" ref={root}>
       <div className="ex-split ex-intro">
-        <div>
-          <h1>Mediciones</h1>
-          <p>
-            {titles[study.area]} · {span(days[0], days.at(-1)!)} de{' '}
-            {days.at(-1)!.slice(0, 4)}
-          </p>
-        </div>
-        <Share display={display} url={url} />
+        <h1>Mediciones</h1>
+        {!food && <Share display={display} url={url} />}
       </div>
-      <nav className="ex-nav" aria-label="Tipo de estudio">
-        {(Object.keys(areas) as Area[]).map((area) => (
-          <a
-            key={area}
-            aria-current={study.area === area ? 'page' : undefined}
-            href={study.area === area ? link(state) : studyURL(defaults[area])}
-          >
-            {areas[area]}
-          </a>
-        ))}
-        <a href="/alimentos?tab=alimentos">Alimentos</a>
+      <nav className="ex-nav" aria-label="Tipo de medición">
+        {(Object.keys(topics) as Topic[]).map((id) => {
+          const Icon = topics[id].icon
+          return (
+            <a
+              key={id}
+              aria-current={topic === id ? 'page' : undefined}
+              onClick={() => {
+                setExpanded(false)
+                setNotice('')
+              }}
+              href={topicURL(id, section)}
+            >
+              <Icon aria-hidden />
+              {id === 'alimentos' ? 'Alimentos' : areas[id]}
+            </a>
+          )
+        })}
       </nav>
-      <Controls model={model} change={change} studies={studies} />
-      {state.view === 'tabla' ? (
-        <Readings
-          model={model}
-          onPick={(r) => change({ view: 'grafico', ...keyAt(r) })}
-        />
+      <p className="ex-explain">{topics[topic].text}</p>
+      {food ? (
+        <>
+          <FoodStudy />
+          {section === 'alimentos' && (
+            <details className="ex-fold ex-related">
+              <summary>Agua de riego y canales</summary>
+              <a className="ex-action" href="/alimentos?tab=muestreos">
+                Ver gráfico de riego →
+              </a>
+              <GateDetails />
+              <CanalDetails />
+            </details>
+          )}
+        </>
       ) : (
-        <Graph model={model} change={change} />
+        <>
+          {state.view === 'tabla' ? (
+            <Readings
+              model={model}
+              onPick={(r) => change({ view: 'grafico', ...keyAt(r) })}
+            />
+          ) : (
+            <Graph model={model} change={change} notice={notice} />
+          )}
+          <details
+            className="ex-advanced"
+            key={topic}
+            open={advanced}
+            onToggle={(e) => {
+              const open = e.currentTarget.open
+              setExpanded(open)
+              if (!open && (explicit || gates)) change({ view: 'grafico' })
+            }}
+          >
+            <summary>
+              <RiEqualizerLine aria-hidden />
+              Opciones avanzadas
+              <RiArrowDropDownLine aria-hidden />
+            </summary>
+            <Controls model={model} change={change} studies={studies} />
+            <Insight display={display} />
+            <StudyDetails model={model} data={data} change={change} />
+            {topic === 'potable' && (
+              <details className="ex-network ex-fold">
+                <summary>Resumen y datos de las tres comunas</summary>
+                <NetworkDetails />
+              </details>
+            )}
+            {topic === 'riego' && (
+              <>
+                <GateDetails opened={gates} />
+                <CanalDetails />
+              </>
+            )}
+            <Sources model={model} studies={studies} change={change} />
+            {study.id === 'sma' && (
+              <p className="ex-note">
+                Última consulta a{' '}
+                <a
+                  href={ficha}
+                  className="ex-link"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  SNIFA
+                </a>{' '}
+                el {date(data.checkedAt)} a las {hour(data.checkedAt)} h.
+              </p>
+            )}
+          </details>
+          {study.id === 'sma' &&
+            clock - Date.parse(data.checkedAt) > 12 * 3600000 && (
+              <p className="ex-note">
+                Revisión pendiente. Puede haber informes más recientes en{' '}
+                <a className="ex-link" href={ficha}>
+                  SNIFA
+                </a>
+                .
+              </p>
+            )}
+        </>
       )}
-      <Insight display={display} />
-      <StudyDetails model={model} data={data} change={change} />
-      <Sources model={model} studies={studies} change={change} />
     </section>
   )
 }

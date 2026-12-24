@@ -1,0 +1,117 @@
+import { exceedance, num } from '@/data'
+import { assess, referenceFor } from '@/irrigation'
+import { refLabel } from './model'
+import type { Display, Reading, Reference } from './types'
+
+interface Verdict {
+  tone: 'above' | 'within' | 'neutral'
+  title: string
+  detail: string
+}
+
+function compareLimit(
+  ref: Reference,
+  { value, limit, study }: Reading,
+): Verdict {
+  const label = 'el límite de ' + ref.use
+  const amount = refLabel(ref)
+  const context =
+    study === 'pre'
+      ? 'Preliminar · '
+      : ref.use === 'captación'
+        ? 'Agua cruda · '
+        : ''
+
+  // «<» acota el valor real, pero no permite calcular un múltiplo.
+  if (value === null) {
+    if (limit === null || limit > ref.value)
+      return {
+        tone: 'neutral',
+        title: 'Sin conclusión',
+        detail: context + `«<» no indica si supera ${label} (${amount}).`,
+      }
+    return {
+      tone: 'within',
+      title: 'Bajo ' + label,
+      detail: context + `Límite de ${amount} · Valor exacto desconocido`,
+    }
+  }
+
+  const above = value > ref.value
+  const factor = above ? exceedance(value, ref.value) : null
+  const comparison =
+    factor && factor !== '> 1'
+      ? factor + ' veces el límite'
+      : num((value / ref.value) * 100) + ' % del límite'
+  return {
+    tone: above ? 'above' : 'within',
+    title: (above ? 'Sobre ' : value === ref.value ? 'En ' : 'Bajo ') + label,
+    detail: context + comparison + ' (' + amount + ')',
+  }
+}
+
+export function verdict(
+  display: Display,
+  reading: Reading = display.selected,
+): Verdict {
+  const { parameter, value, limit } = reading
+  const { primary, secondary, reference, unit } = display
+  if (
+    parameter !== display.selected.parameter ||
+    (reading.study !== primary.study.id &&
+      reading.study !== secondary?.study.id)
+  )
+    return {
+      tone: 'neutral',
+      title: 'Sin referencia',
+      detail: 'La toma no corresponde a esta serie.',
+    }
+
+  const irrigation =
+    primary.study.area === 'rio' || primary.study.area === 'riego'
+  if (reference && unit === 'mg/L') return compareLimit(reference, reading)
+
+  if (irrigation) {
+    const guide = referenceFor({ code: parameter, unit })
+    if (guide.kind === 'range') {
+      if (value === null && (limit === null || limit > guide.min))
+        return {
+          tone: 'neutral',
+          title: 'Sin conclusión',
+          detail: guide.label + ' · Valor exacto desconocido',
+        }
+      const below = value === null || value < guide.min
+      const above = value !== null && value > guide.max
+      return {
+        // El mismo tono señala ambos extremos fuera del rango.
+        tone: below || above ? 'above' : 'within',
+        title: below
+          ? 'Bajo el rango de riego'
+          : above
+            ? 'Sobre el rango de riego'
+            : 'Dentro del rango de riego',
+        detail:
+          guide.label + (value === null ? ' · Valor exacto desconocido' : ''),
+      }
+    }
+    if (guide.kind === 'salinity')
+      return {
+        tone: 'neutral',
+        title: 'Tramo orientativo de riego',
+        detail:
+          value === null
+            ? 'Valor exacto desconocido'
+            : `${assess(guide, reading.raw).label} ${unit} a 25 °C`,
+      }
+  }
+
+  return {
+    tone: 'neutral',
+    title: 'Sin referencia',
+    detail: parameter.endsWith('x')
+      ? 'No se indica si se midió el total o solo la parte disuelta.'
+      : irrigation && (parameter === 'mnd' || parameter === 'cud')
+        ? 'El límite de riego se aplica al total.'
+        : 'No se indica un límite para este parámetro.',
+  }
+}
