@@ -5,6 +5,22 @@ const editionDate = '2026-12-24'
 const reports = [
   [
     "2026-12-23",
+    "Oficial",
+    "Ministerio del Medio Ambiente",
+    "Autoridades ambientales y Fundación Cosmos acuerdan reforzar el seguimiento del humedal Río Maipo",
+    "La Seremi del Medio Ambiente de Valparaíso, el Servicio de Biodiversidad y Áreas Protegidas y Fundación Cosmos establecieron una mesa de trabajo en Santo Domingo para coordinar el seguimiento del estuario y comunicar eventuales alteraciones.",
+    "https://mma.gob.cl/seremi-del-medio-ambiente-de-valparaiso-sbap-y-fundacion-cosmos-coordinan-acciones-preventivas-para-el-resguardo-del-humedal-rio-maipo/",
+  ],
+  [
+    "2026-12-23",
+    "Prensa",
+    "CIPER Chile",
+    "La SMA confirma una investigación anterior sobre Anglo American y el río San Francisco",
+    "El superintendente confirmó a CIPER que la minera está incluida en una investigación reservada por un episodio de contaminación ocurrido el año anterior. La indagatoria continúa y las responsabilidades siguen por determinar.",
+    "https://www.ciperchile.cl/2026/12/23/sma-confirma-que-investiga-a-anglo-american-por-contaminacion-de-agua-con-arsenico-y-manganeso-en-2025/",
+  ],
+  [
+    "2026-12-23",
     "Prensa",
     "24 Horas · TVN",
     "Minería anuncia la clausura temporal de Los Bronces por decisión de Sernageomin",
