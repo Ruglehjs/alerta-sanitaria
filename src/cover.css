@@ -197,13 +197,20 @@ header.siteHeader {
     border-width: 1px 0;
     border-radius: 0;
   }
+  /* La fuente de respaldo ocupa más ancho en la primera visita.
+     Dejamos que el nombre use dos líneas antes de desplazar el menú. */
   .bar .brand {
     gap: 8px;
+    white-space: normal;
+  }
+  .bar .brand img {
+    flex: none;
   }
   .bar .brand span {
     font-size: 24px;
   }
   .bar .brand small {
+    white-space: nowrap;
     font-size: 8px;
   }
 }
@@ -883,7 +890,7 @@ header.siteHeader {
   .siteHeader .bar .theme { margin-left: 1px; }
 }
 @media (max-width: 415px) {
-  .siteHeader .bar .brand { gap:6px; flex:none }
+  .siteHeader .bar .brand { gap: 6px; }
   .siteHeader .bar .brand span { font-size:20px }
   .siteHeader .bar .brand small { font-size:7px;letter-spacing:.14em }
   .siteHeader .bar .brand img { width:28px;height:30px }
@@ -892,7 +899,9 @@ header.siteHeader {
 @media (max-width: 370px) {
   .siteHeader .riverAtlasLink { padding: 0 5px; min-width: 34px; justify-content: center; }
   .riverAtlasLink > span { display: none; }
-
+}
+@media (max-width: 335px) {
+  .siteHeader .bar .brand span { font-size: 19px; }
 }
 .editionError { display: grid; gap: 18px; padding-block: 48px; justify-items: start; }
 .editionError :is(button, a) { color: var(--highlight); text-decoration: underline; }
