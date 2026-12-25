@@ -223,4 +223,71 @@ export async function checkRivers(base, browser) {
       await context.close()
     }
   }
+
+  // En una primera visita lenta font-display: optional puede dejar activa
+  // la fuente del teléfono. El acceso a Ríos debe dejar espacio al menú.
+  const phone = await browser.newPage({
+    viewport: { width: 320, height: 680 },
+    locale: 'es-CL',
+    reducedMotion: 'reduce',
+  })
+  try {
+    await phone.route('**/*.woff2', (request) => request.abort())
+    await phone.goto(new URL('/', base).href)
+    await phone.locator('main[data-ready=true]').waitFor()
+    await phone.evaluate(() => globalThis.document.fonts.ready)
+    const menu = phone.locator('.siteHeader .menuButton')
+    for (const width of [
+      320, 335, 360, 371, 375, 390, 415, 416, 430, 540, 541, 768,
+    ]) {
+      await phone.setViewportSize({ width, height: 680 })
+      const boxes = await phone.locator('.siteHeader').evaluate((header) => {
+        const measure = (selector) =>
+          header.querySelector(selector).getBoundingClientRect().toJSON()
+        return {
+          brand: measure('.brand > span'),
+          rivers: measure('.riverAtlasLink'),
+          theme: measure('.theme'),
+          menu: measure('.menuButton'),
+          header: header.getBoundingClientRect().toJSON(),
+          pageWidth: header.ownerDocument.documentElement.scrollWidth,
+        }
+      })
+      const { brand, rivers, theme, menu: button, header, pageWidth } = boxes
+      assert(
+        brand.top >= header.top - 1 && brand.bottom <= header.bottom + 1,
+        'Altura de marca a ' + width,
+      )
+      assert(
+        brand.right <= rivers.left + 1 &&
+          rivers.right <= theme.left + 1 &&
+          theme.right <= button.left + 1,
+        'Controles superpuestos a ' + width,
+      )
+      assert(
+        button.right <= width && pageWidth <= width + 1,
+        'Menú fuera de la pantalla a ' + width,
+      )
+    }
+    await phone.setViewportSize({ width: 320, height: 680 })
+    await menu.press('Enter')
+    await phone.locator('.siteHeader nav a[href="/mediciones"]').waitFor()
+    await phone.keyboard.press('Escape')
+    assert.equal(await menu.getAttribute('aria-expanded'), 'false')
+
+    // Con JavaScript todavía en tránsito, la edición estática no debe
+    // mostrar otra muestra o todas las regiones en un enlace filtrado.
+    await phone.route('**/assets/*.js', (request) => request.abort())
+    for (const [url, selector] of [
+      ['/rios/loa?dato=pendiente', '.caseMeasurements'],
+      ['/rios?region=Antofagasta', '.atlasBody'],
+    ]) {
+      await phone.goto(new URL(url, base).href)
+      const first = phone.locator('main[data-ready="false"] ' + selector)
+      assert.equal(await first.count(), 1)
+      assert.equal(await first.isVisible(), false)
+    }
+  } finally {
+    await phone.close()
+  }
 }

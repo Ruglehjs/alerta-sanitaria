@@ -66,3 +66,20 @@ python3 -m venv .venv
 Para incluir las pruebas de integración, antepón `SNIFA_INTEGRATION=1` al último comando. Estas pruebas buscan los cinco ZIP del 19 al 23 de diciembre de 2026 y la carta del 23, con el identificador SNIFA como nombre, en `SNIFA_ARCHIVES` o, por defecto, en `.cache/`. Si faltan, los descargan de la SMA.
 
 Los pull requests pueden generar **vistas previas públicas**. Revisa que el código, los datos y las capturas no contengan información privada. Abrir un pull request no modifica el sitio principal.
+
+## Comprobar una publicación
+
+En el sitio principal, contrasta el SHA de `/despliegue.json` con `main` y el comprobante de `/series/edicion.json` con la [edición activa en PostgreSQL](deploy/database/README.md). Comprueba el HTML, los recursos de la interfaz, las noticias y el corte de la SMA.
+
+```sh
+PAGES_TEST=1 PREVIEW_URL=https://alertasanitaria.cl/ node --test tests/published.mjs
+```
+
+Para Netlify, compila y despliega desde una misma carpeta aislada fuera de cualquier otro repositorio. Conserva juntos `dist`, `.server`, `netlify`, `public`, las dependencias y `netlify.toml`. Si el directorio de publicación y las funciones proceden de compilaciones distintas, el HTML puede enlazar archivos de JavaScript y CSS que faltan. Verifica primero la vista previa. Repite la prueba en el respaldo después de publicar.
+
+```sh
+PREVIEW_URL=https://revision--alerta-sanitaria.netlify.app/ node --test tests/published.mjs
+PREVIEW_URL=https://alerta-sanitaria.netlify.app/ node --test tests/published.mjs
+```
+
+Abre una ficha en el teléfono, cambia de resultado y vuelve con Atrás. Comprueba una página interior de la tabla y descarga el CSV completo. Para el mismo corte de la SMA, coteja los archivos de datos de los dos sitios. Cada servicio conserva su hora de revisión.

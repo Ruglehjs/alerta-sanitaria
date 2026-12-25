@@ -30,7 +30,14 @@
     <script>
       // La edición estática carga los filtros del enlace al hidratarse.
       const filtros = new URLSearchParams(location.search)
-      if (filtros.has('metal') || filtros.has('estacion') || (['/mediciones','/potable','/alimentos'].includes(location.pathname) && filtros.size))
+      const ruta = location.pathname.replace(/\/$/, '')
+      if (
+        filtros.has('metal') ||
+        filtros.has('estacion') ||
+        filtros.has('dato') ||
+        filtros.has('region') ||
+        (['/mediciones', '/potable', '/alimentos'].includes(ruta) && filtros.size)
+      )
         document.documentElement.dataset.filtros = ''
       try {
         const t = localStorage.getItem('tema')
