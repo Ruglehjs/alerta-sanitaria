@@ -630,8 +630,12 @@ try {
       ])
       assert.equal(dl.suggestedFilename(), 'mediciones.csv')
       await study.selectOption('maipo')
+      await p.waitForURL((url) => url.searchParams.get('estudio') === 'maipo')
       await station.selectOption('M3')
+      await p.waitForURL((url) => url.searchParams.get('punto') === 'M3')
       await combo('Parámetro').selectOption('cux')
+      await p.waitForURL((url) => url.searchParams.get('parametro') === 'cux')
+      await result.filter({ hasText: '0,764 mg/L' }).waitFor()
       assert.equal(await result.innerText(), '0,764 mg/L')
       const labs = p.getByRole('slider', {
         name: 'Recorrer resultados por laboratorio',

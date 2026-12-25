@@ -24,6 +24,12 @@ def run(**changes):
 
 
 class Permissions(unittest.TestCase):
+    def test_only_fetch_has_the_longer_timeout(self):
+        with patch.object(release.subprocess, 'check_output', return_value='ok') as command:
+            for action in ('fetch', 'ls-remote', 'checkout', 'rev-parse'):
+                release.git(action)
+                self.assertEqual(command.call_args.kwargs['timeout'], 360 if action == 'fetch' else 90)
+
     def test_only_latest_success_on_main_can_publish(self):
         for changes in ({'conclusion': 'failure'}, {'event': 'pull_request'}, {'head_branch': 'dev'},
                         {'head_sha': OLD}, {'head_repository': {'full_name': 'fork/demo'}},

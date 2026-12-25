@@ -38,7 +38,9 @@ def write(path, obj):
 
 def git(*args, cwd=None):
     env = {'PATH': '/usr/bin:/bin', 'HOME': '/nonexistent', 'GIT_TERMINAL_PROMPT': '0'}
-    return subprocess.check_output(['git', *args], env=env, cwd=cwd, text=True, timeout=90).strip()
+    # A clean fetch includes the site's images and can take several minutes.
+    timeout = 360 if args[0] == 'fetch' else 90
+    return subprocess.check_output(['git', *args], env=env, cwd=cwd, text=True, timeout=timeout).strip()
 
 
 def heads():
