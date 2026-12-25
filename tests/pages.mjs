@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { checkFoodBalance } from './food-balance.mjs'
 import {
   categories,
   newsPath,
@@ -595,10 +596,8 @@ test('San Enrique mantiene su fuente y sus horas fuera de las series de laborato
   )
   const food = file('alimentos.html')
   assert(food.includes('href="' + url + '"'))
-  assert.match(
-    words(food),
-    /Muestras del 11 dic 2026.*Resultado informado el 24 dic.*12 muestras de suelo y hortalizas.*36 productores.*18 hectáreas/,
-  )
+  checkFoodBalance(food)
+  assert.match(words(food), /36 productores.*18 hectáreas/)
   assert.match(
     words(food),
     /24 dic 2026 a las 12:00.*18 de 19 bocatomas seguían cerradas.*El 25 de diciembre.*Mallarauco reabrió el 24/,

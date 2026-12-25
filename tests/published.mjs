@@ -2,6 +2,7 @@
 import test from 'node:test'
 import { strict as assert } from 'node:assert'
 import { createHash } from 'node:crypto'
+import { checkFoodBalance } from './food-balance.mjs'
 const base = process.env.PREVIEW_URL || 'https://alerta-sanitaria.netlify.app/'
 async function read(path) {
   const response = await fetch(new URL(path, base), {
@@ -76,7 +77,7 @@ test('Drinking water has its own summary and download before JavaScript loads', 
   }
   assert(food.html.includes('Riego y captaciones'))
   assert(food.html.includes('Res-ex-2425-1.pdf'))
-  assert(food.html.includes('12 muestras analizadas'))
+  checkFoodBalance(food.html)
   assert(food.html.includes('NCh 1333'))
   assert(food.html.includes('Máx. 0,20 mg/L'))
 })
