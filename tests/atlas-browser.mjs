@@ -108,6 +108,16 @@ export async function checkAtlas(base, browser) {
       await page.evaluate(() => globalThis.document.fonts.ready)
       await layout(page)
       const before = await transform()
+      // El toque puede terminar antes de que Chrome despache el clic.
+      // Comprobar el encuadre exacto, igual que al volver con el teclado.
+      const waitForOverview = () =>
+        page.waitForFunction(
+          (t) =>
+            globalThis.document
+              .querySelector('.atlasMap>g')
+              ?.getAttribute('transform') === t,
+          before,
+        )
       if (touch) {
         await page.getByRole('switch').tap()
         assert.equal(await page.locator('.atlasPause').isVisible(), false)
@@ -119,7 +129,7 @@ export async function checkAtlas(base, browser) {
         await page.locator('.atlasViewport[data-zoomed=true]').waitFor()
         assert.notEqual(await transform(), before)
         await button('Restablecer mapa').tap()
-        assert.equal(await transform(), before)
+        await waitForOverview()
         await button('Centrar el mapa en el Río Mapocho').tap()
         await map.locator('[data-label=mapocho][data-active=true]').waitFor()
         await map.locator('[data-stream=mapocho] .atlasArrow').waitFor()
@@ -150,13 +160,7 @@ export async function checkAtlas(base, browser) {
         await page.keyboard.press('+')
         await page.locator('.atlasViewport[data-zoomed=true]').waitFor()
         await page.keyboard.press('Home')
-        await page.waitForFunction(
-          (t) =>
-            globalThis.document
-              .querySelector('.atlasMap>g')
-              ?.getAttribute('transform') === t,
-          before,
-        )
+        await waitForOverview()
         const loa = map.locator('[data-label=loa]')
         await loa.focus()
         await map.locator('.atlasDetail').waitFor()

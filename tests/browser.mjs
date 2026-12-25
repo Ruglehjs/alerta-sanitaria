@@ -783,6 +783,15 @@ try {
         (url) => url.pathname === '/zona' && !url.searchParams.has('rio'),
       )
     }
+    const topic = async (name) => {
+      const link = p
+        .getByRole('navigation', { name: 'Tipo de medición' })
+        .getByRole('link', { name, exact: true })
+      await link.click()
+      // Río y agua potable comparten el gráfico. La vista anterior sigue
+      // visible mientras se descarga el estudio que se acaba de elegir.
+      await link.and(p.locator('[aria-current="page"]')).waitFor()
+    }
     for (const name of [
       'Agua potable',
       'Riego y alimentos',
@@ -793,13 +802,7 @@ try {
       const simple = ['Agua potable', 'Riego y alimentos'].includes(name)
       await nav(simple ? 'Mediciones' : name)
       if (simple) {
-        await p
-          .locator('.ex-nav')
-          .getByRole('link', {
-            name: name === 'Agua potable' ? name : 'Alimentos',
-            exact: true,
-          })
-          .click()
+        await topic(name === 'Agua potable' ? name : 'Alimentos')
         await p.locator('.explorer h1').waitFor()
         await p
           .locator(name === 'Agua potable' ? '.ex-graph' : '.foodBalance')
@@ -926,9 +929,6 @@ try {
         )
       }
       if (name === 'Riego y alimentos') {
-        const topics = p.getByRole('navigation', { name: 'Tipo de medición' })
-        const topic = (name) =>
-          topics.getByRole('link', { name, exact: true }).click()
         await p.getByText('12 muestras de suelo y hortalizas').waitFor()
         assert.equal(await p.locator('.foodMarks span').count(), 12)
         await shot('alimentos')
