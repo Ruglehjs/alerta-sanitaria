@@ -141,3 +141,32 @@ test('Contact registration, repository links and public timeline', async () => {
     )
   }
 })
+
+test('Las fichas y sus archivos de interfaz pertenecen al mismo despliegue', async () => {
+  const { html, state } = await page('/rios/loa')
+  assert.equal(state.rivers.current.id, 'loa')
+  assert(state.rivers.samples.length > 0)
+  assert(state.rivers.samples.every((s) => s.caso === 'loa'))
+  const assets = new Set(
+    [...html.matchAll(/(?:src|href)="(\/assets\/[\w-]+\.(?:css|js))"/g)].map(
+      ([, path]) => path,
+    ),
+  )
+  for (const suffix of ['.js', '.css'])
+    assert(
+      [...assets].some((name) => name.endsWith(suffix)),
+      suffix,
+    )
+  await Promise.all(
+    [...assets].map(async (name) => {
+      const file = await read(name)
+      assert.match(
+        file.headers.get('content-type'),
+        name.endsWith('.css') ? /^text\/css/ : /javascript/,
+        name,
+      )
+      const bytes = await file.arrayBuffer()
+      assert(bytes.byteLength > 0, name)
+    }),
+  )
+})
