@@ -17,7 +17,67 @@ Para volver atrás, revertir el cambio de aplicación con una nueva revisión en
 - Cada edición identifica el commit activo, la versión del archivo diario, el catálogo completo y los archivos de origen. Cada consulta de la SMA conserva su hora. Consultar lo mismo otra vez no duplica los resultados.
 - `current_readings` reúne las lecturas del explorador. Distingue río, captación, riego y red. Incluye los estudios del Maipo y del pozo de Cuncumén. La fracción va en el parámetro. Una hora desconocida queda vacía. Un «<» conserva el texto de origen, el valor medido nulo y el umbral en `threshold`.
 - `current_events` y `current_reports` conservan los hitos y las noticias con su orden. `documents` enlaza los archivos de una edición con sus contenidos en `objects`. Alimentos se guarda como antecedente editorial, sin convertir recuentos de cultivos en concentraciones.
-- `snapshots` guarda las versiones diarias y sus CSV. La carga inicial conserva también los pares anteriores de Linux en `historical_cuts`, sin atribuirles un commit desconocido. Los ZIP y certificados siguen en sus fuentes originales. La copia no contiene credenciales de publicación, aportes privados ni visitas.
+- `snapshots` guarda las versiones diarias y sus CSV. La carga inicial conserva también los pares anteriores de Linux en `historical_cuts`, sin atribuirles un commit desconocido. El archivo privado conserva además los originales que los recolectores han podido descargar y verificar. La copia no contiene credenciales de publicación, aportes privados ni visitas.
+
+## Fichas de ríos y archivo privado
+
+Una consulta de `current_river_samples`, `current_river_events` o `current_river_news` devuelve solo el contenido de los archivos regionales de la edición aprobada. `published_news_by_river` reúne además las noticias del monitor con su identificador de río. Las filas históricas de seis campos corresponden al Mapocho. Las regionales conservan también la fecha de consulta y el localizador del documento. La publicación contrasta las dos colecciones por separado para evitar sumar dos veces una noticia.
+
+El [monitor editorial](../editorial/README.md) guarda los archivos en su cola privada. El [recolector de la SMA](../../worker/pages.py) incorpora la misma cola al instalar la web actualizada. Los dos productores escriben de forma atómica. Los originales se identifican por huella SHA-256 y se almacenan una vez en `source_files` y `source_chunks`. `source_captures` registra la URL, el río, la procedencia, el tipo y la hora de cada captura. `last_source_copy` devuelve la última versión recuperada. Un fallo de red o un contenido incompleto conserva la versión anterior. Los controles que no cambiaron aparecen en el acta de revisión.
+
+En cada turno del servicio de base de datos, [archive.py](archive.py) procesa las colas sin red. Si falla una importación, la entrega sigue pendiente. `private_reviews` conserva la revisión completa. `latest_private_reviews` permite consultar el último registro de cada origen.
+
+| Origen | Contenido |
+| --- | --- |
+| `monitor` | Estado por dirección, fallos, cambios detectados y fecha de éxito |
+| `cotejo` | Mediciones, propuestas de hitos y noticias, copias por verificar y evidencia editorial |
+| `edicion-local` | Datos de la web en revisión, catálogo, documentos de cotejo, fotografías y huellas |
+
+`private_river_records` permite consultar por río la última edición local. El acceso a esta vista, a los originales y a las revisiones se reserva a administración. La edición pública solo cambia al confirmar un despliegue autorizado.
+
+Consultas de control desde una sesión administrativa de PostgreSQL
+
+```sql
+SELECT river, kind, count(*), max(day)
+FROM private_river_records GROUP BY river, kind ORDER BY river, kind;
+
+SELECT r.kind, count(*) AS registros, count(s.url) AS con_copia
+FROM private_river_records r LEFT JOIN last_source_copy s
+  ON s.url=split_part(r.source_url,'#',1)
+GROUP BY r.kind;
+
+SELECT observed_at, sha256, size_bytes, url
+FROM last_source_copy WHERE 'loa'=ANY(rivers) ORDER BY observed_at DESC;
+
+SELECT origin, observed_at, sha256 FROM latest_private_reviews;
+```
+
+Para identificar los enlaces pendientes de la última revisión, ejecutar [coverage.sql](coverage.sql) con el lector administrativo. La consulta es de solo lectura y no descarga nada.
+
+```sh
+docker exec -i --user postgres alerta-sanitaria-db psql -X -v ON_ERROR_STOP=1 -d alerta < coverage.sql
+```
+
+La columna `completas` cuenta las fichas con copia de todas sus referencias HTTPS. `parciales` indica que se guardó al menos una. `pendientes` indica que falta cada enlace citado. Los enlaces internos se excluyen y las páginas de un mismo PDF comparten una descarga. `faltantes` enumera las URL por revisar. El catálogo general y las fichas regionales se informan por separado porque hay tomas del Maipo presentes en ambos. Contar una copia de la ficha de un expediente no garantiza la recuperación de sus anexos.
+
+Para recuperar un archivo o una revisión, usar una ruta privada nueva y la huella devuelta por la consulta correspondiente. La herramienta verifica todas las huellas antes de extraer una edición. Nunca ejecutar ni publicar directamente lo que se recuperó.
+
+```sh
+cd /opt/alerta-sanitaria-db
+python3 -I -B archive.py --export HUELLA_DEL_DOCUMENTO --output /ruta/privada/original.pdf
+python3 -I -B recover_review.py HUELLA_DE_EDICION_LOCAL /ruta/privada/edicion-recuperada
+```
+
+Para preparar una edición local desde el repositorio, crear un directorio privado fuera de los archivos públicos. El catálogo conserva también el orden y los decimales de las series generales.
+
+```sh
+umask 077
+trabajo=$(mktemp -d)
+node scripts/export-database.mjs --editorial public/data/snapshot.json > "$trabajo/catalog.json"
+python3 deploy/database/review.py "$trabajo/catalog.json" "$(git rev-parse HEAD)" "$trabajo/cola"
+```
+
+Transferir solo la cola al servidor por el canal privado habitual. En Linux, `flock -w 480 /opt/alerta-sanitaria-db python3 -I -B /opt/alerta-sanitaria-db/archive.py --consume /ruta/privada/cola` comprueba el contenido y lo ingresa sin activar la edición. Comparar las huellas y los recuentos. Completar con la prueba de restauración del respaldo.
 
 ## Operación en Linux
 
@@ -90,10 +150,13 @@ Solo para una instalación nueva sin respaldo previo
 ```sh
 docker exec -i --user postgres alerta-sanitaria-db psql -X -v ON_ERROR_STOP=1 -d alerta < schema.sql
 docker exec -i --user postgres alerta-sanitaria-db psql -X -v ON_ERROR_STOP=1 -d alerta < 002_publication.sql
+for paso in 003_evidence.sql 004_review.sql 005_rivers.sql; do
+  docker exec -i --user postgres alerta-sanitaria-db psql -X -v ON_ERROR_STOP=1 -d alerta < "$paso" || exit 1
+done
 flock -w 90 /opt/alerta-sanitaria-db python3 -I -B mirror.py --history
 ```
 
-Para actualizar una instalación de la primera fase o un respaldo antiguo ya restaurado, omitir `bootstrap.sh`, `permissions.sql` y `schema.sql`. Luego comprobar primero el respaldo con restauración. Verificar si `SELECT to_regclass('public.current_series_pages')` devuelve nulo y en ese caso aplicar solo `002_publication.sql` con el comando anterior. Los respaldos posteriores ya contienen esas vistas.
+Para actualizar una instalación de la primera fase o un respaldo antiguo ya restaurado, omitir `bootstrap.sh`, `permissions.sql` y `schema.sql`. Luego comprobar primero el respaldo con restauración. Verificar si `SELECT to_regclass('public.current_series_pages')` devuelve nulo y en ese caso aplicar solo `002_publication.sql` con el comando anterior. Para las fases siguientes, comprobar en orden `to_regclass('public.source_captures')`, `to_regclass('public.private_reviews')` y `to_regclass('public.private_river_records')`. Aplicar únicamente la migración ausente de cada fase. Las migraciones 003, 004 y 005 son transaccionales. Los respaldos posteriores ya contienen esas vistas.
 
 La opción `--history` relee las versiones antiguas completas y requiere que sean compatibles con el validador actual. Se usa en la carga inicial. Los turnos posteriores recogen el corte verificado y conservan las versiones ya importadas.
 

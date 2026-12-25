@@ -1,0 +1,11 @@
+# Cómo leer el color de una medición
+
+El color describe un indicador de esa muestra para un uso preciso. Una cifra verde no acredita que el río sea seguro. El 5 de noviembre de 2024 a las 11:31 en Quinquimo, el cobre total quedó bajo su referencia de riego y el sulfato la superó. El [histórico de la DGA](https://mapas2.mop.gob.cl/calidad_agua_historico.zip) registra ambos resultados en las filas 1484873 y 1484868.
+
+El [INN](https://ecommerce.inn.cl/nch13331978-mod.198741267) registra vigente la NCh 1333 de 1978 modificada en 1987. La [edición alojada por la Universidad de Chile](https://radiojgm.uchile.cl/wp-content/uploads/2021/12/NCh1333-1978_Mod-1987.pdf#page=7) detalla el uso para riego en las páginas 7 a 9 del PDF. Se usa la referencia general. El [Decreto 105 del MOP](https://www.bcn.cl/leychile/navegar?f=1987-05-22&i=142853), publicado el 22 de mayo de 1987, permite ajustar los máximos de la tabla 1 por resolución fundada en casos calificados.
+
+- El pH entre 5,5 y 9,0, incluidos ambos extremos, se muestra en verde. Fuera del rango se muestra en rojo.
+- La [tabla 1](https://radiojgm.uchile.cl/wp-content/uploads/2021/12/NCh1333-1978_Mod-1987.pdf#page=8) da máximos en mg/L. Para los metales y el arsénico se exige que la muestra identifique la fracción total. Se comparan también el cloruro, el fluoruro y el sulfato como tales. En el Maipo se atribuye a la [PUCV, figura 2](https://pbs.twimg.com/media/HaWQ1XTWMAEy6Ta.jpg?name=orig) su comparación preliminar del 20 de diciembre de 2026. La figura omite la fracción.
+- El [punto 6.2](https://radiojgm.uchile.cl/wp-content/uploads/2021/12/NCh1333-1978_Mod-1987.pdf#page=9) fija hasta 1.000 coliformes fecales por 100 mL para regar frutas y verduras que crecen a ras de suelo y suelen comerse crudas. La [DGA, tabla 4-5, fila 30](https://repositoriodirplan.mop.gob.cl/biblioteca/server/api/core/bitstreams/bf8f20f3-e7e4-41e2-b7b4-da0640b97640/content#page=36) expresa el valor en NMP/100 mL. Se conservan por separado los recuentos en otras unidades y los de *E. coli*.
+
+Un máximo se muestra en rojo solo si la cifra lo supera. Bajo el máximo o justo en él se usa verde. Los signos «<» y «>» se conservan. Si los valores posibles pueden quedar a ambos lados de la referencia, o falta una referencia comparable, el resultado queda sin color de evaluación.

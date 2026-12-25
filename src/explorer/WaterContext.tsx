@@ -1,6 +1,11 @@
 import { Irrigation } from '@/components/Irrigation'
 import { GatesReport, mapocho } from '@/components/MapochoReport'
-import { gates, gatesResolution } from '@/sources'
+import {
+  gates,
+  gatesResolution,
+  governmentUpdate25,
+  healthUpdate,
+} from '@/sources'
 
 export function CanalDetails() {
   return (
@@ -21,8 +26,11 @@ export function GateDetails({ opened = false }: { opened?: boolean }) {
           <a target="_blank" rel="noreferrer" href={mapocho.url}>
             Reporte Mapocho · DGA
           </a>
-          <a target="_blank" rel="noreferrer" href={mapocho.balance}>
-            Autorización de reapertura
+          <a target="_blank" rel="noreferrer" href={healthUpdate}>
+            Minsal · Autorización del 24 dic
+          </a>
+          <a target="_blank" rel="noreferrer" href={governmentUpdate25}>
+            Gobierno · Confirmación del 25 dic
           </a>
           <a href="/mediciones?estudio=pre">Ver los cuatro canales</a>
         </div>

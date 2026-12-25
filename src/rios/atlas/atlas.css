@@ -1,0 +1,850 @@
+.atlas {
+  --atlas-rule: color-mix(in srgb, var(--ink) 26%, transparent);
+  padding: clamp(22px, 3.2vw, 42px) 0 40px;
+  overflow-anchor: none;
+}
+.atlas h1 {
+  font: 700 clamp(46px, 5.6vw, 70px)/1 var(--font-display);
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+.atlasIntro,
+.atlasCaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+.atlasIntro {
+  align-items: end;
+  padding-bottom: clamp(20px, 2.5vw, 30px);
+}
+.atlasIntro p {
+  margin: 10px 0 0;
+  font-size: clamp(16px, 1.45vw, 19px);
+  color: var(--quiet);
+}
+.caseSelect {
+  position: relative;
+  display: grid;
+  color: var(--quiet);
+  font: 600 14px/1.25 var(--font-sans);
+  gap: 6px;
+  min-width: 0;
+}
+.caseSelect select {
+  appearance: none;
+  font: 500 16px/1.2 var(--font-sans);
+  color: var(--ink);
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  background-color: var(--panel);
+  border: 1px solid var(--input-border);
+  border-radius: 5px;
+  min-height: 44px;
+  padding: 8px 36px 8px 12px;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.caseSelect::after {
+  content: '';
+  position: absolute;
+  right: 16px;
+  bottom: 20px;
+  width: 8px;
+  height: 8px;
+  border: solid var(--ink);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.atlasIntro .caseSelect {
+  min-width: 230px;
+}
+.atlasBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(415px, 1fr);
+  gap: clamp(22px, 3vw, 48px);
+}
+.country {
+  position: sticky;
+  top: calc(var(--header) + 12px);
+  align-self: start;
+  min-width: 0;
+  margin: 0;
+}
+.atlasViewport {
+  position: relative;
+  isolation: isolate;
+  container-type: size;
+  height: clamp(480px, 69svh, 790px);
+  background-color: var(--atlas-sea);
+  cursor: grab;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  border-radius: 5px;
+}
+.atlasViewport::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  pointer-events: none;
+}
+.atlasViewport[data-dragging='true'] {
+  cursor: grabbing;
+}
+.atlasViewport:focus-visible {
+  outline-offset: 3px;
+  outline: 2px solid var(--highlight);
+}
+.atlasMap {
+  display: block;
+  position: absolute;
+  inset: 0;
+}
+/* Antes de hidratar, los enlaces siguen el mismo viewBox que el SVG. */
+main[data-ready='false'] .atlasLabels {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(100cqw, 100cqh * 360 / 510);
+  height: min(100cqh, 100cqw * 510 / 360);
+  font-size: 14px;
+  pointer-events: none;
+}
+main[data-ready='false'] .atlasTag {
+  pointer-events: auto;
+}
+main[data-ready='false'] .atlasTag span {
+  font-size: 13px;
+}
+@media (scripting: none) {
+  .atlas
+    :is(
+      .caseSelect,
+      .atlasTools,
+      .atlasPause,
+      .atlasLocate,
+      .atlasRuler,
+      .atlasPacific
+    ) {
+    display: none;
+  }
+  .atlas .atlasViewport {
+    cursor: auto;
+  }
+  .atlas .atlasRegion {
+    cursor: auto;
+  }
+}
+.atlasRelief {
+  pointer-events: none;
+  opacity: 0.22;
+  mix-blend-mode: luminosity;
+}
+.dark .atlasRelief {
+  opacity: 0.35;
+}
+.atlasRegion {
+  fill: color-mix(in srgb, var(--atlas-land) 27%, transparent);
+  stroke: var(--atlas-rule);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+.atlasRegion[data-covered='true'] {
+  cursor: pointer;
+  fill: color-mix(in srgb, var(--atlas-land) 52%, transparent);
+}
+.dark .atlasRegion[data-covered='true'] {
+  fill: color-mix(in srgb, var(--atlas-land) 33%, transparent);
+}
+.atlasRegion[data-covered='true']:hover {
+  fill: color-mix(in srgb, var(--highlight) 16%, transparent);
+}
+.atlasRegion[data-current='true'],
+.dark .atlasRegion[data-current='true'] {
+  fill: color-mix(in srgb, var(--highlight) 16%, transparent);
+  stroke: color-mix(in srgb, var(--highlight) 65%, transparent);
+}
+.atlasStreams {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.atlasStreams a,
+.atlasLines a {
+  color: var(--atlas-water);
+}
+.atlasStreams [data-active='true'],
+.atlasLines [data-active='true'] {
+  color: var(--highlight);
+}
+.atlasHit {
+  pointer-events: stroke;
+  stroke: transparent;
+}
+.atlasArrow {
+  pointer-events: none;
+}
+.atlasGlow {
+  stroke: currentColor;
+  pointer-events: none;
+  stroke-width: 14px;
+  opacity: 0;
+}
+.atlasBed {
+  pointer-events: none;
+  stroke: var(--panel);
+  stroke-width: 5px;
+}
+.atlasWater {
+  stroke: currentColor;
+  stroke-width: 3.2px;
+}
+.atlasFlow,
+.atlasTrail {
+  stroke: var(--paper);
+  stroke-width: 2.4px;
+  stroke-dasharray: 0.1 12.9;
+  pointer-events: none;
+}
+.dark :is(.atlasFlow, .atlasTrail) {
+  stroke: var(--ink);
+}
+.atlasTrail {
+  opacity: 0.55;
+  stroke-width: 1.5px;
+  stroke-dasharray: 3 10;
+}
+.atlasStreams [data-active='true'] .atlasGlow {
+  opacity: 0.36;
+}
+.atlasStreams [data-active='true'] .atlasBed {
+  stroke-width: 6.5px;
+}
+.atlasStreams [data-active='true'] .atlasWater {
+  stroke-width: 4.6px;
+}
+.atlasStreams [data-active='true'] .atlasFlow {
+  stroke-width: 3.4px;
+}
+.dark .atlasStreams [data-active='true'] .atlasWater {
+  stroke: color-mix(in srgb, var(--highlight) 78%, var(--night));
+}
+.atlasViewport[data-zoomed='true'] .atlasFlow {
+  stroke-dasharray: 0.1 25.9;
+}
+.atlasViewport[data-zoomed='true'] .atlasTrail {
+  stroke-dasharray: 6 20;
+}
+.atlasPacific,
+.atlasDetail {
+  position: absolute;
+  translate: -50% -50%;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.atlasPacific {
+  color: color-mix(in srgb, var(--ink) 48%, transparent);
+  font-size: clamp(10px, 2.6cqw, 13px);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-weight: 600;
+}
+.atlasDetail svg {
+  display: block;
+  border: 1px solid var(--highlight);
+  border-radius: 50%;
+  background-color: var(--atlas-sea);
+  box-shadow: 0 3px 16px
+    color-mix(in srgb, var(--marker-shadow) 75%, transparent);
+}
+.atlasDetail span {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  translate: -50% 40%;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--panel);
+  border-radius: 3px;
+  padding: 1px 6px;
+}
+.atlasLines path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25px;
+  stroke-linejoin: round;
+}
+.atlasLines circle {
+  fill: currentColor;
+  stroke: var(--paper);
+  stroke-width: 1.5px;
+}
+.atlasLines [data-active='true'] circle {
+  r: 5.5px;
+}
+.atlasLines [data-active='true'] path {
+  stroke-width: 2;
+}
+.atlasTag {
+  display: flex;
+  position: absolute;
+  align-items: center;
+  white-space: nowrap;
+  min-height: 44px;
+  padding: 0 6px;
+  translate: 0 -50%;
+  color: var(--ink);
+}
+.atlasTag[data-left='true'] {
+  translate: -100% -50%;
+}
+.atlasTag:hover,
+.atlasDirectory a:hover {
+  text-decoration: none;
+}
+.atlasTag span {
+  font: 600 16px/1.1 var(--font-sans);
+  padding: 6px 9px;
+  letter-spacing: -0.01em;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--panel) 91%, transparent);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--night) 14%, transparent);
+}
+.atlasTag[data-active='true'] span {
+  color: var(--on-highlight);
+  background: var(--highlight);
+}
+.atlasTag:focus-visible {
+  outline: none;
+}
+.atlasTag:focus-visible span {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.atlasNorth,
+.atlasTools,
+.atlasPause {
+  position: absolute;
+  display: flex;
+  align-items: center;
+}
+.atlasNorth {
+  top: 15px;
+  left: 20px;
+  font-weight: 700;
+  font-size: 12px;
+  flex-direction: column;
+  pointer-events: none;
+}
+.atlasRuler {
+  position: absolute;
+  bottom: 14px;
+  left: 18px;
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+  text-shadow: 0 1px 2px var(--atlas-sea);
+}
+.atlasRuler span {
+  display: block;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px;
+  margin-bottom: 2px;
+}
+.atlasTools,
+.atlasPause {
+  right: 14px;
+  background: var(--panel);
+  border-radius: 4px;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--night) 14%, transparent);
+}
+.atlasTools {
+  top: 14px;
+}
+.atlasTools button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--ink);
+}
+.atlasTools button + button {
+  border-left: 1px solid var(--rule);
+}
+.atlasTools :disabled {
+  color: var(--disabled);
+  cursor: default;
+}
+.atlasTools svg {
+  width: 20px;
+  height: 20px;
+}
+.atlasPause {
+  bottom: 14px;
+  font-size: 13px;
+  font-weight: 550;
+  min-height: 40px;
+  gap: 6px;
+  padding-inline: 12px;
+}
+.atlasPause svg {
+  width: 16px;
+}
+.atlasViewport button:enabled:hover {
+  color: var(--highlight);
+}
+.country figcaption {
+  font-size: 13px;
+  color: var(--quiet);
+  line-height: 1.4;
+  margin: 12px 0 0;
+}
+.atlasCredit {
+  display: block;
+  margin-top: 3px;
+}
+.atlasCredit a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.atlasCaption {
+  min-height: 43px;
+  align-items: center;
+  color: var(--quiet);
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  font-size: 12px;
+  border-block: 1px solid var(--rule);
+}
+.atlasCaption button {
+  color: var(--highlight);
+  font-size: 15px;
+  min-height: 42px;
+}
+.atlasDirectory {
+  min-width: 0;
+}
+.atlasDirectory ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.atlasDirectory li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--rule);
+}
+.atlasDirectory li[data-active='true'] {
+  background: var(--dim);
+}
+.atlasLocate {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 44px;
+  flex: none;
+  color: var(--quiet);
+}
+.atlasLocate svg {
+  width: 19px;
+  height: 19px;
+}
+.atlasDirectory a {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(0, 1.6fr) 24px;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 4px 13px 2px;
+  min-height: 88px;
+  flex: 1;
+  color: var(--ink);
+  min-width: 0;
+}
+.atlasName,
+.atlasReading {
+  display: grid;
+  gap: 3px;
+  font-size: 13px;
+  color: var(--quiet);
+  line-height: 1.32;
+}
+.atlasName strong {
+  display: block;
+  color: var(--ink);
+  font: 700 clamp(23px, 2.35vw, 30px)/1.07 var(--font-display);
+}
+.atlasReading {
+  text-align: right;
+  text-wrap: pretty;
+}
+.atlasReading time {
+  white-space: nowrap;
+}
+.atlasReading > span:last-child::first-letter {
+  text-transform: uppercase;
+}
+.atlasValue {
+  font-size: 15px;
+  font-weight: 540;
+  color: var(--ink);
+}
+.atlasValue b {
+  font-weight: 670;
+  white-space: nowrap;
+}
+.atlasValue [data-tone='high'] {
+  color: var(--reading-high);
+}
+.atlasValue [data-tone='ok'] {
+  color: var(--reading-ok);
+}
+.atlasDirectory a svg {
+  color: var(--highlight);
+  width: 19px;
+}
+.atlasDirectory li[data-active='true'] :is(strong, button) {
+  color: var(--highlight);
+}
+.atlasLocate:hover {
+  background: var(--panel);
+  border-radius: 50%;
+}
+.atlasArrival {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  padding: 8% 6%;
+}
+.atlasArrival strong {
+  display: inline-block;
+  text-transform: uppercase;
+  font: 700 clamp(42px, 5vw, 70px)/1 var(--font-display);
+  letter-spacing: -0.025em;
+  text-shadow: 0 1px 14px var(--atlas-sea);
+}
+.atlasArrival button {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: var(--panel);
+  min-height: 44px;
+  padding-inline: 14px;
+  border-radius: 4px;
+  pointer-events: auto;
+}
+
+@media (max-width: 1099px) {
+  .atlasBody {
+    grid-template-columns: 1.05fr minmax(380px, 1fr);
+    gap: 22px;
+  }
+  .atlasDirectory a {
+    gap: 5px;
+    grid-template-columns: 122px minmax(0, 1fr) 19px;
+  }
+  .atlasValue {
+    font-size: 14px;
+  }
+}
+@media (max-width: 899px) {
+  .atlasBody {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 0.84fr);
+    gap: 18px;
+  }
+  .atlasDirectory a {
+    grid-template-columns: minmax(0, 1fr) 22px;
+    padding-block: 14px;
+    gap: 5px;
+  }
+  .atlasName {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .atlasDirectory a > svg {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+  .atlasReading {
+    grid-column: 1;
+    text-align: left;
+    gap: 2px;
+  }
+}
+@media (max-width: 739px) {
+  .atlasIntro {
+    display: grid;
+    gap: 14px;
+  }
+  .atlasIntro .caseSelect {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 14px;
+  }
+  .atlasIntro p {
+    margin-top: 6px;
+  }
+  .atlasBody {
+    grid-template-columns: 1fr;
+    gap: 23px;
+  }
+  .country {
+    position: relative;
+    top: auto;
+  }
+  .atlasViewport {
+    height: clamp(450px, 62svh, 575px);
+  }
+
+  .atlasDirectory a {
+    gap: 6px;
+  }
+  .atlasName strong {
+    font-size: 26px;
+  }
+  .atlasValue {
+    font-size: 15px;
+  }
+  .atlasLocate {
+    margin-right: 4px;
+  }
+}
+@container (max-width: 485px) {
+  .atlasTag span {
+    font-size: 14px;
+    padding-inline: 6px;
+  }
+  .atlasTag {
+    padding: 0 3px;
+  }
+}
+@container (max-width: 375px) {
+  .atlasTag span {
+    font-size: 13px;
+    padding-inline: 5px;
+  }
+  .atlasTools,
+  .atlasPause {
+    right: 10px;
+  }
+  .atlasTools {
+    top: 10px;
+  }
+  .atlasPause {
+    bottom: 10px;
+  }
+  .atlasNorth {
+    top: 10px;
+    left: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atlasPause,
+  .atlasFlow,
+  .atlasTrail {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .atlasIntro,
+  .atlasDirectory ul,
+  .country {
+    animation: surface var(--move) var(--ease);
+  }
+  .atlasTrail,
+  .atlasFlow {
+    animation: atlasFlow 1.6s linear infinite paused;
+  }
+  .atlasFlow {
+    animation-delay: -0.18s;
+  }
+  .atlasViewport[data-zoomed='true'] :is(.atlasFlow, .atlasTrail) {
+    animation-duration: 1.12s;
+  }
+  .atlasViewport[data-zoomed='true'] .atlasFlow {
+    animation-delay: -0.26s;
+  }
+  .atlasViewport[data-flowing='true'] :is(.atlasFlow, .atlasTrail) {
+    animation-play-state: running;
+  }
+  .atlasViewport[data-flowing='true'] .atlasArrow {
+    display: none;
+  }
+  .atlasDetail {
+    animation: atlasLens 220ms var(--ease) both;
+  }
+  @keyframes atlasLens {
+    from {
+      opacity: 0;
+      transform: scale(0.86);
+    }
+  }
+  .atlasTag span,
+  .atlasRegion,
+  .atlasDirectory li,
+  .atlasStreams use,
+  .atlasLines circle,
+  .atlasLines path {
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      fill 180ms ease,
+      stroke 150ms ease,
+      stroke-width 180ms ease,
+      opacity var(--quick);
+  }
+  .atlasTag span,
+  .atlasDirectory a svg {
+    transition:
+      transform var(--quick) var(--ease),
+      color 150ms,
+      background-color 150ms;
+  }
+  .atlasTag[data-active='true'] span {
+    transform: scale(1.045);
+  }
+  .atlasDirectory li[data-active='true'] a svg {
+    transform: translateX(3px);
+  }
+  .atlasArrival strong {
+    animation: atlasName var(--move) var(--ease) both;
+  }
+  .atlasArrival button {
+    animation: atlasCancel var(--quick) 950ms both;
+  }
+  .country
+    :is(
+      .atlasLines,
+      .atlasLabels,
+      .atlasTools,
+      .atlasNorth,
+      .atlasPause,
+      .atlasRuler,
+      [data-stream]
+    ),
+  .atlasDirectory {
+    transition: opacity var(--quick);
+  }
+  .country[data-opening='true']
+    :is(
+      .atlasLines,
+      .atlasLabels,
+      .atlasTools,
+      .atlasNorth,
+      .atlasPause,
+      .atlasRuler
+    ) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .country[data-opening='true'] .atlasMap {
+    pointer-events: none;
+  }
+  .country[data-opening='true'] [data-stream][data-active='false'] {
+    opacity: 0.2;
+  }
+  .country[data-opening='true'] + .atlasDirectory {
+    opacity: 0.38;
+  }
+  body[aria-busy='true']:has(.country[data-opening='true']) header:before {
+    animation-delay: 850ms;
+  }
+  :root[data-atlas-transition] .siteHeader {
+    view-transition-name: atlas-header;
+  }
+  :root[data-atlas-transition]
+    :is([data-opening='true'] .atlasViewport, .hero) {
+    view-transition-name: atlas-area;
+  }
+  :root[data-atlas-transition]
+    :is(.atlasArrival strong, [data-atlas-origin], .hero .heroTitle) {
+    view-transition-name: atlas-title;
+    width: fit-content;
+  }
+  :root[data-atlas-transition]::view-transition-group(atlas-header) {
+    z-index: 2;
+    animation: none;
+  }
+  :root[data-atlas-transition]::view-transition-old(atlas-header),
+  :root[data-atlas-transition]::view-transition-old(atlas-title) {
+    display: none;
+  }
+  :root[data-atlas-transition]::view-transition-new(atlas-header),
+  :root[data-atlas-transition]::view-transition-new(atlas-title) {
+    animation: none;
+  }
+  :root[data-atlas-transition]::view-transition-group(atlas-title),
+  :root[data-atlas-transition]::view-transition-group(atlas-area) {
+    animation-duration: var(--move);
+    animation-timing-function: var(--ease);
+  }
+  :root[data-atlas-transition]::view-transition-group(atlas-title) {
+    z-index: 1;
+  }
+  :root[data-atlas-transition]::view-transition-old(root),
+  :root[data-atlas-transition]::view-transition-new(root) {
+    animation-duration: var(--quick);
+  }
+  :root[data-atlas-transition]::view-transition-old(atlas-area) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: atlasOut var(--move) ease-in both;
+  }
+  :root[data-atlas-transition]::view-transition-new(atlas-area) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    animation: atlasIn var(--move) ease both;
+  }
+  .atlasRelief image + image {
+    animation: atlasDetail var(--quick) linear both;
+  }
+  .atlasLight {
+    animation: atlasDetail 175ms ease-out;
+  }
+  @keyframes atlasDetail {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes atlasName {
+    from {
+      opacity: 0;
+      transform: translateY(7px);
+    }
+  }
+  @keyframes atlasCancel {
+    from {
+      visibility: hidden;
+      opacity: 0;
+    }
+  }
+  @keyframes atlasFlow {
+    to {
+      stroke-dashoffset: -26;
+    }
+  }
+  @keyframes atlasOut {
+    to {
+      transform: scale(1.065);
+      opacity: 0;
+    }
+  }
+  @keyframes atlasIn {
+    0%,
+    30% {
+      opacity: 0;
+    }
+  }
+}

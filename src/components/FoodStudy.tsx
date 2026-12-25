@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import { Source } from '@/components/Source'
 import { mapocho } from '@/components/MapochoReport'
 import { studyDocuments } from '@/components/StudyNotes'
+import { governmentUpdate25, healthUpdate } from '@/sources'
 import './food-study.css'
 
 function Furrows() {
@@ -31,7 +32,8 @@ export function FoodStudy() {
           <em>Una lechuga</em> tenía más cobre de lo esperado
         </h2>
         <p className="foodDate">
-          Balance del Gobierno · <time dateTime="2026-12-24">24 dic 2026</time>
+          Muestras del <time dateTime="2026-12-11">11 dic 2026</time> ·
+          Resultado informado el <time dateTime="2026-12-24">24 dic</time>
         </p>
         <figure>
           <div className="foodMarks" aria-hidden="true">
@@ -43,7 +45,7 @@ export function FoodStudy() {
             ))}
           </div>
           <figcaption>
-            <b>12 muestras analizadas</b>
+            <b>12 muestras de suelo y hortalizas</b>
             <ul>
               <li>1 con más cobre</li>
               <li>11 dentro de rango</li>
@@ -51,7 +53,7 @@ export function FoodStudy() {
           </figcaption>
         </figure>
         <p>
-          Por precaución, el Minsal anunció que pedirá suspender la venta{' '}
+          Por precaución, el Minsal pidió suspender la venta{' '}
           <strong>
             solo de lechugas regadas por surcos con agua de la cuenca del
             Mapocho
@@ -70,9 +72,10 @@ export function FoodStudy() {
               profundos pueden seguir produciéndose y vendiéndose.
             </p>
             <p>
-              El Gobierno anunció que se eliminarán en terreno las lechugas
-              incluidas en la medida. INDAP registrará y certificará su
-              eliminación.
+              El 24 de diciembre, el Gobierno anunció que INDAP registraría y
+              certificaría la eliminación de esas lechugas en terreno. El 25
+              informó que trabajaba con 36 productores que suman 18 hectáreas.
+              El balance no confirma que el proceso haya terminado.
             </p>
           </div>
           <Furrows />
@@ -93,11 +96,16 @@ export function FoodStudy() {
           cuántas muestras eran de lechuga.
         </p>
         <p>
-          El 24 de diciembre es la fecha del anuncio. El Gobierno no precisó
-          cuándo se tomaron las muestras.
+          El Minsal precisó el 24 de diciembre que las muestras se tomaron el
+          11. En el comunicado, la ministra pidió a los agricultores que no
+          vendieran las lechugas incluidas en la medida.
         </p>
         <div className="studyLinks">
-          <Source href={mapocho.balance}>Balance del Gobierno</Source>
+          <Source href={healthUpdate}>
+            Minsal · Muestreo y medida preventiva
+          </Source>
+          <Source href={mapocho.balance}>Gobierno · 24 dic</Source>
+          <Source href={governmentUpdate25}>Gobierno · 25 dic</Source>
           <Source href={studyDocuments.briefing}>Vocería oficial</Source>
         </div>
       </details>

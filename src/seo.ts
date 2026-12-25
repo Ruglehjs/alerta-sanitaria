@@ -9,8 +9,9 @@ import {
 import { gauges } from './geo'
 import cards from './cards.json'
 import potable from '../public/data/resumen-potable.json' with { type: 'json' }
-import { route, type Initial } from './navigation'
-import { newsPath, stationPath } from './navigation'
+import { links, route, type Initial } from './navigation'
+import { sectionPath } from './rios/model'
+import { newsPath, stationPath, riverContext } from './navigation'
 
 export const origin = new URL(
   import.meta.env.VITE_SITE_URL ||
@@ -150,23 +151,43 @@ function escapeHtml(value: string) {
 }
 
 // El servidor y la navegación sin recarga usan los mismos datos y etiquetas.
-export function head({ path, news, data, rivers }: Initial) {
+export function head(initial: Initial) {
+  const { path, news, data, rivers, options } = initial
+  const chosen = options?.find((r) => r.id === riverContext(initial).id)
   const { page, station } = route(path)
   const section = page as keyof typeof sections
   const selectedCase = rivers?.current
   const key = selectedCase
-    ? 'rios-' + selectedCase.id
+    ? 'rios-' +
+      selectedCase.id +
+      (rivers.section === 'rio' ? '' : '-' + rivers.section)
     : page === 'rio'
       ? station
       : section
   let [title, description] = page === 'rio' ? river(station) : sections[section]
   if (selectedCase) {
-    title =
-      selectedCase.nombre +
-      ' · ' +
-      selectedCase.region +
-      ' · Hitos y calidad del agua'
+    const section =
+      rivers.section === 'rio'
+        ? 'Hitos y calidad del agua'
+        : links.find(([key]) => key === rivers.section)?.[1]
+    title = selectedCase.nombre + ' · ' + section + ' · ' + selectedCase.region
     description = selectedCase.resumen
+  }
+  if (!selectedCase && chosen && chosen.id !== 'mapocho') {
+    const label = links.find(([id]) => id === page)?.[1]
+    if (
+      page === 'mediciones' ||
+      page === 'aportes-ciudadanos' ||
+      page === 'contacto'
+    ) {
+      title = label + ' · ' + chosen.nombre
+      description =
+        page === 'mediciones'
+          ? 'Consulta los análisis de laboratorio de la cuenca del Maipo por punto, estudio y fecha.'
+          : 'Comparte una investigación o una corrección sobre el ' +
+            chosen.nombre +
+            '. Los aportes se revisan antes de publicarse.'
+    }
   }
   const filtered = news && news.filter !== 'Todas'
   if (news) {
@@ -180,7 +201,7 @@ export function head({ path, news, data, rivers }: Initial) {
   const url =
     origin +
     (selectedCase
-      ? '/rios/' + selectedCase.id
+      ? sectionPath(selectedCase.id, rivers.section)
       : news
         ? newsPath(news.filter, news.current)
         : page === 'rio'
@@ -193,7 +214,7 @@ export function head({ path, news, data, rivers }: Initial) {
     key.toLowerCase()
   const photo = page === 'rio' ? photos[riverForStation(station)] : null
   const alt =
-    cards[key as keyof typeof cards].join(' · ') +
+    (selectedCase ? title : cards[key as keyof typeof cards].join(' · ')) +
     (cover
       ? '. Fotografía del río Mapocho en Santiago por Deensel (CC BY 2.0).'
       : photo

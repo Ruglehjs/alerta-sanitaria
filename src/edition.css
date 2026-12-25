@@ -840,3 +840,14 @@ main {
     gap: 5%;
   }
 }
+
+.newsTabs [role='tablist'] {
+  max-width: 100%;
+  flex-wrap: wrap;
+  height: auto;
+  justify-content: flex-start;
+}
+.newsTabs [role='tab'] {
+  flex: 0 1 auto;
+  min-height: 44px;
+}

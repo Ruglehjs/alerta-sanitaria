@@ -1,15 +1,29 @@
 import { latest } from '../store.mjs'
-import { render, validStation } from '../../.server/entry-server.js'
+import {
+  previousRiverLink,
+  render,
+  validStation,
+} from '../../.server/entry-server.js'
 import template from '../../.server/template.js'
 
 export default async function page(request) {
   if (!['GET', 'HEAD'].includes(request.method))
     return new Response(null, { status: 405 })
-  const path = new URL(request.url).pathname
+  const url = new URL(request.url)
+  const path = url.pathname
+  const landing = previousRiverLink(url)
+  if (
+    landing &&
+    validStation(new URL(landing, url).pathname) &&
+    path !== '/rios/mapocho'
+  )
+    return Response.redirect(new URL(landing, url), 301)
   if (!validStation(path))
     return new Response('Lugar no encontrado', { status: 404 })
   const live =
-    /^\/(rio(?:\/|$)|mediciones|potable|alimentos|zona|fuentes|$)/.test(path)
+    /^\/(rios\/?$|rio(?:\/|$)|mediciones|potable|alimentos|zona|fuentes|$)/.test(
+      path,
+    )
       ? await latest()
       : null
   const html = render(
@@ -26,7 +40,7 @@ export default async function page(request) {
       'Netlify-CDN-Cache-Control':
         'public, s-maxage=300, stale-while-revalidate=60',
       'Netlify-Vary':
-        'query=pagina|tipo|estudio|punto|parametro|metal|estacion|vista|periodo|desde|hasta|con|otro|fecha|hora|muestra|fila|tab|dato|region',
+        'query=pagina|tipo|estudio|punto|parametro|metal|estacion|vista|periodo|desde|hasta|con|otro|fecha|hora|muestra|fila|tab|dato|lectura|region|rio|hito',
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'no-referrer',
       'Permissions-Policy': 'geolocation=(self), camera=(), microphone=()',
@@ -39,6 +53,7 @@ export const config = {
     '/',
     '/rios',
     '/rios/:caso',
+    '/rios/:caso/:seccion',
     '/rio',
     '/rio/:station',
     '/mediciones',

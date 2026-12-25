@@ -1,0 +1,155 @@
+{
+  "feeds": [
+    "https://www.cr2.cl/feed/",
+    "https://informatica.usach.cl/feed/",
+    "https://dga.mop.gob.cl/feed/",
+    "https://www.mop.gob.cl/feed/",
+    "https://portal.sma.gob.cl/index.php/feed/",
+    "https://1ta.cl/feed/",
+    "https://3ta.cl/feed/",
+    "https://ciencias.uach.cl/feed/",
+    "https://mma.gob.cl/feed/",
+    "https://facultadciencias.ucn.cl/feed/",
+    "https://jvriochoapa.cl/feed/",
+    "https://www.landata.cl/feed/",
+    "https://biologia.uc.cl/feed/",
+    "https://www.gob.cl/noticias/feed/rss/",
+    "https://www.sernageomin.cl/feed/",
+    "https://www.minsal.cl/feed/",
+    "https://primeraseccionaconcagua.cl/noticias/feed/",
+    "https://diario.uach.cl/feed/",
+    "https://monitoreocientificohumedales.cl/feed/"
+  ],
+  "listings": {
+    "Observatorio de Salud UDP": "https://observatoriosalud.udp.cl/",
+    "Universidad de Los Lagos": "https://www.ulagos.cl/",
+    "Universidad Austral de Chile": "https://diario.uach.cl/",
+    "Universidad Católica del Norte": "https://www.noticias.ucn.cl/",
+    "Centro EULA · Universidad de Concepción": "https://www.eula.cl/",
+    "Humedal del río Cruces · UACh": "https://monitoreocientificohumedales.cl/",
+    "Codelco": "https://www.codelco.com/prensa",
+    "Primer Tribunal Ambiental": "https://1ta.cl/",
+    "Tercer Tribunal Ambiental": "https://3ta.cl/",
+    "Junta del río Choapa": "https://jvriochoapa.cl/",
+    "Primera sección del Aconcagua": "https://primeraseccionaconcagua.cl/",
+    "Ministerio de Obras Públicas": "https://www.mop.gob.cl/"
+  },
+  "rivers": {
+    "mapocho": [
+      "mapocho",
+      "los bronces",
+      "estero san francisco",
+      "yerba loca",
+      "los almendros",
+      "san enrique",
+      "perez caldera"
+    ],
+    "maipo": [
+      "rio maipo",
+      "cuenca del maipo",
+      "humedal maipo",
+      "estuario del maipo",
+      "bajo maipo",
+      "cuncumen",
+      "pelvin"
+    ],
+    "loa": [
+      "rio loa",
+      "cuenca del loa",
+      "quillagua",
+      "embalse conchi",
+      "tranque sloman"
+    ],
+    "estrecho": [
+      "rio estrecho",
+      "pascua lama",
+      "pascua-lama",
+      "ne-3",
+      "cuenca del huasco"
+    ],
+    "choapa": [
+      "rio choapa",
+      "cuenca del choapa",
+      "tres valles",
+      "quilmenco",
+      "los pelambres"
+    ],
+    "blanco": [
+      "rio blanco",
+      "division andina",
+      "codelco andina",
+      "saladillo"
+    ],
+    "aconcagua": [
+      "aconcagua",
+      "canal chacabuco",
+      "primera seccion del rio aconcagua"
+    ],
+    "la-ligua": [
+      "rio la ligua",
+      "cuenca de la ligua",
+      "minera las cenizas",
+      "tranque de cabildo"
+    ],
+    "damas": [
+      "rio damas",
+      "rio de las damas",
+      "rio las damas",
+      "cuenca del damas"
+    ],
+    "cruces": [
+      "rio cruces",
+      "humedal del cruces",
+      "humedal del rio cruces",
+      "santuario carlos anwandter",
+      "planta valdivia",
+      "humedal carlos anwandter"
+    ]
+  },
+  "monitors": {
+    "https://mapas2.mop.gob.cl/calidad_agua_historico.zip": "zip",
+    "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/datos/informes.json": "laboratorio",
+    "https://www.barrickchile.com/app_monitoreoaguas/assets/data/archivo_json_ph.json": "sensor",
+    "https://www.barrickchile.com/app_monitoreoaguas/assets/data/archivo_json_conductividad.json": "sensor"
+  },
+  "pending": {
+    "https://snifa.sma.gob.cl/General/Descargar/20701007326": [
+      "choapa"
+    ],
+    "https://snifa.sma.gob.cl/General/Descargar/20601089188": [
+      "choapa"
+    ],
+    "https://snifa.sma.gob.cl/General/Descargar/20601056150": [
+      "damas"
+    ],
+    "https://snifa.sma.gob.cl/General/Descargar/20601048110": [
+      "damas"
+    ]
+  },
+  "followup": {
+    "https://ssa.sma.gob.cl/Documento/Descargar/1368172": [
+      "cruces"
+    ],
+    "https://ssa.sma.gob.cl/Documento/Descargar/1368181": [
+      "cruces"
+    ],
+    "https://ssa.sma.gob.cl/Documento/Descargar/1391400": [
+      "cruces"
+    ],
+    "https://ssa.sma.gob.cl/Documento/Descargar/1391408": [
+      "cruces"
+    ],
+    "https://ssa.sma.gob.cl/Documento/Descargar/1418729": [
+      "cruces"
+    ],
+    "https://ssa.sma.gob.cl/Documento/Descargar/1418747": [
+      "cruces"
+    ],
+    "https://ssa.sma.gob.cl/Documento/Descargar/1394092": [
+      "cruces"
+    ],
+    "https://ssa.sma.gob.cl/Documento/Descargar/1394089": [
+      "cruces"
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+[
+  {
+    "source": "Centro de Ciencia del Clima y la Resiliencia (CR2)",
+    "day": "2026-12-24",
+    "title": "Nieve y caudales en la cuenca alta",
+    "detail": "El CR2 comparó el deshielo simulado con las mediciones del caudal. El análisis no determina la causa de las descargas.",
+    "url": "https://www.cr2.cl/analisis-cr2-los-bronces-y-los-deshielos-de-2026-condiciones-hidrometeorologicas-excepcionales/",
+    "location": "Figura 5 y análisis de los caudales de noviembre y diciembre",
+    "consulted": "2026-12-25"
+  },
+  {
+    "source": "Centro de Ciencia del Clima y la Resiliencia (CR2)",
+    "day": "2026-12-24",
+    "title": "Efectos en la ciudad y el riego",
+    "detail": "El equipo estudió por qué mantener el suministro de agua potable no basta para evaluar el impacto sobre regantes y ecosistemas.",
+    "url": "https://www.cr2.cl/analisis-cr2-contaminacion-del-rio-mapocho-que-nos-ensena-el-caso-de-los-bronces-sobre-la-resiliencia-urbana/",
+    "location": "Apartado «Una ciudad, múltiples sistemas»",
+    "consulted": "2026-12-25"
+  },
+  {
+    "source": "Departamento de Ingeniería Informática de la USACH",
+    "day": "2026-12-23",
+    "title": "Simulación del transporte de metales",
+    "detail": "El modelo estima cómo se desplazó el manganeso entre el estero San Francisco y la desembocadura del Maipo. Sus estimaciones quedan fuera de las series de laboratorio.",
+    "url": "https://informatica.usach.cl/academicos-del-diinf-desarrollan-simulacion-abierta-del-transporte-de-manganeso-en-la-cuenca-del-rio-mapocho/",
+    "location": "Presentación del modelo y su calibración. Versión consultada del simulador v2026.12.24.2",
+    "consulted": "2026-12-25",
+    "attachment": "https://miguelcarcamov.github.io/mapocho_sim/",
+    "attachmentLabel": "Simulador de los autores"
+  },
+  {
+    "source": "Observatorio de Salud UDP",
+    "day": "2026-12-21",
+    "title": "Cómo comunicar el riesgo",
+    "detail": "Esta columna analiza la información que recibieron las personas durante la emergencia. La fecha corresponde al texto del autor.",
+    "url": "https://observatoriosalud.udp.cl/cms/wp-content/uploads/2026/12/La-urgencia-de-comunicar-el-riesgo-en-una-emergencia_-el-caso-de-Los-Bronces.html",
+    "location": "Fecha de la columna en el encabezado del documento",
+    "consulted": "2026-12-25"
+  },
+  {
+    "source": "Observatorio de Salud UDP",
+    "day": "2026-12-16",
+    "title": "Qué se sabía del manganeso",
+    "detail": "La nota del 15, publicada el 16, reunió antecedentes de prensa y comunicados. Las cifras corresponden a distintos puntos y momentos.",
+    "url": "https://observatoriosalud.udp.cl/indicador/contaminacion-del-mapocho-tres-semanas-de-incertidumbre-sobre-el-manganeso-y-la-salud/",
+    "location": "Fecha de la ficha y encabezado de la nota del 15 de diciembre",
+    "consulted": "2026-12-25",
+    "attachment": "https://observatoriosalud.udp.cl/cms/wp-content/uploads/2026/12/Nota_Observatorio_Mapocho_manganeso_v2.html",
+    "attachmentLabel": "Nota del 15 de diciembre"
+  }
+]

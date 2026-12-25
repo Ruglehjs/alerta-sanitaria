@@ -1,5 +1,6 @@
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
+import { previousRiverLink } from './rios/model'
 import { App } from './App'
 import {
   route,
@@ -7,6 +8,7 @@ import {
   riverPath,
   type Initial,
   type PageComponent,
+  type Visit,
 } from './navigation'
 import River from './pages/rio'
 import { head } from './seo'
@@ -17,6 +19,8 @@ import './cover.css'
 import './timeline.css'
 import './grafito.css'
 import './motion.css'
+import './rios/visual.css'
+import './rios/atlas/atlas.css'
 
 // The river dashboard ships with the entry point. Other views load alongside their data.
 const pages = import.meta.glob<PageComponent>(
@@ -31,7 +35,7 @@ function loadPage(path: string) {
 const root = document.getElementById('root')!
 const embedded = document.getElementById('initial')
 const paths =
-  /^\/(?:rios(?:\/[a-z-]+)?|rio(?:\/[A-Z-]+)?|mediciones|zona|alimentos|potable|cronologia|noticias|aportes-ciudadanos|fuentes|contacto)?\/?$/
+  /^\/(?:rios(?:\/[a-z-]+(?:\/(?:mediciones|cronologia|noticias|fuentes))?)?|rio(?:\/[A-Z-]+)?|mediciones|zona|alimentos|potable|cronologia|noticias|aportes-ciudadanos|fuentes|contacto)?\/?$/
 async function local(url: URL): Promise<Initial> {
   if (!import.meta.env.DEV) {
     if (route(url.pathname).page === 'rio')
@@ -77,8 +81,7 @@ async function applyFilters(base: Initial, url: URL): Promise<Initial> {
       selection: riverSelection(base.path, search),
     }
   }
-  if (base.rivers || base.explorer) return { ...base, search }
-  return base
+  return { ...base, search }
 }
 
 function showError() {
@@ -99,6 +102,11 @@ function showError() {
   root.append(panel)
 }
 async function start() {
+  const landing = previousRiverLink(new URL(location.href))
+  if (landing) {
+    location.replace(landing)
+    return
+  }
   if (
     route(location.pathname).page === 'rio' &&
     ['#mediciones', '#lo-barnechea', '#dga'].includes(location.hash)
@@ -156,6 +164,7 @@ async function start() {
     const filters =
       page === 'rio' ||
       page === 'rios' ||
+      page === 'cronologia' ||
       (import.meta.env.MODE === 'pages' &&
         ['mediciones', 'potable', 'alimentos'].includes(page))
     if (filters && active.path === url.pathname)
@@ -169,12 +178,21 @@ async function start() {
     result.catch(() => cache.delete(key))
     return result
   }
-  async function navigate(url: URL, pop = false) {
+  let transition: AbortController | undefined
+  async function navigate(url: URL, pop = false, start?: Visit['start']) {
+    const landing = previousRiverLink(url)
+    if (landing) {
+      url = new URL(landing, url.origin)
+      if (pop) history.replaceState(null, '', landing)
+    }
     const id = ++serial
+    const interrupted = !!transition
+    transition?.abort()
+    transition = undefined
     const key = url.pathname + url.search
     if (key === current) {
       document.body.removeAttribute('aria-busy')
-      if (!pop && !url.hash) {
+      if (!pop && !url.hash && !interrupted) {
         if (location.hash) history.pushState(null, '', key)
         window.scrollTo({ top: 0, behavior: 'instant' })
       }
@@ -182,38 +200,49 @@ async function start() {
     }
     document.body.setAttribute('aria-busy', 'true')
     try {
+      if (start) transition = new AbortController()
+      const change = transition && start?.(transition.signal)
       const [initial, Page] = await preload(url)
       if (id !== serial) return
-      if (!pop) history.pushState(null, '', key)
-      current = key
-      const pageBefore = active.path
-      active = initial
-      const page = route(initial.path).page
-      const changedPage =
-        page !== currentPage || (page === 'rios' && pageBefore !== initial.path)
-      currentPage = page
-      updateHead(initial)
-      flushSync(() => app.render(<App initial={initial} Page={Page} />))
-      if (import.meta.env.MODE === 'pages') void countVisit()
-      if (!changedPage) return
-      const main = document.querySelector('main')!
-      main.focus({ preventScroll: true })
-      window.scrollTo({ top: 0, behavior: 'instant' })
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const target =
-          page === 'cronologia' ? main.querySelector('.sectionIntro') : main
-        target?.animate(
-          [
-            { transform: 'translateY(6px)', opacity: 0.84 },
-            { transform: 'translateY(0)', opacity: 1 },
-          ],
-          { duration: 230, easing: 'cubic-bezier(.2,.7,.25,1)' },
-        )
+      // La carga y la salida de la vista anterior ocurren en paralelo.
+      const render = () => {
+        if (id !== serial) return
+        if (!pop) history.pushState(null, '', key)
+        current = key
+        const pageBefore = active.path
+        active = initial
+        const page = route(initial.path).page
+        const changedPage =
+          page !== currentPage || (page === 'rios' && pageBefore !== initial.path)
+        currentPage = page
+        updateHead(initial)
+        flushSync(() => app.render(<App initial={initial} Page={Page} />))
+        if (import.meta.env.MODE === 'pages') void countVisit()
+        if (!changedPage) return
+        const main = document.querySelector('main')!
+        main.focus({ preventScroll: true })
+        window.scrollTo({ top: 0, behavior: 'instant' })
+        if (!change && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const target =
+            page === 'cronologia' ? main.querySelector('.sectionIntro') : main
+          target?.animate(
+            [
+              { transform: 'translateY(6px)', opacity: 0.84 },
+              { transform: 'translateY(0)', opacity: 1 },
+            ],
+            { duration: 230, easing: 'cubic-bezier(.2,.7,.25,1)' },
+          )
+        }
       }
+      if (change) await change(render)
+      else render()
     } catch {
       if (id === serial) location.assign(url)
     } finally {
-      if (id === serial) document.body.removeAttribute('aria-busy')
+      if (id === serial) {
+        transition = undefined
+        document.body.removeAttribute('aria-busy')
+      }
     }
   }
   function destination(target: EventTarget | null) {
@@ -253,7 +282,8 @@ async function start() {
     void navigate(new URL(location.href), true)
   })
   window.addEventListener('alerta:visit', (e) => {
-    void navigate(new URL((e as CustomEvent<string>).detail, location.origin))
+    const { href, start } = (e as CustomEvent<Visit>).detail
+    void navigate(new URL(href, location.origin), false, start)
   })
 }
 void start().catch(showError)

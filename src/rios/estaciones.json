@@ -182,7 +182,7 @@
     "consulta": "2026-12-25"
   },
   {
-    "caso": "blanco-aconcagua",
+    "caso": "blanco",
     "rio": "Río Blanco",
     "codigo": "05402001",
     "nombre": "RIO BLANCO EN RIO BLANCO",
@@ -196,7 +196,7 @@
     "consulta": "2026-12-25"
   },
   {
-    "caso": "blanco-aconcagua",
+    "caso": "blanco",
     "rio": "Río Blanco",
     "codigo": "05402013",
     "nombre": "RIO BLANCO EN CENTRAL HIDROELECTRICA",
@@ -210,7 +210,7 @@
     "consulta": "2026-12-25"
   },
   {
-    "caso": "blanco-aconcagua",
+    "caso": "aconcagua",
     "rio": "Río Aconcagua",
     "codigo": "05410002",
     "nombre": "RIO ACONCAGUA EN CHACABUQUITO",
@@ -224,7 +224,7 @@
     "consulta": "2026-12-25"
   },
   {
-    "caso": "blanco-aconcagua",
+    "caso": "aconcagua",
     "rio": "Río Aconcagua",
     "codigo": "05410022",
     "nombre": "RIO ACONCAGUA EN LAS TINAJAS",
@@ -238,7 +238,7 @@
     "consulta": "2026-12-25"
   },
   {
-    "caso": "blanco-aconcagua",
+    "caso": "aconcagua",
     "rio": "Río Aconcagua",
     "codigo": "05423003",
     "nombre": "RIO ACONCAGUA EN ROMERAL",
@@ -252,7 +252,7 @@
     "consulta": "2026-12-25"
   },
   {
-    "caso": "blanco-aconcagua",
+    "caso": "aconcagua",
     "rio": "Río Aconcagua",
     "codigo": "05426003",
     "nombre": "RIO ACONCAGUA EN PUENTE COLMO",
@@ -266,7 +266,7 @@
     "consulta": "2026-12-25"
   },
   {
-    "caso": "blanco-aconcagua",
+    "caso": "aconcagua",
     "rio": "Río Aconcagua",
     "codigo": "05428014",
     "nombre": "RIO ACONCAGUA EN DESEMBOCADURA",
@@ -280,7 +280,7 @@
     "consulta": "2026-12-25"
   },
   {
-    "caso": "blanco-aconcagua",
+    "caso": "aconcagua",
     "rio": "Río Aconcagua",
     "codigo": "05428015",
     "nombre": "RIO ACONCAGUA EN PUENTE CONCON",
@@ -294,7 +294,7 @@
     "consulta": "2026-12-25"
   },
   {
-    "caso": "blanco-aconcagua",
+    "caso": "aconcagua",
     "rio": "Río Aconcagua",
     "codigo": "05428016",
     "nombre": "RIO ACONCAGUA EN LA ISLA",
@@ -303,6 +303,160 @@
     "latitud": -32.924722,
     "longitud": -71.491667,
     "fila": 1150,
+    "fecha": "2026-09-25",
+    "url": "https://dga.mop.gob.cl/uploads/sites/13/2026/09/Informe-Nacional-25.09.2026.xlsx",
+    "consulta": "2026-12-25"
+  },
+  {
+    "caso": "maipo",
+    "rio": "Río Maipo",
+    "codigo": "05701002",
+    "nombre": "RIO MAIPO EN LAS MELOSAS",
+    "comuna": "SAN JOSE DE MAIPO",
+    "cuenca": "RIO MAIPO",
+    "latitud": -33.851944,
+    "longitud": -70.198333,
+    "fila": 1206,
+    "fecha": "2026-09-25",
+    "url": "https://dga.mop.gob.cl/uploads/sites/13/2026/09/Informe-Nacional-25.09.2026.xlsx",
+    "consulta": "2026-12-25"
+  },
+  {
+    "caso": "maipo",
+    "rio": "Río Maipo",
+    "codigo": "05704008",
+    "nombre": "RIO MAIPO EN SAN JOSE DE MAIPO",
+    "comuna": "SAN JOSE DE MAIPO",
+    "cuenca": "RIO MAIPO",
+    "latitud": -33.631944,
+    "longitud": -70.353333,
+    "fila": 1231,
+    "fecha": "2026-09-25",
+    "url": "https://dga.mop.gob.cl/uploads/sites/13/2026/09/Informe-Nacional-25.09.2026.xlsx",
+    "consulta": "2026-12-25"
+  },
+  {
+    "caso": "maipo",
+    "rio": "Río Maipo",
+    "codigo": "05704012",
+    "nombre": "RIO MAIPO DESPUES DE ESTERO MANZANITO",
+    "comuna": "SAN JOSE DE MAIPO",
+    "cuenca": "RIO MAIPO",
+    "latitud": -33.740556,
+    "longitud": -70.297222,
+    "fila": 1235,
+    "fecha": "2026-09-25",
+    "url": "https://dga.mop.gob.cl/uploads/sites/13/2026/09/Informe-Nacional-25.09.2026.xlsx",
+    "consulta": "2026-12-25"
+  },
+  {
+    "caso": "maipo",
+    "rio": "Río Maipo",
+    "codigo": "05704014",
+    "nombre": "RIO MAIPO AGUAS ARRIBA DESCARGA LAS LAJAS",
+    "comuna": "SAN JOSE DE MAIPO",
+    "cuenca": "RIO MAIPO",
+    "latitud": -33.586944,
+    "longitud": -70.410556,
+    "fila": 1236,
+    "fecha": "2026-09-25",
+    "url": "https://dga.mop.gob.cl/uploads/sites/13/2026/09/Informe-Nacional-25.09.2026.xlsx",
+    "consulta": "2026-12-25"
+  },
+  {
+    "caso": "maipo",
+    "rio": "Río Maipo",
+    "codigo": "05710001",
+    "nombre": "RIO MAIPO EN EL MANZANO",
+    "comuna": "SAN JOSE DE MAIPO",
+    "cuenca": "RIO MAIPO",
+    "latitud": -33.5975,
+    "longitud": -70.379444,
+    "fila": 1254,
+    "fecha": "2026-09-25",
+    "url": "https://dga.mop.gob.cl/uploads/sites/13/2026/09/Informe-Nacional-25.09.2026.xlsx",
+    "consulta": "2026-12-25"
+  },
+  {
+    "caso": "maipo",
+    "rio": "Río Maipo",
+    "codigo": "05710009",
+    "nombre": "RIO MAIPO ANTES DE JUNTA RIO CLARILLO",
+    "comuna": "PIRQUE",
+    "cuenca": "RIO MAIPO",
+    "latitud": -33.641944,
+    "longitud": -70.626111,
+    "fila": 1256,
+    "fecha": "2026-09-25",
+    "url": "https://dga.mop.gob.cl/uploads/sites/13/2026/09/Informe-Nacional-25.09.2026.xlsx",
+    "consulta": "2026-12-25"
+  },
+  {
+    "caso": "maipo",
+    "rio": "Río Maipo",
+    "codigo": "05710011",
+    "nombre": "RIO MAIPO ANTES DE CANAL SAN CARLOS",
+    "comuna": "SAN JOSE DE MAIPO",
+    "cuenca": "RIO MAIPO",
+    "latitud": -33.591389,
+    "longitud": -70.47,
+    "fila": 1257,
+    "fecha": "2026-09-25",
+    "url": "https://dga.mop.gob.cl/uploads/sites/13/2026/09/Informe-Nacional-25.09.2026.xlsx",
+    "consulta": "2026-12-25"
+  },
+  {
+    "caso": "maipo",
+    "rio": "Río Maipo",
+    "codigo": "05710012",
+    "nombre": "RIO MAIPO AGUAS ABAJO DESCARGA LAS LAJAS",
+    "comuna": "SAN JOSE DE MAIPO",
+    "cuenca": "RIO MAIPO",
+    "latitud": -33.578333,
+    "longitud": -70.425556,
+    "fila": 1258,
+    "fecha": "2026-09-25",
+    "url": "https://dga.mop.gob.cl/uploads/sites/13/2026/09/Informe-Nacional-25.09.2026.xlsx",
+    "consulta": "2026-12-25"
+  },
+  {
+    "caso": "maipo",
+    "rio": "Río Maipo",
+    "codigo": "05717005",
+    "nombre": "RIO MAIPO EN NALTAHUA",
+    "comuna": "ISLA DE MAIPO",
+    "cuenca": "RIO MAIPO",
+    "latitud": -33.729444,
+    "longitud": -70.918333,
+    "fila": 1312,
+    "fecha": "2026-09-25",
+    "url": "https://dga.mop.gob.cl/uploads/sites/13/2026/09/Informe-Nacional-25.09.2026.xlsx",
+    "consulta": "2026-12-25"
+  },
+  {
+    "caso": "maipo",
+    "rio": "Río Maipo",
+    "codigo": "05740010",
+    "nombre": "RIO MAIPO DESPUES DE JUNTA E.CHOLQUI",
+    "comuna": "MELIPILLA",
+    "cuenca": "RIO MAIPO",
+    "latitud": -33.7375,
+    "longitud": -71.263056,
+    "fila": 1453,
+    "fecha": "2026-09-25",
+    "url": "https://dga.mop.gob.cl/uploads/sites/13/2026/09/Informe-Nacional-25.09.2026.xlsx",
+    "consulta": "2026-12-25"
+  },
+  {
+    "caso": "maipo",
+    "rio": "Río Maipo",
+    "codigo": "05748001",
+    "nombre": "RIO MAIPO EN CABIMBAO",
+    "comuna": "SAN PEDRO",
+    "cuenca": "RIO MAIPO",
+    "latitud": -33.7675,
+    "longitud": -71.530556,
+    "fila": 1520,
     "fecha": "2026-09-25",
     "url": "https://dga.mop.gob.cl/uploads/sites/13/2026/09/Informe-Nacional-25.09.2026.xlsx",
     "consulta": "2026-12-25"

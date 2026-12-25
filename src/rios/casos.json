@@ -8,6 +8,28 @@
     "pendiente": "Falta confirmar la ubicación de otras tomas antes de atribuirlas al río. Las muestras de pozos se revisan por separado.",
     "hitos": [
       {
+        "fecha": "2026-12-15",
+        "titulo": "La Junta informó que seleccionaron 45 canales para rehabilitación",
+        "texto": "La Comisión Nacional de Riego seleccionó obras en 45 canales postulados por la Junta. Al 15 de diciembre faltaba la inspección para acreditar los trabajos.",
+        "fuente": "Junta de Vigilancia del Río Choapa y sus Afluentes",
+        "documento": "Concurso de emergencia de la Comisión Nacional de Riego N.º 30 de 2026",
+        "url": "https://jvriochoapa.cl/comunidades-de-aguas-del-rio-choapa-inician-fase-de-acreditacion-tras-positivo-resultado-en-concurso-de-emergencia-cnr-n-30-2026/",
+        "ubicacion": "Bajada y primeros párrafos, listado de los canales postulados por la Junta de Vigilancia.",
+        "publicacion": "2026-12-15",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2026-11-30",
+        "titulo": "Los regantes informaron de daños por las crecidas del río",
+        "texto": "La Junta informó que la corriente desarmó varias bocatomas. Sus equipos revisaron sectores con erosión y arrastre de árboles y sedimentos.",
+        "fuente": "Junta de Vigilancia del Río Choapa y sus Afluentes",
+        "documento": "Seguimiento de las crecidas y la erosión del Choapa",
+        "url": "https://jvriochoapa.cl/jvrch-mantiene-despliegue-operacional-y-monitoreo-permanente-ante-crecidas-erosion-y-arrastre-en-el-rio-choapa/",
+        "ubicacion": "Primeros párrafos y apartado sobre el estado de las bocatomas y las medidas en terreno.",
+        "publicacion": "2026-11-30",
+        "consulta": "2026-12-25"
+      },
+      {
         "fecha": "2026-08-12",
         "titulo": "Terminó el procedimiento de medidas urgentes",
         "texto": "La SMA cerró el procedimiento de medidas urgentes con la Resolución 2299. Los cargos contra la minera se tramitaron en otro expediente.",
@@ -19,6 +41,17 @@
         "consulta": "2026-12-25"
       },
       {
+        "fecha": "2026-02-05",
+        "titulo": "Presentaron 14 años de seguimiento del agua del Choapa",
+        "texto": "En Huentelauquén, la Junta de Vigilancia y el INIA presentaron registros de aguas superficiales y subterráneas. Minera Los Pelambres participa en el convenio.",
+        "fuente": "Junta de Vigilancia del Río Choapa y sus Afluentes",
+        "documento": "Seminario sobre calidad de aguas y sustentabilidad en Huentelauquén",
+        "url": "https://jvriochoapa.cl/junta-de-vigilancia-del-rio-choapa-presenta-resultados-de-14-anos-de-monitoreo-ambiental-y-revela-inedito-estudio-del-humedal-de-huentelauquen/",
+        "ubicacion": "Primeros dos párrafos y apartado sobre el período de 2011 a 2025",
+        "publicacion": "2026-02-06",
+        "consulta": "2026-12-25"
+      },
+      {
         "fecha": "2025-12-02",
         "titulo": "La SMA informó de los cargos contra la minera",
         "texto": "La SMA informó que abrió un proceso por el manejo del líquido usado para extraer cobre y otros hechos, entre ellos la falta de informes de calidad del aire.",
@@ -27,6 +60,17 @@
         "url": "https://portal.sma.gob.cl/index.php/sma-formula-ocho-cargos-contra-titulares-de-minera-tres-valles/",
         "ubicacion": "Párrafos sobre el origen del caso y los cargos graves",
         "publicacion": "2025-12-02",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2025-04-11",
+        "titulo": "El INIA presentó un proyecto para medir en las bocatomas",
+        "texto": "El proyecto propone instalar sensores donde el agua entra a los canales de riego del Choapa y el Elqui. Los regantes podrían consultar las lecturas por internet.",
+        "fuente": "Junta de Vigilancia del Río Choapa y sus Afluentes",
+        "documento": "Primer taller del proyecto de calidad del agua de riego del Elqui y el Choapa",
+        "url": "https://jvriochoapa.cl/monitorean-en-tiempo-real-calidad-de-aguas-de-rio-choapa/",
+        "ubicacion": "Primeros dos párrafos sobre la actividad del 11 de abril y las bocatomas",
+        "publicacion": "2025-04-14",
         "consulta": "2026-12-25"
       },
       {
@@ -52,6 +96,17 @@
         "consulta": "2026-12-25"
       },
       {
+        "fecha": "2024-06-25",
+        "titulo": "Los regantes denunciaron la fuga ante la SMA",
+        "texto": "La Junta de Vigilancia activó su protocolo de emergencia para proteger el río y los canales de Chuchiñi. También coordinó la toma de muestras con el INIA.",
+        "fuente": "Junta de Vigilancia del Río Choapa y sus Afluentes",
+        "documento": "Acciones ante el derrame en la quebrada de Quilmenco",
+        "url": "https://jvriochoapa.cl/junta-de-vigilancia-informa-acciones-tras-derrame-de-quimicos-en-quebrada-quilmenco/",
+        "ubicacion": "Primeros tres párrafos, con fecha del 25 de junio en el cuerpo del comunicado",
+        "publicacion": "2024-06-26",
+        "consulta": "2026-12-25"
+      },
+      {
         "fecha": "2024-06-24",
         "titulo": "Una fuga llegó a la quebrada de Quilmenco",
         "texto": "Según la SMA, el líquido usado para extraer cobre llegó desde la faena de Tres Valles hasta la quebrada. El 28 de junio la autoridad informó que ordenó reparar el sector y limpiar los cursos de agua.",
@@ -61,17 +116,116 @@
         "ubicacion": "Primeros tres párrafos y lista de medidas",
         "publicacion": "2024-06-28",
         "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2024-03-21",
+        "titulo": "Gabriel Boric encabezó la puesta en marcha de la desaladora de Los Pelambres",
+        "texto": "La planta de Los Vilos permite usar agua de mar en la faena. Según InduAmbiente, la minera se propuso dejar de extraer agua del Choapa en 2027.",
+        "fuente": "InduAmbiente",
+        "documento": "Puesta en marcha de la planta desaladora de Minera Los Pelambres en Los Vilos",
+        "url": "https://www.induambiente.com/secciones/noticias/ponen-oficialmente-en-marcha-la-planta-desaladora-de-minera-los-pelambres-en-los-vilos",
+        "ubicacion": "Primer párrafo y apartado sobre el objetivo de la minera para 2027",
+        "publicacion": "2024-03-21",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2023-09-25",
+        "titulo": "El Tribunal informó que rechazó la demanda contra Los Pelambres",
+        "texto": "Según el fallo, no se acreditó que las instalaciones del kilómetro 80 causaran daño ambiental al río. El caso es anterior a la fuga de Minera Tres Valles.",
+        "fuente": "Primer Tribunal Ambiental",
+        "documento": "Fallo sobre la demanda por daño ambiental contra Minera Los Pelambres",
+        "url": "https://1ta.cl/primer-tribunal-ambiental-rechazo-demanda-por-dano-ambiental-en-contra-de-minera-los-pelambres/",
+        "ubicacion": "Párrafos sobre la estación Booster y la antigua piscina del kilómetro 80",
+        "publicacion": "2023-09-25",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2022-08-29",
+        "titulo": "Los regantes anunciaron que seguirían midiendo hasta 2027",
+        "texto": "La Junta de Vigilancia informó de la renovación del programa que ejecuta el INIA. La tercera etapa contempla cuatro campañas de muestreo al año.",
+        "fuente": "Junta de Vigilancia del Río Choapa y sus Afluentes",
+        "documento": "Renovación del programa de Seguimiento Ambiental Integral del Choapa",
+        "url": "https://jvriochoapa.cl/programa-sai-confirman-continuidad-de-programa-de-monitoreo-de-calidad-de-agua-del-rio-choapa/",
+        "ubicacion": "Párrafos sobre la tercera etapa y las cuatro campañas anuales",
+        "publicacion": "2022-08-29",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2021-03-02",
+        "titulo": "Los regantes informaron del muestreo de verano",
+        "texto": "La Junta de Vigilancia informó que el programa estudiaba el agua superficial en 16 puntos de la cuenca. También analizaba 17 pozos y sedimentos en ocho puntos.",
+        "fuente": "Junta de Vigilancia del Río Choapa y sus Afluentes",
+        "documento": "Informe de la campaña de verano del programa de Seguimiento Ambiental Integral",
+        "url": "https://jvriochoapa.cl/programa-sai-finaliza-campana-de-verano-y-confirma-buen-estado-del-rio-choapa/",
+        "ubicacion": "Párrafos iniciales sobre puntos de agua superficial, pozos y sedimentos",
+        "publicacion": "2021-03-02",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "1995-11-30",
+        "titulo": "Obras Públicas aprobó los estatutos de la Junta de Vigilancia",
+        "texto": "El entonces ministro Ricardo Lagos firmó el Decreto 738 por orden del Presidente de la República. El texto se publicó el 9 de febrero de 1996.",
+        "fuente": "Ministerio de Obras Públicas (MOP)",
+        "documento": "Decreto 738 de 1995 sobre la Junta de Vigilancia del Río Choapa y sus Afluentes",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=15362",
+        "ubicacion": "Sección «Vistos», sentencia de Illapel, y parte final del decreto",
+        "publicacion": "1996-02-09",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "1994-10-03",
+        "titulo": "El Juzgado de Illapel declaró constituida la Junta de Vigilancia",
+        "texto": "La resolución reconoció a la Junta de Vigilancia del Río Choapa y sus Afluentes, con sede en Salamanca. La organización participa en los controles de agua de la cuenca.",
+        "fuente": "Ministerio de Obras Públicas (MOP)",
+        "documento": "Decreto 738 de 1995 sobre la Junta de Vigilancia del Río Choapa y sus Afluentes",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=15362",
+        "ubicacion": "Sección «Vistos», sentencia de Illapel, y parte final del decreto",
+        "publicacion": "1996-02-09",
+        "consulta": "2026-12-25"
       }
     ]
   },
   {
-    "id": "blanco-aconcagua",
-    "nombre": "Ríos Blanco y Aconcagua",
+    "id": "blanco",
+    "nombre": "Río Blanco",
     "region": "Valparaíso",
-    "lugar": "Los Andes, sector de Saladillo y primera sección del Aconcagua",
-    "resumen": "Tras el derrame de relaves en el río Blanco, los regantes del Aconcagua cerraron y reabrieron las compuertas el 5 de noviembre de 2026.",
-    "pendiente": "Falta cotejar los análisis finales de laboratorio por punto. El cierre preventivo por sí solo no demuestra que los relaves llegaran a los canales.",
+    "lugar": "Los Andes, entre Saladillo y la unión con el río Juncal",
+    "resumen": "Codelco informó de dos vertimientos al Blanco en 2026. El 5 de noviembre llegaron relaves al río y el 8 de diciembre se vertió agua usada en la faena.",
+    "pendiente": "Faltan los informes finales por punto para cotejar las concentraciones tras cada episodio. Los controles anteriores no describen esos días.",
     "hitos": [
+      {
+        "fecha": "2026-12-22",
+        "titulo": "Un diputado anunció que recurriría a la justicia",
+        "texto": "Según Radio Valentín Letelier, el diputado Nelson Venegas pidió una investigación independiente de los vertimientos. La nota recoge el anuncio y no acredita que se haya presentado una acción judicial.",
+        "fuente": "Radio Valentín Letelier, Universidad de Valparaíso",
+        "documento": "Incidentes en División Andina y reacciones parlamentarias",
+        "url": "https://rvl.uv.cl/noticias/12837-codelco-reconocen-dos-episodios-de-contaminacion-en-andina-y-diputados-anuncian-acciones-legales",
+        "ubicacion": "Sección sobre el anuncio de acciones de los diputados y párrafos previos sobre la respuesta de Codelco.",
+        "publicacion": "2026-12-22",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2026-12-21",
+        "titulo": "Codelco presentó su versión ante el comité de Los Andes",
+        "texto": "La empresa dijo que entregó antecedentes de los incidentes del 5 de noviembre y el 8 de diciembre. Negó que hubiera ocurrido un tercer episodio el 12 o el 13 de diciembre.",
+        "fuente": "Codelco División Andina",
+        "documento": "Declaración pública sobre los incidentes en el río Blanco",
+        "url": "https://www.codelco.com/prensa/2026/declaracion-publica-de-codelco-21-12",
+        "ubicacion": "Primeros tres párrafos y apartado sobre el comité provincial de Los Andes",
+        "publicacion": "2026-12-21",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2026-12-08",
+        "titulo": "Codelco reportó un vertimiento de agua usada en la faena",
+        "texto": "Según la empresa, una falla en un equipo hizo que 40 metros cúbicos de agua de proceso llegaran al río Blanco. En noviembre se habían derramado relaves.",
+        "fuente": "Codelco División Andina",
+        "documento": "Declaración pública sobre los incidentes en el río Blanco",
+        "url": "https://www.codelco.com/prensa/2026/declaracion-publica-de-codelco-21-12",
+        "ubicacion": "Primeros tres párrafos y apartado sobre el comité provincial de Los Andes",
+        "publicacion": "2026-12-21",
+        "consulta": "2026-12-25"
+      },
       {
         "fecha": "2026-11-26",
         "titulo": "La SMA revisaba los antecedentes de Codelco",
@@ -96,6 +250,148 @@
       },
       {
         "fecha": "2026-11-05",
+        "titulo": "La SMA pidió a Codelco los datos de calidad del agua",
+        "texto": "La autoridad exigió una cronología del derrame, el volumen de relaves y los registros de pH y conductividad del río Blanco. Fijó dos días hábiles para esos antecedentes.",
+        "fuente": "Superintendencia del Medio Ambiente (SMA)",
+        "documento": "Fiscalización y solicitud de antecedentes tras el incidente con relaves de División Andina",
+        "url": "https://portal.sma.gob.cl/index.php/sma-requiere-informacion-a-la-division-andina-de-codelco-e-inicia-fiscalizacion-en-terreno-tras-incidente-con-relaves-en-faena-minera/",
+        "ubicacion": "Secciones sobre los plazos de dos y cinco días hábiles",
+        "publicacion": "2026-11-05",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2026-11-05",
+        "titulo": "La Junta de Vigilancia pidió tomar una muestra en Los Militares",
+        "texto": "Los regantes del Aconcagua encargaron a DICTUC revisar cuatro puntos tras el derrame. Uno estaba en el río Blanco, en el sector Los Militares. La Junta solo comunicó resultados preliminares.",
+        "fuente": "Junta de Vigilancia de la Primera Sección del Río Aconcagua",
+        "documento": "Comunicado sobre el cierre preventivo de compuertas",
+        "url": "https://primeraseccionaconcagua.cl/2026/11/06/primera-seccion-del-rio-aconcagua-aplico-cierre-preventivo-de-compuertas-ante-alerta-de-derrame-de-relaves/",
+        "ubicacion": "Párrafo sobre las cuatro ubicaciones del muestreo de DICTUC, desde Los Militares hasta Coquimbito.",
+        "publicacion": "2026-11-06",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2026-11-05",
+        "titulo": "Codelco informó que detuvo la planta concentradora",
+        "texto": "La empresa estimó que entre uno y cinco metros cúbicos de relaves llegaron al río Blanco. Informó que suspendió el transporte de relaves y reforzó la toma de muestras.",
+        "fuente": "Codelco División Andina",
+        "documento": "Comunicado de División Andina sobre los ríos Blanco y Aconcagua, reproducido por Aconcagua al Día",
+        "url": "https://aconcaguaaldia.cl/wp-content/uploads/2026/11/Comunicado-Codelco-Andina-actualiza-informacion-y-analisis-parametros-rios-Blanco-y-Aconcagua-051126.pdf",
+        "ubicacion": "Página 1, párrafos tercero y cuarto sobre el origen de la obstrucción y las medidas de emergencia.",
+        "publicacion": "2026-11-05",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2023-09-22",
+        "titulo": "La DGA informó una multa por extraer agua fuera de turno",
+        "texto": "La DGA multó a División Andina con 5.166,7 UTM por extracciones fuera de horario y problemas de control de caudales. También ordenó detener la extracción en la bocatoma Lagunita.",
+        "fuente": "Dirección General de Aguas (DGA)",
+        "documento": "Multas de la DGA por extracciones de agua en Los Andes",
+        "url": "https://dga.mop.gob.cl/dga-valparaiso-cursa-multas-a-codelco-division-andina-y-anglo-american-por-extraccion-no-autorizada-de-aguas-en-la-comuna-de-los-andes/",
+        "ubicacion": "Comienzo del comunicado y párrafo que identifica las cuatro bocatomas de Codelco Andina.",
+        "publicacion": "2023-09-22",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2023-02-22",
+        "titulo": "La norma ambiental delimitó un área para vigilar el río Blanco",
+        "texto": "El área BL-1 va desde la naciente del río hasta aguas abajo de la estación de la DGA en Río Blanco. La norma protege los ecosistemas acuáticos.",
+        "fuente": "Ministerio del Medio Ambiente",
+        "documento": "Decreto 41 de 2021, normas secundarias para la cuenca del Aconcagua",
+        "url": "https://planesynormas.mma.gob.cl/archivos/2023/proyectos/DS_41_NSCA_rio_Aconcagua.pdf#page=5",
+        "ubicacion": "Páginas 1, 4, 5 y 9. Artículos 4 y 13. Primera fila de la tabla de áreas de vigilancia.",
+        "publicacion": "2023-02-22",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2021-09-22",
+        "titulo": "Sebastián Piñera firmó la norma que incluye al río Blanco",
+        "texto": "El Presidente y los ministros de Medio Ambiente y Obras Públicas firmaron el Decreto 41. La norma identificó al Blanco como uno de los ríos que se debían vigilar en la cuenca del Aconcagua.",
+        "fuente": "Ministerio del Medio Ambiente",
+        "documento": "Decreto 41 de 2021 sobre la calidad ambiental de las aguas superficiales de la cuenca del Aconcagua",
+        "url": "https://planesynormas.mma.gob.cl/archivos/2023/proyectos/DS_41_NSCA_rio_Aconcagua.pdf#page=1",
+        "ubicacion": "Páginas 1, 5 y 9 del PDF. Fecha de promulgación, fila BL-1 de la tabla del artículo 4 y firmas.",
+        "publicacion": "2023-02-22",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2020-06-25",
+        "titulo": "La SMA informó de once cargos contra División Andina",
+        "texto": "La investigación incluyó un derrame de relaves de abril de 2016. La SMA cuestionó, entre otros hechos, el sistema para controlar fugas a lo largo del ducto.",
+        "fuente": "Superintendencia del Medio Ambiente (SMA)",
+        "documento": "Formulación de cargos contra Codelco División Andina, expediente D-045-2020",
+        "url": "https://portal.sma.gob.cl/index.php/sma-formula-cargos-contra-codelco-division-andina/",
+        "ubicacion": "Bajada y párrafos sobre las denuncias de 2016 y el sistema de control de derrames",
+        "publicacion": "2020-06-25",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2016-02-25",
+        "titulo": "Se rompió un ducto de concentrado de cobre en Saladillo",
+        "texto": "Codelco informó que parte del material cayó al río Blanco. Según la empresa, los regantes y la sanitaria Esval cerraron sus captaciones por precaución.",
+        "fuente": "Codelco División Andina",
+        "documento": "Comunicado sobre la rotura de un ducto de concentrado de cobre en Saladillo",
+        "url": "https://www.codelco.com/prensa/2016/division-andina-informa-sobre-incidente-ambiental",
+        "ubicacion": "Primeros dos párrafos sobre el vertimiento y el cierre de las captaciones",
+        "publicacion": "2016-02-25",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2015-04-28",
+        "titulo": "Codelco explicó cómo se vigilaba el agua del río Blanco",
+        "texto": "En la feria ambiental de Los Andes, la empresa mostró cómo consultar los registros en línea de una estación que la DGA instaló en el río.",
+        "fuente": "Codelco División Andina",
+        "documento": "Segunda Feria Ambiental de Los Andes",
+        "url": "https://www.codelco.com/andina-participo-en-feria-medioambiental-de-los-andes-0",
+        "ubicacion": "Fecha de la publicación y tres primeros párrafos sobre la estación de la DGA.",
+        "publicacion": "2015-04-28",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2011-09-23",
+        "titulo": "Radio Universidad de Chile informó de una fuga en un estanque",
+        "texto": "La emisora informó que una fisura liberó concentrado de cobre. Según Codelco, cinco metros cúbicos llegaron al río Blanco. Una organización local cuestionó esa estimación.",
+        "fuente": "Diario y Radio Universidad de Chile",
+        "documento": "Derrame de concentrado de cobre y testimonios de la Agrupación Ecológica de Aconcagua",
+        "url": "https://radio.uchile.cl/2011/09/23/derrame-de-concentrado-de-cobre-de-codelco-andina-afecta-afluente-de-rio-aconcagua/",
+        "ubicacion": "Fecha de la nota y primeros cuatro párrafos, incluida la declaración de la agrupación.",
+        "publicacion": "2011-09-23",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2006-01-16",
+        "titulo": "El anteproyecto propuso dos áreas para vigilar el río Blanco",
+        "texto": "Según el Centro EULA, la primera propuesta distinguía dos tramos del Blanco. La propuesta era parte del proyecto de norma ambiental para la cuenca del Aconcagua.",
+        "fuente": "Centro de Ciencias Ambientales EULA de la Universidad de Concepción",
+        "documento": "Informe de 2015 para Codelco División Andina sobre normas de calidad de la cuenca del Aconcagua",
+        "url": "https://planesynormas.mma.gob.cl/archivos/2016/proyectos/Informe_EULA_2015.pdf#page=3",
+        "ubicacion": "Páginas 3 y 4 del PDF, sección 2 sobre el anteproyecto de 2006",
+        "publicacion": null,
+        "consulta": "2026-12-25"
+      }
+    ]
+  },
+  {
+    "id": "aconcagua",
+    "nombre": "Río Aconcagua",
+    "region": "Valparaíso",
+    "lugar": "Desde la unión del Blanco y el Juncal hasta la desembocadura en Concón",
+    "resumen": "El 5 de noviembre de 2026, los regantes del Aconcagua cerraron 25 canales por un derrame en el río Blanco. Reabrieron las compuertas esa tarde tras recibir resultados preliminares.",
+    "pendiente": "Faltan los análisis finales de cada punto. El cierre preventivo por sí solo no demuestra que los relaves hayan llegado a los canales.",
+    "hitos": [
+      {
+        "fecha": "2026-12-21",
+        "titulo": "El gobernador pidió mantener la vigilancia del Aconcagua",
+        "texto": "El gobernador Rodrigo Mundaca destacó la vigilancia de las dos primeras secciones del Aconcagua y pidió mantener la atención. El comité revisó cómo se avisa de los incidentes en el Blanco.",
+        "fuente": "BioBioChile",
+        "documento": "Revisión de los protocolos de emergencia en el comité provincial de Los Andes",
+        "url": "https://www.biobiochile.cl/noticias/nacional/region-de-valparaiso/2026/12/21/autoridades-acusan-falta-de-transparencia-de-codelco-tras-incidentes-de-escurrimientos-en-rio-blanco.shtml",
+        "ubicacion": "Párrafos iniciales y declaración del gobernador regional sobre el monitoreo de la primera y segunda sección.",
+        "publicacion": "2026-12-21",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2026-11-05",
         "titulo": "Los regantes cerraron las compuertas por precaución",
         "texto": "La Junta de Vigilancia informó que cerró las compuertas de 25 canales y encargó a DICTUC tomar muestras en cuatro puntos. Las reabrió a las 18:00 tras recibir resultados preliminares.",
         "fuente": "Junta de Vigilancia de la Primera Sección del Río Aconcagua",
@@ -104,6 +400,138 @@
         "ubicacion": "Párrafos sobre el cierre, el muestreo de DICTUC y la reapertura",
         "publicacion": "2026-11-06",
         "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2026-11-05",
+        "titulo": "Codelco comunicó los primeros controles del Aconcagua",
+        "texto": "La empresa dijo que pidió medir el pH, la conductividad y la temperatura en ambos ríos. Informó que no vio cambios significativos en esos parámetros. El comunicado no detalla las concentraciones de metales.",
+        "fuente": "Codelco División Andina",
+        "documento": "Comunicado de División Andina sobre los ríos Blanco y Aconcagua, reproducido por Aconcagua al Día",
+        "url": "https://aconcaguaaldia.cl/wp-content/uploads/2026/11/Comunicado-Codelco-Andina-actualiza-informacion-y-analisis-parametros-rios-Blanco-y-Aconcagua-051126.pdf",
+        "ubicacion": "Página 1, párrafos primero y segundo sobre los controles en ambos ríos.",
+        "publicacion": "2026-11-05",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2026-09-22",
+        "titulo": "CITEC presentó el seguimiento comunitario de seis puntos del río",
+        "texto": "Voluntarios y equipos universitarios midieron pH y conductividad entre Los Andes y Concón. El proyecto comenzó en octubre de 2025 y publicó promedios mensuales.",
+        "fuente": "Núcleo Milenio CITEC",
+        "documento": "Amigos del río Aconcagua, seguimiento comunitario entre Concón y Los Andes",
+        "url": "https://mileniocitec.cl/en/amigos-del-rio-aconcagua-un-ano-de-monitoreo-comunitario-entre-concon-y-los-andes-2/",
+        "ubicacion": "Figura 1, apartados sobre qué se mide, los datos y las colaboraciones universitarias.",
+        "publicacion": "2026-09-22",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2026-03-05",
+        "titulo": "La Seremi informó de una visita al humedal de Concón",
+        "texto": "Autoridades y organizaciones locales recorrieron la desembocadura y zonas de nidificación de aves. La visita fue parte de la postulación del humedal a la lista internacional Ramsar.",
+        "fuente": "Ministerio del Medio Ambiente",
+        "documento": "Visita al humedal de la desembocadura del río Aconcagua en Concón",
+        "url": "https://mma.gob.cl/seremi-del-medio-ambiente-de-la-region-de-valparaiso-realiza-visita-tecnica-al-humedal-urbano-desembocadura-del-rio-aconcagua-en-el-marco-de-su-postulacion-como-sitio-ramsar/",
+        "ubicacion": "Primeros tres párrafos sobre la postulación, los participantes y el recorrido.",
+        "publicacion": "2026-03-05",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2026-02-25",
+        "titulo": "Medio Ambiente informó de una capacitación en la desembocadura",
+        "texto": "El ministerio enseñó a equipos municipales y comités de Concón a seguir los cambios ambientales del humedal costero.",
+        "fuente": "Ministerio del Medio Ambiente",
+        "documento": "Jornada de monitoreo en el humedal urbano de la desembocadura del río Aconcagua",
+        "url": "https://mma.gob.cl/ministerio-del-medio-ambiente-realiza-jornada-de-monitoreo-en-el-humedal-urbano-desembocadura-del-rio-aconcagu/",
+        "ubicacion": "Primeros tres párrafos del comunicado, participantes y objetivos de la capacitación.",
+        "publicacion": "2026-02-25",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2023-02-22",
+        "titulo": "Entró en vigor la norma ambiental para la cuenca del Aconcagua",
+        "texto": "Según la DGA, la norma protege las aguas superficiales y sus ecosistemas. La vigilancia abarca 16 áreas de la cuenca y considera 29 parámetros.",
+        "fuente": "Dirección General de Aguas (DGA)",
+        "documento": "Monitoreo de las aguas superficiales de la cuenca del Aconcagua",
+        "url": "https://dga.mop.gob.cl/dga-del-mop-monitorea-calidad-de-aguas-superficiales-de-la-cuenca-del-rio-aconcagua/",
+        "ubicacion": "Bajada y primeros párrafos sobre la publicación de la norma y el programa de vigilancia",
+        "publicacion": "2023-05-22",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2023-01-31",
+        "titulo": "La DGA intervino la distribución del agua durante la sequía",
+        "texto": "La autoridad suspendió atribuciones de los directorios de las dos primeras secciones y ordenó redistribuir el agua en la tercera. El objetivo era priorizar el consumo humano.",
+        "fuente": "Dirección General de Aguas (DGA)",
+        "documento": "Redistribución del Aconcagua y suspensión de atribuciones de las juntas de vigilancia",
+        "url": "https://dga.mop.gob.cl/dga-suspende-seccionamiento-del-rio-aconcagua-y-las-atribuciones-de-directorios-de-juntas-de-vigilancia-de-la-1a-y-2a-secciones-ante-continua-falta-de-acuerdo-e-incumplimientos/",
+        "ubicacion": "Bajada y párrafo sobre las medidas para las tres primeras secciones en el período de sequía.",
+        "publicacion": "2023-01-31",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2021-10-06",
+        "titulo": "La DGA ordenó redistribuir agua para llenar Los Aromos",
+        "texto": "El embalse acumulaba menos agua de la proyectada. La DGA ordenó a las juntas de las tres primeras secciones redistribuir el agua para abastecer al Gran Valparaíso.",
+        "fuente": "Dirección General de Aguas (DGA)",
+        "documento": "Intervención de la cuenca del río Aconcagua para llenar el embalse Los Aromos",
+        "url": "https://dga.mop.gob.cl/dga-interviene-cuenca-del-rio-aconcagua/",
+        "ubicacion": "Primeros tres párrafos del comunicado sobre la sequía y la redistribución de aguas.",
+        "publicacion": "2021-10-06",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2021-09-22",
+        "titulo": "Sebastián Piñera firmó las normas ambientales del Aconcagua",
+        "texto": "El Presidente y los ministros de Medio Ambiente y Obras Públicas firmaron el Decreto 41. La norma empezó a regir cuando se publicó, en febrero de 2023.",
+        "fuente": "Ministerio del Medio Ambiente",
+        "documento": "Decreto 41 de 2021 sobre la calidad ambiental de las aguas superficiales de la cuenca del Aconcagua",
+        "url": "https://planesynormas.mma.gob.cl/archivos/2023/proyectos/DS_41_NSCA_rio_Aconcagua.pdf#page=1",
+        "ubicacion": "Páginas 1, 3 y 9 del PDF, fecha de promulgación, artículos 1 y 13 y firmas",
+        "publicacion": "2023-02-22",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2017-09-08",
+        "titulo": "Las autoridades y los regantes firmaron un acuerdo para Catemu",
+        "texto": "El ministro de Obras Públicas, el intendente y los regantes acordaron cómo usar el agua del futuro embalse. La firma era un paso previo a licitar la obra.",
+        "fuente": "Ministerio de Obras Públicas",
+        "documento": "Acuerdo de uso del agua del futuro embalse Catemu",
+        "url": "https://www.mop.gob.cl/autoridades-y-regantes-firman-acuerdo-para-el-uso-eficiente-de-las-aguas-del-futuro-embalse-catemu-en-la-region-de-valparaiso/",
+        "ubicacion": "Primeros párrafos y declaración del ministro Alberto Undurraga sobre la firma y la futura licitación.",
+        "publicacion": "2017-09-08",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2016-03-02",
+        "titulo": "Codelco informó del monitoreo del Aconcagua tras la rotura en Saladillo",
+        "texto": "La empresa sostuvo que los parámetros del río se mantenían en los rangos históricos. Su comunicado no entrega cifras por lugar de muestreo.",
+        "fuente": "Codelco División Andina",
+        "documento": "Actualización tras el derrame de concentrado del 25 de febrero en División Andina",
+        "url": "https://www.codelco.com/prensa/2016/division-andina-actualiza-informacion-sobre-incidente-ambiental-0",
+        "ubicacion": "Párrafo sobre el monitoreo del río Aconcagua, antes del informe de suelos de la escuela.",
+        "publicacion": "2016-03-02",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2016-02-29",
+        "titulo": "Medio Ambiente informó de posibles fuentes de contaminación",
+        "texto": "El estudio identificó terrenos agrícolas y áreas urbanas e industriales como posibles fuentes de contaminación del Aconcagua y sus afluentes.",
+        "fuente": "Ministerio del Medio Ambiente",
+        "documento": "Diagnóstico de las fuentes de contaminación difusa en el río Aconcagua",
+        "url": "https://mma.gob.cl/medio-ambiente-finaliza-estudio-que-identifica-fuentes-de-contaminacion-difusa-en-el-rio-aconcagua-y-avanza-en-la-elaboracion-de-norma-secundaria-de-calidad-del-agua/",
+        "ubicacion": "Primeros cuatro párrafos sobre el estudio y los usos de suelo evaluados.",
+        "publicacion": "2016-02-29",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2006-01-16",
+        "titulo": "Una propuesta delimitó zonas para vigilar la cuenca",
+        "texto": "Según el Centro EULA, el anteproyecto consideró 16 áreas de vigilancia. Cuatro correspondían al río Aconcagua y dos al río Blanco.",
+        "fuente": "Centro de Ciencias Ambientales EULA de la Universidad de Concepción",
+        "documento": "Informe de 2015 para Codelco División Andina sobre normas de calidad de la cuenca del Aconcagua",
+        "url": "https://planesynormas.mma.gob.cl/archivos/2016/proyectos/Informe_EULA_2015.pdf#page=3",
+        "ubicacion": "Páginas 3 y 4 del PDF, sección 2 sobre el anteproyecto de 2006",
+        "publicacion": null,
+        "consulta": "2026-12-25"
       }
     ]
   },
@@ -111,10 +539,109 @@
     "id": "loa",
     "nombre": "Río Loa",
     "region": "Antofagasta",
-    "lugar": "Tranque Sloman y Quillagua",
-    "resumen": "El Servicio Agrícola y Ganadero documentó cambios de color y espuma en el Loa en 1997 y 2000. Quillagua fue una de las localidades afectadas.",
+    "lugar": "Calama, tranque Sloman y Quillagua",
+    "resumen": "El SAG documentó agua oscura y espuma en el Loa en 1997 y 2000. En 2026, cuatro comunidades empezaron a medir juntas la calidad del agua en la cuenca.",
     "pendiente": "Falta aclarar la unidad del arsénico en Quillagua. El informe de 1997 usa mg/L en la tabla y partes por millón en el gráfico.",
     "hitos": [
+      {
+        "fecha": "2026-09-30",
+        "titulo": "Las comunidades recibieron equipos para medir caudales y niveles",
+        "texto": "En Calama, Landata enseñó a medir el caudal de ríos y canales y el nivel del agua subterránea. La DGA regional también participó en la jornada.",
+        "fuente": "Nodo Landata de la Universidad Católica del Norte",
+        "documento": "Capacitación sobre el monitoreo de la cuenca del Loa en Calama",
+        "url": "https://www.landata.cl/landata-realizo-jornada-de-capacitacion-y-articulacion-del-monitoreo-participativo-de-la-cuenca-del-rio-loa-en-calama/",
+        "ubicacion": "Primer párrafo, fechado el 30 de septiembre, y párrafo sobre la entrega de instrumentos",
+        "publicacion": "2026-10-01",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2026-08-14",
+        "titulo": "La UCN anunció un estudio sobre las lluvias y el agua de riego",
+        "texto": "El proyecto Aqua Loa investigará si las lluvias pueden arrastrar perclorato y bromato hacia el agua que se usa para regar en el valle.",
+        "fuente": "Universidad Católica del Norte (UCN)",
+        "documento": "Proyecto Anillo de la ANID Aqua Loa, ATE250035",
+        "url": "https://www.ucn.cl/comunicaciones-ucn/noticias/cambio-climatico-podria-favorecer-movilizacion-de-contaminantes-en-el-rio-loa/",
+        "ubicacion": "Bajada y primeros párrafos sobre el agua de uso agrícola",
+        "publicacion": "2026-08-14",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2026-01-23",
+        "titulo": "Cuatro comunidades comenzaron a tomar muestras juntas",
+        "texto": "El 23 y el 24 de enero, representantes de Calama, Lasana, Chiu Chiu y Quillagua recorrieron la cuenca con el equipo de Landata de la UCN.",
+        "fuente": "Universidad Católica del Norte (UCN)",
+        "documento": "Primera jornada de monitoreo participativo del río Loa",
+        "url": "https://www.ucn.cl/comunicaciones-ucn/noticias/comunidades-empoderadas-lideran-jornada-de-monitoreo-participativo-del-rio-loa/",
+        "ubicacion": "Bajada, primeros dos párrafos y sección «Desafío»",
+        "publicacion": "2026-01-29",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2025-11-20",
+        "titulo": "La UCN anunció un estudio sobre la salinidad del Loa",
+        "texto": "El equipo propuso comparar mediciones antiguas y nuevas para estudiar cómo se relacionan el agua subterránea y la del río, especialmente cerca de Calama.",
+        "fuente": "Universidad Católica del Norte (UCN)",
+        "documento": "Estudio del Centro de Investigación Tecnológica del Agua en el Desierto sobre el río Loa",
+        "url": "https://www.ucn.cl/comunicaciones-ucn/noticias/investigadores-ucn-estudiaran-a-fondo-las-aguas-y-los-ecosistemas-del-rio-loa/",
+        "ubicacion": "Bajada y sección «Investigación»",
+        "publicacion": "2025-11-20",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2025-04-21",
+        "titulo": "La DGA incluyó al Loa en un estudio de organismos acuáticos",
+        "texto": "La DGA anunció que usaría organismos vivos para conocer el estado de los ríos. El Loa fue una de las seis cuencas del estudio previo.",
+        "fuente": "Dirección General de Aguas (DGA)",
+        "documento": "Estudio de la red de calidad de aguas con bioindicadores",
+        "url": "https://dga.mop.gob.cl/dga-avanza-en-cumplimiento-de-los-objetivos-para-el-desarrollo-sostenible-e-incorpora-bioindicadores/",
+        "ubicacion": "Párrafos sobre las seis cuencas estudiadas y el análisis de organismos vivos",
+        "publicacion": "2025-04-21",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2024-08-09",
+        "titulo": "Se publicó la protección del humedal costero del Loa",
+        "texto": "El santuario abarca unas 708 hectáreas en Tocopilla e Iquique. Entre los elementos protegidos están el humedal, el cauce y el camarón de río.",
+        "fuente": "Ministerio del Medio Ambiente",
+        "documento": "Decreto 7 de 2022 que declaró santuario de la naturaleza la desembocadura del río Loa",
+        "url": "https://nuevo.leychile.cl/servicios/Consulta/Exportar?exportar_con_notas_al_pie=True&exportar_con_notas_bcn=True&exportar_con_notas_originales=True&exportar_formato=pdf&hddResultadoExportar=1205701.2024-08-09.0.0%23&nombrearchivo=Decreto-7_09-AGO-2024&radioExportar=Normas#page=2",
+        "ubicacion": "Páginas 1 a 3 del PDF, publicación y artículos 1 y 3",
+        "publicacion": "2024-08-09",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2022-01-13",
+        "titulo": "Sebastián Piñera firmó el decreto para proteger la desembocadura",
+        "texto": "El Presidente y el ministro del Medio Ambiente firmaron la declaración de santuario de la naturaleza para la desembocadura del Loa. El decreto se publicó en agosto de 2024.",
+        "fuente": "Ministerio del Medio Ambiente",
+        "documento": "Decreto 7 de 2022 que declaró santuario de la naturaleza la desembocadura del río Loa",
+        "url": "https://nuevo.leychile.cl/servicios/Consulta/Exportar?exportar_con_notas_al_pie=True&exportar_con_notas_bcn=True&exportar_con_notas_originales=True&exportar_formato=pdf&hddResultadoExportar=1205701.2024-08-09.0.0%23&nombrearchivo=Decreto-7_09-AGO-2024&radioExportar=Normas#page=1",
+        "ubicacion": "Páginas 1, 2 y 4 del PDF, promulgación, artículo 1 y firma del decreto",
+        "publicacion": "2024-08-09",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2006-02-15",
+        "titulo": "Se abrió la consulta pública sobre la propuesta",
+        "texto": "La CONAMA dio 60 días para presentar observaciones al anteproyecto de normas para el Loa y sus afluentes. La propuesta aún podía cambiar.",
+        "fuente": "Comisión Nacional del Medio Ambiente (CONAMA)",
+        "documento": "Resolución 260 del 2 de febrero de 2006. Extracto publicado en el Diario Oficial",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=247304",
+        "ubicacion": "Primeros dos párrafos y apartado sobre el objetivo de las normas",
+        "publicacion": "2006-02-15",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2004-12-09",
+        "titulo": "La CONAMA inició la preparación de normas para el Loa",
+        "texto": "La Resolución 1635 abrió el proceso para proteger las aguas superficiales de la cuenca. Se publicó el 16 de diciembre de 2004.",
+        "fuente": "Comisión Nacional del Medio Ambiente (CONAMA)",
+        "documento": "Anteproyecto de normas de calidad ambiental para la cuenca del río Loa",
+        "url": "https://metadatos.mma.gob.cl/sinia/articles-34656_doc_loa_consultap.pdf#page=1",
+        "ubicacion": "Página 1, sección «Vistos», Resolución 1635",
+        "publicacion": null,
+        "consulta": "2026-12-25"
+      },
       {
         "fecha": "2000-01-31",
         "titulo": "Volvieron a observar agua oscura y espuma",
@@ -136,6 +663,17 @@
         "ubicacion": "Páginas 2, 5, 7, 10 y 11 del PDF",
         "publicacion": null,
         "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "1997-03-12",
+        "titulo": "Tomaron muestras en el tranque Sloman",
+        "texto": "La CONAMA reunió los análisis de marzo tras el cambio de color del agua. Los datos del tranque corresponden a un punto distinto de Quillagua.",
+        "fuente": "Comisión Nacional del Medio Ambiente (CONAMA) de Antofagasta",
+        "documento": "Contingencia ambiental río Loa. Informe de monitoreo del 22 de abril de 1997",
+        "url": "https://metadatos.mma.gob.cl/sinia/F433.pdf#page=7",
+        "ubicacion": "Páginas 7 y 11 del PDF, registros del tranque Sloman",
+        "publicacion": null,
+        "consulta": "2026-12-25"
       }
     ]
   },
@@ -144,9 +682,20 @@
     "nombre": "Río Estrecho",
     "region": "Atacama",
     "lugar": "Alto del Carmen, cuenca del Huasco",
-    "resumen": "La SMA incluyó las descargas de aguas ácidas al Estrecho entre los motivos para ordenar la clausura de Pascua Lama en 2018.",
+    "resumen": "La SMA ordenó la clausura de Pascua Lama en 2018 por infracciones que incluyeron descargas de aguas ácidas al Estrecho. En diciembre de 2026 la comisión regional aprobó cambios al plan de cierre, según informó Diario Financiero.",
     "pendiente": "Falta verificar en los anexos cuándo comenzaron las mediciones del río. El título del informe y la ficha del expediente indican fechas distintas.",
     "hitos": [
+      {
+        "fecha": "2026-12-03",
+        "titulo": "Diario Financiero informó de la aprobación del nuevo plan de cierre",
+        "texto": "La Comisión de Evaluación de Atacama aprobó los cambios propuestos para Pascua Lama, según el diario. El plan contempla obras para recuperar el curso natural del agua en la parte alta del Estrecho.",
+        "fuente": "Diario Financiero",
+        "documento": "Votación de la Comisión de Evaluación de Atacama sobre la fase de cierre de Pascua Lama",
+        "url": "https://www.df.cl/empresas/mineria/comision-de-evaluacion-ambiental-da-luz-verde-a-barrick-para-completar-el",
+        "ubicacion": "Bajada y primeros párrafos sobre la votación y los flujos de agua",
+        "publicacion": "2026-12-03",
+        "consulta": "2026-12-25"
+      },
       {
         "fecha": "2026-05-29",
         "titulo": "Un informe registró la descarga de una planta",
@@ -159,6 +708,39 @@
         "consulta": "2026-12-25"
       },
       {
+        "fecha": "2024-06-18",
+        "titulo": "El SEA dispuso una consulta a pueblos indígenas",
+        "texto": "El Servicio de Evaluación Ambiental de Atacama ordenó realizar la consulta como parte de la revisión de los cambios al plan de cierre.",
+        "fuente": "Comisión de Evaluación de la Región de Atacama",
+        "documento": "Resolución sobre una medida provisional durante la evaluación del cambio al cierre de Pascua Lama",
+        "url": "https://firma.sea.gob.cl/publicaciones/2026/03/30/1774894455_2168155330#page=1",
+        "ubicacion": "Página 1, antecedentes 1 y 2, resoluciones 20240300113 y 20240300169",
+        "publicacion": null,
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2024-02-21",
+        "titulo": "El SEA visitó la faena para evaluar el plan de cierre",
+        "texto": "Según el servicio, las medidas previstas para manejar el agua durante y después del cierre debían adaptarse a las condiciones en que quedó el proyecto.",
+        "fuente": "Servicio de Evaluación Ambiental (SEA) de Atacama",
+        "documento": "Visita técnica por el estudio de impacto ambiental de la modificación de la fase de cierre de Pascua Lama",
+        "url": "https://www.sea.gob.cl/noticias/sea-atacama-realiza-visita-tecnica-por-eia-modificacion-fase-de-cierre-pascua-lama",
+        "ubicacion": "Párrafos sobre la visita del 21 de febrero y la actualización del manejo de aguas",
+        "publicacion": "2024-02-23",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2024-02-06",
+        "titulo": "Comenzó la evaluación de cambios al plan de cierre",
+        "texto": "El Servicio de Evaluación Ambiental admitió a trámite el estudio de impacto ambiental que presentó Compañía Minera Nevada para cambiar la fase de cierre de Pascua Lama.",
+        "fuente": "Comisión de Evaluación de la Región de Atacama",
+        "documento": "Resolución sobre una medida provisional durante la evaluación del cambio al cierre de Pascua Lama",
+        "url": "https://firma.sea.gob.cl/publicaciones/2026/03/30/1774894455_2168155330#page=1",
+        "ubicacion": "Página 1, antecedentes 1 y 2, resoluciones 20240300113 y 20240300169",
+        "publicacion": null,
+        "consulta": "2026-12-25"
+      },
+      {
         "fecha": "2022-07-14",
         "titulo": "La SMA informó que la Corte Suprema confirmó la clausura",
         "texto": "Según la SMA, la Corte rechazó los recursos contra el fallo del Primer Tribunal Ambiental. Se mantuvo la clausura definitiva del proyecto minero.",
@@ -167,6 +749,39 @@
         "url": "https://portal.sma.gob.cl/index.php/corte-suprema-confirma-las-sanciones-aplicadas-por-la-sma-al-proyecto-pascua-lama/",
         "ubicacion": "Bajada y primeros dos párrafos",
         "publicacion": "2022-07-14",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2020-09-17",
+        "titulo": "El Primer Tribunal Ambiental confirmó la clausura",
+        "texto": "Los jueces dieron por acreditado que entre enero y marzo de 2013 la empresa vertió al Estrecho agua que había estado en contacto con la faena y deterioró la calidad del río.",
+        "fuente": "Primer Tribunal Ambiental",
+        "documento": "Fallo que confirmó la clausura definitiva de Pascua Lama",
+        "url": "https://1ta.cl/primer-tribunal-ambiental-confirma-clausura-definitiva-de-pascua-lama-y-mantiene-multas-de-mas-de-7-mil-millones-de-pesos/",
+        "ubicacion": "Párrafos sobre la vigilancia y las descargas de enero a marzo de 2013 en el río Estrecho",
+        "publicacion": "2020-09-17",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2018-10-12",
+        "titulo": "El Tribunal aprobó la clausura por uno de los cinco cargos revisados",
+        "texto": "En esta primera revisión, el Tribunal confirmó la clausura por el cargo 7 y pidió a la SMA volver a evaluar los otros cuatro cargos que proponían esa sanción.",
+        "fuente": "Primer Tribunal Ambiental",
+        "documento": "Consulta sobre la sanción de clausura, causa S-5-2018",
+        "url": "https://1ta.cl/1ta-resuelve-aprobar-la-clausura-definitiva-en-contra-de-pascua-lama/",
+        "ubicacion": "Primer párrafo y transcripción de la decisión sobre el cargo 7",
+        "publicacion": "2018-10-12",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2018-02-28",
+        "titulo": "El Tribunal informó de una visita al nacimiento del Estrecho",
+        "texto": "Los ministros del Primer Tribunal Ambiental recorrieron el sector de La Vega y la cabecera del río. También visitaron la estación de monitoreo NE-8, aguas abajo.",
+        "fuente": "Primer Tribunal Ambiental",
+        "documento": "Visita inspectiva a la faena de Pascua Lama",
+        "url": "https://1ta.cl/minitros-del-1ta-concluyen-visita-inspectiva-a-faena-de-pascua-lama/",
+        "ubicacion": "Sección «Track en terreno», dos últimos párrafos",
+        "publicacion": "2018-02-28",
         "consulta": "2026-12-25"
       },
       {
@@ -190,6 +805,61 @@
         "ubicacion": "Título, período y documentos 1, 2 y 4",
         "publicacion": null,
         "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2016-06-02",
+        "titulo": "Atacama exigió un informe por estación del río Estrecho",
+        "texto": "La Comisión de Evaluación pidió a la minera entregar a la SMA las concentraciones y los resultados mensuales desde octubre de 2009 hasta marzo de 2016. El período solicitado no confirma qué muestras se tomaron.",
+        "fuente": "Comisión de Evaluación de la Región de Atacama",
+        "documento": "Resolución Exenta 94 de 2016, revisión ambiental de Pascua Lama",
+        "url": "https://www.sea.gob.cl/sites/default/files/adjuntos/paginas-estaticas/re_no_94-2016_-_25_quinquies.pdf#page=37",
+        "ubicacion": "Páginas 1 y 37, considerando 23.7. Incluye las estaciones de seguimiento y validación y los parámetros de drenaje ácido de roca.",
+        "publicacion": null,
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2014-03-03",
+        "titulo": "El Tribunal ordenó rehacer la sanción y mantuvo la paralización",
+        "texto": "El Segundo Tribunal Ambiental ordenó a la SMA evaluar cada infracción por separado. Mantuvo la paralización y la obligación de construir obras de protección del agua.",
+        "fuente": "Segundo Tribunal Ambiental",
+        "documento": "Fallo que ordenó rehacer la resolución sancionatoria de Pascua Lama",
+        "url": "https://tribunalambiental.cl/tribunal-ambiental-ordena-a-la-sma-rehacer-resolucion-sancionatoria-a-pascua-lama/",
+        "ubicacion": "Primeros párrafos sobre el fallo y las medidas urgentes",
+        "publicacion": "2014-03-03",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2013-05-24",
+        "titulo": "La SMA ordenó paralizar las obras de Pascua Lama",
+        "texto": "La Resolución 477 exigió detener el proyecto y construir obras para proteger el agua. La minera también recibió una multa.",
+        "fuente": "Segundo Tribunal Ambiental",
+        "documento": "Fallo que ordenó rehacer la resolución sancionatoria de Pascua Lama",
+        "url": "https://tribunalambiental.cl/tribunal-ambiental-ordena-a-la-sma-rehacer-resolucion-sancionatoria-a-pascua-lama/",
+        "ubicacion": "Primeros dos párrafos y anexo «Antecedentes del caso», resolución del 24 de mayo",
+        "publicacion": "2014-03-03",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2013-01-31",
+        "titulo": "La SMA ordenó medidas de control y análisis del agua",
+        "texto": "Tras dos incidentes en el sistema de manejo de aguas de Pascua Lama, la Resolución 107 exigió medidas de seguridad y programas de monitoreo.",
+        "fuente": "Segundo Tribunal Ambiental",
+        "documento": "Fallo que ordenó rehacer la resolución sancionatoria de Pascua Lama",
+        "url": "https://tribunalambiental.cl/tribunal-ambiental-ordena-a-la-sma-rehacer-resolucion-sancionatoria-a-pascua-lama/",
+        "ubicacion": "Anexo «Antecedentes del caso», hechos de enero y mayo de 2013",
+        "publicacion": "2014-03-03",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2004-08-18",
+        "titulo": "Ricardo Lagos promulgó el protocolo con Argentina para Pascua Lama",
+        "texto": "El acuerdo estableció que cada país aplicaría sus propias leyes ambientales. En Chile, las actividades mineras debían someterse al Sistema de Evaluación de Impacto Ambiental.",
+        "fuente": "Ministerio de Relaciones Exteriores",
+        "documento": "Decreto 179 de 2004. Protocolo adicional con Argentina para el proyecto Pascua Lama",
+        "url": "https://nuevo.leychile.cl/servicios/Consulta/Exportar?exportar_con_notas_al_pie=True&exportar_con_notas_bcn=True&exportar_con_notas_originales=True&exportar_formato=pdf&hddResultadoExportar=233331.2004-12-11.0.0%23&nombrearchivo=Decreto-179_11-DIC-2004&radioExportar=Normas#page=1",
+        "ubicacion": "Páginas 1 y 18 del PDF, artículo único, firmas y artículo 46 del protocolo",
+        "publicacion": "2004-12-11",
+        "consulta": "2026-12-25"
       }
     ]
   },
@@ -197,10 +867,109 @@
     "id": "damas",
     "nombre": "Río Damas",
     "region": "Los Lagos",
-    "lugar": "Osorno, sector de la descarga de la planta de Watt’s",
-    "resumen": "Tras la mortandad de peces de febrero de 2019 en Osorno, la SMA revisó muestras del río Damas tomadas aguas arriba y abajo de la descarga de Watt’s.",
+    "lugar": "Osorno, desde Tacamó hasta la unión con el río Rahue",
+    "resumen": "Tras la mortandad de peces en 2019, la SMA investigó las descargas de Watt’s en Osorno. En enero de 2026 el Ministerio del Medio Ambiente pidió ampliar la vigilancia del río Damas.",
     "pendiente": "Falta confirmar el número del oficio que remitió los análisis. La resolución de la SMA cita el 476 en el numeral 20 y el 467 al pie de la tabla 4.",
     "hitos": [
+      {
+        "fecha": "2026-10-13",
+        "titulo": "El Consejo Regional pidió incluir a las organizaciones de Osorno",
+        "texto": "A petición de la mesa de descontaminación del Rahue y el Damas, el Consejo solicitó formar un comité ampliado con vecinos, universidades y gremios. La Seremi remitió el oficio el 26 de octubre.",
+        "fuente": "Consejo Regional de Los Lagos",
+        "documento": "Oficio 1074 del Consejo Regional, adjunto al memorándum 16204 de la Seremi del Medio Ambiente",
+        "url": "https://planesynormas.mma.gob.cl/archivos/2026/proyectos/_3607-3610__OFICIO-A-SEREMI-MEDIO-AMBIENTE-CORE.pdf#page=3",
+        "ubicacion": "Página 1, fecha del oficio y del memorándum. Páginas 3 y 4, solicitud de la mesa del Rahue y el Damas. Fecha de publicación en el expediente 946601 del MMA, fila 94.",
+        "publicacion": "2026-10-26",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2026-10-09",
+        "titulo": "Medio Ambiente amplió el plazo para preparar la norma de la cuenca",
+        "texto": "El ministerio dio ocho meses más para elaborar el anteproyecto de la cuenca del Rahue, a la que pertenece el Damas. La resolución amplió el plazo del estudio y no fijó límites para el río.",
+        "fuente": "Ministerio del Medio Ambiente",
+        "documento": "Resolución exenta 5718 de 2026, ampliación del plazo para el anteproyecto de norma de la cuenca del Rahue",
+        "url": "https://planesynormas.mma.gob.cl/archivos/2026/proyectos/_3600-3601__Resolucion_Exenta_05718-2026_amplia_plazo.pdf#page=2",
+        "ubicacion": "Páginas 1 y 2, considerandos 1 a 4 y parte resolutiva. Folios 3600 y 3601 del expediente. Fecha de publicación en el expediente 946601 del MMA, fila 91.",
+        "publicacion": "2026-10-09",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2026-10-06",
+        "titulo": "El comité de la cuenca del Rahue realizó su primera sesión",
+        "texto": "La Seremi encabezó la reunión para preparar la norma ambiental. El acta recoge el trabajo de la mesa del Rahue y el Damas y los antecedentes del estudio del Centro EULA.",
+        "fuente": "Seremi del Medio Ambiente de Los Lagos",
+        "documento": "Primera sesión del Comité Operativo de la norma de la cuenca del Rahue",
+        "url": "https://planesynormas.mma.gob.cl/archivos/2026/proyectos/_3559-3599__Acta__presentacion_y_lista_asistencia_Sesion_N_1_CO.pdf#page=4",
+        "ubicacion": "Acta, páginas 1, 4 y 5. Referencias a la mesa de descontaminación del Rahue y el Damas. Fecha de publicación en el expediente 946601 del MMA, fila 90.",
+        "publicacion": "2026-10-06",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2026-07-20",
+        "titulo": "Medio Ambiente constituyó el comité para preparar la norma",
+        "texto": "El ministerio definió los servicios públicos que integrarían el comité de la cuenca del Rahue. El Damas es uno de los ríos que desembocan en el Rahue.",
+        "fuente": "Ministerio del Medio Ambiente",
+        "documento": "Resolución exenta 3969 de 2026, Comité Operativo de la norma ambiental de la cuenca del Rahue",
+        "url": "https://planesynormas.mma.gob.cl/archivos/2026/proyectos/_3547-3551__Resolucion_Exenta_03969-2026_conforma_CO.pdf#page=2",
+        "ubicacion": "Páginas 1 y 2, fecha del acto y numeral 1 de la parte resolutiva. Fecha de publicación en el expediente 946601 del MMA, fila 86.",
+        "publicacion": "2026-07-20",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2026-06-03",
+        "titulo": "Diario Sostenible informó de denuncias por manchas y olores",
+        "texto": "La Red Ambiental Ciudadana de Osorno informó que entre el 1 y el 2 de junio se observaron burbujas blanquecinas cerca del parque Chuyaca. La denuncia no determina su causa.",
+        "fuente": "Diario Sostenible",
+        "documento": "Denuncias de la Red Ambiental Ciudadana de Osorno por posible contaminación del Damas",
+        "url": "https://www.diariosostenible.cl/noticia/actualidad/2026/06/red-ambiental-ciudadana-de-osorno-ingresa-denuncias-por-contaminacion-en-el-rio-damas",
+        "ubicacion": "Primeros tres párrafos, sectores del parque Chuyaca y del puente El Damas.",
+        "publicacion": "2026-06-03",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2026-05-05",
+        "titulo": "Una organización pidió reconocer cinco humedales del Damas",
+        "texto": "BioBioChile informó que la Red Ambiental Ciudadana de Osorno escribió a la Seremi del Medio Ambiente para acelerar el reconocimiento de cinco humedales urbanos junto al río.",
+        "fuente": "BioBioChile",
+        "documento": "Solicitud de reconocimiento de cinco humedales urbanos junto al Damas",
+        "url": "https://www.biobiochile.cl/noticias/nacional/region-de-los-lagos/2026/05/05/osorno-piden-a-gobierno-agilizar-reconocimiento-oficial-de-5-humedales-urbanos-ubicados-en-rio-damas.shtml",
+        "ubicacion": "Primeros párrafos y declaraciones de la Red Ambiental Ciudadana de Osorno.",
+        "publicacion": "2026-05-05",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2026-01-21",
+        "titulo": "Medio Ambiente pidió un nuevo punto antes de la unión con el Rahue",
+        "texto": "La ministra del Medio Ambiente solicitó a la DGA mantener la estación de Tacamó y agregar otro control en el Damas. Falta confirmar si se instaló la nueva estación.",
+        "fuente": "Ministerio del Medio Ambiente",
+        "documento": "Oficio 00506 de 2026 sobre el monitoreo para elaborar normas de la cuenca del Rahue",
+        "url": "https://planesynormas.mma.gob.cl/archivos/2026/proyectos/_95-97__OFICIO_ORDINARIO_N__00506_2026.pdf#page=1",
+        "ubicacion": "Página 1, filas 7 y 9, y página 2 sobre la propuesta de red",
+        "publicacion": null,
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2025-10-16",
+        "titulo": "La DGA detalló los controles en Tacamó",
+        "texto": "La DGA indicó que su estación en el río Damas estaba operativa y se tomaban muestras cuatro veces al año. El oficio describe la frecuencia del monitoreo.",
+        "fuente": "Dirección General de Aguas (DGA)",
+        "documento": "Oficio 565 del 16 de octubre de 2025 sobre la red de monitoreo de la cuenca del Rahue",
+        "url": "https://planesynormas.mma.gob.cl/archivos/2026/proyectos/_22-25__REGISTRO_DE_DOCUMENTO_EXTERNO_N__05371_2025.pdf#page=2",
+        "ubicacion": "Páginas 2 y 4 del PDF, fila «Río Damas en Tacamó» y fecha del oficio",
+        "publicacion": null,
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2025-10-09",
+        "titulo": "El Diario Oficial publicó el inicio del proceso para proteger la cuenca",
+        "texto": "Medio Ambiente abrió la elaboración del anteproyecto de norma para las aguas de la cuenca del Rahue. La resolución se firmó el 12 de septiembre y se publicó el 9 de octubre de 2025.",
+        "fuente": "Ministerio del Medio Ambiente",
+        "documento": "Resolución exenta 6403 de 2025, preparación de la norma secundaria de calidad ambiental para la cuenca del Rahue",
+        "url": "https://planesynormas.mma.gob.cl/archivos/2025/proyectos/044__20-21__Publicacion_D.O._RE_6403.pdf",
+        "ubicacion": "Diario Oficial N.º 44.270, CVE 2704136, páginas 1 y 2.",
+        "publicacion": "2025-10-09",
+        "consulta": "2026-12-25"
+      },
       {
         "fecha": "2024-01-15",
         "titulo": "La SMA acreditó el pago de la multa",
@@ -210,6 +979,105 @@
         "url": "https://snifa.sma.gob.cl/Sancionatorio/Ficha/2734",
         "ubicacion": "Estado del expediente y documentos 38 y 41",
         "publicacion": null,
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2024-01-12",
+        "titulo": "Watt’s informó que entregó el reporte final de su programa",
+        "texto": "La empresa declaró que presentó a la SMA las acciones y medidas que ejecutó en Osorno. En sus estados financieros de marzo indicó que aún esperaba la aprobación de ese reporte.",
+        "fuente": "Watt’s S.A. y filiales",
+        "documento": "Estados financieros al 31 de marzo de 2024",
+        "url": "https://watts.cl/docs/default-source/estados-financieros-anuales/fecu-watt-39-s-2024---1er-trimestre.pdf?sfvrsn=2#page=103",
+        "ubicacion": "Página 103, planta Osorno, expediente D-231-2021. Reporte final del programa de cumplimiento.",
+        "publicacion": null,
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2023-12-07",
+        "titulo": "Watt’s declaró que pagó la multa por las descargas",
+        "texto": "Watt’s señaló que recibió la notificación de la SMA el 5 de diciembre y pagó una multa de 9,9 unidades tributarias anuales dos días después. La acreditación de la autoridad fue posterior.",
+        "fuente": "Watt’s S.A. y filiales",
+        "documento": "Estados financieros al 31 de marzo de 2024",
+        "url": "https://watts.cl/docs/default-source/estados-financieros-anuales/fecu-watt-39-s-2024---1er-trimestre.pdf?sfvrsn=2#page=103",
+        "ubicacion": "Página 103, planta Osorno, expediente D-231-2021. Notificación de la sanción y fecha de pago declarada por Watt’s.",
+        "publicacion": null,
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2022-12-02",
+        "titulo": "Watt’s informó de un programa para tres de los cuatro cargos",
+        "texto": "Según la empresa, la SMA aprobó el programa de cumplimiento para los cargos 2, 3 y 4 de su planta de Osorno. El cargo por el efecto de las descargas en la calidad del agua siguió por separado.",
+        "fuente": "Watt’s S.A. y filiales",
+        "documento": "Estados financieros al 31 de marzo de 2024",
+        "url": "https://watts.cl/docs/default-source/estados-financieros-anuales/fecu-watt-39-s-2024---1er-trimestre.pdf?sfvrsn=2#page=103",
+        "ubicacion": "Página 103, planta Osorno, expediente D-231-2021. Resolución Exenta 5 y separación de los cargos.",
+        "publicacion": null,
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2021-11-04",
+        "titulo": "La SMA comunicó cuatro cargos contra Watt’s",
+        "texto": "La autoridad cuestionó las descargas al Damas y el funcionamiento de la planta de tratamiento, entre otros hechos. La sanción se resolvió en 2023.",
+        "fuente": "Superintendencia del Medio Ambiente (SMA)",
+        "documento": "Comunicado fechado el 4 de noviembre de 2021 sobre los cargos contra Watt’s Osorno",
+        "url": "https://portal.sma.gob.cl/index.php/sma-notifico-a-watts-osorno-por-4-cargos-incluido-dano-ambiental-al-rio-damas/",
+        "ubicacion": "Fecha del comunicado y párrafos sobre los cuatro cargos",
+        "publicacion": "2021-11-09",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2021-05-06",
+        "titulo": "Medio Ambiente informó de más coliformes al entrar a Osorno",
+        "texto": "La Seremi presentó a los vecinos el resultado de la inspección de marzo. Informó que los coliformes fecales aumentaban cuando el río entraba en la zona urbana.",
+        "fuente": "Ministerio del Medio Ambiente",
+        "documento": "Resultados de la visita de inspección y medición del río Damas en Osorno",
+        "url": "https://mma.gob.cl/seremi-del-medio-ambiente-comparte-resultados-de-informe-sobre-actual-condicion-del-rio-damas-en-osorno/",
+        "ubicacion": "Primeros dos párrafos y descripción del recorrido de marzo",
+        "publicacion": "2021-05-06",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2021-04-15",
+        "titulo": "La Universidad de Los Lagos presentó un estudio de dos ríos",
+        "texto": "El Laboratorio de Limnología estudió 27 estaciones en total entre el Damas y el Rahue. Identificó problemas en el tramo urbano del Damas.",
+        "fuente": "Universidad de Los Lagos",
+        "documento": "Diagnóstico ambiental de los ríos Damas y Rahue encargado por la Municipalidad de Osorno",
+        "url": "https://www.ulagos.cl/2021/04/ulagos-entrega-relevante-estudio-sobre-contaminacion-de-los-rios-dama-y-rahue-en-osorno/",
+        "ubicacion": "Bajada y párrafos sobre las 27 estaciones y el tramo urbano del Damas",
+        "publicacion": "2021-04-15",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2021-03-26",
+        "titulo": "Cuatro servicios informaron de un muestreo en 12 puntos",
+        "texto": "La Seremi del Medio Ambiente coordinó la toma de muestras entre el puente Moro y la unión con el Rahue. Participaron Salud, Sernapesca y la SMA.",
+        "fuente": "Ministerio del Medio Ambiente",
+        "documento": "Fiscalización en doce puntos del río Damas en Osorno",
+        "url": "https://mma.gob.cl/seremi-del-medio-ambiente-impulsa-fiscalizacion-intersectorial-en-12-puntos-del-rio-damas-de-osorno/",
+        "ubicacion": "Primeros dos párrafos sobre el recorrido y los organismos participantes",
+        "publicacion": "2021-03-26",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2021-03-03",
+        "titulo": "La SMA revisó la desinfección antes de la descarga",
+        "texto": "Según la SMA, la inspección detectó que la planta no aplicaba cloro ni controlaba el hipoclorito en sus residuos líquidos antes de verterlos al Damas.",
+        "fuente": "Superintendencia del Medio Ambiente (SMA)",
+        "documento": "Comunicado fechado el 4 de noviembre de 2021 sobre los cargos contra Watt’s Osorno",
+        "url": "https://portal.sma.gob.cl/index.php/sma-notifico-a-watts-osorno-por-4-cargos-incluido-dano-ambiental-al-rio-damas/",
+        "ubicacion": "Párrafos sobre las inspecciones del 20 de julio de 2020 y el 3 de marzo de 2021",
+        "publicacion": "2021-11-09",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2020-07-20",
+        "titulo": "La SMA inspeccionó la planta de tratamiento de Watt’s",
+        "texto": "La fiscalización en Osorno dio origen a uno de los cargos que la SMA formuló en 2021 por fallas en la operación de la planta.",
+        "fuente": "Superintendencia del Medio Ambiente (SMA)",
+        "documento": "Comunicado fechado el 4 de noviembre de 2021 sobre los cargos contra Watt’s Osorno",
+        "url": "https://portal.sma.gob.cl/index.php/sma-notifico-a-watts-osorno-por-4-cargos-incluido-dano-ambiental-al-rio-damas/",
+        "ubicacion": "Párrafos sobre las inspecciones del 20 de julio de 2020 y el 3 de marzo de 2021",
+        "publicacion": "2021-11-09",
         "consulta": "2026-12-25"
       },
       {
@@ -233,6 +1101,39 @@
         "ubicacion": "Documento 2, páginas 9 a 11, numerales 20 a 23 y tabla 4, informes 140 y 139",
         "publicacion": null,
         "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2018-08-08",
+        "titulo": "Un diputado pidió estudiar un plan para recuperar el Damas y el Rahue",
+        "texto": "Tras denuncias vecinales en Osorno, el diputado Javier Hernández solicitó al Ministerio del Interior estudiar un plan de recuperación de cuencas con fondos públicos.",
+        "fuente": "Cámara de Diputados · Biblioteca del Congreso Nacional",
+        "documento": "Diario de sesiones, sesión 55 del 8 de agosto de 2018",
+        "url": "https://www.bcn.cl/laborparlamentaria/documento?id=685377",
+        "ubicacion": "Sección «Plan de recuperación de cuencas y medidas de conservación y protección de los ríos de la región de Los Lagos», solicitud 1",
+        "publicacion": null,
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2002-01-15",
+        "titulo": "En la Cámara pidieron informes sobre la limpieza del Damas",
+        "texto": "El diputado Sergio Ojeda solicitó antecedentes a Salud y a la Secretaría General de la Presidencia sobre las medidas para descontaminar el río y las sanciones a las industrias.",
+        "fuente": "Cámara de Diputados · Biblioteca del Congreso Nacional",
+        "documento": "Diario de sesiones, legislatura 345, sesión 25 del 15 de enero de 2002",
+        "url": "https://www.bcn.cl/laborparlamentaria/documento?id=655171",
+        "ubicacion": "Sección «Descontaminación del río Damas, en Osorno», solicitud de oficios del diputado Sergio Ojeda",
+        "publicacion": null,
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2000-05-30",
+        "titulo": "Ricardo Lagos firmó la norma nacional sobre descargas a los ríos",
+        "texto": "El Decreto 90 puso límites a los contaminantes que salen de las plantas. En Osorno, esos límites corresponden a la descarga industrial al Damas y no al agua del río.",
+        "fuente": "Ministerio Secretaría General de la Presidencia",
+        "documento": "Decreto 90 de 2000 sobre las descargas de residuos líquidos a aguas superficiales",
+        "url": "https://nuevo.leychile.cl/servicios/Consulta/Exportar?exportar_con_notas_al_pie=True&exportar_con_notas_bcn=True&exportar_con_notas_originales=True&exportar_formato=pdf&hddResultadoExportar=182637.2001-03-07.0.0%23&nombrearchivo=Decreto-90_07-MAR-2001&radioExportar=Normas#page=7",
+        "ubicacion": "Páginas 1, 6, 7 y 19 del PDF, sección 4.2, tabla 2 y firmas. La SMA cita esta tabla en D-231-2021, documento 2, página 7, punto 16",
+        "publicacion": "2001-03-07",
+        "consulta": "2026-12-25"
       }
     ]
   },
@@ -241,9 +1142,141 @@
     "nombre": "Río Cruces",
     "region": "Los Ríos",
     "lugar": "Humedal del río Cruces y sus afluentes",
-    "resumen": "Tras la crisis ambiental de 2004, un tribunal ordenó vigilar el humedal del río Cruces. La Universidad Austral de Chile registró muestras de agua en distintas épocas del año.",
-    "pendiente": "Para comparar otras campañas falta verificar las fechas de cada estación. Los recuentos de aves y la cobertura de plantas se estudian por separado.",
+    "resumen": "Tras la crisis de 2004, un tribunal ordenó vigilar el humedal del río Cruces. Hay datos de la Universidad Austral de Chile y, por separado, controles de la Universidad de Concepción para la planta Valdivia.",
+    "pendiente": "Las coordenadas de las estaciones difieren entre la planilla y el informe de 2026. Se excluyeron 14 resultados cuyo valor o signo no coincidía con el certificado.",
     "hitos": [
+      {
+        "fecha": "2026-09-01",
+        "titulo": "El Centro EULA tomó muestras en tres puntos del río Cruces",
+        "texto": "La Universidad de Concepción midió antes y después de la descarga de la planta Valdivia y a la entrada del humedal. La campaña forma parte del seguimiento ambiental de la planta.",
+        "fuente": "Centro EULA de la Universidad de Concepción",
+        "documento": "Calidad del agua del río Cruces y humedal, tercer trimestre de 2026. Ficha SMA 1104028, anexo 1418747",
+        "url": "https://ssa.sma.gob.cl/Documento/Descargar/1418747",
+        "ubicacion": "Páginas 1 y 2, sitios de muestreo. Página 207, informe 2358/2026. Página 213, carta de terreno 605, estaciones E-0, E-2 y E-3",
+        "publicacion": "2026-10-30",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2026-06-01",
+        "titulo": "La UACh informó de cuatro estaciones para estudiar la fauna del fondo",
+        "texto": "El programa sumó puntos en Puente Negro, Rucaco, San José y Ciruelos para estudiar invertebrados que viven en el fondo del río.",
+        "fuente": "Universidad Austral de Chile (UACh)",
+        "documento": "Presentación del informe del programa de monitoreo ambiental del humedal del río Cruces",
+        "url": "https://ciencias.uach.cl/2026/06/01/programa-de-monitoreo-ambiental-del-humedal-rio-cruces-presenta-nuevo-informe-ante-la-comunidad-universitaria/",
+        "ubicacion": "Sección «Presentaciones», párrafo sobre las nuevas estaciones de muestreo",
+        "publicacion": "2026-06-01",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2025-01-31",
+        "titulo": "Se publicaron las nuevas normas para la cuenca del Valdivia",
+        "texto": "El Decreto 21 entró en vigor al publicarse en el Diario Oficial. Fija criterios para proteger los ecosistemas acuáticos de la cuenca, entre ellos el río Cruces.",
+        "fuente": "Ministerio del Medio Ambiente",
+        "documento": "Decreto 21 de 2024 sobre normas de calidad ambiental para las aguas superficiales de la cuenca del río Valdivia",
+        "url": "https://nuevo.leychile.cl/servicios/Consulta/Exportar?exportar_con_notas_al_pie=True&exportar_con_notas_bcn=True&exportar_con_notas_originales=True&exportar_formato=pdf&hddResultadoExportar=1210759.2025-01-31.0.0%23&nombrearchivo=Decreto-21_31-ENE-2025&radioExportar=Normas#page=15",
+        "ubicacion": "Páginas 1 y 15 del PDF, fecha de publicación y artículo 14",
+        "publicacion": "2025-01-31",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2024-07-03",
+        "titulo": "El Tribunal rechazó la demanda por la muerte de peces en Rucaco",
+        "texto": "El Tercer Tribunal Ambiental concluyó que las pruebas no permitían atribuir a la descarga de la planta Valdivia la muerte de peces de enero de 2014.",
+        "fuente": "Tercer Tribunal Ambiental",
+        "documento": "Sentencia del 3 de julio de 2024 sobre la mortandad de peces en Rucaco, causa D-41-2018",
+        "url": "https://3ta.cl/wp-content/uploads/2024/07/D_41_2018_sentencia.pdf#page=84",
+        "ubicacion": "Páginas 1, 84 y 85 del PDF, considerandos 105 y 106 y parte resolutiva",
+        "publicacion": null,
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2024-05-10",
+        "titulo": "Gabriel Boric firmó el decreto con las nuevas normas",
+        "texto": "El Presidente y las ministras de Medio Ambiente, Defensa y Obras Públicas firmaron el Decreto 21 para proteger las aguas superficiales de la cuenca del Valdivia, que incluye el Cruces.",
+        "fuente": "Ministerio del Medio Ambiente",
+        "documento": "Decreto 21 de 2024 sobre normas de calidad ambiental para las aguas superficiales de la cuenca del río Valdivia",
+        "url": "https://nuevo.leychile.cl/servicios/Consulta/Exportar?exportar_con_notas_al_pie=True&exportar_con_notas_bcn=True&exportar_con_notas_originales=True&exportar_formato=pdf&hddResultadoExportar=1210759.2025-01-31.0.0%23&nombrearchivo=Decreto-21_31-ENE-2025&radioExportar=Normas#page=1",
+        "ubicacion": "Páginas 1 y 15 del PDF, fecha de promulgación y firmas del Decreto 21",
+        "publicacion": "2025-01-31",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2018-12-28",
+        "titulo": "El Estado demandó a Arauco por una mortandad de peces",
+        "texto": "La demanda se refería a la muerte de peces en Rucaco en enero de 2014. Fue un proceso distinto del juicio por la crisis de los cisnes de 2004.",
+        "fuente": "Tercer Tribunal Ambiental",
+        "documento": "Sentencia del 3 de julio de 2024 sobre la mortandad de peces en Rucaco, causa D-41-2018",
+        "url": "https://3ta.cl/wp-content/uploads/2024/07/D_41_2018_sentencia.pdf#page=1",
+        "ubicacion": "Página 1 del PDF, «Vistos», número 1",
+        "publicacion": null,
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2018-09-24",
+        "titulo": "El CDE informó de avances en la reparación del humedal",
+        "texto": "El Consejo de Defensa del Estado explicó cómo participaron organizaciones locales, organismos públicos y Arauco en el diseño de las medidas ordenadas en 2013.",
+        "fuente": "Consejo de Defensa del Estado (CDE)",
+        "documento": "Avance del plan de reparación del santuario Carlos Anwandter y el río Cruces",
+        "url": "https://www.cde.cl/positiva-valoracion-del-avance-de-acciones-de-mitigacion-de-contaminacion-ambiental-que-afecto-a-santuario-y-rio-cruces-en-valdivia/142/",
+        "ubicacion": "Párrafos sobre el plan y el Consejo Científico y Social",
+        "publicacion": "2018-09-24",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2018-08-30",
+        "titulo": "Medio Ambiente dispuso una consulta indígena",
+        "texto": "La Resolución 783 ordenó consultar a los pueblos indígenas sobre las normas propuestas para las aguas de la cuenca del Valdivia.",
+        "fuente": "Ministerio del Medio Ambiente",
+        "documento": "Decreto 21 de 2024 sobre normas de calidad ambiental para las aguas superficiales de la cuenca del río Valdivia",
+        "url": "https://nuevo.leychile.cl/servicios/Consulta/Exportar?exportar_con_notas_al_pie=True&exportar_con_notas_bcn=True&exportar_con_notas_originales=True&exportar_formato=pdf&hddResultadoExportar=1210759.2025-01-31.0.0%23&nombrearchivo=Decreto-21_31-ENE-2025&radioExportar=Normas#page=6",
+        "ubicacion": "Página 6 del PDF, considerando 26, Resolución 783",
+        "publicacion": "2025-01-31",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2017-09-07",
+        "titulo": "Medio Ambiente retomó la elaboración de las normas",
+        "texto": "La Resolución 909 dio tres meses para preparar un anteproyecto y analizar su impacto económico y social.",
+        "fuente": "Ministerio del Medio Ambiente",
+        "documento": "Decreto 21 de 2024 sobre normas de calidad ambiental para las aguas superficiales de la cuenca del río Valdivia",
+        "url": "https://nuevo.leychile.cl/servicios/Consulta/Exportar?exportar_con_notas_al_pie=True&exportar_con_notas_bcn=True&exportar_con_notas_originales=True&exportar_formato=pdf&hddResultadoExportar=1210759.2025-01-31.0.0%23&nombrearchivo=Decreto-21_31-ENE-2025&radioExportar=Normas#page=6",
+        "ubicacion": "Página 6 del PDF, considerando 23, Resolución 909",
+        "publicacion": "2025-01-31",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2017-07-26",
+        "titulo": "La Corte Suprema dejó firme la anulación",
+        "texto": "La Corte rechazó el recurso que presentó el Consejo de Defensa del Estado en representación del Ministerio del Medio Ambiente.",
+        "fuente": "Ministerio del Medio Ambiente",
+        "documento": "Decreto 21 de 2024 sobre normas de calidad ambiental para las aguas superficiales de la cuenca del río Valdivia",
+        "url": "https://nuevo.leychile.cl/servicios/Consulta/Exportar?exportar_con_notas_al_pie=True&exportar_con_notas_bcn=True&exportar_con_notas_originales=True&exportar_formato=pdf&hddResultadoExportar=1210759.2025-01-31.0.0%23&nombrearchivo=Decreto-21_31-ENE-2025&radioExportar=Normas#page=6",
+        "ubicacion": "Página 6 del PDF, considerandos 21 y 22, causa 83.344-2016",
+        "publicacion": "2025-01-31",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2016-09-29",
+        "titulo": "El Tercer Tribunal Ambiental anuló las primeras normas",
+        "texto": "El Tribunal detectó deficiencias en el análisis del impacto económico y social. Ordenó al Ministerio del Medio Ambiente retomar el proceso desde esa etapa.",
+        "fuente": "Ministerio del Medio Ambiente",
+        "documento": "Decreto 21 de 2024 sobre normas de calidad ambiental para las aguas superficiales de la cuenca del río Valdivia",
+        "url": "https://nuevo.leychile.cl/servicios/Consulta/Exportar?exportar_con_notas_al_pie=True&exportar_con_notas_bcn=True&exportar_con_notas_originales=True&exportar_formato=pdf&hddResultadoExportar=1210759.2025-01-31.0.0%23&nombrearchivo=Decreto-21_31-ENE-2025&radioExportar=Normas#page=5",
+        "ubicacion": "Página 5 del PDF, considerandos 18 a 20",
+        "publicacion": "2025-01-31",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2015-11-27",
+        "titulo": "Entraron en vigor las primeras normas para la cuenca del Valdivia",
+        "texto": "El Decreto 1 de 2015 estableció normas para proteger las aguas superficiales de la cuenca a la que pertenece el río Cruces. El Tribunal las anuló al año siguiente.",
+        "fuente": "Ministerio del Medio Ambiente",
+        "documento": "Decreto 21 de 2024 sobre normas de calidad ambiental para las aguas superficiales de la cuenca del río Valdivia",
+        "url": "https://nuevo.leychile.cl/servicios/Consulta/Exportar?exportar_con_notas_al_pie=True&exportar_con_notas_bcn=True&exportar_con_notas_originales=True&exportar_formato=pdf&hddResultadoExportar=1210759.2025-01-31.0.0%23&nombrearchivo=Decreto-21_31-ENE-2025&radioExportar=Normas#page=5",
+        "ubicacion": "Página 5 del PDF, considerandos 18 a 20",
+        "publicacion": "2025-01-31",
+        "consulta": "2026-12-25"
+      },
       {
         "fecha": "2015-07-27",
         "titulo": "Comenzó el muestreo de invierno",
@@ -276,6 +1309,28 @@
         "ubicacion": "Páginas 7 y 8 del PDF, introducción",
         "publicacion": null,
         "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2005-04-18",
+        "titulo": "La UACh comparó el agua antes y después de la descarga de Celco",
+        "texto": "El informe encontró diferencias entre las estaciones en enero de 2005. En general, las concentraciones de hierro, manganeso, zinc y cobre eran mayores aguas abajo.",
+        "fuente": "Universidad Austral de Chile (UACh)",
+        "documento": "Informe final de la UACh y la CONAMA sobre los cambios en el santuario Carlos Anwandter",
+        "url": "https://monitoreocientificohumedales.cl/documentos/informes/3%20INFORME%20FINAL%20UACH%20%26%20CONAMA%20ABRIL%202005.pdf#page=11",
+        "ubicacion": "Portada y página 11 del PDF, comparación de estaciones de enero de 2005",
+        "publicacion": null,
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2004-12-15",
+        "titulo": "La UACh informó del bajo peso de los cisnes examinados",
+        "texto": "El equipo estudió 31 cisnes de cuello negro del santuario Carlos Anwandter y de humedales cercanos. El primer informe llamó la atención sobre el bajo peso de las aves.",
+        "fuente": "Universidad Austral de Chile (UACh)",
+        "documento": "Primer informe de avance del convenio de la UACh con la CONAMA sobre el santuario Carlos Anwandter",
+        "url": "https://monitoreocientificohumedales.cl/documentos/informes/1%20PRIMER%20INFORME%20UACH%20%26%20UACH%20CONAMA%20DICIEMBRE%202004.pdf#page=3",
+        "ubicacion": "Portada y página 3 del PDF, resultados de los exámenes de aves",
+        "publicacion": null,
+        "consulta": "2026-12-25"
       }
     ]
   },
@@ -284,9 +1339,53 @@
     "nombre": "Río La Ligua",
     "region": "Valparaíso",
     "lugar": "Cabildo, unión de la quebrada Rincón del Chinchorro con el río",
-    "resumen": "En junio de 2024 la SMA observó rastros de relaves donde la quebrada Rincón del Chinchorro se une al río La Ligua.",
-    "pendiente": "Falta comprobar si hay análisis del río aguas abajo de la confluencia. La inspección describe lo que se vio en las orillas.",
+    "resumen": "La DGA confirmó que el derrame de relaves de junio de 2024 en Cabildo afectó la calidad del agua del río La Ligua y de la quebrada Chinchorro. En 2025 informó que multó a Minera Las Cenizas.",
+    "pendiente": "Falta cotejar los análisis de laboratorio por punto para saber qué concentraciones se midieron en el río y cuáles en la quebrada.",
     "hitos": [
+      {
+        "fecha": "2026-12-16",
+        "titulo": "El tribunal rechazó tres reclamaciones sobre la planta Pullalli",
+        "texto": "Los reclamos de vecinos y del municipio incluían el uso de agua subterránea de dos pozos de la cuenca. El fallo mantuvo la aprobación ambiental del proyecto. Es un caso distinto del derrame en Cabildo.",
+        "fuente": "Segundo Tribunal Ambiental",
+        "documento": "Sentencia R-475-2024, acumuladas R-537-2025 y R-544-2025, Planta Pullalli",
+        "url": "https://tribunalambiental.cl/wp-content/uploads/2026/12/Sentencia.pdf#page=149",
+        "ubicacion": "Páginas 68, 146 y 147, pozos P1 y P2 y modelación. Páginas 149 y 150, resolución y fecha.",
+        "publicacion": null,
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2026-08-13",
+        "titulo": "El programa regional informó de daños en el canal Alicahue",
+        "texto": "Tras las lluvias, el equipo de Transforma Gestión Hídrica y los regantes evaluaron cómo recuperar la infraestructura afectada en este canal de la cuenca.",
+        "fuente": "Programa Transforma Gestión Hídrica Valparaíso",
+        "documento": "Recorrido por las cuencas de La Ligua y Petorca tras un sistema frontal",
+        "url": "https://perhidricovalpo.cl/2026/08/13/transforma-gestion-hidrica-recorrio-la-provincia-de-petorca-para-evaluar-los-efectos-del-sistema-frontal/",
+        "ubicacion": "Párrafo sobre la revisión del canal Alicahue con los regantes de la cuenca de La Ligua.",
+        "publicacion": "2026-08-13",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2026-06-18",
+        "titulo": "El tribunal escuchó los alegatos por la planta Pullalli",
+        "texto": "Los vecinos y la Municipalidad de La Ligua cuestionaron la evaluación ambiental. Entre sus reparos estaban los efectos del proyecto sobre la cantidad y la calidad del agua.",
+        "fuente": "Segundo Tribunal Ambiental",
+        "documento": "Audiencia por la continuidad operacional de la planta Pullalli",
+        "url": "https://tribunalambiental.cl/audiencia-rca-continuidad-operacional-punta-pullali",
+        "ubicacion": "Primeros párrafos y descripción de las reclamaciones R-475-2024, R-537-2025 y R-544-2025.",
+        "publicacion": "2026-06-18",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2025-10-22",
+        "titulo": "Gabriel Boric inauguró una conducción de agua para los sistemas rurales",
+        "texto": "En Alicahue, el Presidente encabezó la puesta en marcha de una tubería que recorre la cuenca. El MOP indicó que se abastecería de agua subterránea.",
+        "fuente": "Ministerio de Obras Públicas (MOP)",
+        "documento": "Puesta en marcha del sistema de aducción del río La Ligua en Alicahue",
+        "url": "https://www.mop.gob.cl/presidente-de-la-republica-gabriel-boric-font-encabeza-puesta-en-marcha-de-la-aduccion-del-rio-ligua/",
+        "ubicacion": "Bajada y primeros tres párrafos sobre la actividad del 22 de octubre y las fuentes de agua",
+        "publicacion": "2025-10-23",
+        "consulta": "2026-12-25"
+      },
       {
         "fecha": "2025-07-24",
         "titulo": "La SMA informó de cinco cargos contra Minera Las Cenizas",
@@ -296,6 +1395,28 @@
         "url": "https://portal.sma.gob.cl/index.php/por-escurrimiento-de-aguas-contaminadas-durante-2024-sma-formula-cinco-cargos-contra-minera-las-cenizas/",
         "ubicacion": "Párrafos sobre las medidas de junio de 2024 y el cuarto cargo",
         "publicacion": "2025-07-24",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2025-06-18",
+        "titulo": "La DGA confirmó que el derrame afectó el río y la quebrada",
+        "texto": "La DGA informó que aplicó dos multas a Minera Las Cenizas. Una corresponde a la alteración de la calidad del agua del río La Ligua y la otra a la de la quebrada Chinchorro.",
+        "fuente": "Dirección General de Aguas (DGA)",
+        "documento": "Resultado de la fiscalización a Minera Las Cenizas por el derrame de junio de 2024",
+        "url": "https://dga.mop.gob.cl/direccion-general-de-aguas-de-valparaiso-cursa-multa-a-minera-las-cenizas-por-contaminacion-de-rio-y-quebrada-en-cabildo/",
+        "ubicacion": "Primeros dos párrafos sobre las multas por el río y la quebrada",
+        "publicacion": "2025-06-18",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2024-06-24",
+        "titulo": "La DGA exigió obras y controles en el depósito de Cabildo",
+        "texto": "La autoridad pidió una barrera de contención, un sistema de bombeo e inspecciones más frecuentes durante las lluvias. También informó que tomó muestras de agua.",
+        "fuente": "Dirección General de Aguas (DGA)",
+        "documento": "Medidas transitorias para operar y reparar el tranque de Minera Las Cenizas en Cabildo",
+        "url": "https://dga.mop.gob.cl/dga-valparaiso-define-normas-transitorias-para-operacion-y-reparacion-del-tranque-de-relave-de-minera-las-cenizas-en-cabildo/",
+        "ubicacion": "Primeros párrafos y medidas 1 a 3 sobre contención, bombeo e inspecciones",
+        "publicacion": "2024-06-24",
         "consulta": "2026-12-25"
       },
       {
@@ -318,6 +1439,247 @@
         "url": "https://portal.sma.gob.cl/index.php/sma-dicta-medida-contra-minera-las-cenizas-por-escurrimiento-de-relaves-en-cabildo/",
         "ubicacion": "Primer punto del comunicado y párrafos iniciales",
         "publicacion": "2024-06-14",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2024-04-29",
+        "titulo": "El Tribunal informó que rechazó la reclamación vecinal",
+        "texto": "Los jueces señalaron que la prórroga no implicaba obras nuevas ni aumentaba la capacidad autorizada del depósito. El fallo es anterior al derrame de junio de 2024.",
+        "fuente": "Segundo Tribunal Ambiental",
+        "documento": "Fallo sobre la prórroga de la vida útil del Depósito de Pasta Cabildo de Minera Las Cenizas",
+        "url": "https://tribunalambiental.cl/sentencia-r-374-2023-prorroga-deposito-pasta-cabildo-sea",
+        "ubicacion": "Primeros dos párrafos y antecedentes de la reclamación de Peñablanca",
+        "publicacion": "2024-04-29",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2022-10-17",
+        "titulo": "La Junta de Vecinos de Peñablanca recurrió al Tribunal",
+        "texto": "Los vecinos cuestionaron la decisión del Servicio de Evaluación Ambiental sobre la prórroga del uso del depósito de relaves de Cabildo.",
+        "fuente": "Segundo Tribunal Ambiental",
+        "documento": "Fallo sobre la prórroga de la vida útil del Depósito de Pasta Cabildo de Minera Las Cenizas",
+        "url": "https://tribunalambiental.cl/sentencia-r-374-2023-prorroga-deposito-pasta-cabildo-sea",
+        "ubicacion": "Sección de antecedentes, reclamación del 17 de octubre de 2022, rol R-370-2022",
+        "publicacion": "2024-04-29",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2022-08-29",
+        "titulo": "La DGA revisó el cauce tras cortes de agua en dos localidades",
+        "texto": "Al revisar las tuberías que abastecen a Peñablanca y La Higuera, la DGA detectó posibles extracciones de agua y áridos sin autorización. Anunció que las investigaría.",
+        "fuente": "Dirección General de Aguas (DGA)",
+        "documento": "Inspección de las tuberías que abastecen a Peñablanca y La Higuera",
+        "url": "https://dga.mop.gob.cl/dga-valparaiso-investigara-eventuales-infracciones-al-codigo-de-aguas-identificadas-en-la-caja-del-rio-la-ligua/",
+        "ubicacion": "Primeros párrafos sobre el recorrido del lunes 29 de agosto",
+        "publicacion": "2022-08-31",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2021-11-15",
+        "titulo": "Se publicó la orden de medir las extracciones de agua superficial",
+        "texto": "La DGA dispuso que quienes captan agua superficial en las cuencas de La Ligua y Petorca instalen y mantengan sistemas para medir e informar cuánto extraen, según las condiciones de la resolución.",
+        "fuente": "Dirección General de Aguas (DGA)",
+        "documento": "Resolución exenta 1984 de 2021, control de extracciones superficiales en las cuencas de La Ligua y Petorca",
+        "url": "https://nuevo.leychile.cl/servicios/Consulta/Exportar?exportar_con_notas_al_pie=False&exportar_con_notas_bcn=False&exportar_con_notas_originales=False&exportar_formato=pdf&hddResultadoExportar=1168221.2021-11-15.0.0%23&nombrearchivo=Resolucion-1984-EXENTA_15-NOV-2021&radioExportar=Normas#page=2",
+        "ubicacion": "Página 1, fecha de publicación. Páginas 2 y 3, parte resolutiva, numeral 1.",
+        "publicacion": "2021-11-15",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2021-06-24",
+        "titulo": "El SEA resolvió que la prórroga no requería una nueva evaluación",
+        "texto": "La minera quería usar dos años más el depósito de relaves de Cabildo. El Servicio de Evaluación Ambiental de Valparaíso resolvió que ese cambio no exigía volver a evaluar el proyecto.",
+        "fuente": "Segundo Tribunal Ambiental",
+        "documento": "Fallo sobre la prórroga de la vida útil del Depósito de Pasta Cabildo de Minera Las Cenizas",
+        "url": "https://tribunalambiental.cl/sentencia-r-374-2023-prorroga-deposito-pasta-cabildo-sea",
+        "ubicacion": "Sección de antecedentes, Resolución 202105101266 del 24 de junio de 2021",
+        "publicacion": "2024-04-29",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2014-04-14",
+        "titulo": "La DGA delimitó siete sectores con restricciones",
+        "texto": "La autoridad modificó la resolución de 2004 y precisó en qué sectores se restringían nuevas extracciones de agua subterránea. Entre ellos figuran Alicahue y La Ligua Cabildo.",
+        "fuente": "Dirección General de Aguas (DGA)",
+        "documento": "Resolución 32 de 2014 sobre las extracciones de agua subterránea en la cuenca del río La Ligua",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=1068064",
+        "ubicacion": "Sección «Vistos», número 1, y «Resuelvo», números 1 y 2",
+        "publicacion": "2014-10-15",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2012-07-18",
+        "titulo": "La DGA anunció un estudio de los acuíferos de La Ligua y Petorca",
+        "texto": "La Universidad de Chile quedó a cargo de identificar a los titulares de derechos de agua y preparar antecedentes para formar comunidades de aguas subterráneas.",
+        "fuente": "Dirección General de Aguas (DGA)",
+        "documento": "Diagnóstico de titulares de derechos de aguas en los acuíferos de La Ligua y Petorca",
+        "url": "https://dga.mop.gob.cl/dga-conformara-comunidades-de-aguas-subterraneas-en-la-ligua-y-petorca/",
+        "ubicacion": "Primeros tres párrafos sobre el programa y la labor de la Universidad de Chile",
+        "publicacion": "2012-07-18",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2004-05-14",
+        "titulo": "La DGA restringió nuevas extracciones de agua subterránea",
+        "texto": "La Resolución 204 declaró el acuífero del río La Ligua como área de restricción. La medida se refiere al agua subterránea de la cuenca.",
+        "fuente": "Dirección General de Aguas (DGA)",
+        "documento": "Resolución 32 de 2014 sobre las extracciones de agua subterránea en la cuenca del río La Ligua",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=1068064",
+        "ubicacion": "Sección «Vistos», número 1, y «Resuelvo», números 1 y 2",
+        "publicacion": "2014-10-15",
+        "consulta": "2026-12-25"
+      }
+    ]
+  },
+  {
+    "id": "maipo",
+    "nombre": "Río Maipo",
+    "region": "Valparaíso",
+    "lugar": "Cuenca del Maipo en las regiones Metropolitana y de Valparaíso",
+    "resumen": "El Mapocho desemboca en el Maipo. Tras los vertimientos de diciembre de 2026, equipos universitarios estudiaron la cuenca baja y el estuario. Los resultados de cada lugar se leen por separado.",
+    "pendiente": "Los resultados de la PUCV y la UPLA son preliminares. Falta el análisis de metales que anunció la UC para el estuario. Los datos del pozo de Cuncumén se revisan aparte.",
+    "hitos": [
+      {
+        "fecha": "2026-12-24",
+        "titulo": "La PUCV difundió los primeros resultados del río y del pozo",
+        "texto": "Los laboratorios de la PUCV y la Universidad de Playa Ancha informaron resultados por separado para tres puntos del río. El estudio también incluyó un pozo en Cuncumén. Sus cifras corresponden al agua antes del tratamiento.",
+        "fuente": "Centro de Acción Climática de la PUCV",
+        "documento": "Resultados preliminares en el Maipo, difundidos por Rodrigo Mundaca",
+        "url": "https://pbs.twimg.com/media/HaWQ1XTWMAEy6Ta.jpg?name=orig",
+        "ubicacion": "Página 3, figura 2. Los puntos del río son M1, M3 y M4. M2 es un pozo.",
+        "publicacion": "2026-12-24",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2026-12-23",
+        "titulo": "La UC informó sus primeras observaciones en el estuario",
+        "texto": "El equipo de la Estación Costera de Investigaciones Marinas informó que hasta ese día no había observado alteraciones de color o pH que indicaran contaminación. Los análisis de metales seguían pendientes.",
+        "fuente": "Estación Costera de Investigaciones Marinas, Universidad Católica",
+        "documento": "Monitoreo en la costa de la provincia de San Antonio",
+        "url": "https://biologia.uc.cl/monitoreo-en-la-costa-de-la-provincia-de-san-antonio-desde-ecim-aun-no-hay-senales-de-contaminacion-en-el-estuario-del-rio-maipo/",
+        "ubicacion": "Comunicado del 23 de diciembre, párrafos 1 a 3 de la nota de la Facultad de Ciencias Biológicas.",
+        "publicacion": "2026-12-24",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2026-12-23",
+        "titulo": "Autoridades y Fundación Cosmos coordinaron la vigilancia del humedal",
+        "texto": "La Seremi del Medio Ambiente de Valparaíso y el Servicio de Biodiversidad y Áreas Protegidas acordaron con la fundación hacer seguimiento al estuario y comunicar posibles cambios a la autoridad.",
+        "fuente": "Ministerio del Medio Ambiente",
+        "documento": "Coordinación preventiva para el humedal Río Maipo",
+        "url": "https://mma.gob.cl/seremi-del-medio-ambiente-de-valparaiso-sbap-y-fundacion-cosmos-coordinan-acciones-preventivas-para-el-resguardo-del-humedal-rio-maipo/",
+        "ubicacion": "Bajada y primeros tres párrafos del comunicado de la Seremi de Valparaíso.",
+        "publicacion": "2026-12-23",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2026-12-20",
+        "titulo": "Un equipo de la PUCV tomó muestras en la cuenca baja",
+        "texto": "El gobernador regional de Valparaíso acompañó a los investigadores en la provincia de San Antonio. La campaña buscaba evaluar el agua del Maipo tras los episodios en el Mapocho.",
+        "fuente": "G5 Noticias",
+        "documento": "Toma de muestras en la provincia de San Antonio",
+        "url": "https://g5noticias.cl/2026/12/20/gobernador-mundaca-y-expertos-de-la-pucv-toman-muestras-del-rio-maipo-en-la-provincia-de-san-antonio/",
+        "ubicacion": "Fecha, lugar y participantes de la campaña de muestreo, párrafos iniciales.",
+        "publicacion": "2026-12-20",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2025-01-09",
+        "titulo": "Comenzó la elaboración de los planes para la cuenca",
+        "texto": "Según el Ministerio del Medio Ambiente, ese día se publicó la resolución que abrió el proceso para preparar medidas de prevención y descontaminación. La resolución dio inicio al trabajo. El plan aún requería aprobación.",
+        "fuente": "Ministerio del Medio Ambiente",
+        "documento": "Antecedentes para el plan de prevención y descontaminación del Maipo",
+        "url": "https://biodiversidadrm.mma.gob.cl/ministerio-del-medio-ambiente-amplia-plazo-para-entregar-antecedentes-para-el-plan-de-prevencion-y-descontaminacion-hidrica-de-la-cuenca-del-rio-maipo/",
+        "ubicacion": "Párrafos 1 a 4. El ministerio identifica el inicio del proceso y la ampliación del plazo.",
+        "publicacion": "2025-06-13",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2024-08-27",
+        "titulo": "El ministerio declaró la cuenca saturada para ocho parámetros",
+        "texto": "El Decreto 21 incluyó el pH, el oxígeno disuelto y el zinc disuelto, entre otros parámetros. Declaró dos áreas del estero Puangue en latencia por demanda biológica de oxígeno. La medida antecede a los vertimientos de 2026.",
+        "fuente": "Ministerio del Medio Ambiente",
+        "documento": "Decreto 21 de 2023, cuenca del río Maipo",
+        "url": "https://nuevo.leychile.cl/servicios/Consulta/Exportar?exportar_con_notas_al_pie=True&exportar_con_notas_bcn=True&exportar_con_notas_originales=True&exportar_formato=pdf&hddResultadoExportar=1206136.2024-08-27.0.0%23&nombrearchivo=Decreto-21_27-AGO-2024&radioExportar=Normas",
+        "ubicacion": "Artículos 1 a 3. Declaración y límites geográficos. Fecha de publicación en la página 1.",
+        "publicacion": "2024-08-27",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2023-06-28",
+        "titulo": "Gabriel Boric firmó la declaración para la cuenca del Maipo",
+        "texto": "El presidente Gabriel Boric y sus ministros firmaron el Decreto 21 sobre la calidad del agua de la cuenca. Su publicación en el Diario Oficial ocurrió en agosto de 2024.",
+        "fuente": "Ministerio del Medio Ambiente",
+        "documento": "Decreto 21 de 2023, cuenca del río Maipo",
+        "url": "https://nuevo.leychile.cl/servicios/Consulta/Exportar?exportar_con_notas_al_pie=True&exportar_con_notas_bcn=True&exportar_con_notas_originales=True&exportar_formato=pdf&hddResultadoExportar=1206136.2024-08-27.0.0%23&nombrearchivo=Decreto-21_27-AGO-2024&radioExportar=Normas",
+        "ubicacion": "Páginas 1 y 9 de la edición de Ley Chile. Fecha de promulgación y firmas.",
+        "publicacion": "2024-08-27",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2020-07-09",
+        "titulo": "Se oficializó el santuario en la desembocadura",
+        "texto": "El Ministerio del Medio Ambiente informó la publicación de la protección de unas 60 hectáreas de humedal. La Municipalidad de Santo Domingo y Fundación Cosmos habían solicitado la declaración por el valor del lugar para las aves.",
+        "fuente": "Ministerio del Medio Ambiente",
+        "documento": "Creación del Santuario de la Naturaleza Humedal Río Maipo",
+        "url": "https://mma.gob.cl/santuario-de-la-naturaleza-humedal-rio-maipo-se-oficializa-con-publicacion-en-el-diario-oficial/",
+        "ubicacion": "Inicio del comunicado y antecedentes de la solicitud de la Municipalidad de Santo Domingo y Fundación Cosmos.",
+        "publicacion": "2020-07-09",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2015-01-01",
+        "titulo": "Empezaron a regir los niveles de calidad del agua",
+        "texto": "El Decreto 53 ya se había publicado. Desde esta fecha rigen los niveles fijados en su artículo 5 para las distintas áreas de vigilancia de la cuenca.",
+        "fuente": "Ministerio del Medio Ambiente",
+        "documento": "Decreto 53 de 2013, normas secundarias para las aguas superficiales de la cuenca del Maipo",
+        "url": "https://nuevo.leychile.cl/servicios/Consulta/Exportar?exportar_con_notas_al_pie=True&exportar_con_notas_bcn=True&exportar_con_notas_originales=True&exportar_formato=pdf&hddResultadoExportar=1063954.2014-07-04.0.0%23&nombrearchivo=Decreto-53_04-JUL-2014&radioExportar=Normas",
+        "ubicacion": "Página 10, artículo 16, sobre la entrada en vigencia de los niveles del artículo 5.",
+        "publicacion": "2014-07-04",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2014-07-04",
+        "titulo": "Se publicaron las normas para proteger las aguas de la cuenca",
+        "texto": "El Diario Oficial publicó el Decreto 53. La norma distingue áreas de vigilancia y fija niveles de calidad para proteger los ecosistemas acuáticos. Por sí sola no indica si el agua sirve para beber.",
+        "fuente": "Ministerio del Medio Ambiente",
+        "documento": "Decreto 53 de 2013, normas secundarias para las aguas superficiales de la cuenca del Maipo",
+        "url": "https://nuevo.leychile.cl/servicios/Consulta/Exportar?exportar_con_notas_al_pie=True&exportar_con_notas_bcn=True&exportar_con_notas_originales=True&exportar_formato=pdf&hddResultadoExportar=1063954.2014-07-04.0.0%23&nombrearchivo=Decreto-53_04-JUL-2014&radioExportar=Normas",
+        "ubicacion": "Vistos y artículos 1, 4 y 5. La fecha de promulgación y la de publicación constan en la ficha de Ley Chile.",
+        "publicacion": "2014-07-04",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2013-12-27",
+        "titulo": "Sebastián Piñera firmó las normas de calidad del Maipo",
+        "texto": "El presidente Sebastián Piñera firmó el Decreto 53 junto con los ministros que intervinieron en la norma. El Diario Oficial lo publicó en julio de 2014.",
+        "fuente": "Ministerio del Medio Ambiente",
+        "documento": "Decreto 53 de 2013, normas secundarias para las aguas superficiales de la cuenca del Maipo",
+        "url": "https://nuevo.leychile.cl/servicios/Consulta/Exportar?exportar_con_notas_al_pie=True&exportar_con_notas_bcn=True&exportar_con_notas_originales=True&exportar_formato=pdf&hddResultadoExportar=1063954.2014-07-04.0.0%23&nombrearchivo=Decreto-53_04-JUL-2014&radioExportar=Normas",
+        "ubicacion": "Páginas 1 y 10 de la edición de Ley Chile. Fecha de promulgación y firmas.",
+        "publicacion": "2014-07-04",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2006-02-02",
+        "titulo": "La Conama aprobó el anteproyecto",
+        "texto": "La Comisión Nacional del Medio Ambiente aprobó una primera propuesta para proteger las aguas superficiales del Maipo. El extracto se publicó el 15 de febrero en el Diario Oficial.",
+        "fuente": "Ministerio del Medio Ambiente",
+        "documento": "Decreto 53 de 2013, normas secundarias para las aguas superficiales de la cuenca del Maipo",
+        "url": "https://nuevo.leychile.cl/servicios/Consulta/Exportar?exportar_con_notas_al_pie=True&exportar_con_notas_bcn=True&exportar_con_notas_originales=True&exportar_formato=pdf&hddResultadoExportar=1063954.2014-07-04.0.0%23&nombrearchivo=Decreto-53_04-JUL-2014&radioExportar=Normas",
+        "ubicacion": "Vistos y artículos 1, 4 y 5. La fecha de promulgación y la de publicación constan en la ficha de Ley Chile.",
+        "publicacion": "2014-07-04",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2004-07-13",
+        "titulo": "Se abrió el proceso para proteger el agua del Maipo",
+        "texto": "La Comisión Nacional del Medio Ambiente inició la elaboración de normas para conservar los ecosistemas acuáticos de la cuenca. La Resolución 1083 se publicó el 23 de julio.",
+        "fuente": "Ministerio del Medio Ambiente",
+        "documento": "Decreto 53 de 2013, normas secundarias para las aguas superficiales de la cuenca del Maipo",
+        "url": "https://nuevo.leychile.cl/servicios/Consulta/Exportar?exportar_con_notas_al_pie=True&exportar_con_notas_bcn=True&exportar_con_notas_originales=True&exportar_formato=pdf&hddResultadoExportar=1063954.2014-07-04.0.0%23&nombrearchivo=Decreto-53_04-JUL-2014&radioExportar=Normas",
+        "ubicacion": "Vistos y artículos 1, 4 y 5. La fecha de promulgación y la de publicación constan en la ficha de Ley Chile.",
+        "publicacion": "2014-07-04",
         "consulta": "2026-12-25"
       }
     ]

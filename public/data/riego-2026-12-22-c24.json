@@ -1,0 +1,145 @@
+{
+  "campaign": "C24",
+  "slot": "Mañana",
+  "matrix": "Agua de riego",
+  "day": "2026-12-22",
+  "timeZone": "America/Santiago",
+  "laboratory": "Análisis Ambientales S.A. (ANAM)",
+  "commissionedBy": "Seremi de Agricultura de la Región Metropolitana",
+  "method": "Mediciones de laboratorio. Las tablas de la minuta no detallan la técnica instrumental.",
+  "source": {
+    "title": "ACHIPIA · Minuta técnica de evaluación de riesgo N.º 13",
+    "dated": "2026-12-23",
+    "index": "https://www.achipia.gob.cl/evaluacion-de-riesgos-durante-la-crisis-de-los-bronces/",
+    "pdf": "https://www.achipia.gob.cl/wp-content/uploads/2026/12/Minuta-Tecnica-N%C2%B013_-seguimiento-del-riesgo-en-inocuidad-evento-Los-Bronces.pdf",
+    "sha256": "cadeab7770579a12a595c4543789cec476ece879a9d5bbb87d82ca10e2e3b5b5"
+  },
+  "parameters": [
+    {
+      "code": "Mn",
+      "name": "Manganeso total",
+      "unit": "mg/L"
+    },
+    {
+      "code": "Cu",
+      "name": "Cobre total",
+      "unit": "mg/L"
+    },
+    {
+      "code": "Cd",
+      "name": "Cadmio total",
+      "unit": "mg/L"
+    },
+    {
+      "code": "SO4",
+      "name": "Sulfato",
+      "unit": "mg/L"
+    },
+    {
+      "code": "pH",
+      "name": "pH",
+      "unit": ""
+    },
+    {
+      "code": "Al",
+      "name": "Aluminio total",
+      "unit": "mg/L",
+      "page": 10
+    },
+    {
+      "code": "CuD",
+      "name": "Cobre disuelto",
+      "unit": "mg/L",
+      "page": 12
+    },
+    {
+      "code": "MnD",
+      "name": "Manganeso disuelto",
+      "unit": "mg/L",
+      "page": 12
+    }
+  ],
+  "sites": [
+    {
+      "code": "BC7",
+      "name": "Las Mercedes",
+      "samples": [
+        {
+          "time": "05:25",
+          "page": 9,
+          "values": [
+            "0,737",
+            "0,625",
+            "0,0011",
+            "183,6",
+            "7,74",
+            "2,04",
+            "0,1255",
+            "0,653"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "EBA",
+      "name": "Esperanza Bajo",
+      "samples": [
+        {
+          "time": "05:45",
+          "page": 9,
+          "values": [
+            "4,327",
+            "0,218",
+            "0,00429",
+            "334,6",
+            "7,43",
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "code": "MAL",
+      "name": "Mallarauco",
+      "samples": [
+        {
+          "time": "06:40",
+          "page": 9,
+          "values": [
+            "0,089",
+            "0,0147",
+            "0,00021",
+            "323,95",
+            "6,95",
+            "<0,062",
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "code": "LAG",
+      "name": "Lo Aguirre",
+      "samples": [
+        {
+          "time": "07:18",
+          "page": 10,
+          "values": [
+            "0,793",
+            "0,575",
+            "0,00109",
+            "206,5",
+            "7,70",
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    }
+  ],
+  "note": "Las cuatro mediciones de conductividad quedan en revisión por las dudas que informó ACHIPIA en la página 13."
+}

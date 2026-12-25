@@ -7,8 +7,10 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog'
 import { date, num } from '@/data'
+import { referenceFor } from '@/irrigation'
 import { order, pretty, refLabel } from './model'
 import type { Display, Reading, Study } from './types'
+import { verdict } from './verdict'
 import './export.css'
 
 const areas = {
@@ -132,7 +134,16 @@ export function Share({ display, url }: Props) {
   )
 }
 
-function ShareOptions({ display, url }: Props) {
+function shareReference({ primary, selected, unit, reference }: Display) {
+  if (reference && unit === 'mg/L')
+    return `Límite de ${reference.use} · ${refLabel(reference)} · ${reference.source}`
+  if (primary.study.area === 'rio' || primary.study.area === 'riego') {
+    const guide = referenceFor({ code: selected.parameter, unit })
+    if (guide.kind === 'range') return guide.label + ' · Riego · NCh 1333'
+  }
+}
+
+export function measurementSummary(display: Display) {
   const { primary, secondary, selected, reference } = display
   const area = areas[primary.study.area]
   const place =
@@ -143,13 +154,20 @@ function ShareOptions({ display, url }: Props) {
     fraction(display) === 'Sin informar'
       ? display.parameter + ' · Fracción sin informar'
       : display.parameter
-  const norm = reference
-    ? `Límite de ${reference.use} · ${refLabel(reference)} · ${reference.source}`
-    : 'Sin límite aplicado'
-  const result = (p: Reading) =>
-    [p.time && p.time + ' h', pretty(p), p.sample, p.source]
+  const guide = shareReference(display)
+  const norm = guide ?? 'Sin límite aplicado'
+  const result = (p: Reading) => {
+    return [
+      p.time && p.time + ' h',
+      pretty(p),
+      guide && verdict(display, p).title,
+      p.limit !== null && 'Valor exacto desconocido',
+      p.sample,
+      p.source,
+    ]
       .filter(Boolean)
       .join(' · ')
+  }
   const description = series(display)
     .map(({ study, label, points }) => {
       const readings = secondary
@@ -163,10 +181,14 @@ function ShareOptions({ display, url }: Props) {
   const range =
     first === last ? '' : ` Período del ${date(first)} al ${date(last)}.`
   const text = `${reference?.preliminary ? 'Preliminar · ' : ''}${area} · ${parameter} · ${date(selected.day)}. ${description}. ${norm}.${range}`
+  return { place, area, parameter, norm, text }
+}
 
+function ShareOptions({ display, url }: Props) {
+  const { place, area, parameter, norm, text } = measurementSummary(display)
   return (
     <ImageActions
-      label={[place, parameter, date(selected.day)].join(' · ')}
+      label={[place, parameter, date(display.selected.day)].join(' · ')}
       text={text}
       url={url}
       name={filename(display)}

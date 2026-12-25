@@ -16,8 +16,9 @@ from pathlib import Path
 from urllib.request import Request, build_opener
 
 from worker import edition
+from worker.originals import snifa_reader
 from worker.refresh import (
-    BASE, FILES, PUBLIC, LocalOnly, atomic, check, encode, event, failure, run, save, to_csv, validate,
+    BASE, FILES, PUBLIC, LocalOnly, atomic, check, encode, event, failure, fetch, run, save, to_csv, validate,
 )
 
 PROJECT = 'alerta-sanitaria'
@@ -169,7 +170,7 @@ def cycle(home, *, existing=False):
             snap, revision = checked(PUBLIC)
             save(snap, data, state, revision['checkedAt'])
         if not existing:
-            run(data, state)
+            run(data, state, get=snifa_reader(state / "originales", fetch))
         publish(data, home / 'site', state)
 
 

@@ -6,7 +6,7 @@
 
 [![Portada en modo oscuro con la última muestra del río Mapocho en Los Almendros y el gráfico de siete días](docs/imagenes/mapocho.png)](https://alertasanitaria.cl/)
 
-En la portada puedes cambiar el punto de muestreo y el parámetro. **Compartir** genera una imagen y un enlace a la selección. Las capturas del 25 de diciembre usan el último corte incluido en el repositorio. El sitio muestra la fecha de cada muestra y la hora de la última revisión.
+El sitio abre en el Mapocho. Puedes cambiar el río desde la cabecera sin salir de la sección que estás leyendo. En la portada puedes cambiar el punto de muestreo y el parámetro. **Compartir** genera una imagen y un enlace a la selección. Las capturas del 25 de diciembre usan el último corte incluido en el repositorio. El sitio muestra la fecha de cada muestra y la hora de la última revisión.
 
 [![Accesos ilustrados a Mediciones, Cronología y Aportes ciudadanos](docs/imagenes/accesos.png)](https://alertasanitaria.cl/)
 
@@ -28,7 +28,13 @@ Usa las flechas junto a la fecha para recorrer las muestras. **Estudio** cambia 
 
 ## Explorar otros ríos
 
-En [Ríos de Chile](https://alertasanitaria.cl/rios) puedes filtrar por región y cambiar de río. Las fichas reúnen fechas, mediciones históricas y documentos. Cuando falta un resultado verificado se indica qué antecedente queda pendiente. Consulta el [registro de cotejo](docs/rios.md).
+Cada río tiene su foto, última toma disponible, noticias y cronología por gobierno. Si estás leyendo el historial del Mapocho y eliges el Loa en la cabecera, sigues en Cronología. También puedes buscar por región en [Ríos de Chile](https://alertasanitaria.cl/rios).
+
+![Portada del Loa con la última toma de arsénico total a la salida del embalse Conchi](docs/imagenes/loa.png)
+
+**Lee la fecha y el uso de la referencia.** El número en rojo indica que el parámetro supera el límite o queda fuera del rango. El verde indica que está dentro de la referencia. Si faltan datos para comparar, la cifra mantiene el color del texto. Una muestra aislada no acredita la seguridad del agua. Consulta [cómo se compara](docs/referencias-riego.md) y el [registro de cotejo](docs/rios.md).
+
+![Mediciones del Loa en el mismo formato del Mapocho, con las tomas disponibles y el límite para riego](docs/imagenes/loa-mediciones.png)
 
 [![Mapa y directorio de ríos por región](docs/imagenes/rios.png)](https://alertasanitaria.cl/rios)
 
@@ -59,7 +65,7 @@ El recolector de Linux revisa el expediente cada seis horas. La revisión editor
 | [JSON](https://alertasanitaria.cl/data/snapshot.json) · [Esquema](public/data/schema.json) · [Revisión](https://alertasanitaria.cl/data/revision.json) | Datos agrupados y versión de la consulta para reproducir un análisis. |
 | [Catálogo de estudios](src/explorer/catalog.ts) · [Fuentes y métodos](docs/fuentes.md) | Cómo se incorporan y distinguen las series de distintas instituciones. |
 
-El sitio principal se prepara en Linux con [PostgreSQL](deploy/database/README.md). El servidor calcula las páginas de la tabla antes de publicar. Cloudflare entrega el bloque solicitado. La descarga conserva el período completo. El [comprobante de publicación](https://alertasanitaria.cl/series/edicion.json) identifica la versión del sitio y el corte de datos.
+El sitio principal se prepara en Linux con [PostgreSQL](deploy/database/README.md). El [monitor de fuentes](deploy/editorial/README.md) registra copias y versiones de los documentos que recupera. Las revisiones privadas quedan separadas de la edición activa. El servidor calcula las páginas de la tabla antes de publicar. Cloudflare entrega el bloque solicitado. La descarga conserva el período completo. El [comprobante de publicación](https://alertasanitaria.cl/series/edicion.json) identifica la versión del sitio y el corte de datos.
 
 ## Participar
 

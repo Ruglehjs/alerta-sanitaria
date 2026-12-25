@@ -1,0 +1,41 @@
+# Revisión de fuentes por río
+
+El servicio editorial instalado en Linux conserva el turno de seis horas y el segundo cotejo de las noticias. La revisión de fuentes y sus originales se guarda aunque el repositorio o el modelo fallen después. Una publicación sigue el recorrido de revisión y pruebas de la web.
+
+## Qué revisa
+
+- [sources.json](sources.json) mantiene los nombres de cada río, 19 canales RSS y doce listados de autoridades, universidades, regantes y otras organizaciones. La DGA ofrece tanto la descarga histórica como el catálogo del Laboratorio Ambiental. El sensor NE-3 del Estrecho pertenece a la empresa.
+- [river_watch.py](river_watch.py) conserva las fechas de éxito separadas de los intentos fallidos. Si un documento cambia, guarda su nueva versión. Los anexos bajo seguimiento de la SMA se identifican como tales. Cada turno revisa un par de anexos de Seguimiento Ambiental, cuatro descargas pendientes de SNIFA y hasta doce referencias históricas en rotación. Dos direcciones del Damas apuntan a la misma resolución en el índice de búsqueda. Hay que cotejar los archivos al recuperarlos y mantener una sola entrada para cada muestra.
+- El modelo recibe los cambios, los fallos y dos ríos por turno para búsquedas adicionales. Un documento nuevo o una variación de huella requiere cotejo. No se interpreta como una medición nueva. Una muestra de río, un pozo y una descarga industrial mantienen sus propias fichas.
+- El monitor conserva las descargas aplazadas y los intentos fallidos en `backlog`. Intenta hasta 44 enlaces de los listados por turno. Si un enlace deja de aparecer en la portada o en el RSS, sigue pendiente mientras se mantenga el origen aprobado. Una copia recuperada posteriormente conserva la fecha real de consulta. Las direcciones de este registro proceden de las fuentes revisadas, nunca de sugerencias del modelo.
+- Las noticias aprobadas del Mapocho mantienen sus seis campos. Para otro río se agregan el identificador, la fecha de consulta y la ubicación de la evidencia. Solo se puede proponer ese formato si la versión de `main` ya separa las noticias por río. Las propuestas anteriores quedan en `privateNews`. Las mediciones y los hitos se conservan para revisión independiente. El gobierno de un período no implica intervención personal del presidente.
+- `newsForReview` conserva las candidatas enviadas a la segunda revisión. `copies` relaciona las fuentes con una descarga conocida del monitor. `copiesToCheck` señala las direcciones cuya copia aún se debe confirmar contra `last_source_copy`, incluidas las vistas solo en una búsqueda. Ninguna URL sugerida por el modelo se descarga automáticamente.
+
+El CR2 y el Departamento de Ingeniería Informática de la USACH publican canales RSS activos. Para el Observatorio de Salud UDP se lee la portada. Su canal genérico solo mostraba una entrada de prueba. Las simulaciones y los análisis quedan en el material de contexto. La fecha de una noticia es la de su difusión.
+
+El control de ACHIPIA consulta [la primera campaña](../../public/data/riego.json) y las campañas de `additional`. El catálogo con una sola campaña sigue siendo válido. Las posteriores se leen del mismo sitio y se comparan con los PDF del índice de la agencia. Se comprueba cada huella, aunque dos rondas compartan la misma minuta. Un adjunto distinto, una versión corregida o un turno ausente generan una alerta de revisión. El control de SISS mantiene las redes separadas.
+
+## Actualizar el índice
+
+El índice se genera en el proyecto y se revisa antes de instalarlo. Las referencias a una página del mismo PDF comparten archivo. La ficha pública mantiene el número de página. Cada toma se identifica por su estudio y punto.
+
+```sh
+umask 077
+trabajo=$(mktemp -d)
+node scripts/export-database.mjs --editorial public/data/snapshot.json > "$trabajo/catalog.json"
+python3 deploy/editorial/registry.py "$trabajo/catalog.json" > "$trabajo/references.json"
+python3 -m unittest tests.test_river_watch tests.test_originals
+```
+
+Revisar las altas y las bajas de dominios, cauces y documentos. La primera instalación usa [monitor.patch](monitor.patch) sobre los seis módulos y las pruebas del servicio editorial. Antes de aplicarlo, guardar una copia de las versiones instaladas y comprobar `patch --dry-run -p1` en una carpeta de ensayo. Dejar juntos `river_watch.py`, `sources.json`, el índice revisado con el nombre `references.json` y [originals.py](../../worker/originals.py). Ejecutar `python3 -I -B test_monitor.py` en el ensayo sin permisos de publicación. Instalar los archivos verificados de forma atómica. Los cambios de la web en Git no actualizan el servicio editorial ni las migraciones de PostgreSQL.
+
+## Operación
+
+Comprobar el temporizador y los últimos resultados sin iniciar el circuito de publicación.
+
+```sh
+systemctl list-timers alerta-sanitaria-editorial.timer alerta-sanitaria-db.timer
+journalctl -u alerta-sanitaria-editorial.service -n 8 --no-pager
+```
+
+En el directorio privado del servicio, `fuentes-rios.json` registra las consultas y `revision-rios.json` conserva el cotejo. La cola `originales` se incorpora al [archivo de PostgreSQL](../database/README.md) en el turno de la base. Si falla una fuente, revisar su última copia, la fecha del documento y cualquier diferencia de edición. Solo una descarga íntegra sustituye a otra como último original disponible.

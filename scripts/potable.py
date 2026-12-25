@@ -1,23 +1,25 @@
 """Generate both public SISS files from the reviewed workbook. Omit addresses and IDs."""
+import argparse
 import hashlib
 import json
 import re
-import sys
+from collections import defaultdict, deque
 from datetime import datetime
 from io import BytesIO
 from pathlib import Path
 
 import openpyxl
 
-SOURCE = 'https://www.siss.gob.cl/589/articles-24075_Tabla.xlsx?ts=1797945296'
-DIGEST = 'b7d437eef4691e6f616c66fa99842c337a047691c8005d0e28edc17ef0d7f7e3'
-PUBLISHED = '2026-12-22'
+SOURCE = 'https://www.siss.gob.cl/589/articles-24075_DatosAA.xlsx?ts=1798129552'
+DIGEST = '46df8dd2a529c5c2c889c9e0dfee1a2bcef64da01be63159e36c8b9a8f628d73'
+PUBLISHED = '2026-12-24'
+PREVIOUS_JSON = '7c79d7c87723b17137083b9c440cdab70543e0d45b32387935ee4349ff39dd3f'
 TOWNS = {'LCON': 'Las Condes', 'LBAR': 'Lo Barnechea', 'VITA': 'Vitacura'}
 # Counts and reference lines in the companion SISS charts, pages 1–3.
 METALS = {
-    'Manganeso total (Mn)': ('mn', 248, 246, 0.078, 0.10),
-    'Arsénico total (As)': ('as', 235, 6, 0.00752, 0.01),
-    'Cobre total (Cu)': ('cu', 186, 2, 0.147, 2),
+    'Manganeso total (Mn)': ('mn', 265, 263, 0.078, 0.10),
+    'Arsénico total (As)': ('as', 256, 7, 0.00752, 0.01),
+    'Cobre total (Cu)': ('cu', 207, 2, 0.147, 2),
 }
 
 
@@ -27,11 +29,16 @@ def convert(content):
     sheet = openpyxl.load_workbook(BytesIO(content), read_only=True, data_only=True)['Hoja1']
     readings, ids = [], set()
     dates = set()
+    results = 0
     for i, row in enumerate(sheet.values, 1):
         if i == 1:
             assert row[0] == 'NRO_MUESTRA' and row[2] == 'FECHA_MUESTREO'
             assert row[5:] == ('COMUNA', 'COMPONENTE', 'RESULTADO', 'UNIDAD')
             continue
+        # La planilla del 24 termina con una fila de formato sin datos.
+        if all(cell is None for cell in row):
+            continue
+        results += 1
         sample, _, at, _, _, town, component, value, unit = row
         assert sample and town in TOWNS and isinstance(at, datetime)
         ids.add(sample)
@@ -45,7 +52,7 @@ def convert(content):
                              metal=METALS[component][0], op='<' if v.startswith('<') else '=',
                              value=float(v.lstrip('<')), row=i))
 
-    assert (i - 1, len(ids), min(dates), max(dates)) == (2402, 556, '2026-11-01', '2026-12-21')
+    assert (results, len(ids), min(dates), max(dates)) == (2563, 584, '2026-11-01', '2026-12-23')
     stats = {}
     for component, (key, count, below, highest, reference) in METALS.items():
         rows = [r for r in readings if r['metal'] == key]
@@ -60,14 +67,42 @@ def convert(content):
                   readings=sorted(readings, key=lambda r: r['date'], reverse=True))
     summary = dict(fuente=SOURCE, hoja=sheet.title, publicacion=PUBLISHED,
                    comunas=list(TOWNS.values()), inicio=min(dates), soloTerreno=None,
-                   resultados=i - 1, muestras=len(ids), ultimoMuestreoMetales=max(dates),
+                   resultados=results, muestras=len(ids), ultimoMuestreoMetales=max(dates),
                    unidad='mg/L', metales=stats)
     return detail, summary
 
 
+def previous_rows(previous, current):
+    # La SISS reordenó la planilla. Una fecha puede tener muchas tomas
+    # y varias filas pueden coincidir al minuto, incluso en la misma comuna.
+    if hashlib.sha256(previous).hexdigest() != PREVIOUS_JSON:
+        raise ValueError('Se requiere el detalle anónimo de la edición del 22 de diciembre.')
+    def key(r):
+        return r['town'], r['date'], r['metal'], r['op'], r['value']
+    available = defaultdict(deque)
+    for row in current['readings']:
+        available[key(row)].append(row['row'])
+    links = {}
+    for old in json.loads(previous)['readings']:
+        candidates = available[key(old)]
+        if not candidates:
+            raise ValueError('Falta un resultado anterior en la nueva edición de la SISS.')
+        # Las dos parejas indistinguibles se conservan en el orden del libro.
+        # Esto identifica un resultado equivalente, no una dirección de red.
+        links[old['row']] = candidates.popleft()
+    return links
+
+
 if __name__ == '__main__':
-    path = Path(sys.argv[1] if len(sys.argv) > 1 else '.cache/research/tabla.xlsx')
-    data, report = convert(path.read_bytes())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('workbook', type=Path, help='Libro de la SISS del 24 de diciembre')
+    parser.add_argument('previous', nargs='?', type=Path, help='Detalle JSON del 22 para conservar los enlaces')
+    args = parser.parse_args()
+    data, report = convert(args.workbook.read_bytes())
     public = Path('public/data')
+    if args.previous:
+        mapping = previous_rows(args.previous.read_bytes(), data)
+        Path('src/explorer/data/red-filas-2026-12-22.json').write_text(
+            json.dumps(mapping, sort_keys=True, separators=(',', ':')) + '\n')
     (public / 'potable.json').write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n')
     (public / 'resumen-potable.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')

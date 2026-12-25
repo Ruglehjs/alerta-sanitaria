@@ -7,7 +7,13 @@ import {
   type Station,
 } from './data'
 import type { Explorer } from './explorer/series'
-import type { RiverRecord } from './rios/model'
+import {
+  caseSections,
+  sectionPath,
+  type CaseSection,
+  type RiverRecord,
+  type RiverOption,
+} from './rios/model'
 import type { Event } from './events'
 import type { NewsPage } from './reports'
 
@@ -27,6 +33,7 @@ export const links = [
 
 export type Section = (typeof links)[number][0]
 export type PageComponent = ComponentType<{
+  river?: RiverOption
   data: Snapshot
   clock: number
   station: Station
@@ -47,6 +54,7 @@ export function route(path: string) {
   }
 }
 export type Initial = {
+  options?: RiverOption[]
   path: string
   selection?: ReturnType<typeof riverSelection>
   search?: string
@@ -59,8 +67,16 @@ export type Initial = {
   data?: Snapshot
 }
 
-export function visit(href: string) {
-  window.dispatchEvent(new CustomEvent('alerta:visit', { detail: href }))
+export type ViewChange = (render: () => void) => Promise<void>
+export type Visit = {
+  href: string
+  start?: (signal: AbortSignal) => ViewChange | undefined
+}
+
+export function visit(href: string, start?: Visit['start']) {
+  window.dispatchEvent(
+    new CustomEvent<Visit>('alerta:visit', { detail: { href, start } }),
+  )
 }
 
 export function stationPath(station: string) {
@@ -101,9 +117,44 @@ export function riverPath(
   )
 }
 
-export function newsPath(category: string, page = 1) {
+export function newsPath(category: string, page = 1, id = 'mapocho') {
   const query = new URLSearchParams()
   if (category !== 'Todas') query.set('tipo', category.toLowerCase())
   if (page > 1) query.set('pagina', String(page))
-  return '/noticias' + (query.size ? '?' + query : '')
+  return sectionPath(id, 'noticias') + (query.size ? '?' + query : '')
+}
+
+export function riverContext(initial: Initial) {
+  const { page } = route(initial.path)
+  const params = new URLSearchParams(initial.search)
+  const study = page === 'mediciones' && params.get('estudio')
+  const shared = ['zona', 'aportes-ciudadanos', 'contacto', 'rios'].includes(
+    page,
+  )
+  const choice =
+    study === 'maipo' || study === 'cuncumen'
+      ? 'maipo'
+      : shared
+        ? params.get('rio')
+        : null
+  const id =
+    initial.rivers?.current?.id ??
+    initial.options?.find((o) => o.id === choice)?.id ??
+    'mapocho'
+  const section = initial.rivers?.current
+    ? initial.rivers.section
+    : page === 'potable' || page === 'alimentos'
+      ? 'mediciones'
+      : page
+  return { id, section }
+}
+
+export function scopedPath(id: string, section: Section) {
+  if (section === 'rio' || caseSections.some((s) => s === section))
+    return sectionPath(id, section as CaseSection)
+  return '/' + section + (id === 'mapocho' ? '' : '?rio=' + id)
+}
+
+export function switchRiver(id: string, section: Section) {
+  return scopedPath(id, section === 'rios' ? 'rio' : section)
 }

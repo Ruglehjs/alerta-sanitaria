@@ -15,6 +15,10 @@
   gap: 16px;
   margin-bottom: 21px;
 }
+.campaignNote {
+  margin-bottom: 1rem;
+  line-height: 1.5;
+}
 .campaign p {
   font-size: 14px;
   color: var(--quiet);
@@ -269,7 +273,11 @@
     gap: 13px;
     margin-bottom: 12px;
   }
-  .campaign p {
+  .campaignNote {
+  margin-bottom: 1rem;
+  line-height: 1.5;
+}
+.campaign p {
     font-size: 13px;
   }
   .campaign > .archiveButton {

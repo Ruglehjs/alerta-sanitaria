@@ -1,0 +1,18 @@
+{
+  "consulted": "2026-12-25",
+  "url": "https://www.gob.cl/reportemapocho/",
+  "section": "Estado del día, apartado 3. Manganeso en el río.",
+  "intake": {
+    "day": "2026-12-25",
+    "time": "07:00",
+    "value": "0,693"
+  },
+  "figure": "https://d3902enfq7h2m2.cloudfront.net/public_files/Campa%C3%B1as/Contingencia-Mapocho/Grafico_25dic.png",
+  "sha256": "c2b939508b77b10869b5a6dccad5c6052edcdf4fa87827a343d486dad4c42bd9",
+  "previous": {
+    "day": "2026-12-24",
+    "time": "07:00",
+    "value": "0,83"
+  },
+  "note": "El pie y el gráfico de Aguas Andinas del 25 identifican los tres últimos puntos como lecturas a las 07:00. La del 23 ya se registró. La del 25 coincide con la SISS. El día 22 sigue sin cifra rotulada."
+}

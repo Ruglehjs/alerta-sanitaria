@@ -10,8 +10,10 @@ import report from '../../public/data/reporte-mapocho.json'
 import irrigation from '../../public/data/riego.json'
 import schema from '../../public/data/schema.json'
 import additionalReports from './data/dga-2026-12-22.json'
+import laboratory from './data/laboratorio-mapocho-2026.json'
 import maipo from './data/maipo-2026-12-20.json'
 import government from './data/gob-2026-12-24.json'
+import update from './data/gob-2026-12-25.json'
 
 const archive = import.meta.glob<typeof archiveFile>(
   '../../public/data/archivo/*.json',
@@ -194,6 +196,54 @@ function dgaStudies() {
     }
   }
   return [spill, nsca, canals]
+}
+
+function mapochoLaboratory() {
+  const target = study(
+    'laboratorio',
+    'rio',
+    'DGA · Otros controles del Mapocho',
+    'DGA · Laboratorio',
+    'El Laboratorio Ambiental de la DGA midió la calidad del agua en cinco puntos del Mapocho. Los resultados ya publicados del derrame y de la norma ambiental siguen en sus propios estudios.',
+  )
+  for (const { report, issued, pdf, samples } of laboratory.reports) {
+    for (const s of samples) {
+      const sample = {
+        site: s.site,
+        fullSite: s.bna ? `${s.station} · BNA ${s.bna}` : s.station,
+        day: s.day,
+        time: s.time,
+        sample: 'Muestra ' + s.number,
+        url: pdf,
+        published: issued,
+        dateLabel: 'Emitido',
+      }
+      // Todas las páginas de una misma toma comparten el PDF y la muestra.
+      // Las columnas sin fracción explícita se identifican con el sufijo x.
+      for (const [page, values] of s.pages.entries()) {
+        for (const [key, raw] of Object.entries(values)) {
+          const p =
+            laboratory.parameters[key as keyof typeof laboratory.parameters]
+          const ld = p?.ld ? magnitude(p.ld) : undefined
+          if (!p || ld === null)
+            throw Error(`Columna de la DGA inválida en ${report} · ${key}`)
+          add(
+            target,
+            {
+              ...sample,
+              source: `Informe DGA ${report} · pág. ${page + 1}`,
+              method: p.method,
+              ld,
+              note: `Columna «${p.column}» (${p.unit}).`,
+            },
+            key,
+            raw,
+          )
+        }
+      }
+    }
+  }
+  return target
 }
 
 const municipalCodes: Record<string, string> = {
@@ -384,8 +434,8 @@ function intakeStudies() {
   const siss = study(
     'siss',
     'captacion',
-    'SISS · Lecturas puntuales',
-    'SISS',
+    'San Enrique · Lecturas puntuales',
+    'San Enrique',
     'Agua cruda de la captación. Cada registro corresponde a una hora concreta comunicada por el Gobierno. La fracción y el método no están publicados.',
   )
   const readings = [
@@ -396,7 +446,9 @@ function intakeStudies() {
       value: intake.value,
       url: report.url,
     },
+    { ...update.previous, url: update.figure },
     { ...government.intake, url: government.url },
+    { ...update.intake, url: update.url },
   ]
   for (const { day, time, value, url } of readings) {
     add(
@@ -405,10 +457,13 @@ function intakeStudies() {
         site,
         day,
         time,
-        source: 'SISS vía Gob.cl',
+        source:
+          url === update.figure
+            ? 'Aguas Andinas vía Gob.cl'
+            : 'SISS vía Gob.cl',
         url,
-        published: day,
-        dateLabel: 'Reporte',
+        published: url === update.figure ? update.consulted : day,
+        dateLabel: url === update.figure ? 'Consultado' : 'Reporte',
       },
       'mnx',
       value,
@@ -423,7 +478,7 @@ function irrigationStudies() {
     'riego',
     'ANAM · Minuta de ACHIPIA',
     'ANAM · ACHIPIA',
-    'Seremi de Agricultura RM. Las minutas presentan resultados de agua de riego, distintos de las concentraciones estimadas para los vegetales.',
+    'La Seremi de Agricultura RM encargó estos análisis de agua de riego. Quedan en revisión cinco mediciones de conductividad del 22. El 23, Esperanza Bajo estaba seco.',
   )
   for (const campaign of campaigns) {
     const canals = [...campaign.sites].sort(
@@ -440,8 +495,21 @@ function irrigationStudies() {
           url: campaign.source.pdf + '#page=' + page,
           published: campaign.source.dated,
         }
-        for (const [i, { code }] of campaign.parameters.entries())
-          add(anam, sample, code.toLowerCase(), values[i])
+        for (const [i, parameter] of campaign.parameters.entries()) {
+          const extra = parameter.page
+          const origin = extra
+            ? {
+                ...sample,
+                source: campaign.source.title + ' · pág. ' + extra,
+                url: campaign.source.pdf + '#page=' + extra,
+                note:
+                  'La hora corresponde a la toma del canal en la página ' +
+                  page +
+                  ' de la misma minuta.',
+              }
+            : sample
+          add(anam, origin, parameter.code.toLowerCase(), values[i])
+        }
       }
     }
   }
@@ -488,10 +556,10 @@ function network() {
         site: r.town,
         day: r.date.slice(0, 10),
         time: r.date.slice(11, 16),
-        source: 'SISS · Hoja 1',
+        source: 'SISS · Aguas Cordillera',
         url: potable.source,
         published: potable.published,
-        sample: 'Fila ' + r.row,
+        sample: 'Hoja1 · Fila ' + r.row,
       },
       r.metal,
       r,
@@ -505,6 +573,7 @@ export function catalog(snapshot: Snapshot): Study[] {
   return [
     daily(snapshot),
     ...dgaStudies(),
+    mapochoLaboratory(),
     ...universityStudies(),
     ...localStudies(),
     ...archiveStudies(),

@@ -13,12 +13,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
-import { riverPath } from '@/navigation'
 import { origin } from '@/seo'
-import { stations } from '@/data'
-import type { RiverReport } from '@/riverReport'
+import type { CoverReport } from '@/hero'
 
-export function RiverShare({ report }: { report: RiverReport }) {
+type Props = { report: CoverReport; path: string }
+
+export function RiverShare({ report, path }: Props) {
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -27,32 +27,44 @@ export function RiverShare({ report }: { report: RiverReport }) {
           aria-label="Compartir medición"
           disabled={!report.result}
         >
-          <Share2 /> Compartir<span>medición</span>
+          <Share2 /> Compartir <span>medición</span>
         </Button>
       </DialogTrigger>
       <DialogContent className="shareSheet">
         <DialogTitle>Compartir medición</DialogTitle>
         <DialogDescription>
-          {stations[report.station]} · {report.result?.date}
+          {report.title + ' · ' + report.place} · {report.result?.date}
         </DialogDescription>
-        <ShareOptions report={report} />
+        <ShareOptions report={report} path={path} />
       </DialogContent>
     </Dialog>
   )
 }
 
-function ShareOptions({ report }: { report: RiverReport }) {
+function ShareOptions({ report, path }: Props) {
   const [image, setImage] = useState<{ file: File; src: string } | null>()
   const [status, setStatus] = useState('')
   const field = useRef<HTMLInputElement>(null)
-  const { station, result } = report
+  const { result } = report
   const url = new URL(
-    riverPath(station, report.metal),
+    path,
     import.meta.env.DEV ? 'https://alertasanitaria.cl' : origin,
   ).href
 
   const description = result
-    ? `${stations[station]} · ${result.date}. ${report.name} en agua superficial · ${result.measured}. ${result.reference}.`
+    ? [
+        report.title,
+        report.place,
+        result.date,
+        report.name + ' en agua superficial',
+        result.measured,
+        result.caption,
+        result.reference,
+        report.source,
+        report.note,
+      ]
+        .filter(Boolean)
+        .join(' · ')
     : ''
   // Radix solo monta este componente cuando el lector abre el diálogo.
   useEffect(() => {

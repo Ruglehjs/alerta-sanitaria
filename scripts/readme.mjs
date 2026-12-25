@@ -23,7 +23,7 @@ try {
     await page.evaluate(() => document.fonts.ready)
     const first = await page.locator(start).boundingBox()
     const last = await page.locator(end).boundingBox()
-    const margin = name === 'mapocho' ? 0 : 16
+    const margin = start === 'header.siteHeader' ? 0 : 16
     const clip = {
       x: 0,
       y: first.y - margin,
@@ -43,15 +43,32 @@ try {
   await page.locator('.topicArt').first().waitFor()
   await page.waitForLoadState('load')
   await shot('accesos', '.topics')
+  await page.goto(new URL('/rios/loa', base).href)
+  await page.locator('.heroNumber').waitFor()
+  await page.locator('.picture img').evaluate((img) => img.decode())
+  await shot('loa', 'header.siteHeader', '.hero')
   // Las capturas documentan ambos temas con la misma edición local.
   await page.getByRole('switch').click()
   await page.goto(new URL('/mediciones', base).href)
   await page.locator('.ex-reading').waitFor()
   await page.waitForFunction(() => {
     const svg = document.querySelector('.ex-plot svg')
-    return Math.abs(svg.getBoundingClientRect().width - svg.viewBox.baseVal.width) < 1
+    return (
+      Math.abs(svg.getBoundingClientRect().width - svg.viewBox.baseVal.width) <
+      1
+    )
   })
   await shot('mediciones', '.ex-intro', '.ex-advanced')
+  await page.goto(new URL('/rios/loa/mediciones', base).href)
+  await page.locator('.ex-reading').waitFor()
+  await page.waitForFunction(() => {
+    const svg = document.querySelector('.ex-plot svg')
+    return (
+      Math.abs(svg.getBoundingClientRect().width - svg.viewBox.baseVal.width) <
+      1
+    )
+  })
+  await shot('loa-mediciones', '.ex-intro', '.ex-advanced')
   await page.goto(new URL('/rios', base).href)
   await page.locator('.atlasDirectory').waitFor()
   await shot('rios', '.atlas')

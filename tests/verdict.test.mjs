@@ -95,5 +95,5 @@ test('La conductividad solo muestra el tramo orientativo a 25 °C', () => {
   const result = verdict(display('anam', 'ce', 'Mallarauco'))
   assert.equal(result.tone, 'neutral')
   assert.match(result.title, /orientativo/)
-  assert.equal(result.detail, '> 750 a 1.500 µS/cm a 25 °C')
+  assert.equal(result.detail, '> 1.500 a 3.000 µS/cm a 25 °C')
 })

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import {
   RiGovernmentFill as Landmark,
+  RiGraduationCapFill as University,
   RiBuilding4Fill as Building2,
   RiNewspaperFill as Newspaper,
 } from '@remixicon/react'
@@ -19,7 +20,8 @@ import report from '../../public/data/reporte-mapocho.json'
 import { Pages } from '@/Pages'
 import { visit, newsPath } from '@/navigation'
 import { date } from '@/data'
-import { categories, newsPageSize } from '@/newsPages'
+import { categories, newsPageSize, paginate } from '@/newsPages'
+import type { RiverRecord } from '@/rios/model'
 import type { NewsPage } from '@/reports'
 
 const dates = new Intl.DateTimeFormat('es-CL', {
@@ -40,7 +42,7 @@ function PageOptions({ ranges }: Pick<NewsPage, 'ranges'>) {
   })
 }
 
-function NewsIndex({ news }: { news: NewsPage }) {
+function NewsIndex({ news, river }: { news: NewsPage; river?: string }) {
   const { current, pages, filter, total, rows } = news
   const [open, setOpen] = useState(false)
   const previous = useRef(current)
@@ -85,7 +87,7 @@ function NewsIndex({ news }: { news: NewsPage }) {
       {pages > 1 && (
         <Select
           value={String(current)}
-          onValueChange={(n) => visit(newsPath(filter, Number(n)))}
+          onValueChange={(n) => visit(newsPath(filter, Number(n), river))}
           onOpenChange={setOpen}
         >
           <SelectTrigger aria-label={page + ' · Ir a página por fecha'}>
@@ -100,38 +102,89 @@ function NewsIndex({ news }: { news: NewsPage }) {
   )
 }
 
-export default function News({ news }: { news?: NewsPage }) {
+export default function News({
+  news: edition,
+  rivers,
+  search,
+}: {
+  news?: NewsPage
+  rivers?: RiverRecord
+  search?: string
+}) {
+  const river = rivers?.current
+  const articles = rivers?.news ?? []
+  const filters = river
+    ? ['Todas', ...new Set(articles.map((a) => a.tipo))]
+    : categories
+  const review = articles
+    .map((a) => a.consulta)
+    .sort()
+    .at(-1)
+  const news = river
+    ? paginate(
+        new URLSearchParams(search),
+        articles.map((a) => [
+          a.fecha,
+          a.tipo,
+          a.fuente,
+          a.titulo,
+          a.texto,
+          a.url,
+        ]),
+        review ?? '',
+        filters,
+      )
+    : edition
   if (!news) throw Error('Faltan las noticias de la edición')
   const { editionDate, filter, current, pages, rows } = news
   return (
     <>
-      <section className="station sectionIntro">
+      <section
+        className={
+          river ? 'station sectionIntro regionalIntro' : 'station sectionIntro'
+        }
+      >
         <div>
-          <h2>Noticias</h2>
+          {river ? (
+            <>
+              <div className="eyebrow">Noticias</div>
+              <h1>{river.nombre}</h1>
+            </>
+          ) : (
+            <h2>Noticias</h2>
+          )}
+          {editionDate && (
+            <p>
+              Edición del{' '}
+              <time dateTime={editionDate}>{date(editionDate)}</time>
+            </p>
+          )}
           <p>
-            Edición del <time dateTime={editionDate}>{date(editionDate)}</time>
-          </p>
-          <p>
-            Búsqueda asistida por IA y verificación en las fuentes enlazadas.
+            {river
+              ? 'Las notas se ordenan por fecha de publicación. Cada una enlaza a su fuente.'
+              : 'Búsqueda asistida por IA y verificación en las fuentes enlazadas.'}
           </p>
         </div>
       </section>
       <Tabs
         value={filter}
         activationMode="manual"
-        onValueChange={(t) => visit(newsPath(t))}
+        onValueChange={(t) => visit(newsPath(t, 1, river?.id))}
         className="newsTabs"
       >
         <TabsList aria-label="Tipo de fuente" variant="line">
-          {categories.map((t) => (
+          {filters.map((t) => (
             <TabsTrigger key={t} value={t}>
               {t}
             </TabsTrigger>
           ))}
         </TabsList>
-        {categories.map((t) => (
+        {filters.map((t) => (
           <TabsContent key={t} value={t}>
-            <NewsIndex news={news} />
+            <NewsIndex news={news} river={river?.id} />
+            {!rows.length && (
+              <p>Aún no hay noticias verificadas para esta selección.</p>
+            )}
             <div className="articles feed" key={current}>
               {rows.map(([publishedOn, kind, source, title, body, href]) => {
                 const Icon =
@@ -139,7 +192,9 @@ export default function News({ news }: { news?: NewsPage }) {
                     ? Landmark
                     : kind === 'Empresa'
                       ? Building2
-                      : Newspaper
+                      : kind === 'Universidad'
+                        ? University
+                        : Newspaper
                 return (
                   <Card key={href}>
                     <CardHeader>
@@ -167,7 +222,7 @@ export default function News({ news }: { news?: NewsPage }) {
             <Pages
               current={current}
               total={pages}
-              href={(n) => newsPath(filter, n)}
+              href={(n) => newsPath(filter, n, river?.id)}
               label="Páginas de noticias"
             />
           </TabsContent>

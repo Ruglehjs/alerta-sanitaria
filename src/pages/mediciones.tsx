@@ -15,8 +15,6 @@ import {
   RiArrowLeftSLine,
   RiArrowRightSLine,
   RiInformationLine,
-  RiCheckLine,
-  RiAlertLine,
   RiMapPin2Line,
   RiEqualizerLine,
   RiFloodLine,
@@ -30,6 +28,7 @@ import { date, num, ficha, hour } from '@/data'
 import { assemble, selectionFor } from '@/explorer/series'
 import { Pages } from '@/Pages'
 import { Share } from '@/explorer/Export'
+import { InlineChoice, ReadingSummary } from '@/explorer/ReadingControls'
 import { Plot } from '@/explorer/Plot'
 import {
   areas,
@@ -128,7 +127,10 @@ function Values({ display }: { display: Display }) {
           <div>
             {readings.length === 1 ? (
               <>
-                <span className="ex-number">
+                <span
+                  className="ex-number"
+                  data-tone={verdict(display, readings[0]).tone}
+                >
                   {readings[0].raw} <small>{unit}</small>
                 </span>
                 <PairStatus display={display} reading={readings[0]} />
@@ -180,12 +182,6 @@ function Values({ display }: { display: Display }) {
 
   const result = verdict(display)
   const network = primary.study.area === 'potable'
-  const Icon =
-    result.tone === 'above'
-      ? RiAlertLine
-      : result.tone === 'within' && !network
-        ? RiCheckLine
-        : RiInformationLine
   const title =
     network && result.tone !== 'neutral'
       ? display.parameter.replace(' total', '') +
@@ -197,26 +193,22 @@ function Values({ display }: { display: Display }) {
       ? 'Solo para esta muestra de la red.'
       : result.detail
   return (
-    <div className="ex-reading" data-tone={result.tone}>
-      <div className="ex-verdict">
-        <strong>
-          <Icon aria-hidden />
-          {title}
-        </strong>
-        <span>{detail}</span>
-      </div>
-      <span className="ex-number">
-        {r.value === null ? (
-          <>
-            <small>Menos de </small>
-            {r.raw.slice(1).trim()}
-          </>
-        ) : (
-          r.raw
-        )}{' '}
-        <small>{unit}</small>
-      </span>
-    </div>
+    <ReadingSummary
+      title={title}
+      detail={detail}
+      tone={result.tone}
+      unit={unit}
+      network={network}
+    >
+      {r.value === null ? (
+        <>
+          <small>Menos de </small>
+          {r.raw.slice(1).trim()}
+        </>
+      ) : (
+        r.raw
+      )}
+    </ReadingSummary>
   )
 }
 
@@ -415,38 +407,6 @@ function Readings({
 }
 
 type Change = (next: Partial<Selection>) => void
-
-function InlineChoice({
-  label,
-  choices,
-  value,
-  onPick,
-}: {
-  label: string
-  choices: [string, string][]
-  value: string
-  onPick: (value: string) => void
-}) {
-  const current = choices.find(([key]) => key === value)?.[1]
-  if (choices.length < 2) return <span key={value}>{current}</span>
-  return (
-    <label className="ex-choice">
-      <span key={value}>{current}</span>
-      <RiArrowDropDownLine aria-hidden />
-      <select
-        aria-label={label}
-        value={value}
-        onChange={(e) => onPick(e.target.value)}
-      >
-        {choices.map(([key, name]) => (
-          <option key={key} value={key}>
-            {name}
-          </option>
-        ))}
-      </select>
-    </label>
-  )
-}
 
 function Graph({
   model,

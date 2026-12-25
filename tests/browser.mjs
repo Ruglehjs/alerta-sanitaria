@@ -1,4 +1,5 @@
 import { checkRivers } from './rivers-browser.mjs'
+import { checkAtlas } from './atlas-browser.mjs'
 import { checkSeries } from './series-browser.mjs'
 import { chromium } from 'playwright'
 import AxeBuilder from '@axe-core/playwright'
@@ -427,25 +428,43 @@ try {
         /límite de riego|Sin conclusión/,
       )
       await shot('mediciones')
-      const chartColors = () =>
-        p
+      const chartColors = async () => {
+        const { colors, expected } = await p
           .locator('.ex-graph')
-          .evaluate((el) => [
-            getComputedStyle(el).backgroundColor,
-            getComputedStyle(el.querySelector('.ex-number')).color,
-            getComputedStyle(el.querySelector('.ex-plot svg')).fill,
-          ])
+          .evaluate((el) => {
+            const tone = el.querySelector('.ex-reading').dataset.tone
+            const key = { above: 'high', within: 'ok', neutral: 'unknown' }[
+              tone
+            ]
+            const sample = el.ownerDocument.createElement('span')
+            sample.style.color = 'var(--reading-' + key + ')'
+            el.appendChild(sample)
+            const expected = getComputedStyle(sample).color
+            sample.remove()
+            return {
+              expected,
+              colors: [
+                getComputedStyle(el).backgroundColor,
+                getComputedStyle(el.querySelector('.ex-number')).color,
+                getComputedStyle(el.querySelector('.ex-plot svg')).fill,
+                getComputedStyle(el.querySelector('.ex-series')).stroke,
+              ],
+            }
+          })
+        assert.equal(colors[1], expected)
+        return colors
+      }
       const darkChart = await chartColors()
       const shareColor = () =>
         p
           .locator('.explorerShare')
           .evaluate((el) => getComputedStyle(el).backgroundColor)
-      assert.equal(darkChart[1], 'rgb(255, 218, 96)')
-      assert.equal(await shareColor(), darkChart[1])
+      assert.equal(darkChart[3], 'rgb(255, 218, 96)')
+      assert.equal(await shareColor(), darkChart[3])
       await p.getByRole('switch').click()
       const lightChart = await chartColors()
-      assert.equal(lightChart[1], 'rgb(196, 22, 32)')
-      assert.equal(await shareColor(), lightChart[1])
+      assert.equal(lightChart[3], 'rgb(196, 22, 32)')
+      assert.equal(await shareColor(), lightChart[3])
       await p.locator('.explorerShare').hover()
       await checkContrast(p.locator('.explorerShare'))
       assert(lightChart.every((color, i) => color !== darkChart[i]))
@@ -755,6 +774,15 @@ try {
       assert.match(await p.locator('.answer').innerText(), /4 resultados/)
       assert.equal(await p.locator('.answer a[href*=".xlsx"]').count(), 1)
     }
+    // La sección común conserva la selección de Maipo. Los cinco estudios
+    // de agua, riego y alimentos de Santiago pertenecen a la vista Mapocho.
+    const picker = p.getByRole('combobox', { name: 'Cambiar río' })
+    if ((await picker.inputValue()) !== 'mapocho') {
+      await picker.selectOption('mapocho')
+      await p.waitForURL(
+        (url) => url.pathname === '/zona' && !url.searchParams.has('rio'),
+      )
+    }
     for (const name of [
       'Agua potable',
       'Riego y alimentos',
@@ -855,7 +883,7 @@ try {
       if (name === 'Agua potable' && [390, 1440].includes(width)) {
         assert.match(
           await p.locator('.waterCutoff').innerText(),
-          /Metales hasta el 21 de diciembre/,
+          /Metales hasta el 23 de diciembre/,
         )
         assert.match(
           await p.locator('.waterCutoff').innerText(),
@@ -863,17 +891,17 @@ try {
         )
         assert.match(
           await p.locator('.waterScope').innerText(),
-          /2\.402 resultados de 556 muestras/,
+          /2\.563 resultados de 584 muestras/,
         )
         assert.deepEqual(
           await p.locator('.tapMetals strong').allTextContents(),
           ['0,078 mg/L', '0,00752 mg/L', '0,147 mg/L'],
         )
-        assert.match(await btn(/Manganeso total/).innerText(), /246 con «<»/)
+        assert.match(await btn(/Manganeso total/).innerText(), /263 con «<»/)
         assert.match(await p.locator('.tapTable tbody').innerText(), /< 0,016/)
         assert.match(
           await p.locator('.tapTable tbody tr').first().innerText(),
-          /21 dic/,
+          /23 dic/,
         )
         const download = p.waitForEvent('download')
         await p
@@ -901,7 +929,7 @@ try {
         const topics = p.getByRole('navigation', { name: 'Tipo de medición' })
         const topic = (name) =>
           topics.getByRole('link', { name, exact: true }).click()
-        await p.getByText('12 muestras analizadas').waitFor()
+        await p.getByText('12 muestras de suelo y hortalizas').waitFor()
         assert.equal(await p.locator('.foodMarks span').count(), 12)
         await shot('alimentos')
         await topic('Riego')
@@ -911,17 +939,17 @@ try {
         const views = p.getByRole('group', { name: 'Vista', exact: true })
         await views.getByRole('button', { name: 'Tabla' }).click()
         const table = p.locator('.ex-table')
-        await table.getByText('2 registros', { exact: true }).waitFor()
-        assert.equal(await table.locator('thead button').count(), 2)
-        assert.deepEqual(await table.locator('tbody th').allTextContents(), [
-          'Lugar',
+        await table.getByText('5 registros', { exact: true }).waitFor()
+        assert.equal(await table.locator('tbody button').count(), 5)
+        assert.deepEqual(await table.locator('thead th').allTextContents(), [
+          'Fecha',
           'Hora',
           'Resultado',
           'Referencia',
           'Fuente',
         ])
-        if (width === 390) await audit('tabla de dos muestras')
-        await table.locator('thead button').last().click()
+        if (width === 390) await audit('tabla con los dos turnos del 22')
+        await table.locator('tbody button').last().click()
         await p.locator('.ex-graph').waitFor()
         await p.locator('.ex-gates > summary').click()
         const capture = p.locator('.ex-gates')
@@ -934,6 +962,22 @@ try {
         await p.locator('.ex-canals > summary').click()
         const irrigation = p.getByRole('region', { name: 'Agua de riego' })
         const tab = (name) => p.getByRole('tab', { name, exact: true }).click()
+        assert.equal(await irrigation.locator('.barRow').count(), 3)
+        assert.match(await irrigation.innerText(), /Esperanza Bajo estaba seco/)
+        await btn(/Historial de muestreos/).click()
+        await btn(/22 dic 2026 · Mañana/).waitFor()
+        await btn(/22 dic 2026 · Tarde/).click()
+        await irrigation
+          .getByRole('combobox', { name: 'Parámetro de riego' })
+          .click()
+        await p.getByRole('option', { name: 'Conductividad eléctrica' }).click()
+        const absent = irrigation
+          .locator('.barRow')
+          .filter({ hasText: 'Mallarauco' })
+        assert.match(await absent.innerText(), /Sin dato/)
+        assert.equal(await absent.locator('.channelBar i').count(), 0)
+        await btn(/Historial de muestreos/).click()
+        await btn(/21 dic 2026/).click()
         assert.equal(await irrigation.locator('.barRow').count(), 4)
         assert.equal(await irrigation.locator('.channelBar').count(), 8)
         assert.match(
@@ -1150,8 +1194,9 @@ try {
       timestamps.toSorted((a, b) => b - a),
     )
     assert.equal(dates.at(-1), '30 may 2000')
-    assert.equal(dates[0], '24 dic 2026')
+    assert.equal(dates[0], '25 dic 2026')
     const atStep = async (date) => {
+      await p.locator('.story time').filter({ hasText: date }).waitFor()
       const index = await archive
         .locator('button')
         .evaluateAll(
@@ -1190,7 +1235,7 @@ try {
       )
       return portraits
     }
-    await atStep('24 dic 2026')
+    await atStep('25 dic 2026')
     await archive.getByText('30 may 2000').click()
     const firstPositions = await atStep('30 may 2000')
     await shot('historia')
@@ -1226,7 +1271,7 @@ try {
     await btn('Ir al hito de San Francisco').click()
     await atStep('7 dic 2026')
     await btn(/José Antonio Kast/).click()
-    const lastPositions = await atStep('24 dic 2026')
+    const lastPositions = await atStep('25 dic 2026')
     assert(lastPositions[2].x < firstPositions[2].x)
     await archive.getByText('12 mar 2026').click()
     await atStep('12 mar 2026')
@@ -1257,7 +1302,7 @@ try {
     if (width === 390) await audit('cronologia')
     await archive.getByText('30 may 2000').click()
     await btn('Reiniciar').click()
-    await atStep('24 dic 2026')
+    await atStep('25 dic 2026')
     await btn('Ir al derrame de 2026').click()
     await atStep('25 nov 2026')
     await btn('Ver los tres cargos').click()
@@ -1291,7 +1336,7 @@ try {
     await shot('contacto')
     if (width === 390) {
       await p.goBack()
-      await atStep('24 dic 2026')
+      await atStep('17 dic 2026')
       await p.goForward()
       await p.locator('#email').waitFor()
       assert.equal(
@@ -1403,6 +1448,7 @@ try {
   await p.locator('.heroNumber').waitFor()
   console.log('Estados OK')
   if (process.env.PAGES_TEST) {
+    await checkAtlas(base, browser)
     await checkRivers(base, browser)
     await checkSeries(base, browser)
   }

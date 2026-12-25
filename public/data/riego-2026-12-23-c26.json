@@ -1,0 +1,168 @@
+{
+  "campaign": "C26",
+  "slot": "Mañana",
+  "matrix": "Agua de riego",
+  "day": "2026-12-23",
+  "timeZone": "America/Santiago",
+  "laboratory": "Análisis Ambientales S.A. (ANAM)",
+  "commissionedBy": "Seremi de Agricultura de la Región Metropolitana",
+  "method": "Mediciones de laboratorio. Las tablas de la minuta no detallan la técnica instrumental.",
+  "source": {
+    "title": "ACHIPIA · Minuta técnica de evaluación de riesgo N.º 14",
+    "dated": "2026-12-23",
+    "index": "https://www.achipia.gob.cl/evaluacion-de-riesgos-durante-la-crisis-de-los-bronces/",
+    "pdf": "https://www.achipia.gob.cl/wp-content/uploads/2026/12/Minuta-Tecnica-N%C2%B014_-seguimiento-de-los-riesgos-agronomicos-y-de-inocuidad-evento-Los-Bronces.pdf",
+    "sha256": "7b1f5308d832e50b6987f05febcba96683f592ca0fa9896040ec8e7a96be34ee"
+  },
+  "parameters": [
+    {
+      "code": "Mn",
+      "name": "Manganeso total",
+      "unit": "mg/L"
+    },
+    {
+      "code": "Cu",
+      "name": "Cobre total",
+      "unit": "mg/L"
+    },
+    {
+      "code": "Cd",
+      "name": "Cadmio total",
+      "unit": "mg/L"
+    },
+    {
+      "code": "SO4",
+      "name": "Sulfato",
+      "unit": "mg/L"
+    },
+    {
+      "code": "Al",
+      "name": "Aluminio total",
+      "unit": "mg/L"
+    },
+    {
+      "code": "Fe",
+      "name": "Hierro total",
+      "unit": "mg/L"
+    },
+    {
+      "code": "CE",
+      "name": "Conductividad eléctrica",
+      "unit": "µS/cm"
+    },
+    {
+      "code": "CuD",
+      "name": "Cobre disuelto",
+      "unit": "mg/L",
+      "page": 10
+    },
+    {
+      "code": "MnD",
+      "name": "Manganeso disuelto",
+      "unit": "mg/L",
+      "page": 10
+    },
+    {
+      "code": "Zn",
+      "name": "Zinc total",
+      "unit": "mg/L",
+      "page": 10
+    },
+    {
+      "code": "ZnD",
+      "name": "Zinc disuelto",
+      "unit": "mg/L",
+      "page": 10
+    },
+    {
+      "code": "CdD",
+      "name": "Cadmio disuelto",
+      "unit": "mg/L",
+      "page": 10
+    },
+    {
+      "code": "pH",
+      "name": "pH",
+      "unit": "",
+      "page": 10
+    }
+  ],
+  "sites": [
+    {
+      "code": "BC7",
+      "name": "Las Mercedes",
+      "samples": [
+        {
+          "time": "05:15",
+          "page": 8,
+          "values": [
+            "0,564",
+            "0,4575",
+            "0,0007",
+            "181,8",
+            "2,257",
+            "1,475",
+            "982",
+            "0,0695",
+            "0,380",
+            "0,1465",
+            "0,03495",
+            "0,00029",
+            "7,86"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "MAL",
+      "name": "Mallarauco",
+      "samples": [
+        {
+          "time": "06:21",
+          "page": 8,
+          "values": [
+            "0,081",
+            "0,0145",
+            "<0,00004",
+            "330,1",
+            "0,078",
+            "0,071",
+            "2.000",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "code": "LAG",
+      "name": "Lo Aguirre",
+      "samples": [
+        {
+          "time": "07:00",
+          "page": 8,
+          "values": [
+            "0,422",
+            "0,308",
+            "0,0007",
+            "199,9",
+            "1,625",
+            "1,215",
+            "1.229",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    }
+  ],
+  "note": "A las 05:43 el canal Esperanza Bajo estaba seco. La última toma de ese canal fue el 22 a las 17:40."
+}

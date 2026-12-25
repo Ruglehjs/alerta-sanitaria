@@ -1,4 +1,6 @@
 import { sma, health } from './data'
+import morning22 from '../public/data/riego-2026-12-22-c24.json'
+import morning23 from '../public/data/riego-2026-12-23-c26.json'
 import { studyDocuments } from './components/StudyNotes'
 import { mapocho } from './components/MapochoReport'
 import {
@@ -22,8 +24,20 @@ import {
   miningMeasures,
   cdeComplaint,
   cdeEnvironmentalAction,
+  alertDecree,
+  miningClosure,
+  courtOrder,
+  universitySurvey,
+  emergencyCommittee,
+  environmentalAdvisers,
+  environmentalCooperation,
+  governmentUpdate25,
+  healthUpdate,
   gates,
   gatesResolution,
+  waterReport,
+  waterSheet,
+  waterCharts,
 } from './sources'
 export type Event = {
   president: number
@@ -351,6 +365,19 @@ export const events: Event[] = [
   },
   {
     president: 4,
+    date: '11 dic 2026',
+    title: 'Salud toma muestras de suelo y hortalizas',
+    text: 'El Minsal informó el 24 de diciembre que una de las 12 muestras de esta campaña, una lechuga, tenía más cobre de lo esperado.',
+    scope:
+      'El hallazgo corresponde a una muestra de alimento. Sigue pendiente determinar el origen del cobre.',
+    place: 'Cuenca del Mapocho',
+    refs: [
+      ['Minsal · Consumo de hortalizas', healthUpdate],
+      ['Resultados y alcance de la medida', '/alimentos?tab=alimentos'],
+    ],
+  },
+  {
+    president: 4,
     date: '12 dic 2026',
     title: 'Anglo American designa un coordinador para la emergencia',
     text: 'La compañía anunció un plan para estabilizar el manejo de aguas de Los Bronces y la formación de un grupo asesor externo.',
@@ -485,6 +512,10 @@ export const events: Event[] = [
         'Certificado del Segundo Tribunal Ambiental · Rol S-87-2026',
         'https://snifa.sma.gob.cl/General/Descargar/2072600009404',
       ],
+      [
+        'Segundo Tribunal Ambiental · Resolución del 21 dic, p. 6',
+        'https://tribunalambiental.cl/wp-content/uploads/2026/12/Admisible-y-sentencia.pdf#page=6',
+      ],
       ['Paralización y medidas · Sernageomin', miningMeasures],
       [
         'Confirmación de la suspensión · Anglo American',
@@ -542,6 +573,10 @@ export const events: Event[] = [
     place: 3,
     refs: [
       ['Gobierno de Santiago', review],
+      [
+        'Ministerio del Medio Ambiente · Medida 3 del 21 dic',
+        'https://mma.gob.cl/emergencia-ambiental-en-los-bronces-presidente-kast-anuncia-nueve-medidas-para-enfrentar-sus-consecuencias/',
+      ],
       ['Declaraciones de Kast · AP', response],
       ['Comunicado de la empresa', announcement('2026-12-21')],
       ['Expediente sancionatorio', sanctions],
@@ -596,15 +631,109 @@ export const events: Event[] = [
   },
   {
     president: 4,
+    date: '22 dic 2026',
+    title: 'Se publica el decreto de alerta sanitaria para toda la región',
+    text: 'El Decreto 100 de Salud fijó un plazo de 45 días desde su publicación en el Diario Oficial. Abarca toda la Región Metropolitana y permite reforzar la vigilancia y la fiscalización.',
+    scope:
+      'El Ministerio anunció la alerta el 19 de diciembre. El plazo empezó el 22 y puede acortarse o prorrogarse según las condiciones sanitarias.',
+    place: 'Región Metropolitana',
+    refs: [
+      ['Decreto 100 · Artículos primero y octavo', alertDecree],
+      ['Anuncio del 19 dic · Minsal', health],
+    ],
+  },
+  {
+    president: 4,
     date: '23 dic 2026',
-    title: 'Se toman muestras de agua en tres canales',
+    title: 'ACHIPIA corrige el resultado de sulfato en dos canales',
+    text: 'La mañana del 22, el sulfato superó la referencia de riego de 250 mg/L en Esperanza Bajo (334,6 mg/L) y en Mallarauco (323,95 mg/L). El primer resumen mencionaba un solo canal.',
+    scope:
+      'La minuta 14 rectifica el resumen de la 13. También entrega los resultados de la tarde del 22 y la mañana del 23. A las 05:43 del 23, Esperanza Bajo estaba seco.',
+    place: 'Canales de riego',
+    refs: [
+      ['ACHIPIA · Minuta 13, pp. 9 y 10', morning22.source.pdf + '#page=9'],
+      ['ACHIPIA · Minuta 14, p. 8', morning23.source.pdf + '#page=8'],
+      ['Rectificación · p. 19', morning23.source.pdf + '#page=19'],
+      ['Resultados por canal', '/mediciones?estudio=anam'],
+    ],
+  },
+  {
+    president: 4,
+    date: '23 dic 2026',
+    title: 'Se toman muestras de agua en tres canales por la tarde',
     text: 'El reporte identifica tomas en Las Mercedes a las 17:25, Mallarauco a las 18:20 y Lo Aguirre a las 19:40. El canal Esperanza Bajo estaba seco y su última muestra corresponde al 22 a las 17:40.',
     scope:
-      'El Reporte Mapocho consultado el 24 de diciembre presenta los resultados de ANAM como preliminares.',
+      'Gob.cl informó estas cifras como preliminares. Las de Esperanza Bajo corresponden a la misma toma que publicó ACHIPIA para el 22 por la tarde.',
     place: 'Canales de riego',
     refs: [
       ['Gob.cl · Reporte Mapocho', mapocho.url],
       ['Resultados preliminares', '/mediciones?estudio=pre'],
+    ],
+  },
+  {
+    president: 4,
+    date: '23 dic 2026',
+    title: 'Medio Ambiente reúne a un equipo asesor',
+    text: 'El ministerio convocó a investigadores y representantes de la sociedad civil para evaluar los efectos de las descargas en el agua, los sedimentos y la vida acuática.',
+    scope:
+      'El ministerio prevé al menos dos meses de trabajo inicial y dos informes con riesgos y recomendaciones.',
+    place: 'Cuenca del Mapocho',
+    refs: [['Ministerio del Medio Ambiente', environmentalAdvisers]],
+  },
+  {
+    president: 4,
+    date: '23 dic 2026',
+    title: 'La UC anuncia dos estudios sobre la vida en el Mapocho',
+    text: 'Un equipo estudiará el bagrecito, un pez nativo, con muestras y registros anteriores a las descargas. Otro comparará los microorganismos del agua en zonas con y sin influencia directa de los vertimientos.',
+    scope:
+      'La Facultad de Ciencias Biológicas informó cómo investigará los cambios. Aún no entregó resultados de estos estudios.',
+    place: 'Cuenca del Mapocho',
+    refs: [['Facultad de Ciencias Biológicas UC', universitySurvey]],
+  },
+  {
+    president: 4,
+    date: '23 dic 2026',
+    title: 'El Tribunal Ambiental inspecciona Los Bronces',
+    text: 'El Segundo Tribunal Ambiental acudió a la faena para revisar las descargas al estero San Francisco y las obras de contención. El Consejo de Defensa del Estado había pedido medidas urgentes.',
+    scope:
+      'La visita permitió reunir antecedentes. El tribunal resolvió las medidas al día siguiente.',
+    place: 'Los Bronces, Lo Barnechea',
+    refs: [
+      [
+        'Inspección · Segundo Tribunal Ambiental',
+        'https://tribunalambiental.cl/tribunal-realizo-visita-inspectiva-a-los-bronces-para-resolver-solicitud-de-medidas-cautelares-del-cde/',
+      ],
+      ['Resolución del 24 dic · Causa D-100-2026', courtOrder],
+    ],
+  },
+  {
+    president: 4,
+    date: '23 dic 2026',
+    title: 'Sernageomin ordena detener la producción en Los Bronces',
+    text: 'El servicio constató que la empresa había detenido el ingreso de soluciones al tranque Pérez Caldera, pero aún tenía exigencias pendientes. La clausura temporal permite mantener el manejo del agua y el control de la emergencia.',
+    scope:
+      'El comunicado está fechado el 23 y se publicó el 24. Esta medida se suma a la paralización que la SMA solicitó el 19 de diciembre.',
+    place: 'Los Bronces, Lo Barnechea',
+    refs: [
+      ['Sernageomin · Alcance de la medida provisional', miningClosure],
+      ['Balance del 24 dic · Gobierno de Chile', mapocho.balance],
+    ],
+  },
+  {
+    president: 4,
+    date: '24 dic 2026',
+    title: 'Kast encabeza el Comité de Emergencia Ambiental',
+    text: 'El presidente se reunió en La Moneda con ministros y subsecretarios para revisar las exigencias a Anglo American y la fiscalización de las descargas al estero San Francisco.',
+    scope:
+      'La reunión abordó el seguimiento de la emergencia. La autorización para reabrir una bocatoma corresponde a la autoridad sanitaria.',
+    place: 'La Moneda, Santiago',
+    refs: [
+      ['Comité de Emergencia · Radio Pauta', emergencyCommittee],
+      [
+        'Reunión en La Moneda · 24 Horas',
+        'https://www.24horas.cl/actualidad/nacional/kast-encabeza-comite-de-emergencia-ambiental',
+      ],
+      ['Balance del Gobierno', mapocho.balance],
     ],
   },
   {
@@ -626,11 +755,13 @@ export const events: Event[] = [
     title: 'El Minsal autoriza reabrir Mallarauco',
     text: 'La bocatoma registró cuatro días consecutivos con niveles de metales bajo los límites de riego. La DGA informó que 18 de 19 bocatomas seguían cerradas.',
     scope:
-      'Las 12:00 corresponden al corte del reporte de la DGA. Falta confirmar la hora efectiva de apertura y el inicio del riego.',
+      'El balance del 25 confirmó que la bocatoma reabrió el 24. Las 12:00 corresponden al reporte de la DGA. Se desconoce la hora efectiva de apertura y cuándo comenzó el riego.',
     place: 'Canal Mallarauco',
     refs: [
       ['DGA vía Gob.cl', mapocho.url],
-      ['Autorización del Minsal', mapocho.balance],
+      ['Autorización del Minsal', healthUpdate],
+      ['Balance del 24', mapocho.balance],
+      ['Confirmación de la reapertura · 25 dic', governmentUpdate25],
       ['Ver captaciones', '/alimentos?tab=captaciones'],
     ],
   },
@@ -638,14 +769,93 @@ export const events: Event[] = [
     president: 4,
     date: '24 dic 2026',
     title: 'El Gobierno informa un hallazgo de cobre en una lechuga',
-    text: 'Una de las 12 muestras analizadas, una lechuga, presentó más cobre de lo esperado. El Minsal anunció que pedirá suspender la venta de lechugas regadas por surcos con agua de la cuenca del Mapocho.',
+    text: 'Una de las 12 muestras de la campaña del 11 de diciembre, una lechuga, presentó más cobre de lo esperado. El Minsal pidió suspender la venta de lechugas regadas por surcos con agua del Mapocho.',
     scope:
-      'El 24 es la fecha del anuncio. El balance no precisa cuándo se tomaron las muestras ni si el resultado se relaciona con el riego o el suelo.',
+      'El 24 se comunicó el resultado. El Minsal aclaró que aún no se sabe si se relaciona con el agua de riego o con el suelo.',
     place: 'Cuenca del Mapocho',
     refs: [
       ['Balance oficial', mapocho.balance],
+      ['Minsal · Fecha de la toma y medida preventiva', healthUpdate],
       ['Vocería', studyDocuments.briefing],
       ['Alcance de la medida', '/alimentos?tab=alimentos'],
+    ],
+  },
+  {
+    president: 4,
+    date: '24 dic 2026',
+    title: 'La SMA no observa nuevas descargas durante su visita',
+    text: 'Según el balance del Gobierno, el 23 los fiscalizadores vieron descargas menores de líquido remanente. El 24 constataron en terreno que no había descargas al estero San Francisco en ese momento.',
+    scope:
+      'La inspección describe lo observado ese día. Para evaluar la recuperación del río se necesitan mediciones posteriores.',
+    place: 'Estero San Francisco',
+    refs: [
+      ['Balance oficial · Estado de la emergencia', mapocho.balance],
+      ['Seguimiento ordenado por el tribunal', courtOrder],
+    ],
+  },
+  {
+    president: 4,
+    date: '24 dic 2026',
+    title: 'Medio Ambiente y la ONU evalúan apoyo técnico',
+    text: 'El ministerio y representantes de Naciones Unidas revisaron cómo reforzar el monitoreo del Mapocho y estudiar contaminantes en el agua, los suelos y los sedimentos.',
+    scope:
+      'La reunión exploró opciones de colaboración para recuperar los ecosistemas afectados.',
+    place: 'Cuenca del Mapocho',
+    refs: [['Ministerio del Medio Ambiente', environmentalCooperation]],
+  },
+  {
+    president: 4,
+    date: '24 dic 2026',
+    title: 'La SISS actualiza los controles de la red de Aguas Cordillera',
+    text: 'En Las Condes, Lo Barnechea y Vitacura, el manganeso total fue inferior a 0,016 mg/L en las ocho tomas diarias del 20 y 21 y en las siete de cada día del 22 y 23. La referencia para agua potable es 0,1 mg/L.',
+    scope:
+      'La planilla del 24 amplía la del 22. Los resultados corresponden a la red de distribución. No describen el agua cruda de San Enrique ni permiten evaluar cada domicilio.',
+    place: 'Red de agua potable',
+    refs: [
+      ['SISS · Comunicado del 24', waterReport],
+      ['Aguas Cordillera · Hoja1', waterSheet],
+      ['SISS · Gráfico de manganeso, p. 1', waterCharts + '#page=1'],
+      ['Resultados por comuna', '/mediciones?estudio=red'],
+    ],
+  },
+  {
+    president: 4,
+    date: '24 dic 2026',
+    title: 'El tribunal ordena monitorear el agua, los sedimentos y la fauna',
+    text: 'El Segundo Tribunal Ambiental exigió a Anglo American Sur vigilar los esteros San Francisco y Yerba Loca y el Mapocho antes de la captación San Enrique. Ordenó una primera campaña en cinco días hábiles en los puntos accesibles con seguridad.',
+    scope:
+      'El tribunal dispuso medidas por iniciativa propia y acogió parte de lo solicitado por el Consejo de Defensa del Estado. Queda por resolver si hubo daño ambiental y quién sería responsable.',
+    place: 'Cuenca del Mapocho',
+    refs: [
+      ['Segundo Tribunal Ambiental · Medidas de oficio', courtOrder],
+      ['Expediente D-100-2026', 'https://causas.tribunalambiental.cl/causas/401146/ver'],
+    ],
+  },
+  {
+    president: 4,
+    date: '25 dic 2026',
+    title: 'El Gobierno anuncia que pedirá extender la paralización de Los Bronces',
+    text: 'El Gobierno informó que la SMA pediría al Tribunal Ambiental renovar la medida el 26 de diciembre. La empresa había entregado cuatro de los 16 proyectos exigidos para reforzar la seguridad de la faena.',
+    scope:
+      'La solicitud se anunció el 25. La decisión del tribunal seguía pendiente. La clausura temporal dictada por Sernageomin es una medida distinta.',
+    place: 'Los Bronces',
+    refs: [
+      ['Gobierno · Paralización y proyectos exigidos', governmentUpdate25],
+      ['Clausura de la actividad productiva · Sernageomin', miningClosure],
+    ],
+  },
+  {
+    president: 4,
+    date: '25 dic 2026',
+    title: 'El Gobierno confirma la reapertura de Mallarauco y mantiene las demás restricciones de riego',
+    text: 'La bocatoma de Mallarauco reabrió el 24. El balance del 25 señaló que los análisis aún no permitían autorizar otras aperturas y que la alerta sanitaria seguía vigente en la Región Metropolitana.',
+    scope:
+      'Agricultura identificó a 36 productores de lechugas en 18 hectáreas. Trabajaba con ellos para certificar la eliminación de las lechugas regadas por surcos con agua del Mapocho.',
+    place: 'Cuenca del Mapocho',
+    refs: [
+      ['Gobierno · Agua de riego y medidas preventivas', governmentUpdate25],
+      ['Reporte Mapocho · Estado del día', mapocho.url],
+      ['Decreto 100 · Plazo y condiciones', alertDecree],
     ],
   },
 ]

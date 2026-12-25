@@ -1,0 +1,219 @@
+import assert from 'node:assert/strict'
+import cases from '../src/rios/casos.json' with { type: 'json' }
+
+async function layout(page) {
+  const tags = page.locator('.atlasTag')
+  await tags.first().waitFor()
+  const names = await tags.evaluateAll((links) =>
+    links.map((a) => a.dataset.label),
+  )
+  assert.deepEqual(names.sort(), ['mapocho', ...cases.map((c) => c.id)].sort())
+  const problems = await page.locator('.atlasViewport').evaluate((viewport) => {
+    const map = viewport.getBoundingClientRect()
+    const boxes = [
+      ...viewport.querySelectorAll('.atlasTag, .atlasTools, .atlasPause'),
+    ]
+      .map((el) => ({
+        name: el.textContent,
+        ...el.getBoundingClientRect().toJSON(),
+      }))
+      .filter((box) => box.height)
+    return boxes
+      .filter(
+        (a, i) =>
+          a.left < map.left - 1 ||
+          a.right > map.right + 1 ||
+          a.top < map.top ||
+          a.bottom > map.bottom ||
+          boxes
+            .slice(i + 1)
+            .some(
+              (b) =>
+                a.left < b.right &&
+                a.right > b.left &&
+                a.top < b.bottom &&
+                a.bottom > b.top,
+            ),
+      )
+      .map((a) => a.name)
+  })
+  assert.deepEqual(problems, [], 'Rótulos recortados o superpuestos')
+}
+
+async function onCourse(map, id, fraction) {
+  return map.locator('#course-' + id).evaluate((path, position) => {
+    const matrix = path.ownerSVGElement
+      .querySelector('.atlasStreams')
+      .getScreenCTM()
+    const { x, y } = path
+      .getPointAtLength(path.getTotalLength() * position)
+      .matrixTransform(matrix)
+    const link = path.ownerDocument.elementFromPoint(x, y)?.closest('a')
+    return { x, y, href: link?.getAttribute('href') }
+  }, fraction)
+}
+
+async function pinch(page) {
+  const { x, y, width, height } = await page
+    .locator('.atlasViewport')
+    .boundingBox()
+  const session = await page.context().newCDPSession(page)
+  const input = (type, offset) =>
+    session.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: offset
+        ? [-offset, offset].map((d, id) => ({
+            id,
+            x: x + width / 2 + d,
+            y: y + height / 2,
+          }))
+        : [],
+    })
+  try {
+    await input('touchStart', 40)
+    await input('touchMove', 70)
+    await input('touchMove', 110)
+    await input('touchEnd')
+  } finally {
+    await session.detach()
+  }
+}
+
+export async function checkAtlas(base, browser) {
+  for (const touch of [false, true]) {
+    const page = await browser.newPage({
+      viewport: touch
+        ? { width: 390, height: 844 }
+        : { width: 1440, height: 900 },
+      hasTouch: touch,
+      isMobile: touch,
+      locale: 'es-CL',
+      reducedMotion: touch ? 'reduce' : 'no-preference',
+    })
+    page.setDefaultTimeout(7000)
+    const errors = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    let documents = 0
+    page.on('request', (r) => {
+      if (r.resourceType() === 'document') documents++
+    })
+    const url = (path) => new URL(path, base).href
+    const map = page.locator('main[data-ready=true] .atlasViewport')
+    const transform = () =>
+      map.locator('.atlasMap>g').first().getAttribute('transform')
+    const button = (name) => page.getByRole('button', { name, exact: true })
+    try {
+      await page.goto(url('/rios'))
+      await map.waitFor()
+      await page.evaluate(() => globalThis.document.fonts.ready)
+      await layout(page)
+      const before = await transform()
+      if (touch) {
+        await page.getByRole('switch').tap()
+        assert.equal(await page.locator('.atlasPause').isVisible(), false)
+        assert.equal(
+          await page.locator('.atlasFlow').first().isVisible(),
+          false,
+        )
+        await pinch(page)
+        await page.locator('.atlasViewport[data-zoomed=true]').waitFor()
+        assert.notEqual(await transform(), before)
+        await button('Restablecer mapa').tap()
+        assert.equal(await transform(), before)
+        await button('Centrar el mapa en el Río Mapocho').tap()
+        await map.locator('[data-label=mapocho][data-active=true]').waitFor()
+        await map.locator('[data-stream=mapocho] .atlasArrow').waitFor()
+        const close = await transform()
+        assert.notEqual(close, before)
+        await map.locator('[data-label=mapocho]').tap()
+        await page.waitForURL(url('/'))
+        await page.locator('.heroTitle').waitFor()
+        await page.goBack()
+        await map.locator('[data-label=mapocho]:focus').waitFor()
+        assert.equal(await transform(), close)
+      } else {
+        const flow = map.locator('[data-stream=loa] .atlasFlow')
+        const state = () =>
+          flow.evaluate(
+            (el) =>
+              el.ownerDocument.defaultView.getComputedStyle(el)
+                .animationPlayState,
+          )
+        await map.locator('.atlasMap').waitFor()
+        await page.locator('[data-flowing=true]').waitFor()
+        assert.equal(await state(), 'running')
+        await button('Pausar flujo').click()
+        assert.equal(await state(), 'paused')
+        await map.locator('[data-stream=loa] .atlasArrow').waitFor()
+        await button('Reanudar flujo').click()
+        await map.focus()
+        await page.keyboard.press('+')
+        await page.locator('.atlasViewport[data-zoomed=true]').waitFor()
+        await page.keyboard.press('Home')
+        await page.waitForFunction(
+          (t) =>
+            globalThis.document
+              .querySelector('.atlasMap>g')
+              ?.getAttribute('transform') === t,
+          before,
+        )
+        const loa = map.locator('[data-label=loa]')
+        await loa.focus()
+        await map.locator('.atlasDetail').waitFor()
+        await page.locator('li[data-active=true] [data-entry=loa]').waitFor()
+        await page.keyboard.press('Enter')
+        await page.locator('.country[data-opening=true]').waitFor()
+        await page.keyboard.press('Escape')
+        await page.locator('.country[data-opening=false]').waitFor()
+        assert.equal(page.url(), url('/rios'))
+        assert.equal(await transform(), before)
+
+        // Las áreas de toque del Maipo y del Blanco se solapan con estos cauces.
+        assert.equal((await onCourse(map, 'mapocho', 0.88)).href, '/')
+        assert.equal(
+          (await onCourse(map, 'aconcagua', 0.075)).href,
+          '/rios/aconcagua',
+        )
+        const { x, y } = await onCourse(map, 'choapa', 0.4)
+        await page.mouse.move(x, y)
+        await map.locator('[data-label=choapa][data-active=true]').waitFor()
+        await page.mouse.click(x, y)
+        await page
+          .locator('.country[data-opening=true] [data-zoomed=true]')
+          .waitFor()
+        await page.waitForURL(url('/rios/choapa'))
+        await page
+          .locator(':root:not([data-atlas-transition]) main:focus .heroTitle')
+          .waitFor()
+        await page.goBack()
+        await map.locator('[data-label=choapa]:focus').waitFor()
+        assert.equal(await transform(), before)
+      }
+      assert.equal(
+        documents,
+        1,
+        'La entrada y la vuelta deben conservar el documento',
+      )
+      assert.deepEqual(errors, [])
+    } finally {
+      await page.close()
+    }
+  }
+  // Los estilos del mapa deben llegar junto al HTML, incluso si el paquete
+  // de JavaScript tarda en cargar o se pierde la conexión.
+  const plain = await browser.newPage({
+    javaScriptEnabled: false,
+    viewport: { width: 1280, height: 880 },
+  })
+  try {
+    await plain.goto(new URL('/rios', base).href)
+    await layout(plain)
+    const map = await plain.locator('.atlasViewport').boundingBox()
+    assert(map.height < 880 && map.width < 800)
+    await plain.locator('[data-label=loa]').click()
+    await plain.waitForURL(new URL('/rios/loa', base).href)
+  } finally {
+    await plain.close()
+  }
+  console.log('Mapa de ríos · flujo, zoom, selección y vuelta OK')
+}

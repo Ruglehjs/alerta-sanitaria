@@ -114,6 +114,7 @@ try {
       ),
       rivers: edition.rivers.cases.length,
       riverReadings: edition.rivers.samples.length,
+      riverNews: edition.rivers.news?.length ?? 0,
       riverEvents: edition.rivers.cases.reduce((n, c) => n + c.hitos.length, 0),
       probe: 'series/' + edition.files.keys().next().value + '.json',
     }),
@@ -126,6 +127,8 @@ try {
     if (!path.includes('?'))
       page(path, path === '/' ? 'index.html' : path.slice(1) + '.html')
   }
+  // La ruta de la antigua ficha resuelve el cauce exacto en el cliente.
+  page('/rios/aconcagua', 'rios/blanco-aconcagua.html')
   const editions = {}
   for (const category of categories) {
     const key = category.toLowerCase()

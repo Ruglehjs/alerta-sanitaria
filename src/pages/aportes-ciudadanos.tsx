@@ -2,6 +2,8 @@ import {
   RiArrowRightLine as ArrowRight,
   RiBookOpenFill as BookOpen,
 } from '@remixicon/react'
+import { scopedPath } from '@/navigation'
+import type { RiverOption } from '@/rios/model'
 import { Source } from '@/components/Source'
 import { Button } from '@/components/ui/button'
 
@@ -10,7 +12,24 @@ const article =
 const agreement =
   'https://www.codelco.com/prontus_codelco/site/docs/20111110/20111110104055/01comunicado_aac_230812.pdf'
 
-export default function Contributions() {
+export default function Contributions({ river }: { river?: RiverOption }) {
+  if (river && river.id !== 'mapocho')
+    return (
+      <section className="station sectionIntro">
+        <div>
+          <h2>Aportes ciudadanos · {river.nombre}</h2>
+          <p>
+            Aún no hay aportes revisados para este río. Puedes enviar una
+            lectura con su autor, lugar, fecha y fuente.
+          </p>
+        </div>
+        <Button asChild variant="outline">
+          <a href={scopedPath(river.id, 'contacto')}>
+            Compartir una fuente <ArrowRight />
+          </a>
+        </Button>
+      </section>
+    )
   return (
     <>
       <div className="station sectionIntro">

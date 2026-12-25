@@ -236,6 +236,7 @@
 .ex-step label:hover {
   background: var(--steel);
 }
+.ex-step button[aria-disabled='true'],
 .ex-step button:disabled {
   opacity: 0.35;
   cursor: default;
@@ -478,6 +479,18 @@
   font: 700 clamp(54px, 5.15vw, 72px)/1 var(--font-display);
   letter-spacing: -0.025em;
   color: var(--sun);
+}
+.ex-reading[data-tone='above'] .ex-number,
+.ex-number[data-tone='above'] {
+  color: var(--reading-high);
+}
+.ex-reading[data-tone='within'] .ex-number,
+.ex-number[data-tone='within'] {
+  color: var(--reading-ok);
+}
+.ex-reading[data-tone='neutral'] .ex-number,
+.ex-number[data-tone='neutral'] {
+  color: var(--reading-unknown);
 }
 .ex-number small {
   font: 550 17px var(--font-sans);

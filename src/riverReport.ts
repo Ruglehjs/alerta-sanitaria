@@ -1,6 +1,4 @@
 import {
-  compare,
-  date,
   limits,
   metals,
   type Metal,
@@ -12,6 +10,8 @@ import {
   type Snapshot,
   type Station,
 } from './data'
+
+import { coverReading } from './hero'
 
 const dayMs = 86400000
 
@@ -49,24 +49,36 @@ export function riverReport(
   })
   const max = Math.max(...week.map(({ amount }) => amount ?? 0)) || 1
   const reading = latest.results[metal]
-  const { factor, text } = compare(metal, reading)
   const limit = limits[metal]
-  const reference = limit === undefined ? null : limitLabel(limit)
+  const status =
+    limit === undefined || (reading.op === '<' && reading.value > limit)
+      ? 'unknown'
+      : reading.op === '<' || reading.value < limit
+        ? 'below'
+        : reading.value === limit
+          ? 'within'
+          : 'above'
   return {
     ...identity,
     result: {
-      day: latest.day,
-      date: date(latest.day),
-      factor,
-      amount: value(reading),
-      caption: factor
-        ? 'el límite de ' + name.split(' ')[0].toLowerCase() + ' para riego'
-        : text,
-      measured: value(reading) + ' mg/L',
-      limit: reference,
-      reference: reference
-        ? 'Límite de riego · ' + reference
-        : 'Sin referencia de riego para esta fracción',
+      ...coverReading({
+        day: latest.day,
+        name,
+        amount: value(reading),
+        unit: 'mg/L',
+        status,
+        tone:
+          status === 'unknown' ? 'unknown' : status === 'above' ? 'high' : 'ok',
+        maximum: limit,
+        value: reading.op === '=' ? reading.value : undefined,
+        limit: limit === undefined ? null : limitLabel(limit),
+      }),
+      limits:
+        limit !== undefined &&
+        limit <= max &&
+        week.some((r) => r.amount !== null)
+          ? [100 * (1 - limit / max)]
+          : [],
       week: week.map(({ amount, ...item }) => ({
         ...item,
         top: amount === null ? null : 100 * (1 - amount / max),

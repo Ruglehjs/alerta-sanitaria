@@ -36,7 +36,7 @@ class MirrorTransactionTest(unittest.TestCase):
         self.addCleanup(subprocess.run, [*command, "-m", "fast", "stop"], env=self.env,
                         check=True, stdout=subprocess.DEVNULL)
         self.sql(b"CREATE DATABASE alerta;", db="postgres")
-        for script in ("permissions.sql", "schema.sql", "002_publication.sql"):
+        for script in ("permissions.sql", "schema.sql", "002_publication.sql", "003_evidence.sql", "004_review.sql", "005_rivers.sql"):
             self.sql((mirror.ROOT / script).read_bytes())
         self.assertEqual(self.sql(b"SHOW listen_addresses;").strip(), b"")
 
@@ -88,7 +88,7 @@ class MirrorTransactionTest(unittest.TestCase):
         """
         before = self.sql(state)
         rivers = dict(b, files=b["files"].copy())
-        for name in ("casos", "muestras"):
+        for name in ("casos", "muestras", "noticias"):
             src = ROOT / "src/rios" / (name + ".json")
             if src.exists():
                 rivers["files"]["src/rios/" + src.name] = src.read_text()
@@ -103,6 +103,17 @@ class MirrorTransactionTest(unittest.TestCase):
                     for i in range(len(s["points"]))}
         self.assertEqual(rows, expected)
         self.assertTrue(any(page["page"] > 1 for page in result["selection"]["pages"]))
+        sample = json.loads(catalog)
+        sample.setdefault("reports", []).append(["2026-02-10","Oficial","DGA","Nota de prueba",
+            "Ejemplo del Loa","https://example.org/loa","loa","2026-02-11","Página 2"])
+        proposed = mirror.prepare(dict(rivers, commit="f"*40,
+                                      catalog=json.dumps(sample, ensure_ascii=False)))
+        row = self.sql(mirror.transaction(proposed, preview=b"""
+            SELECT river, consulted, evidence FROM published_news_by_river
+            WHERE source_url='https://example.org/loa';
+        """))
+        self.assertEqual(row, "loa|2026-02-11|Página 2\n".encode())
+        self.assertEqual(self.sql(state), before)
         earlier = dict(revision, checkedAt=(timestamp - timedelta(hours=6)).isoformat())
         stale = mirror.prepare(dict(a, commit="c" * 40, revision=earlier))
         self.sql(mirror.transaction(stale), error=b"Inconsistent or stale edition")
@@ -124,3 +135,68 @@ class MirrorTransactionTest(unittest.TestCase):
                 self.sql(mirror.transaction(inconsistent), error=b"Inconsistent or stale edition")
                 self.assertEqual(self.sql(state), before)
         self.assertEqual(load(a), dict(first, reviews=2))
+
+    def test_original_roundtrip_and_revisions(self):
+        from deploy.database import archive, recover_review
+        import hashlib
+        from worker.originals import retain, retain_review
+        from unittest.mock import patch
+        import io
+        queue = (self.work / "evidence").resolve()
+        original = b"\0\\.\n" * 200000
+        url = "https://dga.mop.gob.cl/ensayo.zip"
+        first = retain(queue, url, original, "zip", rivers=["loa"])
+        retain(queue, url, original, "zip", rivers=["loa"])
+        second = retain(queue, url, b"correccion", "zip", rivers=["loa"])
+        cli = ["psql", "-XqAtw", "-h", str(self.work), "-v", "ON_ERROR_STOP=1", "-d", "alerta"]
+        note = retain_review(queue, 'cotejo', {'estado': 'pendiente', 'resultado': '<0,050'})
+        with patch.object(archive, "PSQL", cli), patch.dict(os.environ, self.env, clear=True):
+            self.assertEqual(archive.consume(queue)["capturas"], 4)
+            self.assertEqual(list(queue.iterdir()), [])
+            dest = io.BytesIO()
+            self.assertEqual(archive.recover(first["sha256"], dest), len(original))
+            self.assertEqual(dest.getvalue(), original)
+        self.assertEqual(self.sql(b"SELECT sha256 FROM latest_private_reviews;").decode().strip(), note)
+        self.assertEqual(self.sql(b"SELECT content->>'resultado' FROM latest_private_reviews;"), b"<0,050\n")
+        self.sql(b"SET ROLE mirror_writer; SELECT * FROM latest_private_reviews;", error=b"permission denied")
+        data = {"src/rios/"+name+".json":(ROOT/"src"/"rios"/(name+".json")).read_text()
+                for name in ("casos","noticias","muestras")}
+        missing = "https://sma.gob.cl/pendiente.pdf"
+        data["catalog.json"] = json.dumps({
+            "studies": [{"points": [{"url":url + "#page=1"}, {"url":url + "#page=2"}]}],
+            "reports": [["2026-01-01","Oficial","SMA","Título","Resumen",missing]],
+            "events": [
+                {"refs":[["p1",url + "#page=1"],["p2",url + "#page=2"]]},
+                {"refs":[["ficha",url],["anexo",missing],["local","/fuentes"]]},
+                {"refs":[["local","/mediciones"]]},
+            ],
+        })
+        draft = retain_review(queue, 'edicion-local', {"files":data, "photos":{}, "base":"a"*40,
+                "sha256":{name: hashlib.sha256(text.encode()).hexdigest() for name,text in data.items()}})
+        with patch.object(archive, "PSQL", cli), patch.dict(os.environ, self.env, clear=True):
+            self.assertEqual(archive.consume(queue)["capturas"], 1)
+            restored = self.work / "recuperada"
+            self.assertEqual(recover_review.restore(draft,restored)["archivos"],len(data))
+            for name, raw in data.items():
+                self.assertEqual((restored/name).read_text(),raw)
+            with self.assertRaises(FileExistsError):
+                recover_review.restore(draft,restored)
+        private = self.sql(b"SELECT kind,count(*) FROM private_river_records GROUP BY kind ORDER BY kind;")
+        def count(key):
+            return len(json.loads(data["src/rios/"+key+".json"]))
+        events = sum(len(c["hitos"]) for c in json.loads(data["src/rios/casos.json"]))
+        self.assertEqual(private.decode(),
+                         f"hito|{events}\nmedicion|{count('muestras')}\nnoticia|{count('noticias')}\n")
+        self.assertEqual(self.sql(b"SELECT DISTINCT sha256 FROM private_river_records;").decode().strip(), draft)
+        self.sql(b"SET ROLE mirror_writer; SELECT * FROM private_river_records;", error=b"permission denied")
+        coverage = (mirror.ROOT / "coverage.sql").read_bytes()
+        report = self.sql(b"BEGIN READ ONLY;\n" + coverage + b"\nCOMMIT;").decode().splitlines()
+        self.assertIn(f"{draft}|catalogo-general|medicion|2|2|0|0|0|{{}}", report)
+        self.assertIn(f"{draft}|mapocho|noticia|1|0|0|1|0|{{{missing}}}", report)
+        self.assertIn(f"{draft}|mapocho|hito|3|1|1|0|1|{{{missing}}}", report)
+        self.sql(b"SET ROLE mirror_writer;\n" + coverage, error=b"permission denied")
+        self.assertEqual(self.sql(b"SELECT count(*) FROM source_files;"), b"2\n")
+        self.assertEqual(self.sql(b"SELECT count(*) FROM source_captures;"), b"3\n")
+        self.assertEqual(self.sql(b"SELECT sha256 FROM last_source_copy;").decode().strip(), second["sha256"])
+        self.assertEqual(self.sql(b"SELECT count(*) FROM current_edition;"), b"0\n")
+        self.sql(b"SET ROLE mirror_writer; SELECT * FROM source_chunks;", error=b"permission denied")

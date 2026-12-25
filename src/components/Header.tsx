@@ -8,14 +8,24 @@ import {
   RiSunFill,
 } from '@remixicon/react'
 import { Button } from '@/components/ui/button'
-import { links, riverPath, type Section } from '@/navigation'
+import {
+  links,
+  riverPath,
+  scopedPath,
+  switchRiver,
+  visit,
+  type Section,
+} from '@/navigation'
 import type { Station, Metal } from '@/data'
+import type { RiverOption } from '@/rios/model'
 
 type NavigationProps = {
   page: Section
   station: Station
   metal: Metal
-  riverCase: boolean
+  river: string
+  reading?: string
+  options: RiverOption[]
 }
 
 function keyboard(event: KeyboardEvent<HTMLDetailsElement>) {
@@ -34,7 +44,7 @@ function keyboard(event: KeyboardEvent<HTMLDetailsElement>) {
   items[(next + items.length) % items.length].focus()
 }
 
-function Sections({ page, station, metal, riverCase }: NavigationProps) {
+function Sections({ page, station, metal, river, reading }: NavigationProps) {
   const current =
     page === 'potable' || page === 'alimentos' ? 'mediciones' : page
   const nav = useRef<HTMLElement>(null)
@@ -65,11 +75,10 @@ function Sections({ page, station, metal, riverCase }: NavigationProps) {
     return (
       <a
         href={
-          riverCase && (id === 'mediciones' || id === 'cronologia')
-            ? '#' + id
-            : id === 'rio' || id === 'mediciones'
-              ? riverPath(station, metal, id)
-              : '/' + id
+          river === 'mapocho' && (id === 'rio' || id === 'mediciones')
+            ? riverPath(station, metal, id)
+            : scopedPath(river, id) +
+              (reading && id === 'mediciones' ? '?dato=' + reading : '')
         }
         key={id}
         aria-current={id === current ? 'page' : undefined}
@@ -151,23 +160,41 @@ export function Header(props: NavigationProps) {
   return (
     <header className="siteHeader">
       <div className="wrap bar">
-        <a className="brand" href="/">
+        <a className="brand" href={scopedPath(props.river, 'rio')}>
           <img src="/gota.svg?v=3" width="38" height="38" alt="" />
           <span>
             Alerta Sanitaria<small>Monitoreo ciudadano</small>
           </span>
         </a>
-        <a
-          className="riverAtlasLink"
-          href="/rios"
-          aria-label="Ríos de Chile"
-          aria-current={props.page === 'rios' ? 'page' : undefined}
-        >
-          <RiMap2Line size={18} aria-hidden />
-          <span>
-            Ríos<span> de Chile</span>
-          </span>
-        </a>
+        <div className="riverNav">
+          <label className="riverPicker">
+            <span aria-hidden>
+              {props.options.find((item) => item.id === props.river)?.nombre}
+            </span>
+            <RiArrowDownSLine size={19} aria-hidden />
+            <select
+              aria-label="Cambiar río"
+              value={props.river}
+              onChange={(e) => visit(switchRiver(e.target.value, props.page))}
+            >
+              {props.options.map(({ id, nombre }) => (
+                <option key={id} value={id}>
+                  {nombre}
+                </option>
+              ))}
+            </select>
+          </label>
+          <a
+            className="riverAtlasLink"
+            href={scopedPath(props.river, 'rios')}
+            aria-label="Mapa de ríos de Chile"
+            title="Mapa de ríos de Chile"
+            aria-current={props.page === 'rios' ? 'page' : undefined}
+          >
+            <RiMap2Line size={18} aria-hidden />
+            <span>Mapa de ríos</span>
+          </a>
+        </div>
         <Sections {...props} />
         <Button
           className="theme"

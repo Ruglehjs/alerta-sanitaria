@@ -1,2 +1,4 @@
 public/data/mediciones.csv -text whitespace=cr-at-eol
 public/data/*.json text eol=lf
+# El espacio inicial identifica una línea vacía de contexto en el parche.
+deploy/editorial/monitor.patch text eol=lf whitespace=-blank-at-eol

@@ -1,5 +1,5 @@
-import type { RiverReport } from './riverReport'
-import { date, photos } from './data'
+import { coverPhotos, type CoverReport } from './hero'
+import { date } from './data'
 
 async function loadImage(src: string) {
   const image = new Image()
@@ -9,7 +9,7 @@ async function loadImage(src: string) {
 }
 
 // La imagen se compone localmente al pedirla, incluso en la edición estática.
-export async function riverImage(report: RiverReport, url: string) {
+export async function riverImage(report: CoverReport, url: string) {
   const { river, title, place, result } = report
   if (!result) throw Error('No hay muestra')
   const canvas = document.createElement('canvas')
@@ -58,8 +58,9 @@ export async function riverImage(report: RiverReport, url: string) {
       ? background + alpha.toString(16).padStart(2, '0')
       : `color-mix(in srgb, ${background} ${(alpha / 255) * 100}%, transparent)`
   shade.addColorStop(0, fade(dark ? 205 : 242))
-  shade.addColorStop(0.26, fade(dark ? 130 : 171))
-  shade.addColorStop(0.44, fade(dark ? 116 : 204))
+  shade.addColorStop(0.26, fade(dark ? 165 : 188))
+  shade.addColorStop(0.385, fade(dark ? 195 : 210))
+  shade.addColorStop(0.55, fade(dark ? 196 : 217))
   shade.addColorStop(0.72, fade(dark ? 202 : 245))
   shade.addColorStop(1, background)
   ctx.fillStyle = shade
@@ -112,9 +113,9 @@ export async function riverImage(report: RiverReport, url: string) {
     '700 34px "IBM Plex Sans", sans-serif',
     ink,
     954,
-    3,
+    place.length > 20 ? 0.4 : 3,
   )
-  const titleSize = river === 'mapocho' ? 153 : 103
+  const titleSize = title.length <= 12 ? 153 : 103
   text(
     title.toUpperCase(),
     56,
@@ -129,54 +130,89 @@ export async function riverImage(report: RiverReport, url: string) {
     53,
     651,
     `700 ${result.factor ? 246 : 165}px "Barlow Condensed", sans-serif`,
-    highlight,
+    color('--reading-' + result.tone),
     965,
     -9,
   )
-  text(
-    result.caption,
-    63,
-    776,
-    '615 60px "IBM Plex Sans", sans-serif',
-    ink,
-    954,
-    -1.4,
-  )
+  const hasDetail = !!report.note && report.note.length > 30
+  const longCaption = result.caption.length > 44
+  if (longCaption) {
+    text(report.name, 63, 734, '615 45px "IBM Plex Sans", sans-serif')
+    text(
+      result.caption.slice(report.name.length).trim(),
+      63,
+      789,
+      '590 42px "IBM Plex Sans", sans-serif',
+    )
+  } else {
+    text(
+      result.caption,
+      63,
+      hasDetail ? 744 : 776,
+      '615 60px "IBM Plex Sans", sans-serif',
+      ink,
+      954,
+      -1.4,
+    )
+  }
   text(
     result.factor
-      ? `Muestra  ${result.measured}     /     ${result.reference}`
+      ? 'Muestra  ' + result.measured + '     /     ' + result.reference
       : result.limit
         ? result.reference
-        : report.name + ' · Agua superficial',
+        : 'Agua superficial · Sin referencia comparable para esta muestra',
     63,
-    846,
+    hasDetail ? 807 : 846,
     '560 37px "IBM Plex Sans", sans-serif',
     muted,
   )
+  if (hasDetail)
+    text(report.note!, 63, 862, '520 29px "IBM Plex Sans", sans-serif', muted)
   rule(901)
+  const parameter = [report.name, result.unit].filter(Boolean).join('  ·  ')
+  const subtitle =
+    hasDetail || parameter.length > 28
+      ? ''
+      : (report.note ?? 'Agua superficial')
   text(
-    report.name + '  ·  mg/L',
+    parameter,
     63,
     968,
     '700 39px "IBM Plex Sans", sans-serif',
+    ink,
+    subtitle ? 575 : 954,
   )
   ctx.textAlign = 'right'
-  text(
-    'Agua superficial',
-    1017,
-    965,
-    '510 32px "IBM Plex Sans", sans-serif',
-    muted,
-  )
+  if (subtitle)
+    text(
+      subtitle,
+      1017,
+      965,
+      '510 32px "IBM Plex Sans", sans-serif',
+      muted,
+      365,
+    )
   ctx.textAlign = 'center'
   ctx.lineWidth = 6
+  const last = result.week.length - 1
+  for (const top of result.limits ?? []) {
+    ctx.beginPath()
+    ctx.strokeStyle = muted
+    ctx.lineWidth = 3
+    ctx.setLineDash([14, 10])
+    ctx.moveTo(70, 1026 + top * 1.25)
+    ctx.lineTo(1010, 1026 + top * 1.25)
+    ctx.stroke()
+    ctx.setLineDash([])
+    ctx.lineWidth = 6
+  }
   const graph = result.week.map(({ top }, i) => ({
-    x: 117 + i * 141,
+    x: last ? 117 + (i * 846) / last : 540,
     y: top === null ? null : 1026 + top * 1.25,
   }))
   graph.forEach(({ x, y }, i) => {
     const prev = graph[i - 1]
-    if (y === null || prev?.y == null) return
+    if (result.independent || y === null || prev?.y == null) return
     ctx.beginPath()
     ctx.moveTo(prev.x, prev.y)
     ctx.lineTo(x, y)
@@ -184,11 +220,21 @@ export async function riverImage(report: RiverReport, url: string) {
     ctx.stroke()
   })
   graph.forEach(({ x, y }, i) => {
-    const { day, label } = result.week[i]
+    const { day, label, tick, secondLine, selected } = result.week[i]
+    const active = selected ?? i === last
+    const bound = result.week[i].boundary
+    if (bound !== undefined) {
+      ctx.beginPath()
+      ctx.arc(x, 1026 + bound * 1.25, 10, 0, Math.PI * 2)
+      ctx.fillStyle = background
+      ctx.fill()
+      ctx.strokeStyle = highlight
+      ctx.stroke()
+    }
     if (y !== null) {
       ctx.beginPath()
       ctx.arc(x, y, 10, 0, Math.PI * 2)
-      ctx.fillStyle = i === 6 ? highlight : background
+      ctx.fillStyle = active || selected !== undefined ? highlight : background
       ctx.fill()
       ctx.strokeStyle = highlight
       ctx.stroke()
@@ -198,21 +244,25 @@ export async function riverImage(report: RiverReport, url: string) {
       x,
       1214,
       '700 35px "IBM Plex Sans", sans-serif',
-      i === 6 ? highlight : ink,
+      active ? highlight : ink,
       129,
     )
     text(
-      date(day, false),
+      [tick ?? date(day, false), secondLine].filter(Boolean).join(' '),
       x,
       1256,
       '540 29px "IBM Plex Sans", sans-serif',
       muted,
-      124,
+      last < 4 ? 204 : 124,
     )
   })
-  const credit = '  ·  Foto adaptada de ' + photos[river].credit
+  const credit =
+    '  ·  Foto adaptada de ' +
+    coverPhotos[river as keyof typeof coverPhotos].credit
   text(
-    'SMA MP-016-2026  ·  Riego NCh 1333' + credit,
+    (report.source ?? 'SMA MP-016-2026') +
+      (result.limit ? '  ·  Riego NCh 1333' : '') +
+      credit,
     540,
     1320,
     '500 23px "IBM Plex Sans", sans-serif',

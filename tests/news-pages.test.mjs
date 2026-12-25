@@ -6,14 +6,34 @@ const vite = await testVite()
 
 const { categories, newsPageAsset, newsPageSize } =
   await vite.ssrLoadModule('/src/newsPages.ts')
-const { newsPageCounts, newsRows, selectNews } =
+const { newsPageCounts, newsRows, selectNews, taggedArticles } =
   await vite.ssrLoadModule('/src/reports.ts')
+
+test('Las notas universitarias usan la fecha de difusión y conservan su fuente', async () => {
+  const { default: articles } = await vite.ssrLoadModule(
+    '/src/explorer/data/analisis-mapocho.json',
+  )
+  const rows = newsRows('Universidad')
+  for (const host of [
+    'www.cr2.cl',
+    'informatica.usach.cl',
+    'observatoriosalud.udp.cl',
+  ]) {
+    const found = rows.filter((r) => new URL(r[5]).hostname === host)
+    assert.equal(found.length, 1)
+    const [day, , , , , url] = found[0]
+    assert.equal(articles.find((a) => a.url === url).day, day)
+    if (host === 'observatoriosalud.udp.cl') assert.equal(day, '2026-12-16')
+  }
+})
 
 test('Cada enlace interno apunta a la edición que entrega el servidor', () => {
   const counts = newsPageCounts()
   for (const filter of categories) {
     const tipo = filter.toLowerCase()
-    const rows = newsRows(filter)
+    const rows = newsRows(filter).filter(
+      (row) => !row[6] || row[6] === 'mapocho',
+    )
     assert.equal(counts[tipo], Math.ceil(rows.length / newsPageSize))
     const collected = []
     for (let page = 1; page <= counts[tipo]; page++) {
@@ -64,10 +84,18 @@ test('Las páginas fuera de rango y las categorías inválidas conservan el filt
 })
 
 test('El índice, los rangos y las filas provienen de la edición entregada por PostgreSQL', () => {
-  const source = newsRows('Oficial').slice(0, newsPageSize + 1)
+  const source = newsRows('Oficial')
+    .filter((row) => !row[6] || row[6] === 'mapocho')
+    .slice(0, newsPageSize + 1)
   const counts = newsPageCounts(source)
   const params = new URLSearchParams('tipo=oficial&pagina=999')
-  assert.deepEqual(counts, { todas: 2, oficial: 2, prensa: 1, empresa: 1 })
+  assert.deepEqual(counts, {
+    todas: 2,
+    oficial: 2,
+    prensa: 1,
+    empresa: 1,
+    universidad: 1,
+  })
   assert.equal(newsPageAsset(params, counts), '/ediciones/oficial-2')
   const page = selectNews(params, source)
   assert.deepEqual(page.rows, [source.at(-1)])
@@ -80,4 +108,39 @@ test('El índice, los rangos y las filas provienen de la edición entregada por 
   assert.deepEqual(empty.rows, [])
   assert.deepEqual(empty.ranges, [])
   assert.equal(empty.pages, 1)
+})
+
+test('Las noticias del bot llevan río, consulta y ubicación sin alterar la portada del Mapocho', () => {
+  const standard = newsRows('Todas')
+    .filter((row) => !row[6])
+    .slice(0, newsPageSize)
+  const story = [
+    '2026-01-14',
+    'Universidad',
+    'Universidad',
+    'Informe del río Loa',
+    'Un estudio del Loa.',
+    'https://example.org/loa',
+    'loa',
+    '2026-01-22',
+    'Página 8',
+  ]
+  const withRiver = [story, ...standard]
+  assert.deepEqual(newsPageCounts(withRiver), newsPageCounts(standard))
+  assert.deepEqual(selectNews(new URLSearchParams(), withRiver).rows, standard)
+  const entries = taggedArticles(withRiver)
+  assert.equal(entries.length, 1)
+  assert.deepEqual(entries[0], {
+    caso: 'loa',
+    fecha: story[0],
+    publicacion: story[0],
+    consulta: story[7],
+    tipo: story[1],
+    titulo: story[3],
+    documento: story[3],
+    texto: story[4],
+    url: story[5],
+    fuente: story[2],
+    ubicacion: story[8],
+  })
 })

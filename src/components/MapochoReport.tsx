@@ -1,6 +1,7 @@
 import { date, hour } from '@/data'
 import { Source } from '@/components/Source'
-import current from '@/explorer/data/gob-2026-12-24.json'
+import december24 from '@/explorer/data/gob-2026-12-24.json'
+import current from '@/explorer/data/gob-2026-12-25.json'
 import previous from '../../public/data/reporte-mapocho.json'
 
 // La edición del 23 permanece disponible con su noticia y su descarga original.
@@ -10,12 +11,24 @@ const { time, value, unit, earlier } = intake
 export const mapocho = {
   day: current.intake.day,
   time: current.intake.time,
-  checkedAt: '2026-12-24T16:26:00-03:00',
+  checkedAt: '2026-12-25T11:33:52-03:00',
   reading: current.intake.value,
-  peak: current.peak.values['2026-12-24'],
-  gates: { time: '12:00', closed: 18, total: 19, campaigns: 14 },
+  // En el gráfico del 25, los puntos del 23 al 25 son lecturas de las 07:00.
+  morning: current.previous,
+  noon: december24.intake,
+  peak: december24.peak.values['2026-12-24'],
+  peakDay: december24.peak.partialDay,
+  peakUntil: december24.peak.until,
+  gates: {
+    day: '2026-12-24',
+    time: '12:00',
+    closed: 18,
+    total: 19,
+    campaigns: 14,
+  },
   url: current.url,
-  chart: current.peak.url,
+  chart: december24.peak.url,
+  figure: current.figure,
   balance:
     'https://www.gob.cl/noticias/los-bronces-gobierno-presenta-querella-contra-anglo-american-y-o/',
 }
@@ -48,7 +61,7 @@ export function IntakeReport() {
             Ver máximos diarios
           </a>
           <a className="link" href="/mediciones?estudio=siss">
-            Lecturas de la SISS
+            Lecturas puntuales
           </a>
         </div>
       </div>
@@ -63,7 +76,7 @@ export function IntakeReport() {
           <ReportTime on={mapocho.day} at={mapocho.time} /> h
         </p>
         <details>
-          <summary>Máximo de la jornada</summary>
+          <summary>Máximo parcial del {date(mapocho.peakDay, false)}</summary>
           <p className="intakeReading">
             <strong>
               {mapocho.peak} {unit}
@@ -71,8 +84,7 @@ export function IntakeReport() {
           </p>
           <p>
             Aguas Andinas · Máximo hasta las{' '}
-            <ReportTime on={current.peak.partialDay} at={current.peak.until} />{' '}
-            h
+            <ReportTime on={mapocho.peakDay} at={mapocho.peakUntil} /> h
           </p>
         </details>
       </div>
@@ -85,7 +97,14 @@ export function IntakeReport() {
           Esta referencia solo vale para la captación.
         </p>
         <details>
-          <summary>Lectura anterior y fuentes</summary>
+          <summary>Lecturas anteriores y fuentes</summary>
+          <p>
+            El {date(mapocho.noon.day, false)}, Aguas Andinas registró{' '}
+            {mapocho.morning.value} {unit} a las{' '}
+            <ReportTime on={mapocho.morning.day} at={mapocho.morning.time} /> h.
+            La SISS informó {mapocho.noon.value} {unit} a las{' '}
+            <ReportTime on={mapocho.noon.day} at={mapocho.noon.time} /> h.
+          </p>
           <p>
             El {date(day, false)} a las <ReportTime at={time} /> h, la SISS
             informó{' '}
@@ -100,7 +119,8 @@ export function IntakeReport() {
           </p>
           <div className="flex flex-wrap gap-x-4">
             <Source href={mapocho.url}>Reporte Mapocho · Gob.cl</Source>
-            <Source href={mapocho.chart}>Gráfico original</Source>
+            <Source href={mapocho.figure}>Lecturas de las 07:00</Source>
+            <Source href={mapocho.chart}>Máximos hasta el 24 dic</Source>
           </div>
         </details>
       </div>
@@ -112,9 +132,9 @@ export function IntakeReport() {
           Riego · {gates.closed} de {gates.total} bocatomas cerradas
         </strong>
         <span>
-          El Minsal autorizó reabrir Mallarauco. DGA · Corte del{' '}
-          {date(mapocho.day, false)} a las{' '}
-          <ReportTime on={mapocho.day} at={gates.time} /> h.
+          Mallarauco reabrió el 24 dic. Corte de la DGA del{' '}
+          {date(gates.day, false)} a las{' '}
+          <ReportTime on={gates.day} at={gates.time} /> h.
         </span>
         <a className="link" href="/alimentos?tab=captaciones">
           Ver captaciones y fuentes
@@ -128,8 +148,8 @@ export function GatesReport() {
   return (
     <>
       <p>
-        Al {date(mapocho.day)} a las{' '}
-        <ReportTime on={mapocho.day} at={gates.time} /> h, la DGA informó que{' '}
+        Al {date(gates.day)} a las <ReportTime on={gates.day} at={gates.time} />{' '}
+        h, la DGA informó que{' '}
         <strong>
           {gates.closed} de {gates.total} bocatomas seguían cerradas
         </strong>{' '}
@@ -138,10 +158,13 @@ export function GatesReport() {
         riego.
       </p>
       <p>
-        La hora del reporte corresponde al corte de la información. Queda por
-        confirmar cuándo comenzó a circular el agua por el canal. El{' '}
-        {date(day, false)} a las <ReportTime at={irrigation.time} /> h seguían
-        cerradas las {irrigation.closed} bocatomas.
+        El 25 de diciembre, el Gobierno confirmó que Mallarauco reabrió el 24 y
+        que aún no se autorizaban otras reaperturas. La DGA indicó la hora del
+        reporte. Quedan por confirmar la hora de apertura y el inicio del riego.
+      </p>
+      <p>
+        El {date(day, false)} a las <ReportTime at={irrigation.time} /> h
+        seguían cerradas las {irrigation.closed} bocatomas.
       </p>
     </>
   )

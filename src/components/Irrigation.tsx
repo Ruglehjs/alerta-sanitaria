@@ -95,14 +95,17 @@ function Numbers({
     samples.length > 3 && h !== 'all'
       ? samples.filter((s) => s.time === h)
       : samples
-  const pageList = [...new Set(subset.map((s) => s.page))].filter(Boolean)
+  const pageList = new Set(subset.map((s) => s.page))
+  c.parameters.forEach((p, i) => {
+    if (p.page && subset.some((s) => s.values[i] != null)) pageList.add(p.page)
+  })
   return (
     <div className="numbers">
       <div className="readingTitle">
         <h3>{spot.name}</h3>
         <span className="code">{spot.code}</span>
         <div>
-          {pageList.map((n) => (
+          {Array.from(pageList).map((n) => (
             <a key={n} href={c.source.pdf + '#page=' + n} {...out}>
               PDF · p. {n}
             </a>
@@ -133,6 +136,8 @@ function Numbers({
           </TableHeader>
           <TableBody key={h}>
             {c.parameters.map((p, j) => {
+              if (p.page && subset.every((s) => s.values[j] == null))
+                return null
               const ref = referenceFor(p)
               return (
                 <TableRow
@@ -290,7 +295,10 @@ function ByParam({ campaign: c }: { campaign: Campaign }) {
           change={pick}
         />
         <div>{p.unit || 'Sin unidad'} · Hora de Santiago</div>
-        <a href={c.source.pdf} {...out}>
+        <a
+          href={p.page ? c.source.pdf + '#page=' + p.page : c.source.pdf}
+          {...out}
+        >
           Informe PDF
         </a>
       </div>
@@ -423,7 +431,7 @@ function StaticTables({
                       <small>{referenceFor({ code, unit }).label}</small>
                     </th>
                     {samples.map(({ time, values }) => (
-                      <td key={time}>{values[i]}</td>
+                      <td key={time}>{values[i] ?? 'Sin dato'}</td>
                     ))}
                   </tr>
                 ))}
@@ -434,7 +442,10 @@ function StaticTables({
       </div>
 
       {Array.from(
-        new Set(sites.flatMap((s) => s.samples.map((t) => t.page))),
+        new Set([
+          ...sites.flatMap((s) => s.samples.map((t) => t.page)),
+          ...parameters.flatMap((p) => (p.page ? [p.page] : [])),
+        ]),
       ).map((n) => (
         <a className="link" key={n} href={source.pdf + '#page=' + n}>
           Informe · p. {n}
@@ -446,7 +457,7 @@ function StaticTables({
 
 export function Irrigation() {
   const [campaign, select] = useState(campaigns[0])
-  const { day, sites, parameters, source, url } = campaign
+  const { sites, parameters, source, url } = campaign
   const count = sites.reduce((n, s) => n + s.samples.length, 0)
   return (
     <section className="irrigation" aria-labelledby="irrigation-title">
@@ -463,9 +474,18 @@ export function Irrigation() {
         </div>
         <CampaignPicker campaign={campaign} select={select} />
       </div>
+      {campaign.note && <p className="campaignNote">{campaign.note}</p>}
       <noscript>
-        <p>Muestreo del {date(day)}</p>
-        <StaticTables campaign={campaign} />
+        {campaigns.map((item) => (
+          <div key={item.url}>
+            <p>
+              Muestreo del {date(item.day)}
+              {item.slot && ' · ' + item.slot}
+            </p>
+            {item !== campaign && item.note && <p>{item.note}</p>}
+            <StaticTables campaign={item} />
+          </div>
+        ))}
       </noscript>
       {count && parameters.length ? (
         <Tabs className="switchView" defaultValue="param">

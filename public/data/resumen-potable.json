@@ -1,7 +1,7 @@
 {
-  "fuente": "https://www.siss.gob.cl/589/articles-24075_Tabla.xlsx?ts=1797945296",
+  "fuente": "https://www.siss.gob.cl/589/articles-24075_DatosAA.xlsx?ts=1798129552",
   "hoja": "Hoja1",
-  "publicacion": "2026-12-22",
+  "publicacion": "2026-12-24",
   "comunas": [
     "Las Condes",
     "Lo Barnechea",
@@ -9,28 +9,28 @@
   ],
   "inicio": "2026-11-01",
   "soloTerreno": null,
-  "resultados": 2402,
-  "muestras": 556,
-  "ultimoMuestreoMetales": "2026-12-21",
+  "resultados": 2563,
+  "muestras": 584,
+  "ultimoMuestreoMetales": "2026-12-23",
   "unidad": "mg/L",
   "metales": {
     "mn": {
       "nombre": "Manganeso total",
-      "resultados": 248,
-      "conSignoMenor": 246,
+      "resultados": 265,
+      "conSignoMenor": 263,
       "maximoCuantificado": 0.078,
       "referencia": 0.1
     },
     "as": {
       "nombre": "Arsénico total",
-      "resultados": 235,
-      "conSignoMenor": 6,
+      "resultados": 256,
+      "conSignoMenor": 7,
       "maximoCuantificado": 0.00752,
       "referencia": 0.01
     },
     "cu": {
       "nombre": "Cobre total",
-      "resultados": 186,
+      "resultados": 207,
       "conSignoMenor": 2,
       "maximoCuantificado": 0.147,
       "referencia": 2

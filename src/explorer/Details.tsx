@@ -6,6 +6,7 @@ import {
   RiCheckLine,
 } from '@remixicon/react'
 import { date, num, type Metal, type Station } from '@/data'
+import { governmentUpdate25, healthUpdate } from '@/sources'
 import { riverPath } from '@/navigation'
 import { Dga } from '@/components/Dga'
 import { Regional } from '@/History'
@@ -14,6 +15,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog'
 import report from '../../public/data/reporte-mapocho.json'
 import maipo from './data/maipo-2026-12-20.json'
 import government from './data/gob-2026-12-24.json'
+import readings from './data/gob-2026-12-25.json'
 import { assemble, loadSeries, type Explorer } from './series'
 import { downloadCsv } from './Export'
 import {
@@ -283,13 +285,15 @@ export function Sources({
           <aside className="ex-call">
             <h2>Dos cifras por aclarar · 23 dic</h2>
             <p>
-              La SISS informó {earliest.value} mg/L a las {earliest.time}. El
-              máximo diario de Aguas Andinas figura como{' '}
-              {government.peak.values['2026-12-23']} mg/L. Las fuentes no
-              explican la diferencia.
+              La SISS informó {earliest.value} mg/L a las {earliest.time}. Aguas
+              Andinas publicó un máximo diario de{' '}
+              {government.peak.values['2026-12-23']} mg/L en el gráfico del 24.
+              El gráfico del 25 muestra la lectura de las 07:00 para los días
+              23, 24 y 25. Las fuentes no explican la diferencia del 23.
             </p>
             <div className="ex-links">
-              <Original url={government.peak.url} label="Máximos diarios" />
+              <Original url={government.peak.url} label="Máximos hasta el 24" />
+              <Original url={readings.figure} label="Gráfico del 25" />
               <Original url={earliest.url} label="Comunicado oficial" />
             </div>
             <a
@@ -304,6 +308,14 @@ export function Sources({
         )}
         {study.area === 'riego' && (
           <>
+            {site === 'Esperanza Bajo' &&
+              (study.id === 'pre' || study.id === 'anam') && (
+                <p>
+                  La toma del 22 de diciembre a las 17:40 aparece en ambas
+                  fuentes. Gob.cl difundió cifras preliminares. La minuta 14
+                  de ACHIPIA identifica la fracción y da más decimales.
+                </p>
+              )}
             {otherIrrigation && study.id !== 'dagua' && (
               <a
                 className="ex-action ex-jump"
@@ -312,19 +324,22 @@ export function Sources({
                 Ver{' '}
                 {otherId === 'pre'
                   ? 'el resultado preliminar'
-                  : 'las dos tomas'}{' '}
+                  : 'la medición de ACHIPIA'}{' '}
                 del {short(otherIrrigation)} en {site} <RiArrowRightLine />
               </a>
             )}
             <aside className="ex-call">
               <h2>18 de 19 bocatomas cerradas</h2>
               <p>
-                El Minsal autorizó reabrir Mallarauco. La DGA informó el estado
-                el 24 dic a las 12:00. Esa hora corresponde al reporte. Falta
-                confirmar el inicio efectivo del riego.
+                La DGA informó este balance el 24 dic a las 12:00. El Minsal
+                autorizó reabrir Mallarauco ese día. El 25, el Gobierno confirmó
+                que reabrió el 24. Falta precisar la hora de apertura y cuándo
+                comenzó el riego.
               </p>
               <div className="ex-links">
                 <Original url={report.url} label="Reporte Mapocho" />
+                <Original url={healthUpdate} label="Autorización del Minsal" />
+                <Original url={governmentUpdate25} label="Balance del 25 dic" />
                 <a href="/alimentos?tab=alimentos">
                   Ver el estudio de alimentos →
                 </a>

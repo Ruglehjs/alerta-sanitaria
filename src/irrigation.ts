@@ -1,9 +1,20 @@
 import { irrigationMaxima, limitLabel, exceedance } from './data'
 import first from '../public/data/riego.json'
 
-// Las próximas campañas usan el mismo esquema en public/data/riego-AAAA-MM-DD.json.
+// Si hay dos turnos, el sufijo de riego-AAAA-MM-DD incluye el código de campaña.
 // Se conserva la URL de la primera publicación y el orden de columnas de cada informe.
-type Report = typeof first
+type InitialSite = (typeof first)['sites'][number]
+type Reading = Omit<InitialSite['samples'][number], 'values'> & {
+  values: (string | null)[]
+}
+type Analyte = (typeof first)['parameters'][number] & { page?: number }
+type Report = Omit<typeof first, 'sites' | 'parameters' | 'additional'> & {
+  parameters: Analyte[]
+  sites: (Omit<InitialSite, 'samples'> & { samples: Reading[] })[]
+  campaign?: string
+  slot?: string
+  note?: string
+}
 export type Campaign = Report & { url: string }
 export type Canal = Report['sites'][number]
 const reports = import.meta.glob<Report>('../public/data/riego-*.json', {
@@ -16,9 +27,13 @@ export const campaigns: Campaign[] = [
     ...report,
     url: '/data/' + path.split('/').at(-1),
   })),
-].sort((a, b) => b.day.localeCompare(a.day))
+].sort(
+  (a: Campaign, b: Campaign) =>
+    b.day.localeCompare(a.day) ||
+    (b.campaign ?? '').localeCompare(a.campaign ?? '', 'es', { numeric: true }),
+)
 
-export function magnitude(value?: string) {
+export function magnitude(value?: string | null) {
   if (!value || !/^\d+(?:\.\d{3})*(?:,\d+)?$/.test(value)) return null
   const number = Number(value.replaceAll('.', '').replace(',', '.'))
   return Number.isFinite(number) ? number : null
@@ -69,7 +84,7 @@ export const conductivityBands = [
   },
 ]
 
-export function assess(ref: Reference, raw?: string) {
+export function assess(ref: Reference, raw?: string | null) {
   const n = magnitude(raw)
   if (n === null)
     return {

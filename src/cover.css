@@ -13,14 +13,18 @@ header.siteHeader {
 }
 .bar .brand {
   gap: 11px;
-  white-space: nowrap;
+  flex: none;
 }
 .bar .brand img {
+  flex: none;
   margin: 0;
   width: 38px;
   height: 38px;
 }
 .bar .brand span {
+  /* Sin Barlow, el nombre ocupa dos líneas antes de empujar el selector. */
+  max-width: 7em;
+  white-space: normal;
   font: 700 28px/0.96 var(--font-display);
   text-transform: uppercase;
   letter-spacing: 0.005em;
@@ -132,6 +136,9 @@ header.siteHeader {
   height: 24px;
 }
 @media (max-width: 1160px) {
+  .siteHeader .bar {
+    gap: 9px;
+  }
   .bar .brand img {
     width: 34px;
     height: 34px;
@@ -166,6 +173,8 @@ header.siteHeader {
     right: 0;
     max-height: calc(100dvh - var(--header));
     overflow: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: 8px;
     height: auto;
     background: var(--panel);
     min-width: min(100vw, 310px);
@@ -197,14 +206,8 @@ header.siteHeader {
     border-width: 1px 0;
     border-radius: 0;
   }
-  /* La fuente de respaldo ocupa más ancho en la primera visita.
-     Dejamos que el nombre use dos líneas antes de desplazar el menú. */
   .bar .brand {
     gap: 8px;
-    white-space: normal;
-  }
-  .bar .brand img {
-    flex: none;
   }
   .bar .brand span {
     font-size: 24px;
@@ -305,15 +308,28 @@ header.siteHeader {
   width: 20px;
   height: 20px;
 }
-.samplePlace time {
-  display: flex;
+.samplePlace .sampleDate {
+  display: grid;
+  grid-template-columns: auto 1fr;
   align-items: center;
+  gap: 1px 0;
+  flex: none;
   white-space: nowrap;
 }
-.samplePlace time:before {
+.sampleDate > * {
+  grid-column: 2;
+}
+.sampleDate > span {
+  font-size: max(10px, 0.85em);
+  font-weight: 550;
+  color: var(--hero-reference);
+  letter-spacing: 0.04em;
+}
+.samplePlace .sampleDate:before {
   content: '';
   display: block;
   height: 1px;
+  grid-row: span 2;
   width: 24px;
   background: var(--date-divider);
   margin-inline: 8px 17px;
@@ -398,7 +414,7 @@ header.siteHeader {
 }
 .weekPlot {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--days, 7), minmax(0, 1fr));
   margin: 9px -3% 0;
   position: relative;
 }
@@ -406,9 +422,9 @@ header.siteHeader {
   position: absolute;
   color: var(--highlight);
   overflow: visible;
-  width: calc(600% / 7);
+  width: calc(100% - 100% / var(--days, 7));
   height: var(--plot);
-  left: calc(50% / 7);
+  left: calc(50% / var(--days, 7));
   pointer-events: none;
 }
 .weekDay {
@@ -420,7 +436,8 @@ header.siteHeader {
   gap: 2px;
 }
 .weekDay:hover b,
-.weekDay:last-child b {
+.weekDay:last-child:not([data-selected='false']) b,
+.weekDay[data-selected='true'] b {
   color: var(--highlight);
 }
 .weekDay b {
@@ -446,7 +463,8 @@ header.siteHeader {
   border-radius: 50%;
   background: var(--night);
 }
-.weekDay:last-child i,
+.weekDay:last-child:not([data-selected='false']) i,
+.weekDay[data-selected='true'] i,
 .weekDay:hover i {
   background: var(--highlight);
   box-shadow: 0 0 0 6px var(--week-halo);
@@ -595,7 +613,7 @@ header.siteHeader {
     flex-wrap: wrap;
     max-width: calc(100% - 48px);
   }
-  .samplePlace time:before {
+  .samplePlace .sampleDate:before {
     width: 16px;
     margin: 0 10px 0 3px;
   }
@@ -826,7 +844,7 @@ header.siteHeader {
   pointer-events: none;
 }
 @media (max-width: 960px) {
-  .samplePlace time:before {
+  .samplePlace .sampleDate:before {
     display: none;
   }
   .samplePlace {
@@ -849,7 +867,7 @@ header.siteHeader {
     display: none;
   }
   .hero .samplePlace {
-    gap: 6px;
+    gap: 10px;
   }
   .weekDay b[data-long='true'] {
     font-family: var(--font-display);
@@ -866,42 +884,254 @@ header.siteHeader {
   }
 }
 
+.riverNav,
+.riverPicker,
 .siteHeader .riverAtlasLink {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 7px;
-  min-height: 42px;
-  margin-left: 14px;
-  padding: 0 8px;
-  font: 600 14px/1.2 var(--font-sans);
-  color: var(--highlight);
+}
+.riverNav {
+  gap: 10px;
+  min-width: 0;
+  padding-left: clamp(8px, 1.5vw, 22px);
+  border-left: 1px solid var(--rule);
+}
+.riverPicker {
+  min-width: 0;
+  position: relative;
+  gap: 5px;
+  min-height: 44px;
+  color: var(--ink);
+  font: 600 16px/1.25 var(--font-sans);
+}
+.riverPicker span {
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
-.riverAtlasLink:is(:hover, [aria-current]) {
+.riverPicker svg {
+  flex: none;
+  color: var(--highlight);
+}
+.riverPicker select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  font-size: 16px;
+  opacity: 0;
+  cursor: pointer;
+}
+.riverPicker:focus-within {
+  outline: 2px solid var(--highlight);
+  outline-offset: 1px;
+}
+.siteHeader .riverAtlasLink {
+  min-height: 44px;
+  gap: 6px;
+  font: 550 14px/1.2 var(--font-sans);
+  color: var(--quiet);
+  white-space: nowrap;
+}
+.riverPicker:hover,
+.siteHeader .riverAtlasLink:is(:hover, [aria-current]) {
+  color: var(--highlight);
+}
+@media (min-width: 681px) {
+  .siteHeader .riverAtlasLink {
+    justify-content: center;
+    width: 44px;
+    flex: none;
+  }
+  .siteHeader .riverAtlasLink span {
+    display: none;
+  }
+}
+@media (min-width: 681px) and (max-width: 1015px) {
+  .riverNav {
+    margin-left: 12px;
+  }
+}
+@media (min-width: 768px) and (max-width: 1015px), (min-width: 1270px) {
+  .siteHeader .riverAtlasLink {
+    width: auto;
+    margin-left: 10px;
+  }
+  .siteHeader .riverAtlasLink span {
+    display: inline;
+  }
+}
+@media (max-width: 680px) {
+  .siteHeader .bar {
+    flex-wrap: wrap;
+    gap: 0 5px;
+    align-content: start;
+  }
+  .siteHeader .bar .brand {
+    height: calc(var(--header) - 46px);
+  }
+  .siteHeader .bar .brand span {
+    font-size: 23px;
+  }
+  .siteHeader .bar .brand small {
+    font-size: 8px;
+    margin-top: 3px;
+  }
+  .siteHeader .bar .brand img {
+    width: 31px;
+    height: 31px;
+  }
+  .siteHeader .bar .sections {
+    height: auto;
+  }
+  .riverNav {
+    order: 4;
+    flex: 1 0 100%;
+    justify-content: space-between;
+    border: none;
+    padding: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .riverPicker {
+    flex: 1;
+    font-size: clamp(15px, 4.1vw, 16px);
+  }
+}
+@media (max-width: 364px) {
+  .siteHeader .bar .brand {
+    gap: 6px;
+  }
+  .siteHeader .bar .brand span {
+    font-size: 20px;
+  }
+  .siteHeader .bar .brand small {
+    letter-spacing: 0.12em;
+  }
+  .siteHeader .riverAtlasLink span {
+    display: none;
+  }
+  .siteHeader .riverAtlasLink {
+    width: 44px;
+    justify-content: center;
+  }
+}
+.editionError {
+  display: grid;
+  gap: 18px;
+  padding-block: 48px;
+  justify-items: start;
+}
+.editionError :is(button, a) {
+  color: var(--highlight);
   text-decoration: underline;
-  text-underline-offset: 4px;
 }
-@media (max-width: 1100px) {
-  .siteHeader .riverAtlasLink { margin-left: 4px; }
+
+/* El color califica solo el parámetro indicado en la frase bajo la cifra. */
+.heroNumber[data-tone='high'] {
+  color: var(--reading-high);
 }
-@media (max-width: 540px) {
-  .siteHeader .riverAtlasLink { margin-left: auto; gap: 5px; padding: 0 6px; }
-  .riverAtlasLink span span { display: none; }
-  .siteHeader .bar .theme { margin-left: 1px; }
+.heroNumber[data-tone='ok'] {
+  color: var(--reading-ok);
 }
-@media (max-width: 415px) {
-  .siteHeader .bar .brand { gap: 6px; }
-  .siteHeader .bar .brand span { font-size:20px }
-  .siteHeader .bar .brand small { font-size:7px;letter-spacing:.14em }
-  .siteHeader .bar .brand img { width:28px;height:30px }
-  .siteHeader .bar .theme, .siteHeader .bar .menuButton {width:40px; height:42px}
+.heroNumber[data-tone='unknown'] {
+  color: var(--reading-unknown);
 }
-@media (max-width: 370px) {
-  .siteHeader .riverAtlasLink { padding: 0 5px; min-width: 34px; justify-content: center; }
-  .riverAtlasLink > span { display: none; }
+.regionalLanding .picture img {
+  object-position: center;
 }
-@media (max-width: 335px) {
-  .siteHeader .bar .brand span { font-size: 19px; }
+.hero .wrap > *,
+.hero [data-slot='select-trigger'],
+.hero [data-slot='select-value'] {
+  min-width: 0;
 }
-.editionError { display: grid; gap: 18px; padding-block: 48px; justify-items: start; }
-.editionError :is(button, a) { color: var(--highlight); text-decoration: underline; }
+.hero .samplePlace {
+  max-width: 100%;
+}
+.hero [data-slot='select-value'] > span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.hero .singleReading {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+}
+.hero .singleReading svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  color: var(--highlight);
+}
+.heroNote {
+  font-size: clamp(12px, 1.1vw, 15px);
+  line-height: 1.35;
+  color: var(--hero-reference);
+  margin-top: 7px;
+}
+.regionalWeek figcaption :is(small, a) {
+  flex: none;
+  white-space: nowrap;
+}
+.regionalWeek figcaption a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.weekDay time > span {
+  display: block;
+}
+.weekPlot .weekLimit {
+  position: absolute;
+  inset-inline: min(24%, calc(50% / var(--days, 7)));
+  border-top: 1px dashed var(--week-date);
+  pointer-events: none;
+}
+.regionalWeek .weekGuide i:not(.weekBound) {
+  background: var(--highlight);
+}
+.weekPlot .weekDay .weekGuide i.weekBound {
+  background: var(--night);
+}
+.regionalLanding .samplePlace [data-slot='select-value'] > span {
+  white-space: normal;
+  text-align: left;
+  line-height: 1.2;
+}
+.regionalLanding .samplePlace [data-slot='select-trigger'] {
+  height: auto;
+  min-height: 44px;
+}
+
+.regionalWeek .weekDay b[data-long='true'] {
+  font-family: var(--font-display);
+}
+@media (max-width: 849px) {
+  /* En claro el degradado cubre el pie de la foto. Mantener el cauce por
+     encima de la gráfica, también en fotos con un horizonte muy bajo. */
+  :root:not(.dark) .regionalLanding .picture img {
+    height: 68%;
+    mask-image: linear-gradient(to bottom, #000 78%, transparent);
+  }
+  :root:not(.dark) .hero[data-river='cruces'] .picture img {
+    height: 56%;
+  }
+  .regionalLanding .samplePlace {
+    flex-wrap: nowrap;
+  }
+  .regionalLanding .heroCaption {
+    text-wrap: balance;
+  }
+  .regionalLanding .heroReference {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .regionalLanding .heroTitle.longTitle {
+    font-size: min(13vw, 80px);
+  }
+}
+@media (min-width: 850px) {
+  .regionalLanding .heroTitle.longTitle {
+    font-size: min(6.2vw, 88px);
+  }
+}

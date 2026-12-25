@@ -53,6 +53,93 @@ test('Cada resultado se recupera por su enlace, incluso si la hora se repite', (
   }
 })
 
+test('La planilla del 24 conserva los enlaces a las 669 filas de la edición anterior', async () => {
+  const before = (
+    await import('../src/explorer/data/red-filas-2026-12-22.json', {
+      with: { type: 'json' },
+    })
+  ).default
+  assert.equal(Object.keys(before).length, 669)
+  assert.equal(new Set(Object.values(before)).size, 669)
+  const old = open(
+    '?estudio=red&punto=Lo+Barnechea&parametro=as&fecha=2026-12-21&hora=08:23&muestra=Fila+47',
+  )
+  const chosen = old.display.selected
+  assert.equal(chosen.sample, 'Hoja1 · Fila 92')
+  assert.equal(chosen.time, '08:23')
+  assert.equal(chosen.raw, '0,0057')
+  for (const [prev, row] of [
+    [735, 845],
+    [1478, 1617],
+  ]) {
+    const duplicate = open(
+      '?estudio=red&punto=Las+Condes&fecha=2026-12-08&hora=10:30&muestra=Fila+' +
+        prev,
+    )
+    assert.equal(duplicate.display.selected.sample, 'Hoja1 · Fila ' + row)
+    const shared = link({
+      ...duplicate.state,
+      ...keyAt(duplicate.display.selected),
+    })
+    assert.deepEqual(open(shared).display.selected, duplicate.display.selected)
+  }
+})
+
+test('ANAM conserva las dos rondas del 22, las fracciones y los reparos de ACHIPIA', () => {
+  const points = studies.find((s) => s.id === 'anam').points
+  const at = (day, site, parameter) =>
+    points.filter(
+      (p) =>
+        p.day === '2026-12-' + day &&
+        p.site === site &&
+        p.parameter === parameter,
+    )
+  assert.equal(points.length, 152)
+  assert.equal(
+    new Set(points.map((p) => [p.day, p.site, p.time, p.parameter].join('|')))
+      .size,
+    152,
+  )
+  assert.deepEqual(
+    at(22, 'Mallarauco', 'so4')
+      .map((p) => [p.time, p.raw])
+      .sort(),
+    [
+      ['06:40', '323,95'],
+      ['18:30', '340,6'],
+    ],
+  )
+  assert.equal(
+    at(22, 'Esperanza Bajo', 'so4').find((p) => p.time === '05:45').raw,
+    '334,6',
+  )
+  assert.equal(at(22, 'Mallarauco', 'ce').length, 0)
+  assert.equal(
+    points.filter((p) => p.day.endsWith('-22') && p.parameter === 'ce').length,
+    3,
+  )
+  assert(
+    !points.some((p) => p.day.endsWith('-23') && p.site === 'Esperanza Bajo'),
+  )
+  assert.equal(at(23, 'Mallarauco', 'cd')[0].raw, '<0,00004')
+  assert.equal(at(22, 'Mallarauco', 'al')[0].raw, '<0,062')
+  assert.equal(at(23, 'Las Mercedes', 'mn')[0].raw, '0,564')
+  assert.equal(at(23, 'Las Mercedes', 'mnd')[0].raw, '0,380')
+  assert.match(at(23, 'Las Mercedes', 'mnd')[0].url, /#page=10$/)
+  assert.match(
+    at(22, 'Las Mercedes', 'cud').find((p) => p.time === '05:25').url,
+    /#page=12$/,
+  )
+  assert.equal(at(22, 'Las Mercedes', 'fe').length, 1)
+  for (const code of ['fed', 'ald'])
+    assert.equal(at(23, 'Las Mercedes', code).length, 0)
+  const dissolved = open(
+    '?estudio=anam&punto=Las+Mercedes&parametro=mnd',
+  ).display
+  assert.equal(dissolved.selected.raw, '0,380')
+  assert.equal(dissolved.reference, undefined)
+})
+
 test('El 11 de diciembre se distinguen el cauce, la captación y los datos pendientes', () => {
   const river = open('?fecha=2026-12-11').display
   assert.equal(river.selected.raw, '5,07')
@@ -81,6 +168,16 @@ test('El 11 de diciembre se distinguen el cauce, la captación y los datos pendi
     open('?estudio=siss&fecha=2026-12-24').display.selected.raw,
     '0,795',
   )
+  const latestIntake = open('?estudio=siss').display.selected
+  assert.equal(latestIntake.raw, '0,693')
+  assert.equal(latestIntake.day, '2026-12-25')
+  assert.equal(latestIntake.time, '07:00')
+  assert.equal(latestIntake.source, 'SISS vía Gob.cl')
+  const early = open('?estudio=siss&fecha=2026-12-24&hora=07:00').display
+    .selected
+  assert.equal(early.raw, '0,83')
+  assert.equal(early.source, 'Aguas Andinas vía Gob.cl')
+  assert.equal(early.published, '2026-12-25')
   assert.equal(open('?estudio=red').display.reference.use, 'agua potable')
 })
 

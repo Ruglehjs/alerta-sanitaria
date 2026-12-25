@@ -15,7 +15,12 @@ import {
   type Publication,
 } from './edition'
 import { events } from './events'
-import { riverRecord } from './rios/model'
+import {
+  caseSections,
+  riverOptions,
+  riverRecord,
+  sectionPath,
+} from './rios/model'
 import { selectNews, newsPageCounts } from './reports'
 import { type Snapshot, stations } from './data'
 
@@ -30,10 +35,15 @@ const pages = import.meta.glob<PageComponent>('./pages/*.tsx', {
 export { origin, publication }
 export { categories, selectNews } from './reports'
 export { newsPath }
+export { previousRiverLink } from './rios/model'
+const riverPaths = localRivers.cases.flatMap((c) => [
+  sectionPath(c.id),
+  ...caseSections.map((s) => sectionPath(c.id, s)),
+])
 export const paths = [
   ...Object.keys(stations).map(stationPath),
   ...sectionPaths,
-  ...localRivers.cases.map((c) => '/rios/' + c.id),
+  ...riverPaths,
   ...Array.from(
     { length: selectNews(new URLSearchParams()).pages - 1 },
     (_, i) => newsPath('Todas', i + 2),
@@ -41,10 +51,7 @@ export const paths = [
 ]
 export function validStation(path: string) {
   if (path.startsWith('/rios/'))
-    return (
-      path === '/rios/' ||
-      localRivers.cases.some((c) => path.replace(/\/$/, '') === '/rios/' + c.id)
-    )
+    return path === '/rios/' || riverPaths.includes(path.replace(/\/$/, ''))
   const match = /^\/rio\/([^/]+)/.exec(path)
   return !match || Object.hasOwn(stations, match[1])
 }
@@ -62,25 +69,33 @@ export function render(
 ) {
   const { pathname, searchParams } = new URL(url)
   const { page, station } = route(pathname)
+  const select = new URLSearchParams(searchParams)
+  for (const name of [...select.keys()])
+    if (name.startsWith('utm_')) select.delete(name)
   const props: Initial = {
     path: pathname,
+    options: riverOptions((source?.rivers ?? localRivers).cases),
+    search: select.toString(),
     clock: Date.now(),
     newsPages: newsPageCounts(source?.reports),
   }
   if (page === 'rios') {
+    if (/^\/rios\/?$/.test(pathname) && snapshot)
+      props.data = {
+        checkedAt: snapshot.checkedAt,
+        batches: snapshot.batches.slice(-1),
+      }
     props.rivers = riverRecord(source?.rivers ?? localRivers, pathname)
-    props.search = searchParams.toString()
   }
   if (page === 'cronologia') props.timeline = source?.events ?? events
   if (page === 'rio' || page === 'mediciones')
     props.selection = riverSelection(pathname, searchParams.toString())
   if (['mediciones', 'alimentos', 'potable'].includes(page)) {
-    props.search = searchParams.toString()
     const live = snapshot ?? { batches: [], checkedAt: '' }
     props.explorer = initialExplorer(
       source ?? publication(live),
       pathname,
-      props.search,
+      searchParams.toString(),
     )
     if (page === 'mediciones')
       props.data = { checkedAt: live.checkedAt, batches: [] }

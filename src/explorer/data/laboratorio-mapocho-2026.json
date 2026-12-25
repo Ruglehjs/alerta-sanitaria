@@ -1,0 +1,873 @@
+{
+  "consulted": "2026-12-25",
+  "catalog": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/datos/informes.json",
+  "parameters": {
+    "temp": {
+      "column": "Temp.",
+      "unit": "°C",
+      "fraction": null,
+      "method": "Medición de terreno",
+      "ld": null
+    },
+    "ph": {
+      "column": "pH",
+      "unit": "a 25 °C",
+      "fraction": null,
+      "method": "Medición de terreno a 25 °C",
+      "ld": null
+    },
+    "ce": {
+      "column": "Conduct",
+      "unit": "µS/cm a 25 °C",
+      "fraction": null,
+      "method": "Medición de terreno a 25 °C",
+      "ld": null
+    },
+    "od": {
+      "column": "Oxígeno Disuelto",
+      "unit": "mg/L",
+      "fraction": "disuelta",
+      "method": "Medición de terreno",
+      "ld": null
+    },
+    "sat": {
+      "column": "Oxígeno Disuelto",
+      "unit": "% Sat",
+      "fraction": null,
+      "method": "Medición de terreno",
+      "ld": null
+    },
+    "turb": {
+      "column": "Turbiedad",
+      "unit": "NTU",
+      "fraction": null,
+      "method": "Medición de terreno",
+      "ld": null
+    },
+    "crx": {
+      "column": "Cr",
+      "unit": "mg/L",
+      "fraction": null,
+      "method": "SM 3120B",
+      "ld": "0,007"
+    },
+    "nid": {
+      "column": "Ni Disuelto",
+      "unit": "mg/L",
+      "fraction": "disuelta",
+      "method": "SM 3120 B",
+      "ld": "0,007"
+    },
+    "znd": {
+      "column": "Zn Disuelto",
+      "unit": "mg/L",
+      "fraction": "disuelta",
+      "method": "SM 3120 B",
+      "ld": "0,007"
+    },
+    "cl": {
+      "column": "Cl-",
+      "unit": "mg/L",
+      "fraction": null,
+      "method": "SM 4500-Cl C",
+      "ld": "0,4"
+    },
+    "so4": {
+      "column": "SO4-2",
+      "unit": "mg/L",
+      "fraction": null,
+      "method": "4500-SO4 E",
+      "ld": "2,2"
+    },
+    "no3n": {
+      "column": "N-(NO3-)",
+      "unit": "mg/L",
+      "fraction": null,
+      "method": "LADGA-ITM-21",
+      "ld": "0,080"
+    },
+    "po4p": {
+      "column": "P-PO4-3",
+      "unit": "mg/L",
+      "fraction": null,
+      "method": "SM 4500- PE.",
+      "ld": "0,008"
+    },
+    "ca": {
+      "column": "Ca+2",
+      "unit": "mg/L",
+      "fraction": null,
+      "method": "SM 3120B",
+      "ld": "0,40"
+    },
+    "mg": {
+      "column": "Mg+2",
+      "unit": "mg/L",
+      "fraction": null,
+      "method": "SM 3120B",
+      "ld": "0,03"
+    },
+    "cux": {
+      "column": "Cu",
+      "unit": "mg/L",
+      "fraction": null,
+      "method": "SM 3120B",
+      "ld": "0,007"
+    },
+    "asx": {
+      "column": "As",
+      "unit": "mg/L",
+      "fraction": null,
+      "method": "LADGA-ITM-17",
+      "ld": "0,001"
+    },
+    "fex": {
+      "column": "Fe",
+      "unit": "mg/L",
+      "fraction": null,
+      "method": "SM 3120B",
+      "ld": "0,030"
+    },
+    "nix": {
+      "column": "Ni",
+      "unit": "mg/L",
+      "fraction": null,
+      "method": "SM 3120 B",
+      "ld": "0,007"
+    },
+    "pbx": {
+      "column": "Pb",
+      "unit": "mg/L",
+      "fraction": null,
+      "method": "SM 3120 B",
+      "ld": "0,006"
+    },
+    "pbd": {
+      "column": "Pb Disuelto",
+      "unit": "mg/L",
+      "fraction": "disuelta",
+      "method": "SM 3120 B",
+      "ld": "0,006"
+    },
+    "znx": {
+      "column": "Zn",
+      "unit": "mg/L",
+      "fraction": null,
+      "method": "SM 3120 B",
+      "ld": "0,007"
+    },
+    "k": {
+      "column": "K+",
+      "unit": "mg/L",
+      "fraction": null,
+      "method": "SM 3120B",
+      "ld": "0,60"
+    },
+    "na": {
+      "column": "Na+",
+      "unit": "mg/L",
+      "fraction": null,
+      "method": "SM 3120B",
+      "ld": "0,70"
+    },
+    "alx": {
+      "column": "Al",
+      "unit": "mg/L",
+      "fraction": null,
+      "method": "SM 3120B",
+      "ld": "0,030"
+    },
+    "ald": {
+      "column": "Al Disuelto",
+      "unit": "mg/L",
+      "fraction": "disuelta",
+      "method": "SM 3120B",
+      "ld": "0,030"
+    },
+    "cdd": {
+      "column": "Cd Disuelto",
+      "unit": "mg/L",
+      "fraction": "disuelta",
+      "method": "SM 3120B",
+      "ld": "0,007"
+    },
+    "cox": {
+      "column": "Co",
+      "unit": "mg/L",
+      "fraction": null,
+      "method": "SM 3120B",
+      "ld": "0,007"
+    },
+    "cod": {
+      "column": "Co Disuelto",
+      "unit": "mg/L",
+      "fraction": "disuelta",
+      "method": "SM 3120B",
+      "ld": "0,007"
+    },
+    "crd": {
+      "column": "Cr Disuelto",
+      "unit": "mg/L",
+      "fraction": "disuelta",
+      "method": "SM 3120B",
+      "ld": "0,007"
+    },
+    "asd": {
+      "column": "As Disuelto",
+      "unit": "mg/L",
+      "fraction": "disuelta",
+      "method": "LADGA-ITM-17",
+      "ld": "0,001"
+    },
+    "fed": {
+      "column": "Fe Disuelto",
+      "unit": "mg/L",
+      "fraction": "disuelta",
+      "method": "SM 3120B",
+      "ld": "0,030"
+    },
+    "mod": {
+      "column": "Mo Disuelto",
+      "unit": "mg/L",
+      "fraction": "disuelta",
+      "method": "SM 3120 B",
+      "ld": "0,007"
+    },
+    "seleniox": {
+      "column": "Se",
+      "unit": "mg/L",
+      "fraction": null,
+      "method": "SM 3114C",
+      "ld": "0,001"
+    },
+    "cdx": {
+      "column": "Cd",
+      "unit": "mg/L",
+      "fraction": null,
+      "method": "SM 3120B",
+      "ld": "0,007"
+    },
+    "cud": {
+      "column": "Cu Disuelto",
+      "unit": "mg/L",
+      "fraction": "disuelta",
+      "method": "SM 3120B",
+      "ld": "0,007"
+    },
+    "mnx": {
+      "column": "Mn",
+      "unit": "mg/L",
+      "fraction": null,
+      "method": "SM 3120 B",
+      "ld": "0,007"
+    },
+    "mnd": {
+      "column": "Mn Disuelto",
+      "unit": "mg/L",
+      "fraction": "disuelta",
+      "method": "SM 3120 B",
+      "ld": "0,007"
+    },
+    "mox": {
+      "column": "Mo",
+      "unit": "mg/L",
+      "fraction": null,
+      "method": "SM 3120 B",
+      "ld": "0,007"
+    }
+  },
+  "reports": [
+    {
+      "report": "019/26",
+      "issued": "2026-02-13",
+      "pdf": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/informes/Informe%20de%20ensayo%20019-26.pdf",
+      "sha256": "7170d3eb5a0397ab3bba2adc97e6559a38ed7843e9931e26eee71d16005853dd",
+      "samples": [
+        {
+          "number": 3,
+          "site": "MP-EM",
+          "station": "MP2 - NSCA C - RIO MAPOCHO EN EL MONTE",
+          "bna": "05737005-K",
+          "day": "2026-01-28",
+          "time": "10:20",
+          "pages": [
+            {
+              "temp": "19,50",
+              "ph": "7,99",
+              "ce": "1567,0",
+              "od": "8,72",
+              "sat": "98,8",
+              "turb": "23,4"
+            },
+            {
+              "crx": "<0,007",
+              "nid": "<0,007",
+              "znd": "0,009",
+              "cl": "192,8",
+              "so4": "305,0",
+              "no3n": "<0,080",
+              "po4p": "0,688"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "report": "037/26",
+      "issued": "2026-03-26",
+      "pdf": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/informes/Informe%20de%20ensayo%20037-26.pdf",
+      "sha256": "ab5cbc257b260b3036f300d5f644200094065d322eca8bf04f1c969abba2e8c8",
+      "samples": [
+        {
+          "number": 3,
+          "site": "MP-EM",
+          "station": "MP2 - NSCA C - RIO MAPOCHO EN EL MONTE",
+          "bna": "05737005-K",
+          "day": "2026-02-19",
+          "time": "10:25",
+          "pages": [
+            {
+              "temp": "18,30",
+              "ph": "8,38",
+              "ce": "1537,0",
+              "od": "12,80",
+              "sat": "141,8",
+              "turb": "3,7"
+            },
+            {
+              "crx": "<0,007",
+              "nid": "<0,007",
+              "znd": "<0,007",
+              "cl": "192,6",
+              "so4": "502,9",
+              "no3n": "7,863",
+              "po4p": "0,138"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "report": "167/26",
+      "issued": "2026-08-11",
+      "pdf": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/informes/Informe%20de%20ensayo%20167-26.pdf",
+      "sha256": "15cd38261c38c29479e28ffb4fd71abaa6cb874f958dbd0249c9a267982b925a",
+      "samples": [
+        {
+          "number": 1,
+          "site": "RM-LA",
+          "station": "MP1 - NSCA C - RIO MAPOCHO EN LOS ALMENDROS",
+          "bna": "05722002-3",
+          "day": "2026-05-25",
+          "time": "09:40",
+          "pages": [
+            {
+              "temp": "5,60",
+              "ph": "7,48",
+              "ce": "393,1",
+              "od": "11,03",
+              "sat": "98,3",
+              "turb": "9,8",
+              "ca": "53,00",
+              "mg": "8,03"
+            },
+            {
+              "crx": "<0,007",
+              "cux": "1,540",
+              "asx": "0,003",
+              "fex": "0,095",
+              "nix": "0,010",
+              "nid": "0,010"
+            },
+            {
+              "pbx": "<0,006",
+              "pbd": "<0,006",
+              "znx": "0,154",
+              "znd": "0,126",
+              "cl": "12,7",
+              "so4": "124,9",
+              "no3n": "0,663",
+              "po4p": "<0,008"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "report": "168/26",
+      "issued": "2026-07-15",
+      "pdf": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/informes/Informe%20de%20ensayo%20168-26.pdf",
+      "sha256": "021400a8957ed31abd29f3c9ddfad354c93652e45f8c63e962b4314ffa2d268c",
+      "samples": [
+        {
+          "number": 17,
+          "site": "MP-CO",
+          "station": "MP-2.2 NSCA OBS- RÍO MAPOCHO DESPUES DE JUNTA CON ESTERO COLINA",
+          "bna": "05730058-2",
+          "day": "2026-05-25",
+          "time": "13:00",
+          "pages": [
+            {
+              "temp": "8,60",
+              "ph": "7,95",
+              "ce": "1787,0",
+              "od": "10,85",
+              "sat": "98,9",
+              "turb": "14,5",
+              "ca": "181,00",
+              "mg": "23,40"
+            },
+            {
+              "crx": "<0,007",
+              "cux": "0,019",
+              "asx": "0,009",
+              "fex": "0,686",
+              "nix": "<0,007",
+              "nid": "<0,007"
+            },
+            {
+              "pbx": "<0,006",
+              "pbd": "<0,006",
+              "znx": "0,011",
+              "znd": "<0,007",
+              "cl": "235,7",
+              "so4": "465,8",
+              "no3n": "1,956",
+              "po4p": "0,274"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "report": "196/26",
+      "issued": "2026-07-24",
+      "pdf": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/informes/Informe%20de%20ensayo%20196-26.pdf",
+      "sha256": "c646cccee63f4048b44befd5fbe7342dba6a58aa8a9294b5aa7fd379a18da9c5",
+      "samples": [
+        {
+          "number": 3,
+          "site": "MP-EM",
+          "station": "MP2 - NSCA C - RIO MAPOCHO EN EL MONTE",
+          "bna": "05737005-K",
+          "day": "2026-06-04",
+          "time": "12:50",
+          "pages": [
+            {
+              "temp": "16,40",
+              "ph": "8,03",
+              "ce": "1624,0",
+              "od": "8,78",
+              "sat": "93,2",
+              "turb": "2,5",
+              "ca": "199,00",
+              "mg": "25,80"
+            },
+            {
+              "crx": "<0,007",
+              "cux": "0,008",
+              "asx": "0,003",
+              "fex": "0,065",
+              "nix": "<0,007",
+              "nid": "<0,007"
+            },
+            {
+              "pbx": "<0,006",
+              "pbd": "<0,006",
+              "znx": "0,013",
+              "znd": "0,009",
+              "cl": "208,7",
+              "so4": "328,7",
+              "no3n": "11,249",
+              "po4p": "0,738"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "report": "219/26",
+      "issued": "2026-07-31",
+      "pdf": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/informes/Informe%20de%20ensayo%20219-26.pdf",
+      "sha256": "b59ed58697250f9835900d73bce22d19fac7bf91cb8f6f3b91ea47bf7c21b85b",
+      "samples": [
+        {
+          "number": 16,
+          "site": "MP-HU",
+          "station": "MP-2.1 NSCA OBS- RIO MAPOCHO DESP DE JUNTA CON ESTERO HUALTATAS",
+          "bna": "05730060-4",
+          "day": "2026-06-17",
+          "time": "12:30",
+          "pages": [
+            {
+              "temp": "11,70",
+              "ph": "8,62",
+              "ce": "579,0",
+              "od": "10,15",
+              "sat": "102,4",
+              "turb": "4,6",
+              "ca": "69,30",
+              "mg": "12,40"
+            },
+            {
+              "crx": "<0,007",
+              "cux": "0,136",
+              "asx": "0,014",
+              "fex": "0,691",
+              "nix": "<0,007",
+              "nid": "<0,007"
+            },
+            {
+              "pbx": "<0,006",
+              "pbd": "<0,006",
+              "znx": "0,019",
+              "znd": "<0,007",
+              "cl": "36,3",
+              "so4": "132,4",
+              "no3n": "1,907",
+              "po4p": "0,077"
+            }
+          ]
+        },
+        {
+          "number": 18,
+          "site": "MP-ZA",
+          "station": "MP-2.3 NSCA OBS- RÍO MAPOCHO DESPUES DE JUNTA CON ZANJON DE LA AGUADA",
+          "bna": "05737020-3",
+          "day": "2026-06-17",
+          "time": "10:05",
+          "pages": [
+            {
+              "temp": "14,40",
+              "ph": "7,65",
+              "ce": "2170,0",
+              "od": "7,98",
+              "sat": "81,6",
+              "turb": "33,0",
+              "ca": "183,00",
+              "mg": "22,10"
+            },
+            {
+              "crx": "<0,007",
+              "cux": "0,017",
+              "asx": "0,005",
+              "fex": "0,830",
+              "nix": "<0,007",
+              "nid": "<0,007"
+            },
+            {
+              "pbx": "<0,006",
+              "pbd": "<0,006",
+              "znx": "0,031",
+              "znd": "0,025",
+              "cl": "318,1",
+              "so4": "387,6",
+              "no3n": "1,314",
+              "po4p": "2,565"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "report": "255/26",
+      "issued": "2026-09-04",
+      "pdf": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/informes/Informe%20de%20ensayo%20255-26.pdf",
+      "sha256": "ca744db556ae6f0db1300046a94fa9de4623f470cf3e13992a48f73bdd5e8011",
+      "samples": [
+        {
+          "number": 3,
+          "site": "MP-EM",
+          "station": "MP2 - NSCA C - RIO MAPOCHO EN EL MONTE",
+          "bna": "05737005-K",
+          "day": "2026-08-17",
+          "time": "09:45",
+          "pages": [
+            {
+              "temp": "12,40",
+              "ph": "7,57",
+              "ce": "1149,0",
+              "od": "10,62",
+              "sat": "103,2",
+              "turb": "98,8"
+            },
+            {
+              "crx": "<0,007",
+              "nid": "<0,007",
+              "pbd": "<0,006",
+              "znd": "0,007",
+              "cl": "142,0",
+              "so4": "177,3",
+              "no3n": "3,104",
+              "po4p": "0,761"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "report": "257/26",
+      "issued": "2026-09-16",
+      "pdf": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/informes/Informe%20de%20ensayo%20257-26.pdf",
+      "sha256": "575b4216aff101a84834c8c93b70f913496b558c1e9a174aecc3dfdd503121b8",
+      "samples": [
+        {
+          "number": 1,
+          "site": "RM-LA",
+          "station": "MP1 - NSCA C - RIO MAPOCHO EN LOS ALMENDROS",
+          "bna": "05722002-3",
+          "day": "2026-08-19",
+          "time": "09:25",
+          "pages": [
+            {
+              "temp": "6,20",
+              "ph": "8,53",
+              "ce": "267,2",
+              "od": "10,39",
+              "sat": "98,1",
+              "turb": "113,0"
+            },
+            {
+              "crx": "<0,007",
+              "nid": "<0,007",
+              "pbd": "<0,006",
+              "znd": "0,036",
+              "cl": "13,7",
+              "so4": "51,5",
+              "no3n": "1,651",
+              "po4p": "0,146"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "report": "405/26",
+      "issued": "2026-12-11",
+      "pdf": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/informes/Informe%20de%20ensayo%20405-26.pdf",
+      "sha256": "270f81e02c5e7043b9a94dacdb36ec9a170786a17d6d1912a5e61c04ed53d67d",
+      "samples": [
+        {
+          "number": 5,
+          "site": "RM-LA",
+          "station": "P5- Río Mapocho en Los Almendros",
+          "bna": null,
+          "day": "2026-12-04",
+          "time": "12:58",
+          "pages": [
+            {
+              "temp": "12,80",
+              "ce": "1198,0",
+              "od": "9,49",
+              "sat": "101,0",
+              "turb": "522,5",
+              "ca": "131,00",
+              "k": "1,98",
+              "mg": "124,00",
+              "na": "3,99"
+            },
+            {
+              "alx": "13,100",
+              "ald": "0,301",
+              "cdd": "0,021",
+              "cox": "0,362",
+              "cod": "0,353",
+              "crx": "<0,007",
+              "crd": "<0,007"
+            },
+            {
+              "asd": "<0,001",
+              "fed": "<0,030",
+              "mod": "<0,007"
+            },
+            {
+              "nix": "0,160",
+              "nid": "0,150",
+              "pbx": "0,008",
+              "pbd": "<0,006",
+              "znx": "3,830",
+              "znd": "3,650",
+              "seleniox": "<0,001",
+              "cl": "11,1",
+              "so4": "749,8"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "report": "411-A/26",
+      "issued": "2026-12-17",
+      "pdf": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/informes/Informe%20de%20ensayo%20411-A-26.pdf",
+      "sha256": "aa440c2157bad8e49b9dc3a23c42a803147bddbc3937e30b2d1d6ac058a84fc3",
+      "samples": [
+        {
+          "number": 1,
+          "site": "RM-LA",
+          "station": "RIO MAPOCHO EN LOS ALMENDROS",
+          "bna": null,
+          "day": "2026-12-10",
+          "time": "11:35",
+          "pages": [
+            {
+              "temp": "10,20",
+              "ce": "275,6",
+              "od": "9,90",
+              "sat": "98,8",
+              "turb": "90,5",
+              "ca": "29,80",
+              "k": "1,47",
+              "mg": "10,20",
+              "na": "3,80"
+            },
+            {
+              "alx": "6,330",
+              "ald": "0,102",
+              "cdd": "<0,007",
+              "cox": "0,028",
+              "cod": "0,026",
+              "crx": "<0,007",
+              "crd": "<0,007"
+            },
+            {
+              "asd": "0,002",
+              "fed": "0,032",
+              "mod": "<0,007"
+            },
+            {
+              "nix": "0,019",
+              "nid": "0,015",
+              "pbx": "<0,006",
+              "pbd": "<0,006",
+              "znx": "0,376",
+              "znd": "0,230",
+              "seleniox": "<0,001",
+              "cl": "6,7",
+              "so4": "87,1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "report": "423/26",
+      "issued": "2026-12-22",
+      "pdf": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/informes/Informe%20de%20ensayo%20423-26.pdf",
+      "sha256": "e69dc49c48f0bf05a50e6daa80ddd95d3dba9a1346dce7e955738710757747e5",
+      "samples": [
+        {
+          "number": 1,
+          "site": "RM-LA",
+          "station": "MP1 - NSCA C - RIO MAPOCHO EN LOS ALMENDROS",
+          "bna": "05722002-3",
+          "day": "2026-12-17",
+          "time": "11:05",
+          "pages": [
+            {
+              "temp": "12,20",
+              "ce": "269,3",
+              "od": "9,45",
+              "sat": "98,7",
+              "turb": "8646,0",
+              "ca": "31,90",
+              "k": "1,44",
+              "mg": "9,98",
+              "na": "3,90"
+            },
+            {
+              "alx": "8,350",
+              "ald": "0,107",
+              "cdd": "<0,007",
+              "cox": "0,023",
+              "cod": "0,012",
+              "crx": "<0,007",
+              "crd": "<0,007"
+            },
+            {
+              "asd": "<0,001",
+              "fed": "0,045",
+              "mod": "<0,007",
+              "nix": "0,017",
+              "nid": "0,008"
+            },
+            {
+              "pbx": "0,006",
+              "pbd": "<0,006",
+              "znx": "0,325",
+              "znd": "0,086",
+              "seleniox": "<0,001",
+              "cl": "3,6",
+              "so4": "83,7",
+              "no3n": "0,603",
+              "po4p": "<0,008"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "report": "424/26",
+      "issued": "2026-12-22",
+      "pdf": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/informes/Informe%20de%20ensayo%20424-26.pdf",
+      "sha256": "39d3918f2350936d97eb8749d7279fd7c16d95038bc106d4810f926e4028e799",
+      "samples": [
+        {
+          "number": 16,
+          "site": "MP-HU",
+          "station": "MP-2.1 NSCA OBS- RIO MAPOCHO DESP DE JUNTA CON ESTERO HUALTATAS",
+          "bna": "05730060-4",
+          "day": "2026-12-17",
+          "time": "09:50",
+          "pages": [
+            {
+              "temp": "13,20",
+              "ph": "6,46",
+              "ce": "247,0",
+              "od": "9,42",
+              "sat": "98,2",
+              "turb": "86,0",
+              "ca": "28,80",
+              "k": "1,40",
+              "mg": "8,26",
+              "na": "3,50"
+            },
+            {
+              "alx": "5,860",
+              "ald": "0,043",
+              "cdx": "<0,007",
+              "cdd": "<0,007",
+              "cox": "0,016",
+              "cod": "0,009",
+              "crx": "<0,007",
+              "crd": "<0,007",
+              "cux": "0,913",
+              "cud": "0,028"
+            },
+            {
+              "asx": "0,006",
+              "asd": "<0,001",
+              "fex": "4,090",
+              "mnx": "0,875",
+              "mnd": "0,675",
+              "mox": "<0,007",
+              "mod": "<0,007"
+            },
+            {
+              "nix": "0,012",
+              "nid": "<0,007",
+              "pbx": "0,008",
+              "pbd": "<0,006",
+              "znx": "0,222",
+              "znd": "0,046",
+              "seleniox": "<0,001",
+              "cl": "5,9",
+              "so4": "74,5",
+              "no3n": "0,723",
+              "po4p": "<0,008"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -6,6 +6,8 @@ import { useSnapshot } from './useSnapshot'
 import {
   route,
   riverSelection,
+  riverContext,
+  scopedPath,
   links,
   type Initial,
   type PageComponent,
@@ -16,8 +18,10 @@ import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
 import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Separator } from '@/components/ui/separator'
-import { date, hour, health, ficha } from './data'
+import { date, hour, ficha } from './data'
+import { alertDecree } from './sources'
 import { riverReport } from './riverReport'
+import { sampleId } from './rios/model'
 import './index.css'
 
 function Loading() {
@@ -45,6 +49,17 @@ export function App({
   Page: PageComponent
 }) {
   const { page } = route(initial.path)
+  const { id, section } = riverContext(initial)
+  const regionalCover =
+    initial.rivers?.current && initial.rivers.section === 'rio'
+  const chosen = new URLSearchParams(initial.search).get('lectura')
+  const reading =
+    chosen &&
+    initial.rivers?.cover?.some(({ sample }) => sampleId(sample) === chosen)
+      ? chosen
+      : undefined
+  const options = initial.options ?? [{ id: 'mapocho', nombre: 'Río Mapocho' }]
+  const river = options.find((o) => o.id === id)!
   const { data, error, mounted, clock } = useSnapshot(initial, page)
   const { station, metal } = mounted
     ? riverSelection(initial.path, location.search)
@@ -56,6 +71,8 @@ export function App({
   )
   const content = (
     <Page
+      key={page === 'rios' ? initial.path : page}
+      river={river}
       data={data ?? { batches: [], checkedAt: '' }}
       clock={clock}
       station={station}
@@ -80,13 +97,17 @@ export function App({
         Saltar al contenido
       </a>
       <Header
-        page={page}
+        page={section}
         station={station}
         metal={metal}
-        riverCase={!!initial.rivers?.current}
+        river={id}
+        options={options}
+        reading={reading}
       />
       <main
-        className={page === 'rio' ? 'riverPage' : 'sectionPage'}
+        className={
+          page === 'rio' || regionalCover ? 'riverPage' : 'sectionPage'
+        }
         id="contenido"
         data-ready={mounted}
         tabIndex={-1}
@@ -96,22 +117,39 @@ export function App({
         ) : !['mediciones', 'alimentos', 'potable'].includes(page) ||
           (page === 'mediciones' && !data) ? (
           <h1 className="sr-only">
-            {links.find((l) => l[0] === page)?.[1]} · Río Mapocho
+            {links.find((l) => l[0] === page)?.[1]} · {river.nombre}
           </h1>
         ) : null}
-        {page !== 'contacto' && page !== 'rios' && (
+        {id === 'mapocho' && page !== 'contacto' && page !== 'rios' && (
           <aside className="bullet">
-            <a className="wrap" href={health} target="_blank" rel="noreferrer">
+            <a
+              className="wrap"
+              href={alertDecree}
+              target="_blank"
+              rel="noreferrer"
+            >
               <RiMegaphoneFill size={20} />
               <span>
                 <b>Alerta sanitaria en la Región Metropolitana</b>
-                <small>Minsal · 19 dic 2026</small>
+                <small>Decreto 100 · 22 dic 2026</small>
               </span>
-              <strong>Ver comunicado</strong>
+              <strong>Ver decreto</strong>
             </a>
           </aside>
         )}
-        <div className="wrap">
+        <div className={regionalCover ? 'regionalLanding' : 'wrap'}>
+          {page === 'zona' && river.id !== 'mapocho' && (
+            <aside className="notice" aria-label="Cobertura de Mi comuna">
+              <p>
+                Este mapa cubre la red de agua potable de la Región
+                Metropolitana. Para consultar el agua del {river.nombre},{' '}
+                <a className="link" href={scopedPath(river.id, 'mediciones')}>
+                  revisa las mediciones del río
+                </a>
+                .
+              </p>
+            </aside>
+          )}
           {page === 'zona' && !mounted ? (
             <Loading />
           ) : !['rio', 'mediciones', 'fuentes'].includes(page) ? (
@@ -185,8 +223,8 @@ export function App({
             Santiago, Chile
           </span>
           <div className="footerLinks">
-            <a href="/fuentes">Metodología</a>
-            <a href="/contacto">Contacto</a>
+            <a href={scopedPath(id, 'fuentes')}>Fuentes y metodología</a>
+            <a href={scopedPath(id, 'contacto')}>Contacto</a>
             <a
               href="https://www.instagram.com/elrulodev/"
               target="_blank"

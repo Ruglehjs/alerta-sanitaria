@@ -1,4 +1,4 @@
-import { Portrait, presidents } from '@/portraits'
+import { Portrait, presidents, governments } from '@/portraits'
 import './topic-art.css'
 
 // Los tres dibujos son decorativos. La gráfica no representa una serie del río.
@@ -86,17 +86,21 @@ export function MeasurementArt() {
   )
 }
 
-export function TimelineArt() {
+export function TimelineArt({
+  terms = presidents.map((_, i) => i),
+}: {
+  terms?: number[]
+}) {
   return (
     <div className="topicArt timelineArt" aria-hidden="true">
       <div className="artPresidents">
-        {presidents.map(({ id }, i) => (
-          <Portrait index={i} key={id} />
+        {terms.map((i) => (
+          <Portrait index={i} key={governments[i].id} />
         ))}
       </div>
       <div className="artYears">
-        {presidents.map(({ id }) => (
-          <i key={id} />
+        {terms.map((i) => (
+          <i key={governments[i].id} />
         ))}
       </div>
     </div>

@@ -21,7 +21,7 @@ export const review =
 export const waterReport = 'https://www.siss.gob.cl/589/w3-article-24075.html'
 export const waterSheet = potable.fuente
 export const waterCharts =
-  'https://www.siss.gob.cl/589/articles-24075_grafico.pdf?ts=1797946030'
+  'https://www.siss.gob.cl/589/articles-24075_GraficosAA.pdf?ts=1798129397'
 export const dgaCampaigns =
   'https://dga.mop.gob.cl/direccion-general-de-aguas-del-mop-ha-estado-desplegada-en-terreno-por-contingencia-de-los-bronces/'
 export const dgaLab = 'https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/'
@@ -40,6 +40,24 @@ export const sit = 'https://sit.siss.gob.cl'
 export const cdeComplaint =
   'https://www.cde.cl/cde-presenta-querella-criminal-contra-gerentes-de-anglo-american-sur-por-el-delito-de-afectacion-grave-del-medio-ambiente/'
 export const cdeEnvironmentalAction = 'https://www.cde.cl/ofensiva-judicial-del-cde-contra-anglo-american/'
+
+export const alertDecree = 'https://www.bcn.cl/leychile/navegar?idNorma=1232026'
+export const miningClosure =
+  'https://www.sernageomin.cl/sernageomin-dispone-clausura-temporal-de-la-funcion-productiva-de-los-bronces-tras-incumplimientos-de-anglo-american/'
+export const courtOrder =
+  'https://tribunalambiental.cl/tribunal-decreta-de-oficio-medidas-cautelares-tras-vertimientos-de-minera-los-bronces/'
+export const universitySurvey =
+  'https://biologia.uc.cl/crisis-ambiental-por-vertimientos-al-rio-mapocho-profesores-enrico-rezende-y-rodrigo-de-la-iglesia-lideran-equipos-para-monitorear-impactos-a-la-biodiversidad/'
+export const emergencyCommittee =
+  'https://www.pauta.cl/actualidad/2026/12/24/kast-lidera-comite-de-emergencia-por-crisis-del-mapocho-para-revisar-medidas-exigidas-a-anglo-american.html'
+export const healthUpdate =
+  'https://www.minsal.cl/minsal-prohibe-venta-de-lechugas-regadas-con-agua-del-rio-mapocho-como-medida-preventiva-y-autoriza-la-apertura-de-la-bocatoma-mallarauco/'
+export const governmentUpdate25 =
+  'https://www.gob.cl/noticias/actualizacion-los-bronces-avanzan-las-medidas-de-seguridad-en-la/'
+export const environmentalAdvisers =
+  'https://mma.gob.cl/ministerio-del-medio-ambiente-reune-a-equipo-transversal-de-expertos-para-evaluar-impactos-de-las-descargas-de-los-bronces-en-el-rio-mapocho/'
+export const environmentalCooperation =
+  'https://mma.gob.cl/contingencia-ambiental-en-el-rio-mapocho-ministerio-del-medio-ambiente-se-reune-con-naciones-unidas-para-coordinar-asistencia-tecnica/'
 
 export const universityFollowUp = [
   [

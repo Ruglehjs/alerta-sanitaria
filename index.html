@@ -36,6 +36,9 @@
         filtros.has('estacion') ||
         filtros.has('dato') ||
         filtros.has('region') ||
+        filtros.has('hito') ||
+        filtros.has('rio') ||
+        (ruta.startsWith('/rios/') && filtros.size) ||
         (['/mediciones', '/potable', '/alimentos'].includes(ruta) && filtros.size)
       )
         document.documentElement.dataset.filtros = ''

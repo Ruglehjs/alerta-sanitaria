@@ -165,6 +165,10 @@ El productor solo utiliza coordenadas y atributos necesarios para el mapa. El ex
 
 [Planilla de contexto](https://snifa.sma.gob.cl/General/Descargar/2071200009393) del 17 dic, anexo 2, FormatoSMA_Agua superficial2026_complementaria.xlsx. El importador `python -m worker.history` comprueba el hash del archivo revisado y conserva 2.899 resultados anteriores al 9 de diciembre. La columna E contiene una búsqueda de códigos. Solo se compara el valor guardado con el código conocido, sin evaluar fórmulas. Separamos cada laboratorio y no trazamos una tendencia sin método. Los días posteriores usan los anexos diarios contrastados.
 
+### Agua potable · 24 de diciembre
+
+La edición del 24 amplía el detalle anterior. El [cotejo de Aguas Cordillera](mediciones-rios.md#aguas-cordillera) documenta los 728 resultados de metales, las filas anteriores y cómo reproducir la lectura. Los archivos del 22 indicados a continuación son antecedentes históricos. La SISS actualizó los adjuntos en el mismo sitio.
+
 ### Agua potable · 22 de diciembre
 
 La SISS actualizó el [comunicado](https://www.siss.gob.cl/589/w3-article-24075.html) y los archivos en la misma página que la [edición anterior](siss-agua-potable-2026-12-21.md). Hay que revisar el contenido de los adjuntos incluso cuando no aparece una noticia nueva. El [XLSX revisado](https://www.siss.gob.cl/589/articles-24075_Tabla.xlsx?ts=1797945296) tiene SHA-256 `b7d437eef4691e6f616c66fa99842c337a047691c8005d0e28edc17ef0d7f7e3`. En Hoja1 se contaron 2.402 resultados de 556 identificadores distintos del 1 de noviembre al 21 de diciembre. Las filas citadas corresponden a esa versión del archivo. Los [gráficos oficiales](https://www.siss.gob.cl/589/articles-24075_grafico.pdf?ts=1797946030) confirman las referencias y los recuentos de manganeso (248), arsénico (235) y cobre (186) en sus páginas 1 a 3.
@@ -174,6 +178,10 @@ El [detalle](../public/data/potable.json) conserva los 622 resultados anteriores
 ## Riego y captaciones
 
 La [Resolución exenta DGA RMS N.º 2425](https://dga.mop.gob.cl/uploads/sites/13/2026/12/Res-ex-2425-1.pdf) es del 19 de diciembre de 2026. La DGA [publicó el comunicado el 20 de diciembre](https://dga.mop.gob.cl/dga-ordena-el-cierre-de-bocatomas-del-rio-san-francisco-y-de-cauces-canales-o-sistemas-que-reciben-sus-aportes/). La orden de cierre rige desde la notificación y abarca las bocatomas del San Francisco y los sistemas conectados que reciben sus aportes. Esa medida no identifica cultivos regados ni acredita resultados de alimentos o de la red potable.
+
+### Agua de riego del 22 y 23 de diciembre de 2026
+
+El [cotejo de las minutas 13 y 14](mediciones-rios.md#riego) documenta los resultados por turno, las páginas de las tablas y las correcciones de ACHIPIA. El campo `additional` del primer archivo de riego enumera las campañas posteriores.
 
 ### Agua de riego del 21 de diciembre de 2026
 

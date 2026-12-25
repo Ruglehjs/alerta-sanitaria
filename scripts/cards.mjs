@@ -55,6 +55,17 @@ try {
   <small>Deensel · CC BY 2.0</small>
   <h1>Mapocho</h1><span></span></main></html>`)
   await page.evaluate(() => document.querySelector('.photo').decode())
+  const sections = {
+    mediciones: 'Mediciones',
+    cronologia: 'Cronología',
+    noticias: 'Noticias',
+    fuentes: 'Fuentes',
+  }
+  for (const river of rivers) {
+    const key = 'rios-' + river.id
+    for (const [slug, title] of Object.entries(sections))
+      cards[key + '-' + slug] = [cards[key][0], title + ' · ' + river.region]
+  }
   for (const [id, labels] of Object.entries(cards)) {
     if (process.argv.length > 2 && !process.argv.slice(2).includes(id)) continue
     const river = Object.keys(photos).find((k) =>
@@ -74,13 +85,17 @@ try {
         document.body.classList.toggle('national', Boolean(map))
         const svg = document.querySelector('.map')
         svg.replaceChildren()
-        if (map) for (const {d,active} of map) {
-          const shape=document.createElementNS('http://www.w3.org/2000/svg','path')
-          shape.setAttribute('d',d)
-          shape.setAttribute('stroke','#141515')
-          shape.setAttribute('fill',active?'#ffdc5c':'#636965')
-          svg.append(shape)
-        }
+        if (map)
+          for (const { d, active } of map) {
+            const shape = document.createElementNS(
+              'http://www.w3.org/2000/svg',
+              'path',
+            )
+            shape.setAttribute('d', d)
+            shape.setAttribute('stroke', '#141515')
+            shape.setAttribute('fill', active ? '#ffdc5c' : '#636965')
+            svg.append(shape)
+          }
         document.body.classList.toggle('cover', cover)
         document.body.classList.toggle('station', station)
         if (photo) {
@@ -111,11 +126,29 @@ try {
           if (el.getBoundingClientRect().width > 552) throw Error(text)
         }
       },
-      { cover, labels, photo, station: cover && id !== 'RM-LA',
-        map: id.startsWith('rios') ? Object.entries(regions).map(([name,d]) => ({
-          d,active: id === 'rios' ? name === 'Metropolitana' || rivers.some((r) => r.region===name)
-            : rivers.some((r) => 'rios-'+r.id === id && r.region===name)
-        })) : undefined },
+      {
+        cover,
+        labels,
+        photo,
+        station: cover && id !== 'RM-LA',
+        map: id.startsWith('rios')
+          ? Object.entries(regions).map(([name, d]) => ({
+              d,
+              active:
+                id === 'rios'
+                  ? name === 'Metropolitana' ||
+                    rivers.some((r) => r.region === name)
+                  : rivers.some(
+                      (r) =>
+                        (id === 'rios-' + r.id ||
+                          id.startsWith('rios-' + r.id + '-')) &&
+                        (r.region === name ||
+                          (r.id === 'maipo' && name === 'Metropolitana') ||
+                          (r.id === 'cruces' && name === 'La Araucanía')),
+                    ),
+            }))
+          : undefined,
+      },
     )
     for (const height of [630, 600]) {
       await page.setViewportSize({ width: 1200, height })

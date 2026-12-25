@@ -57,16 +57,28 @@ test('The map covers all RM communes and the matching address indexes', () => {
     ),
   )
   assert.deepEqual(readdirSync('public/photos').sort(), [
+    'aconcagua.jpg',
     'agua-potable.webp',
+    'bachelet-2006.webp',
     'bachelet.jpg',
+    'blanco.jpg',
     'boric.jpg',
+    'choapa.jpg',
+    'cruces.jpg',
+    'damas.jpg',
+    'estrecho.jpg',
+    'frei.jpg',
     'kast.jpg',
+    'la-ligua.jpg',
     'lagos.jpg',
     'lechugas.webp',
+    'loa.jpg',
     'los-bronces.webp',
+    'maipo.jpg',
     'mapocho-680.webp',
     'mapocho.jpg',
     'mapocho.webp',
+    'pinera-2010.jpg',
     'pinera.jpg',
     'riego.webp',
     'san-francisco.jpg',
@@ -120,8 +132,8 @@ test('SISS potable data is anonymized and separate from the river', () => {
     'timeZone',
     'unit',
   ])
-  assert.equal(file.readings.length, 669)
-  assert.equal(new Set(file.readings.map((r) => r.row)).size, 669)
+  assert.equal(file.readings.length, 728)
+  assert.equal(new Set(file.readings.map((r) => r.row)).size, 728)
   for (const r of file.readings) {
     assert.deepEqual(Object.keys(r).sort(), [
       'date',
@@ -134,22 +146,22 @@ test('SISS potable data is anonymized and separate from the river', () => {
     assert(['Las Condes', 'Lo Barnechea', 'Vitacura'].includes(r.town))
     assert(['<', '='].includes(r.op))
     assert.match(r.date, /^2026-(11|12)-\d{2}T\d{2}:\d{2}$/)
-    assert(r.date < '2026-12-22' && r.value > 0)
+    assert(r.date < '2026-12-24' && r.value > 0)
   }
 })
-test('SISS summary matches Hoja1, including laboratory results from Dec 20 and 21', () => {
+test('SISS summary matches Hoja1, including corrections and the Dec 23 cutoff', () => {
   const file = json('data/potable')
   const { metales, ...metadata } = json('data/resumen-potable')
   assert.deepEqual(metadata, {
     fuente: file.source,
     hoja: 'Hoja1',
-    publicacion: '2026-12-22',
+    publicacion: '2026-12-24',
     comunas: ['Las Condes', 'Lo Barnechea', 'Vitacura'],
     inicio: '2026-11-01',
     soloTerreno: null,
-    resultados: 2402,
-    muestras: 556,
-    ultimoMuestreoMetales: '2026-12-21',
+    resultados: 2563,
+    muestras: 584,
+    ultimoMuestreoMetales: '2026-12-23',
     unidad: 'mg/L',
   })
   assert.equal(file.published, metadata.publicacion)
@@ -157,9 +169,9 @@ test('SISS summary matches Hoja1, including laboratory results from Dec 20 and 2
   assert.equal(file.unit, metadata.unidad)
   assert.deepEqual(Object.keys(metales), ['mn', 'as', 'cu'])
   for (const [key, name, n, lt, max, ref] of [
-    ['mn', 'Manganeso total', 248, 246, 0.078, 0.1],
-    ['as', 'Arsénico total', 235, 6, 0.00752, 0.01],
-    ['cu', 'Cobre total', 186, 2, 0.147, 2],
+    ['mn', 'Manganeso total', 265, 263, 0.078, 0.1],
+    ['as', 'Arsénico total', 256, 7, 0.00752, 0.01],
+    ['cu', 'Cobre total', 207, 2, 0.147, 2],
   ]) {
     assert.deepEqual(metales[key], {
       nombre: name,
@@ -181,13 +193,19 @@ test('SISS summary matches Hoja1, including laboratory results from Dec 20 and 2
   }
 })
 
-test('SISS results of Dec 20 and 21 retain the original limits and sample dates', () => {
+test('SISS incorpora las filas adicionales sin confundir la última toma de cloro con metales', () => {
   const { readings } = json('data/potable')
-  for (const day of ['2026-12-20', '2026-12-21']) {
+  assert.equal(readings[0].date, '2026-12-23T07:44')
+  assert.deepEqual(
+    readings.slice(0, 3).map((r) => r.row),
+    [194, 196, 198],
+  )
+  for (const day of ['2026-12-20', '2026-12-21', '2026-12-22', '2026-12-23']) {
     const subset = readings.filter((r) => r.date.startsWith(day))
-    assert.equal(subset.length, 21)
+    const amended = day <= '2026-12-21'
+    assert.equal(subset.length, amended ? 22 : 21)
     const mn = subset.filter((r) => r.metal === 'mn')
-    assert.equal(mn.length, 7)
+    assert.equal(mn.length, amended ? 8 : 7)
     assert.equal(new Set(mn.map((r) => r.town)).size, 3)
     assert(mn.every((r) => r.op === '<' && r.value === 0.016))
   }
@@ -273,6 +291,27 @@ test('December municipal samples preserve only concentrations reported in mg/L',
       ['Camino El Bajo', '8,233', null],
     ],
   )
+})
+
+test('El índice de riego del bot incluye las mismas campañas que el explorador', () => {
+  const { additional } = json('data/riego')
+  const files = readdirSync('public/data').filter((f) =>
+    /^riego-.*\.json$/.test(f),
+  )
+  assert.deepEqual(additional, files.sort())
+  for (const name of additional) {
+    const c = JSON.parse(file('data/' + name))
+    assert.equal(
+      name,
+      'riego-' + c.day + '-' + c.campaign.toLowerCase() + '.json',
+    )
+    assert.equal(c.matrix, 'Agua de riego')
+    assert.equal(c.source.dated, '2026-12-23')
+    assert.match(c.source.sha256, /^[a-f0-9]{64}$/)
+    for (const canal of c.sites)
+      for (const s of canal.samples)
+        assert.equal(s.values.length, c.parameters.length)
+  }
 })
 
 test('Riego conserva las dos rondas ANAM y los calificadores de la minuta 12', () => {

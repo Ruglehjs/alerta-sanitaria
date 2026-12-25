@@ -1,6 +1,7 @@
 import { date, exceedance, num } from '@/data'
 import { labName, dayNumber, order, pretty, short, unique } from './model'
 import type { Display, Reading } from './types'
+import { verdict } from './verdict'
 
 const sans = '"IBM Plex Sans", sans-serif'
 const condensed = '"Barlow Condensed", sans-serif'
@@ -16,6 +17,11 @@ function painter(ctx: CanvasRenderingContext2D) {
     second: color('--chart-second'),
     limit: color('--chart-limit'),
     grid: color('--chart-grid'),
+    readings: {
+      above: color('--reading-high'),
+      within: color('--reading-ok'),
+      neutral: color('--reading-unknown'),
+    },
   }
   const { ink, first, second: comparison, grid } = palette
   function text(
@@ -28,16 +34,27 @@ function painter(ctx: CanvasRenderingContext2D) {
     width = 952,
     align: CanvasTextAlign = 'left',
     font = sans,
+    prefix = '',
   ) {
     ctx.font = `${weight} ${size}px ${font}`
     // Reducir primero el tamaño de los nombres largos para conservar las proporciones.
     const fit = Math.max(
       26,
-      Math.floor((size * width) / ctx.measureText(label).width),
+      Math.floor((size * width) / ctx.measureText(prefix + label).width),
     )
     if (fit < size) ctx.font = `${weight} ${fit}px ${font}`
-    ctx.fillStyle = color
     ctx.textAlign = align
+    // En las comparaciones solo se colorea la cifra. La hora o laboratorio
+    // conserva la tinta original y comparte la escala de la misma línea.
+    if (prefix) {
+      const ratio = Math.min(1, width / ctx.measureText(prefix + label).width)
+      const offset = ctx.measureText(prefix).width * ratio
+      ctx.fillStyle = ink
+      ctx.fillText(prefix, x, y, offset)
+      x += offset
+      width -= offset
+    }
+    ctx.fillStyle = color
     ctx.fillText(label, x, y, width)
   }
   function line(
@@ -105,9 +122,10 @@ function painter(ctx: CanvasRenderingContext2D) {
 }
 
 function chart(
-  { primary, secondary, selected, reference }: Display,
+  display: Display,
   { text, line, mark, segment, palette }: ReturnType<typeof painter>,
 ) {
+  const { primary, secondary, selected, reference } = display
   const { ink, muted, grid, limit } = palette
   const series = secondary ? [primary, secondary] : [primary]
   const points = series.flatMap((s) => s.points).sort(order)
@@ -186,7 +204,7 @@ function chart(
           x(p),
           y(level) - 25,
           28,
-          active ? palette.first : ink,
+          palette.readings[verdict(display, p).tone],
           600,
           210,
           'center',
@@ -221,13 +239,19 @@ function chart(
   }
 }
 
-function qualifier({ selected, reference }: Display) {
-  if (selected.limit !== null) return 'Valor exacto desconocido'
-  if (!reference || selected.value === null) return ''
-  const label = 'límite de ' + reference.use
-  if (selected.value === reference.value) return 'En el ' + label
-  if (selected.value < reference.value) return 'Bajo el ' + label
-  return exceedance(selected.value, reference.value) + '× el ' + label
+function qualifier(
+  { selected, reference }: Display,
+  result: ReturnType<typeof verdict>,
+) {
+  if (selected.limit !== null)
+    return result.title + ' · Valor exacto desconocido'
+  if (result.tone === 'above' && reference && selected.value !== null)
+    return (
+      exceedance(selected.value, reference.value) +
+      '× el límite de ' +
+      reference.use
+    )
+  return result.tone === 'neutral' ? method(selected) : result.title
 }
 
 function method(p: Reading) {
@@ -256,7 +280,7 @@ export async function measurementImage(display: Display, labels: Labels) {
   await document.fonts.ready
   const draw = painter(ctx)
   const { text, line, mark } = draw
-  const { paper, ink, muted, first, second, limit } = draw.palette
+  const { paper, ink, muted, first, second, limit, readings } = draw.palette
   ctx.fillStyle = paper
   ctx.fillRect(0, 0, canvas.width, canvas.height)
 
@@ -303,15 +327,16 @@ export async function measurementImage(display: Display, labels: Labels) {
         day.forEach((p, i) => {
           const stamp = labs ? labName(p) : p.time || 'Hora sin informar'
           text(
-            stamp + '  ·  ' + pretty(p),
+            pretty(p),
             x,
             compact ? 478 + 30 * i : 512 + 54 * i,
             compact ? 30 : 46,
-            ink,
+            readings[verdict(display, p).tone],
             700,
             458,
             'left',
             condensed,
+            stamp + '  ·  ',
           )
         })
       } else {
@@ -346,20 +371,19 @@ export async function measurementImage(display: Display, labels: Labels) {
         ? primary.study.short + ' · ' + partialMaximum(selected)
         : primary.study.title
     text(labs ? selected.sample! : study, 64, 442, 33, first, 640)
-    text(pretty(selected), 64, 563, 125, first, 700, 952, 'left', condensed)
+    const result = verdict(display)
     text(
-      labs &&
-        selected.limit !== null &&
-        reference &&
-        selected.limit <= reference.value
-        ? 'Bajo el límite de riego · Valor exacto desconocido'
-        : qualifier(display) || method(selected),
+      pretty(selected),
       64,
-      619,
-      34,
-      ink,
-      590,
+      563,
+      125,
+      readings[result.tone],
+      700,
+      952,
+      'left',
+      condensed,
     )
+    text(qualifier(display, result), 64, 619, 34, ink, 590)
     text(
       [selected.source, !maxima && !preliminary && selected.sample]
         .filter(Boolean)

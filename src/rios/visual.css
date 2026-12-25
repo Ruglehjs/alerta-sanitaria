@@ -1,0 +1,83 @@
+/* Centrar los retratos aunque el río tenga menos mandatos que el Mapocho. */
+.riverCase .timelineArt :is(.artPresidents, .artYears) {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: 20%;
+  justify-content: center;
+}
+
+@media (max-width: 700px) {
+  .riverCase .timelineArt :is(.artPresidents, .artYears) {
+    grid-auto-columns: calc(100% / 3);
+  }
+  .riverCase
+    .timelineArt
+    :is(.artPresidents, .artYears)
+    > :nth-last-child(-n + 3) {
+    display: block;
+  }
+}
+
+@media (min-width: 701px) {
+  .shortcuts > a {
+    grid-template-rows: auto 1fr;
+    align-items: start;
+  }
+  .shortcuts > a > svg {
+    margin-top: 0.35em;
+  }
+}
+
+.newsTabs .feed .meta {
+  margin: 0;
+  font-size: 13px;
+}
+.newsTabs .feed h3 {
+  text-wrap: pretty;
+}
+.newsTabs .feed :is(h3, a) {
+  overflow-wrap: anywhere;
+}
+.newsTabs .feed [data-slot='card-header'] {
+  gap: 9px;
+}
+.newsTabs .feed [data-slot='card-content'] > a {
+  min-height: 40px;
+  width: fit-content;
+  max-width: 100%;
+}
+
+@media (min-width: 640px) and (max-width: 767px) {
+  .newsTabs [role='tablist']:has(> :nth-child(6)) [role='tab'] {
+    padding-inline: 14px;
+  }
+}
+
+@media (max-width: 639px) {
+  .newsTabs [role='tablist'] {
+    gap: 0 3px;
+  }
+  .newsTabs [role='tablist']:has(> :nth-child(6)) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .newsTabs [role='tab'] {
+    flex: 1 0 auto;
+    min-width: 44px;
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+  .newsTabs .feed [data-slot='card'] {
+    padding-block: 19px 12px;
+  }
+}
+
+@media (max-width: 374px) {
+  .newsTabs [role='tablist']:has(> :nth-child(5):last-child) {
+    gap: 0;
+  }
+  .newsTabs [role='tablist']:has(> :nth-child(5):last-child) [role='tab'] {
+    font-size: 12px;
+    padding-inline: 3px;
+  }
+}

@@ -12,6 +12,7 @@ import { magnitude } from '@/irrigation'
 import { waterReport } from '@/sources'
 import potable from '../../public/data/resumen-potable.json' with { type: 'json' }
 import maipo from './data/maipo-2026-12-20.json'
+import previousRows from './data/red-filas-2026-12-22.json'
 import report from '../../public/data/reporte-mapocho.json'
 import type { Area, Display, Reading, Reference, Series, Study } from './types'
 
@@ -29,18 +30,48 @@ const names: Record<string, string> = {
   cud: 'Cobre disuelto',
   cux: 'Cobre',
   fe: 'Hierro total',
+  fed: 'Hierro disuelto',
   fex: 'Hierro',
   as: 'Arsénico total',
+  asd: 'Arsénico disuelto',
+  asx: 'Arsénico',
   cd: 'Cadmio total',
+  cdd: 'Cadmio disuelto',
+  cdx: 'Cadmio',
   mo: 'Molibdeno total',
+  mod: 'Molibdeno disuelto',
+  mox: 'Molibdeno',
   al: 'Aluminio total',
+  ald: 'Aluminio disuelto',
   alx: 'Aluminio',
   zn: 'Zinc total',
+  znd: 'Zinc disuelto',
+  znx: 'Zinc',
   ni: 'Níquel total',
+  nid: 'Níquel disuelto',
+  nix: 'Níquel',
   co: 'Cobalto total',
+  cod: 'Cobalto disuelto',
+  cox: 'Cobalto',
+  crd: 'Cromo disuelto',
+  crx: 'Cromo',
+  pbd: 'Plomo disuelto',
+  pbx: 'Plomo',
+  seleniox: 'Selenio',
   ph: 'pH',
   so4: 'Sulfato',
   ce: 'Conductividad',
+  temp: 'Temperatura del agua',
+  od: 'Oxígeno disuelto',
+  sat: 'Saturación de oxígeno',
+  turb: 'Turbiedad',
+  cl: 'Cloruro',
+  no3n: 'Nitrato como nitrógeno',
+  po4p: 'Fosfato como fósforo',
+  ca: 'Calcio',
+  mg: 'Magnesio',
+  k: 'Potasio',
+  na: 'Sodio',
 }
 const locations: Record<string, string> = {
   ...Object.fromEntries(maipo.points.map((p) => [p.site, p.location])),
@@ -52,11 +83,21 @@ const locations: Record<string, string> = {
   'DGA-SF': 'San Francisco antes de Yerba Loca',
   'DGA-YL': 'Yerba Loca antes de San Francisco',
   'DGA-MO': 'Molina antes de San Francisco',
+  'MP-EM': 'El Monte',
+  'MP-CO': 'Después del estero Colina',
+  'MP-HU': 'Después del estero Hualtatas',
+  'MP-ZA': 'Después del Zanjón de la Aguada',
 }
 export const place = (site: string) => locations[site] ?? site
 export const parameter = (key: string) => names[key] ?? key
-export const unit = (key: string) =>
-  key === 'ph' ? '' : key === 'ce' ? 'µS/cm' : 'mg/L'
+const units: Record<string, string> = {
+  ph: '',
+  ce: 'µS/cm',
+  temp: '°C',
+  sat: '%',
+  turb: 'NTU',
+}
+export const unit = (key: string) => units[key] ?? 'mg/L'
 export const pretty = (p: Reading) =>
   [p.raw, unit(p.parameter)].filter(Boolean).join(' ')
 export const unique = <T>(v: T[]) => [...new Set(v)]
@@ -200,6 +241,14 @@ export function readSelection(
 ): Partial<Selection> {
   const q = new URLSearchParams(search)
   const study = q.get('estudio') || 'sma'
+  let sample = q.get('muestra') ?? undefined
+  if (study === 'red' && sample) {
+    // La edición del 24 cambió todas las filas. El número anterior por sí
+    // solo ya no identifica la toma que se compartió.
+    const oldRow = /^Fila (\d+)$/.exec(sample)?.[1]
+    const current = oldRow && previousRows[oldRow as keyof typeof previousRows]
+    if (current) sample = 'Hoja1 · Fila ' + current
+  }
   return {
     study,
     site: study === 'sma' ? station : (q.get('punto') ?? undefined),
@@ -222,7 +271,7 @@ export function readSelection(
     peerSite: q.get('otro') ?? undefined,
     day: q.get('fecha') ?? undefined,
     time: q.get('hora') ?? undefined,
-    sample: q.get('muestra') ?? undefined,
+    sample,
     row: q.has('fila') ? Number(q.get('fila')) : undefined,
   }
 }
@@ -325,7 +374,12 @@ export function resolveQuery(catalog: Study[], input: Partial<Selection>) {
       .filter((p) => p.site === site)
       .map((p) => p.parameter),
   )
-  const keys = Object.keys(names).filter((k) => present.has(k))
+  // En estos informes los controles de terreno se repiten en cada toma.
+  // Respetar el orden del certificado permite abrir la toma más reciente.
+  const keys =
+    study.id === 'laboratorio'
+      ? [...present]
+      : Object.keys(names).filter((k) => present.has(k))
   const metal =
     keys.find((k) => k === input.metal) ??
     keys.find((k) => k.replace(/x$/, '') === input.metal?.replace(/x$/, '')) ??

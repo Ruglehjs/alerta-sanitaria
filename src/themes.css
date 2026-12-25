@@ -21,6 +21,9 @@
 
   /* Mediciones y alertas */
   --high: #b5101a;
+  --reading-high: var(--high);
+  --reading-ok: #086641;
+  --reading-unknown: var(--ink);
   --within: var(--ink);
   --neutral: var(--quiet);
   --neutral-reading: var(--neutral);
@@ -47,6 +50,7 @@
   --dim: #392f1e;
 
   --high: #ff7b80;
+  --reading-ok: #62df99;
   --within: #62df99;
   --neutral: var(--quiet);
   --neutral-reading: var(--primary);
@@ -158,6 +162,18 @@
   --portrait-bg: #c83423;
   --portrait-shadow: #14233140;
   --basin-river: #4d99b2;
+}
+
+/* Atlas. El color de selección se comparte con los enlaces del sitio. */
+:root {
+  --atlas-water: #08679e;
+  --atlas-sea: #d8edf6;
+  --atlas-land: var(--paper);
+}
+:root.dark {
+  --atlas-water: var(--waterway);
+  --atlas-sea: color-mix(in srgb, var(--marker) 57%, var(--night));
+  --atlas-land: var(--basin-river);
 }
 
 /* Mi comuna. Cada prestador usa el mismo tono en el mapa y la leyenda. */

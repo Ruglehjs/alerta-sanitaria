@@ -7,7 +7,10 @@ import {
   RiMapPin2Fill as MapPin,
 } from '@remixicon/react'
 import { Button } from '@/components/ui/button'
-import { Portrait, presidents } from '@/portraits'
+import { Portrait, governments, presidentAt } from '@/portraits'
+import { date } from '@/data'
+import { scopedPath, visit } from '@/navigation'
+import { sectionPath, slug, type RiverCase } from '@/rios/model'
 import type { Event } from '@/events'
 import { companyPhotos, minePhoto, type CompanyRecord } from '@/company'
 import rivers from '../../public/geo/rios.json'
@@ -186,18 +189,33 @@ function Governments({
   current: number
   go: (step: number) => void
 }) {
+  const presidents = Array.from(new Set(events.map((e) => e.president)))
+    .filter((index) => governments[index])
+    .sort((a, b) => governments[a].from.localeCompare(governments[b].from))
+  const activeIndex = presidents.indexOf(current)
   const select = (index: number) =>
-    go(events.findIndex((e) => e.president === index))
+    go(events.findIndex((e) => e.president === presidents[index]))
   return (
-    <div className="presidents" role="group" aria-label="Elegir gobierno">
-      {presidents.map((p, i) => {
-        const active = current === i
+    <div
+      className="presidents"
+      role="group"
+      aria-label="Elegir gobierno"
+      data-many={
+        presidents.length > 5 ||
+        new Set(presidents.map((index) => governments[index].name)).size <
+          presidents.length
+      }
+      style={{ '--terms': presidents.length } as CSSProperties}
+    >
+      {presidents.map((index, i) => {
+        const p = governments[index]
+        const active = current === index
         // Cada retrato cede el mismo espacio al activo, sin alterar el orden
         // cronológico ni desplazar los controles de lectura.
         const shift =
-          i < current
+          i < activeIndex
             ? -i - 0.5
-            : i > current
+            : i > activeIndex
               ? presidents.length - i - 0.5
               : (presidents.length - 1) / 2 - i
         return (
@@ -206,7 +224,11 @@ function Governments({
             key={p.id}
             style={{ '--shift': shift } as CSSProperties}
             title={p.name + ' · ' + p.period}
-            aria-label={p.name + ' · ' + p.period}
+            aria-label={
+              p.name.endsWith(p.surname)
+                ? p.name + ' · ' + p.period
+                : p.surname + ' · ' + p.period + ' · ' + p.name
+            }
             aria-pressed={active}
             aria-controls="hito"
             onClick={() => select(i)}
@@ -227,9 +249,9 @@ function Governments({
             }}
           >
             <span className="silhouette">
-              <Portrait index={i} />
+              <Portrait index={index} />
             </span>
-            <span className="surname">{p.name.split(' ').at(-1)}</span>{' '}
+            <span className="surname">{p.surname}</span>{' '}
             <small>{p.period}</small>
           </Button>
         )
@@ -238,12 +260,34 @@ function Governments({
   )
 }
 
+function riverTimeline(current: RiverCase): Event[] {
+  return current.hitos.map((item) => ({
+    president: presidentAt(item.fecha),
+    date: date(item.fecha),
+    title: item.titulo,
+    text: item.texto,
+    scope: [
+      item.ubicacion.replace(/([^.!?])$/, '$1.'),
+      item.publicacion
+        ? 'Publicado el ' + date(item.publicacion) + '.'
+        : 'Sin fecha exacta de publicación.',
+      'Consultado el ' + date(item.consulta) + '.',
+    ].join(' '),
+    place: current.lugar,
+    refs: [[item.fuente + ' · ' + item.documento, item.url]],
+  }))
+}
+
 export default function Timeline({
   timeline: history,
+  current,
+  search,
 }: {
   timeline?: Event[]
+  current?: RiverCase
+  search?: string
 }) {
-  const events = history!.toReversed()
+  const events = current ? riverTimeline(current) : history!.toReversed()
   const spill = events.findIndex((e) => e.anchor === 'spill')
   const charges = events.findIndex((e) => e.anchor === 'charges')
   const places = [
@@ -260,12 +304,18 @@ export default function Timeline({
     },
   ]
 
-  const [step, setStep] = useState(0)
+  const selected = new URLSearchParams(search).get('hito')
+  const step = Math.max(
+    0,
+    events.findIndex((e) => slug(e.title) === selected),
+  )
   const reader = useRef<HTMLDivElement>(null)
   const item = events[step]
-  const person = presidents[item.president]
+  const person = governments[item.president]
   function move(i: number) {
-    setStep(i)
+    if (!events[i]) return
+    const path = sectionPath(current?.id ?? 'mapocho', 'cronologia')
+    visit(path + '?hito=' + slug(events[i].title))
     // Al elegir un gobierno conserva la fila de retratos junto al texto.
     if (
       reader.current &&
@@ -285,24 +335,32 @@ export default function Timeline({
   }
   return (
     <section className="timeline">
-      <div className="sectionIntro caseIntro">
-        <img
-          src="/photos/los-bronces.webp"
-          alt={minePhoto.name}
-          width="1240"
-          height="886"
-        />
-        <div className="eyebrow">Cronología · 2026 — 2000</div>
-        <h2>Los Bronces y la crisis del Mapocho</h2>
-        <div className="caseLinks">
-          <button onClick={() => jump(spill)}>
-            Ir al derrame de 2026 <ArrowDown size={16} />
-          </button>
-          <button onClick={() => jump(charges)}>
-            Ver los tres cargos <ArrowDown size={16} />
-          </button>
+      {current ? (
+        <div className="sectionIntro regionalIntro">
+          <div className="eyebrow">Cronología · {current.region}</div>
+          <h1>{current.nombre}</h1>
+          <p>Elige un gobierno para ver qué ocurrió durante ese período.</p>
         </div>
-      </div>
+      ) : (
+        <div className="sectionIntro caseIntro">
+          <img
+            src="/photos/los-bronces.webp"
+            alt={minePhoto.name}
+            width="1240"
+            height="886"
+          />
+          <div className="eyebrow">Cronología · 2026 — 2000</div>
+          <h2>Los Bronces y la crisis del Mapocho</h2>
+          <div className="caseLinks">
+            <button onClick={() => jump(spill)}>
+              Ir al derrame de 2026 <ArrowDown size={16} />
+            </button>
+            <button onClick={() => jump(charges)}>
+              Ver los tres cargos <ArrowDown size={16} />
+            </button>
+          </div>
+        </div>
+      )}
       <div
         ref={reader}
         className="reader"
@@ -346,7 +404,7 @@ export default function Timeline({
             <article>
               <div className="byline">
                 <time>{item.date}</time>
-                <span>Gobierno de {person.name}</span>
+                {person && <span>Gobierno de {person.name}</span>}
               </div>
               <h3 className="historyTitle">{item.title}</h3>
               <p>{item.text}</p>
@@ -382,9 +440,15 @@ export default function Timeline({
           </div>
         </div>
         <p className="scopeNote">
-          La presidencia indica en qué gobierno ocurrió cada hecho. La SMA
-          formuló cargos contra Anglo American Sur S.A. Las funciones indicadas
-          no implican responsabilidad personal.
+          {current ? (
+            'El retrato indica quién gobernaba en la fecha del hito. Cada acción corresponde a la institución o persona que se identifica en el texto.'
+          ) : (
+            <>
+              La presidencia indica en qué gobierno ocurrió cada hecho. La SMA
+              formuló cargos contra Anglo American Sur S.A. Las funciones
+              indicadas no implican responsabilidad personal.
+            </>
+          )}
         </p>
       </div>
       <div className="caseArchive">
@@ -403,16 +467,33 @@ export default function Timeline({
             </Button>
           ))}
         </div>
-        <div className="mapIndex">
-          <h3>Cuenca alta del Mapocho</h3>
-          <Basin places={places} selected={item.place} go={jump} />
-          <a className="link" href="/rios">
-            Hitos de otros ríos de Chile
-          </a>
-        </div>
+        {current ? (
+          <aside className="mapIndex caseContext">
+            <h3>{current.nombre} · Antecedentes</h3>
+            <p>{current.lugar}</p>
+            <p>{current.resumen}</p>
+            <a className="link" href={sectionPath(current.id, 'fuentes')}>
+              Fuentes del caso <ArrowRight />
+            </a>
+          </aside>
+        ) : (
+          <div className="mapIndex">
+            <h3>Cuenca alta del Mapocho</h3>
+            <Basin places={places} selected={item.place} go={jump} />
+            <a className="link" href="/rios">
+              Hitos de otros ríos de Chile
+            </a>
+          </div>
+        )}
       </div>
-      <a className="link mt-6" href="/aportes-ciudadanos">
-        Aportes ciudadanos sobre la historia de Los Bronces <ArrowRight />
+      <a
+        className="link mt-6"
+        href={scopedPath(current?.id ?? 'mapocho', 'aportes-ciudadanos')}
+      >
+        {current
+          ? 'Aportes ciudadanos'
+          : 'Aportes ciudadanos sobre la historia de Los Bronces'}{' '}
+        <ArrowRight />
       </a>
     </section>
   )

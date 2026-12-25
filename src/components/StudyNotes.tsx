@@ -1,8 +1,13 @@
 import { useEffect, useRef } from 'react'
 import { Source } from '@/components/Source'
 import { mapocho } from '@/components/MapochoReport'
-import { date, ficha, hour, sma, standard } from '@/data'
-import { dgaLab } from '@/sources'
+import { date, ficha, health, hour, sma, standard } from '@/data'
+import {
+  alertDecree,
+  dgaLab,
+  governmentUpdate25,
+  healthUpdate,
+} from '@/sources'
 import dgaReports from '@/explorer/data/dga-2026-12-22.json'
 import government from '@/explorer/data/gob-2026-12-24.json'
 import irrigation from '../../public/data/riego.json'
@@ -208,13 +213,17 @@ export function StudyNotes() {
             <article>
               <h3>Alimentos · Resultado comunicado</h3>
               <p>
-                El balance del 24 respalda la medida preventiva sobre la venta
-                de lechugas y la evaluación de riesgo por cobre. Faltan el
-                informe individual, la concentración y el detalle de las 12
-                muestras.
+                El Minsal comunicó el 24 de diciembre el resultado de las
+                muestras del 11. El 25, el Gobierno informó que trabajaba con 36
+                productores de lechugas. Faltan el informe individual, la
+                concentración de cobre y el detalle de las 12 muestras.
               </p>
               <div className="studyLinks">
-                <Source href={mapocho.balance}>Gobierno</Source>
+                <Source href={healthUpdate}>Minsal · 24 dic</Source>
+                <Source href={mapocho.balance}>Gobierno · 24 dic</Source>
+                <Source href={governmentUpdate25}>
+                  Seguimiento del 25 dic
+                </Source>
                 <Source href={studyDocuments.briefing}>Vocería</Source>
                 <Source href={studyDocuments.model}>Modelo de cadmio</Source>
                 <Source href={studyDocuments.inta}>Estudio del INTA</Source>
@@ -229,16 +238,21 @@ export function StudyNotes() {
                 Los Almendros usa certificados del expediente de la SMA. En San
                 Enrique mostramos en escala lineal los máximos rotulados por
                 Aguas Andinas. El 22 no figura una cifra y el 24 solo incluye
-                datos hasta las 12:00. La SISS informa lecturas puntuales por
-                separado.
+                datos hasta las 12:00. El gráfico del 25 muestra lecturas de las
+                07:00 para los días 23, 24 y 25. Se guardan con las lecturas
+                puntuales de la SISS.
               </p>
               <div className="studyLinks">
                 <Source href={ficha}>SMA · Ficha 536</Source>
                 <Source href={studyDocuments.annex}>Anexo del 11 dic</Source>
-                <Source href={mapocho.chart}>Gráfico original</Source>
+                <Source href={mapocho.chart}>Gráfico del 24 dic</Source>
+                <Source href={mapocho.figure}>Gráfico del 25 dic</Source>
                 <Source href={mapocho.url}>Reporte Mapocho</Source>
                 <a className="link" href="/mediciones?estudio=peak">
                   Máximos diarios
+                </a>
+                <a className="link" href="/mediciones?estudio=siss">
+                  Lecturas puntuales
                 </a>
               </div>
             </article>
@@ -268,19 +282,36 @@ export function StudyNotes() {
               <p>
                 La Minuta 12 de ACHIPIA, del 22 de diciembre, publica las ocho
                 tomas del 21. Gob.cl presenta resultados preliminares de ANAM
-                del 22 y 23. El balance del 24 recoge la autorización para
-                reabrir Mallarauco.
+                del 22 y 23. El Minsal autorizó reabrir Mallarauco el 24. El
+                Gobierno confirmó al día siguiente que la bocatoma había
+                reabierto el 24.
               </p>
               <div className="studyLinks">
                 <Source href={studyDocuments.channels}>ACHIPIA · Tablas</Source>
                 <Source href={mapocho.url}>ANAM y DGA</Source>
                 <Source href={standard}>NCh 1333</Source>
-                <Source href={mapocho.balance}>Reapertura</Source>
+                <Source href={healthUpdate}>Autorización</Source>
+                <Source href={governmentUpdate25}>Reapertura</Source>
                 <a className="link" href="/mediciones?estudio=anam">
                   Mediciones de riego
                 </a>
               </div>
             </article>
+          </div>
+        </details>
+        <details className="studyFold">
+          <summary>Alerta sanitaria en la Región Metropolitana</summary>
+          <p>
+            El Minsal anunció la alerta el 19 de diciembre. El Decreto 100,
+            fechado ese día, se publicó el 22. Desde la publicación rige un
+            plazo de 45 días para toda la región. Según las condiciones
+            sanitarias, se puede poner término a la alerta antes o prorrogarla.
+            El Gobierno confirmó que seguía vigente el 25 de diciembre.
+          </p>
+          <div className="studyLinks">
+            <Source href={health}>Minsal · Anuncio del 19 dic</Source>
+            <Source href={alertDecree}>Decreto 100 · Arts. 1 y 8</Source>
+            <Source href={governmentUpdate25}>Gobierno · 25 dic</Source>
           </div>
         </details>
       </section>

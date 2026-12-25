@@ -94,10 +94,10 @@ export function NetworkDetails() {
         <Alert role="note" className="waterCutoff">
           <CalendarClock />
           <AlertTitle className="line-clamp-none">
-            Metales hasta el 21 de diciembre
+            Metales hasta el 23 de diciembre
           </AlertTitle>
           <AlertDescription>
-            El 21 de diciembre, los siete resultados de manganeso total en la
+            El 23 de diciembre, los siete resultados de manganeso total en la
             red de las tres comunas fueron inferiores a 0,016 mg/L.
           </AlertDescription>
         </Alert>
@@ -125,10 +125,12 @@ export function NetworkDetails() {
         </Select>
       </div>
       <p className="note waterScope">
-        Del 1 de noviembre al 21 de diciembre de 2026, la planilla de las tres
+        Del 1 de noviembre al 23 de diciembre de 2026, la planilla de las tres
         comunas reúne <strong>{num(report.resultados)} resultados</strong> de{' '}
         <strong>{num(report.muestras)} muestras</strong>. De ellos, {total}{' '}
-        corresponden a estos tres metales.
+        corresponden a estos tres metales. La SISS agregó registros de fechas
+        anteriores. Ahora figuran ocho resultados de manganeso tanto el 20 como
+        el 21 de diciembre. En la planilla del 22 eran siete por día.
       </p>
       <div className="tapMetals" key={town}>
         {keys.map((k) => {
@@ -277,7 +279,7 @@ export function NetworkDetails() {
       <div className="sectionIntro">
         <h3>¿De dónde viene el agua de mi casa?</h3>
         <p>
-          El 22 de diciembre la SISS informó que las plantas que tratan agua del
+          El 24 de diciembre la SISS informó que las plantas que tratan agua del
           Mapocho seguían cerradas. El 14 de diciembre había indicado que Aguas
           Andinas usaba alternativas como el Maipo, aguas subterráneas y el
           estero Arrayán. Las captaciones pueden cambiar. Verifica la sanitaria

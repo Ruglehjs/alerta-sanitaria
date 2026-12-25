@@ -491,11 +491,25 @@ test('Solo los aportes válidos y guardados en KV se envían al formulario de Ne
   assert.equal(send.mock.calls.at(-1).arguments[1].body.get('fuente'), '')
 })
 
-test('Las 72 lecturas de riego y los horarios están disponibles sin JavaScript', () => {
-  const { sites, source } = parse('data/riego.json')
+test('Las 152 lecturas de riego y sus horarios están disponibles sin JavaScript', () => {
+  const reports = [
+    'riego-2026-12-23-c26',
+    'riego-2026-12-22-c25',
+    'riego-2026-12-22-c24',
+    'riego',
+  ].map((name) => parse('data/' + name + '.json'))
+  const sites = reports.flatMap((r) => r.sites)
   const html = file('alimentos.html')
   const section = html.match(/<section class="irrigation".*?<\/section>/s)[0]
-  const tables = [...section.matchAll(/<details\b.*?<\/details>/gs)]
+  const original = section.match(/<noscript>(.*?)<\/noscript>/s)[1]
+  const tables = [...original.matchAll(/<details\b.*?<\/details>/gs)]
+  assert.equal(sites.length, 15)
+  assert.equal(
+    sites
+      .flatMap((c) => c.samples.flatMap((s) => s.values))
+      .filter((v) => v != null).length,
+    152,
+  )
   assert.equal(tables.length, sites.length)
   for (const [i, { code, samples }] of sites.entries()) {
     const table = tables[i][0]
@@ -508,11 +522,15 @@ test('Las 72 lecturas de riego y los horarios están disponibles sin JavaScript'
       [...table.matchAll(/<td>([^<]+)<\/td>/g)].map((m) =>
         m[1].replace('&lt;', '<'),
       ),
-      samples[0].values.flatMap((_, j) => samples.map((s) => s.values[j])),
+      samples[0].values.flatMap((_, j) =>
+        samples.map((s) => s.values[j] ?? 'Sin dato'),
+      ),
     )
   }
-  for (const page of [9, 10])
-    assert(section.includes(source.pdf + '#page=' + page))
+  for (const { source, sites } of reports)
+    for (const { samples } of sites)
+      for (const { page } of samples)
+        assert(original.includes(source.pdf + '#page=' + page))
   assert(!file('index.html').includes('BC7'))
   assert(!file('potable.html').includes('BC7'))
 })
@@ -540,10 +558,25 @@ test('San Enrique mantiene su fuente y sus horas fuera de las series de laborato
     /<section class="intakeReport".*?<\/section>/s,
   )[0]
   assert(intakeCard.includes('href="' + url + '"'))
+  const details = words(intakeCard)
   assert.match(
-    words(intakeCard),
-    /Bocatoma San Enrique.*Agua cruda.*24 dic 2026.*0,795 mg\/L.*SISS.*12:00.*0,938 mg\/L.*Máximo hasta las 12:00.*0,6 mg\/L.*23 dic.*09:00.*0,90 mg\/L.*18 de 19 bocatomas cerradas/,
+    details,
+    /Bocatoma San Enrique.*Agua cruda.*25 dic 2026.*0,693 mg\/L.*SISS.*07:00/,
   )
+  assert.match(
+    details,
+    /Máximo parcial del 24 dic.*0,938 mg\/L.*Máximo hasta las 12:00.*Sobre el límite de 0,6 mg\/L/,
+  )
+  assert.match(
+    details,
+    /24 dic.*Aguas Andinas.*0,83 mg\/L.*07:00.*SISS.*0,795 mg\/L.*12:00.*23 dic.*09:00.*0,90 mg\/L/,
+  )
+  assert.match(
+    details,
+    /18 de 19 bocatomas cerradas.*Mallarauco reabrió el 24 dic.*DGA del 24 dic a las 12:00/,
+  )
+  assert.match(intakeCard, /Grafico_25dic\.png/)
+  assert.match(intakeCard, /Grafico_manganeso_web\.png/)
   assert(!home.split('class="bullet"')[0].includes('intakeReport'))
   for (const name of ['snapshot', 'dga', 'riego', 'potable']) {
     assert(!file('data/' + name + '.json').includes(url))
@@ -560,6 +593,19 @@ test('San Enrique mantiene su fuente y sus horas fuera de las series de laborato
     words(news),
     /09:00.*0,90 mg\/L.*0,95 mg\/L.*07:00.*06:00.*pendiente.*10:00.*19 de 19.*14 campañas.*2\.402 análisis/,
   )
-  assert(file('alimentos.html').includes('href="' + url + '"'))
+  const food = file('alimentos.html')
+  assert(food.includes('href="' + url + '"'))
+  assert.match(
+    words(food),
+    /Muestras del 11 dic 2026.*Resultado informado el 24 dic.*12 muestras de suelo y hortalizas.*36 productores.*18 hectáreas/,
+  )
+  assert.match(
+    words(food),
+    /24 dic 2026 a las 12:00.*18 de 19 bocatomas seguían cerradas.*El 25 de diciembre.*Mallarauco reabrió el 24/,
+  )
+  assert.match(
+    words(file('fuentes.html')),
+    /anunció la alerta el 19 de diciembre.*Decreto 100.*se publicó el 22.*plazo de 45 días.*prorrogarla/,
+  )
   assert.equal(report.drinkingWater.time, null)
 })

@@ -8,13 +8,19 @@ import { parameter, unit } from './explorer/model'
 import type { Reading, Study } from './explorer/types'
 import type { Snapshot } from './data'
 import { events } from './events'
-import { newsRows } from './reports'
+import { newsRows, taggedArticles } from './reports'
 import stations from './rios/estaciones.json'
 import cases from './rios/casos.json'
 import samples from './rios/muestras.json'
+import news from './rios/noticias.json'
 import type { Rivers } from './rios/model'
 
-export const localRivers: Rivers = { cases, samples, stations }
+export const localRivers: Rivers = {
+  cases,
+  samples,
+  stations,
+  news: [...news, ...taggedArticles()],
+}
 
 interface Database {
   release: {
@@ -43,7 +49,8 @@ export function publication(snapshot: Snapshot, database?: Database) {
         stations,
       ) ||
       !isDeepStrictEqual(database.selection.cases, cases) ||
-      !isDeepStrictEqual(database.selection.samples, samples)
+      !isDeepStrictEqual(database.selection.samples, samples) ||
+      !isDeepStrictEqual(database.selection.news, news)
     )
       throw Error('La edición de PostgreSQL difiere de las fuentes revisadas')
   }
@@ -78,6 +85,7 @@ export function publication(snapshot: Snapshot, database?: Database) {
     rivers: database
       ? {
           ...database.selection,
+          news: [...news, ...taggedArticles(content?.reports)],
           stations: JSON.parse(
             database.release.files['src/rios/estaciones.json'],
           ) as Rivers['stations'],

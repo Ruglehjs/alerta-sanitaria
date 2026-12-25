@@ -1,0 +1,153 @@
+{
+  "campaign": "C25",
+  "slot": "Tarde",
+  "matrix": "Agua de riego",
+  "day": "2026-12-22",
+  "timeZone": "America/Santiago",
+  "laboratory": "Análisis Ambientales S.A. (ANAM)",
+  "commissionedBy": "Seremi de Agricultura de la Región Metropolitana",
+  "method": "Mediciones de laboratorio. Las tablas de la minuta no detallan la técnica instrumental.",
+  "source": {
+    "title": "ACHIPIA · Minuta técnica de evaluación de riesgo N.º 14",
+    "dated": "2026-12-23",
+    "index": "https://www.achipia.gob.cl/evaluacion-de-riesgos-durante-la-crisis-de-los-bronces/",
+    "pdf": "https://www.achipia.gob.cl/wp-content/uploads/2026/12/Minuta-Tecnica-N%C2%B014_-seguimiento-de-los-riesgos-agronomicos-y-de-inocuidad-evento-Los-Bronces.pdf",
+    "sha256": "7b1f5308d832e50b6987f05febcba96683f592ca0fa9896040ec8e7a96be34ee"
+  },
+  "parameters": [
+    {
+      "code": "Mn",
+      "name": "Manganeso total",
+      "unit": "mg/L"
+    },
+    {
+      "code": "Cu",
+      "name": "Cobre total",
+      "unit": "mg/L"
+    },
+    {
+      "code": "Cd",
+      "name": "Cadmio total",
+      "unit": "mg/L"
+    },
+    {
+      "code": "SO4",
+      "name": "Sulfato",
+      "unit": "mg/L"
+    },
+    {
+      "code": "Al",
+      "name": "Aluminio total",
+      "unit": "mg/L"
+    },
+    {
+      "code": "Fe",
+      "name": "Hierro total",
+      "unit": "mg/L"
+    },
+    {
+      "code": "CE",
+      "name": "Conductividad eléctrica",
+      "unit": "µS/cm"
+    },
+    {
+      "code": "CuD",
+      "name": "Cobre disuelto",
+      "unit": "mg/L",
+      "page": 10
+    },
+    {
+      "code": "MnD",
+      "name": "Manganeso disuelto",
+      "unit": "mg/L",
+      "page": 10
+    }
+  ],
+  "sites": [
+    {
+      "code": "BC7",
+      "name": "Las Mercedes",
+      "samples": [
+        {
+          "time": "17:15",
+          "page": 8,
+          "values": [
+            "0,490",
+            "0,4965",
+            "0,0009",
+            "196,7",
+            "1,283",
+            "0,722",
+            "977",
+            "0,056",
+            "0,332"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "EBA",
+      "name": "Esperanza Bajo",
+      "samples": [
+        {
+          "time": "17:40",
+          "page": 8,
+          "values": [
+            "3,263",
+            "0,1685",
+            "0,00288",
+            "313,9",
+            "0,257",
+            "0,135",
+            "950",
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "code": "MAL",
+      "name": "Mallarauco",
+      "samples": [
+        {
+          "time": "18:30",
+          "page": 8,
+          "values": [
+            "0,081",
+            "0,0097",
+            "0,00022",
+            "340,6",
+            "<0,062",
+            "0,033",
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "code": "LAG",
+      "name": "Lo Aguirre",
+      "samples": [
+        {
+          "time": "19:20",
+          "page": 8,
+          "values": [
+            "0,531",
+            "0,4215",
+            "0,00091",
+            "215,1",
+            "1,142",
+            "0,531",
+            "1.133",
+            null,
+            null
+          ]
+        }
+      ]
+    }
+  ],
+  "note": "En Mallarauco, ACHIPIA descartó la conductividad para sus cálculos. El dato queda en revisión. En Esperanza Bajo, la toma de las 17:40 es la misma del reporte preliminar."
+}

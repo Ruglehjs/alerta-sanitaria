@@ -69,6 +69,9 @@ def prepare(data):
         require(receipt["edition"] == edition
                 and receipt["readings"] == sum(len(s["points"]) for s in catalog["studies"])
                 and receipt["riverReadings"] == len(json.loads(files["src/rios/muestras.json"]))
+                and receipt.get("riverNews", 0) == (
+                    len(json.loads(files.get("src/rios/noticias.json", "[]")))
+                    + sum(1 for row in catalog["reports"] if len(row) > 6 and row[6] != "mapocho"))
                 and receipt["rivers"] == len(json.loads(files["src/rios/casos.json"])),
                 "The active edition is not the verified database release")
     return dict(**identity, edition=edition, revision=revision, objects=objects, snapshots=snapshots,

@@ -58,6 +58,8 @@ export const date = (d: string, year = true) =>
   })
     .format(new Date(d.length === 10 ? d + 'T12:00Z' : d))
     .replaceAll('.', '')
+    // WebKit abrevia septiembre como «sep» y el HTML de Node usa «sept».
+    .replace(/\bsep\b/, 'sept')
 export const hour = (d: string) =>
   new Intl.DateTimeFormat('es-CL', {
     timeZone: 'America/Santiago',

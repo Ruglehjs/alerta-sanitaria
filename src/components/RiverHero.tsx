@@ -1,14 +1,17 @@
+import type { ReactNode } from 'react'
 import { RiArrowRightLine } from '@remixicon/react'
 import { Skeleton } from '@/components/ui/skeleton'
-import { ficha, photos } from '@/data'
+import { ficha } from '@/data'
+import { coverPhotos, type CoverReport } from '@/hero'
 import type { RiverReport } from '@/riverReport'
 import { RiverShare } from './RiverShare'
 import { riverPath, visit } from '@/navigation'
 import { StationSelect } from './RiverFilters'
 import { RiverWeek } from './RiverWeek'
 
-function Photo({ id }: { id: keyof typeof photos }) {
-  const photo = photos[id]
+function Photo({ id }: { id: string }) {
+  const photo = coverPhotos[id as keyof typeof coverPhotos]
+  if (!photo) return null
   return (
     <div className="picture" key={id}>
       <picture>
@@ -16,7 +19,7 @@ function Photo({ id }: { id: keyof typeof photos }) {
           <source
             type="image/webp"
             srcSet="/photos/mapocho-680.webp 680w, /photos/mapocho.webp 1159w"
-            sizes="(max-width: 819px) 100vw, 57vw"
+            sizes="(max-width: 849px) 100vw, 57vw"
           />
         )}
         {id === 'yerba-loca' && (
@@ -32,16 +35,27 @@ function Photo({ id }: { id: keyof typeof photos }) {
   )
 }
 
-export function RiverHero({
+// La portada del Mapocho y las de los demás ríos usan exactamente la misma
+// composición. Solo cambian las opciones, el período disponible y la fuente.
+export function HeroLayout({
   report,
   loading,
+  place,
+  week,
+  sharePath,
+  detailsPath,
 }: {
-  report: RiverReport
-  loading: boolean
+  report: CoverReport
+  loading?: boolean
+  place: ReactNode
+  week: ReactNode
+  sharePath: string
+  detailsPath: string
 }) {
   const { river, title, station, metal, result } = report
   const length = result
-    ? (result.factor?.length ?? result.amount.length + 2)
+    ? (result.factor?.length ??
+      result.amount.length + result.unit.length * 0.55)
     : 0
   return (
     <div className="hero" data-river={river}>
@@ -49,18 +63,17 @@ export function RiverHero({
       <div className="wrap">
         <div className="riverHeading">
           <div className="samplePlace">
-            <StationSelect
-              compact
-              station={station}
-              onChange={(next) => visit(riverPath(next, metal))}
-            />
-            {result && <time dateTime={result.day}>{result.date}</time>}
+            {place}
+            {result && (
+              <span className="sampleDate">
+                <span>Última toma</span>
+                <time dateTime={result.day}>{result.date}</time>
+              </span>
+            )}
           </div>
           <h1
             key={river}
-            className={
-              river === 'mapocho' ? 'heroTitle' : 'heroTitle longTitle'
-            }
+            className={title.length > 13 ? 'heroTitle longTitle' : 'heroTitle'}
           >
             {title}
           </h1>
@@ -69,9 +82,12 @@ export function RiverHero({
           <>
             <div aria-live="polite" aria-atomic="true">
               <div className="heroReading" key={station + metal}>
-                <span className="sr-only">{report.name}</span>
+                <span className="sr-only">
+                  Última medición de {report.name}
+                </span>
                 <strong
                   className="heroNumber"
+                  data-tone={result.tone}
                   style={
                     length > 6
                       ? {
@@ -89,7 +105,7 @@ export function RiverHero({
                   ) : (
                     <>
                       {result.amount}
-                      <small> mg/L</small>
+                      {result.unit && <small> {result.unit}</small>}
                     </>
                   )}
                 </strong>
@@ -97,22 +113,22 @@ export function RiverHero({
                 <div className="heroReference">
                   {result.factor && (
                     <>
-                      {river === 'mapocho' ? 'En el río' : 'Muestra'}{' '}
-                      <b>{result.measured}</b>
+                      En el río <b>{result.measured}</b>
                       <i />
                     </>
                   )}
                   {result.limit ? (
                     <>
-                      Límite de riego <b>{result.limit}</b>
+                      {result.kind} <b>{result.limit}</b>
                     </>
                   ) : (
                     report.name + ' · Agua superficial'
                   )}
                 </div>
+                {report.note && <p className="heroNote">{report.note}</p>}
               </div>
             </div>
-            <RiverWeek station={station} metal={metal} week={result.week} />
+            {week}
           </>
         ) : loading ? (
           <>
@@ -125,12 +141,11 @@ export function RiverHero({
           </div>
         )}
         <div className="heroActions">
-          {result && <RiverShare key={station + metal} report={report} />}
+          {result && (
+            <RiverShare key={sharePath} report={report} path={sharePath} />
+          )}
           {result || loading ? (
-            <a
-              className="dataLink"
-              href={riverPath(station, metal, 'mediciones')}
-            >
+            <a className="dataLink" href={detailsPath}>
               Ver mediciones <RiArrowRightLine />
             </a>
           ) : (
@@ -146,5 +161,40 @@ export function RiverHero({
         </div>
       </div>
     </div>
+  )
+}
+
+export function RiverHero({
+  report,
+  loading,
+}: {
+  report: RiverReport
+  loading: boolean
+}) {
+  const { station, metal, result } = report
+  return (
+    <HeroLayout
+      report={report}
+      loading={loading}
+      sharePath={riverPath(station, metal)}
+      detailsPath={riverPath(station, metal, 'mediciones')}
+      place={
+        <StationSelect
+          compact
+          station={station}
+          onChange={(next) => visit(riverPath(next, metal))}
+        />
+      }
+      week={
+        result && (
+          <RiverWeek
+            station={station}
+            metal={metal}
+            week={result.week}
+            limits={result.limits}
+          />
+        )
+      }
+    />
   )
 }

@@ -60,17 +60,17 @@ test('Drinking water has its own summary and download before JavaScript loads', 
     page('/alimentos'),
   ])
   const report = await response.json()
-  assert.equal(report.ultimoMuestreoMetales, '2026-12-21')
+  assert.equal(report.ultimoMuestreoMetales, '2026-12-23')
   assert.equal(report.soloTerreno, null)
-  assert.equal(report.muestras, 556)
-  assert.equal(report.resultados, 2402)
+  assert.equal(report.muestras, 584)
+  assert.equal(report.resultados, 2563)
   assert.equal(state.data, undefined)
   assert(!html.includes('mediciones.csv'))
   assert(html.includes('href="/data/resumen-potable.json"'))
   const text = html.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ')
-  assert.match(text, /Metales hasta el 21 de diciembre/)
+  assert.match(text, /Metales hasta el 23 de diciembre/)
   assert.match(text, /siete resultados de manganeso total/)
-  assert.match(text, /2\.402 resultados de 556 muestras/)
+  assert.match(text, /2\.563 resultados de 584 muestras/)
   for (const n of ['0,078', '0,00752', '0,147']) {
     assert(text.includes(n + ' mg/L'))
   }

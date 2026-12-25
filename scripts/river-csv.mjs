@@ -26,6 +26,10 @@ export function writeRiverDownloads({ cases, samples }, write) {
         'Publicación',
         'Consulta',
         'URL',
+        'Estudio',
+        'Alcance',
+        'Valor original',
+        'Fila original',
       ],
       ...rows.map((r) => [
         river.nombre,
@@ -45,6 +49,10 @@ export function writeRiverDownloads({ cases, samples }, write) {
         r.publicacion,
         r.consulta,
         r.url,
+        r.estudio,
+        r.alcance,
+        r.original,
+        r.fila,
       ]),
     ]
     write(

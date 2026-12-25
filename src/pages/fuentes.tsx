@@ -1,4 +1,7 @@
+import { irrigationStandard } from '@/rios/measurements'
+import { PhotoCredits } from '@/rios/PhotoCredits'
 import maipo from '@/explorer/data/maipo-2026-12-20.json'
+import analyses from '@/explorer/data/analisis-mapocho.json'
 import report from '../../public/data/reporte-mapocho.json'
 import { Source } from '@/components/Source'
 import { StudyNotes } from '@/components/StudyNotes'
@@ -8,6 +11,7 @@ import municipal from '../../public/data/lo-barnechea.json'
 import { Card } from '@/components/ui/card'
 import {
   RiBookShelfFill as LibraryBig,
+  RiGraduationCapFill as GraduationCap,
   RiArticleFill as ScrollText,
   RiFileHistoryFill as FileClock,
   RiScales3Fill as Scale,
@@ -53,9 +57,10 @@ import {
   dgaReport2025,
   smaCase2024,
   smaCharges2024,
+  alertDecree,
   letter21,
 } from '@/sources'
-import { presidents } from '@/portraits'
+import { PortraitCredits } from '@/components/PortraitCredits'
 import { companyPhotos, minePhoto } from '@/company'
 
 const archivedPortraits = [
@@ -169,6 +174,16 @@ export default function Sources({
           el 423/26 en Mediciones. Cada PDF se coteja por separado de la serie
           que entregó la empresa.
         </p>
+        <p>
+          En doce informes de la DGA se cotejaron 288 resultados de 13 tomas en
+          cinco puntos del Mapocho. Abarcan del 28 de enero al 17 de diciembre
+          de 2026. Cada resultado enlaza a su certificado. Las mediciones que ya
+          estaban en otro estudio se conservan allí.
+        </p>
+        <a className="link" href="/mediciones?estudio=laboratorio">
+          DGA · Otros controles del Mapocho
+        </a>
+        <br />
         <Source href={dgaCampaigns}>DGA · Comunicado del 22 dic 2026</Source>
         <br />
         <Source href={dgaLab}>DGA · Informes de laboratorio</Source>
@@ -197,6 +212,20 @@ export default function Sources({
           se obtiene dividiendo la concentración por el límite. Los colores no
           califican la seguridad sanitaria de un lugar.
         </p>
+        <p>
+          La cifra se muestra en rojo si supera el máximo o está fuera del rango
+          y en verde si queda dentro de la referencia. Si la unidad, la fracción
+          o el umbral impiden comparar, se indica en el texto y se usa el color
+          normal.
+        </p>
+        <Source href={irrigationStandard + '#page=7'}>
+          NCh 1333 · Agua para riego, sección 6 y tabla 1
+        </Source>
+        <br />
+        <Source href="https://ecommerce.inn.cl/nch13331978-mod.198741267">
+          Ficha de la norma · Instituto Nacional de Normalización
+        </Source>
+        <br />
         <Source href={standard}>
           NCh 1333 · Tabla 3 reproducida en SNIFA, p. 17
         </Source>
@@ -319,16 +348,23 @@ export default function Sources({
         <h3 className="mt-2">Bocatoma San Enrique</h3>
         <p>
           El {date(mapocho.day)} la SISS informó {mapocho.reading} mg/L de
-          manganeso en agua cruda a las {mapocho.time} h. Aguas Andinas registró
-          un máximo parcial de {mapocho.peak} mg/L hasta esa hora. El balance
-          del Gobierno también menciona 0,83 mg/L sin precisar hora. Esa cifra
-          queda fuera de las lecturas con hora conocida.
+          manganeso en agua cruda a las {mapocho.time} h. El gráfico de Aguas
+          Andinas del 25 también identifica la lectura de{' '}
+          {mapocho.morning.value} mg/L del {date(mapocho.morning.day, false)} a
+          las {mapocho.morning.time} h. El balance anterior no precisaba su
+          hora.
+        </p>
+        <p>
+          El {date(mapocho.noon.day, false)} a las {mapocho.noon.time} h, la
+          SISS informó {mapocho.noon.value} mg/L. El máximo parcial de Aguas
+          Andinas fue de {mapocho.peak} mg/L hasta las {mapocho.peakUntil} h del
+          mismo día.
         </p>
         <p>
           Gob.cl no publica la fracción, el método ni el identificador de la
           muestra de la SISS. La consulta se realizó a las{' '}
-          {hour(mapocho.checkedAt)} h. La edición anterior corresponde al{' '}
-          {date(report.day)} y registra {report.intake.value} mg/L a las{' '}
+          {hour(mapocho.checkedAt)} h del {date(mapocho.checkedAt)}. La edición
+          del {date(report.day)} registra {report.intake.value} mg/L a las{' '}
           {report.intake.time} h.
         </p>
         <p>
@@ -340,12 +376,18 @@ export default function Sources({
         <br />
         <Source href={mapocho.balance}>Gob.cl · Balance del 24 dic</Source>
         <br />
+        <Source href={mapocho.figure}>
+          Gráfico del 25 dic · Lecturas de las 07:00
+        </Source>
+        <br />
+        <Source href={mapocho.chart}>Gráfico del 24 dic · Máximos</Source>
+        <br />
         <a className="link" href="/mediciones?estudio=peak">
           Aguas Andinas · Máximos diarios
         </a>
         <br />
         <a className="link" href="/mediciones?estudio=siss">
-          SISS · Lecturas puntuales
+          San Enrique · Lecturas puntuales
         </a>
         <br />
         <Source href={report.intake.earlier.url}>
@@ -358,14 +400,16 @@ export default function Sources({
         </a>
         <h3 className="mt-5">Agua potable de la red</h3>
         <p>
-          La SISS revisó los controles de la sanitaria realizados por
-          laboratorios acreditados en tres comunas. La pestaña Hoja1 contiene
-          resultados de metales hasta el 21 de diciembre de 2026. Los máximos se
-          calculan con valores cuantificados y se comparan con las referencias
+          La planilla de Aguas Cordillera contiene análisis de la red de Las
+          Condes, Lo Barnechea y Vitacura. La última toma de metales es del 23 de
+          diciembre de 2026 a las 07:44. Las tomas posteriores de ese día son de
+          cloro. La SISS agregó 59 resultados de metales al archivo del 22,
+          incluidos 17 de días anteriores al 22. Los máximos se calculan con
+          valores cuantificados y se comparan con las referencias
           de los gráficos de la SISS. Los registros con «&lt;» conservan ese
           signo. La serie del río se mantiene aparte.
         </p>
-        <Source href={waterReport}>SISS · Comunicado del 22 dic 2026</Source>
+        <Source href={waterReport}>SISS · Comunicado del 24 dic 2026</Source>
         <br />
         <Source href={waterSheet}>SISS · Planilla original XLSX</Source>
         <br />
@@ -386,14 +430,31 @@ export default function Sources({
           de salinidad a 25 °C como orientación. Los resultados con «&lt;» se
           mantienen sin cuantificar.
         </p>
+        <p>
+          El 22 por la mañana, Esperanza Bajo y Mallarauco superaron la
+          referencia de sulfato. ACHIPIA corrigió el primer resumen en la
+          página 19 de la minuta 14. Quedan en revisión las cuatro lecturas de
+          conductividad de esa mañana y la de Mallarauco de la tarde.
+          También se excluyeron el hierro sin fracción indicada del 22 y el
+          hierro y aluminio disueltos que ACHIPIA cuestionó el 23 por la
+          filtración. Cada resultado enlaza a la página que lo informa.
+        </p>
         <Source href={irrigationSource}>MOP · NCh 1333, tabla 4-5</Source>
         <br />
         <Source href={standard}>SMA · Límites de riego y salinidad</Source>
         {campaigns.map((c) => (
           <div className="mt-3" key={c.url}>
             <p>
-              {date(c.day)} · {c.laboratory}, por encargo de {c.commissionedBy}.{' '}
-              {c.method}
+              {date(c.day)}
+              {c.slot && ' · ' + c.slot} · {c.laboratory}, por encargo de{' '}
+              {c.commissionedBy}. {c.method}
+            </p>
+            {c.note && <p>{c.note}</p>}
+            <p>
+              <a className="link" href={c.url} download>
+                Descargar resultados del {date(c.day, false)}
+                {c.slot && ' · ' + c.slot} (JSON)
+              </a>
             </p>
             <Source href={c.source.pdf}>
               {c.source.title} · {date(c.source.dated)}
@@ -419,7 +480,8 @@ export default function Sources({
           metales. Las noticias se seleccionan y fechan manualmente.
         </p>
         {[
-          [health, 'Minsal · Alerta del 19 dic'],
+          [alertDecree, 'Minsal · Decreto 100 publicado el 22 dic'],
+          [health, 'Minsal · Anuncio del 19 dic'],
           [sag, 'SAG'],
           ['https://mapas2.mop.gob.cl/', 'Mapas del MOP'],
           [
@@ -437,6 +499,30 @@ export default function Sources({
         ].map(([url, label]) => (
           <div key={url}>
             <Source href={url}>{label}</Source>
+          </div>
+        ))}
+      </>,
+    ],
+    [
+      'Análisis de universidades',
+      <>
+        <p>
+          Estos trabajos ayudan a interpretar lo ocurrido en el Mapocho.
+          Las mediciones de laboratorio se consultan por separado.
+        </p>
+        {analyses.map((entry) => (
+          <div className="mt-5" key={entry.url}>
+            <h3>{entry.title}</h3>
+            <p>{entry.detail}</p>
+            <Source href={entry.url}>
+              {entry.source} · {date(entry.day)}
+            </Source>
+            {entry.attachment && (
+              <>
+                <br />
+                <Source href={entry.attachment}>{entry.attachmentLabel}</Source>
+              </>
+            )}
           </div>
         ))}
       </>,
@@ -470,10 +556,42 @@ export default function Sources({
     [
       'Ríos de Chile y ubicación de las estaciones',
       <>
-        <p>En <a className="link" href="/rios">Ríos de Chile</a> cada hito y resultado histórico incluye el documento, la página o la fila y la fecha de consulta. Los puntos indicados por la Dirección General de Aguas (DGA) son referencias geográficas. Pueden estar lejos del área estudiada.</p>
-        <Source href="https://dga.mop.gob.cl/uploads/sites/13/2026/09/Informe-Nacional-25.09.2026.xlsx">DGA · Estaciones de calidad de agua, hoja Nacional del 25 de septiembre de 2026</Source>
-        <p>El mapa muestra regiones de Chile continental, con límites simplificados para orientar la lectura. Los colores indican qué regiones tienen fichas en este sitio.</p>
-        <Source href="https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/">Natural Earth · Regiones, escala 1 a 10 millones, dominio público</Source>
+        <p>
+          En{' '}
+          <a className="link" href="/rios">
+            Ríos de Chile
+          </a>{' '}
+          cada hito y resultado histórico incluye el documento, la página o la
+          fila y la fecha de consulta. Los puntos indicados por la Dirección
+          General de Aguas (DGA) son referencias geográficas. Pueden estar lejos
+          del área estudiada.
+        </p>
+        <Source href="https://dga.mop.gob.cl/uploads/sites/13/2026/09/Informe-Nacional-25.09.2026.xlsx">
+          DGA · Estaciones de calidad de agua, hoja Nacional del 25 de
+          septiembre de 2026
+        </Source>
+        <p>
+          El mapa muestra tramos de los ríos con ficha en Chile continental.
+          Los trazados y límites regionales están simplificados. El movimiento
+          indica hacia dónde corre el agua. La velocidad de la animación es
+          ilustrativa. El color destaca el río elegido.
+        </p>
+        <Source href="https://www.openstreetmap.org/copyright">
+          Cauces · © colaboradores de OpenStreetMap, licencia ODbL
+        </Source>
+        <Source href="/geo/cauces.json">
+          Trazados adaptados del 25 de diciembre de 2026 · JSON
+        </Source>
+        <Source href="https://planesynormas.mma.gob.cl/archivos/2023/proyectos/DS_41_NSCA_rio_Aconcagua.pdf#page=5">
+          Inicio del Aconcagua en la unión del Blanco y el Juncal · Decreto 41,
+          tabla 1, p. 5
+        </Source>
+        <Source href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">
+          Relieve · Mapzen Terrain Tiles, con datos de la NOAA y del USGS
+        </Source>
+        <Source href="https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/">
+          Natural Earth · Regiones, escala 1 a 10 millones, dominio público
+        </Source>
       </>,
     ],
     [
@@ -511,6 +629,8 @@ export default function Sources({
             </Source>
           </div>
         ))}
+        <h3 className="mt-5">Portadas de otros ríos</h3>
+        <PhotoCredits />
         <h3 className="mt-5">Alimentos y cronología</h3>
         <p>
           En Alimentos, la fotografía de un cultivo de lechugas en Yuma, Estados
@@ -532,17 +652,7 @@ export default function Sources({
           {minePhoto.name} · {minePhoto.author}
         </Source>
         <h3 className="mt-5">Retratos de la cronología</h3>
-        <p>
-          Los retratos presidenciales de la portada y de la cronología se
-          recortaron y se pasaron a blanco y negro.
-        </p>
-        {presidents.map((p) => (
-          <div key={p.id}>
-            <Source href={p.url}>
-              {p.name} · {p.author}
-            </Source>
-          </div>
-        ))}
+        <PortraitCredits />
         <p>
           Los retratos de representantes y ejecutivos se cargan desde sus
           fuentes originales. Son imágenes de referencia. Cada hito identifica
@@ -585,6 +695,7 @@ export default function Sources({
               FileClock,
               ScrollText,
               Network,
+              GraduationCap,
               MapIcon,
               MapIcon,
               Images,

@@ -34,13 +34,16 @@ export function CampaignPicker({
 }) {
   const [open, setOpen] = useState(false)
   const [term, search] = useState('')
-  const filtered = campaigns.filter(({ day }) =>
+  const filtered = campaigns.filter(({ day, slot, campaign }) =>
     term
       .trim()
       .toLowerCase()
       .split(/\s+/)
       .every((word) =>
-        [date(day), month(day), day].join(' ').toLowerCase().includes(word),
+        [date(day), month(day), day, slot, campaign]
+          .join(' ')
+          .toLowerCase()
+          .includes(word),
       ),
   )
   return (
@@ -55,10 +58,17 @@ export function CampaignPicker({
         <Button
           variant="outline"
           className="archiveButton"
-          aria-label={'Historial de muestreos · ' + date(campaign.day)}
+          aria-label={[
+            'Historial de muestreos',
+            date(campaign.day),
+            campaign.slot,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
         >
           <RiCalendarEventFill />
-          {date(campaign.day)}
+          {date(campaign.day, !campaign.slot)}
+          {campaign.slot && ' · ' + campaign.slot}
           <RiArrowDownSLine />
         </Button>
       </DialogTrigger>
@@ -92,7 +102,10 @@ export function CampaignPicker({
                   }}
                   aria-pressed={c.url === campaign.url}
                 >
-                  <b>{date(c.day)}</b>
+                  <b>
+                    {date(c.day)}
+                    {c.slot && ' · ' + c.slot}
+                  </b>
                   <span>
                     {c.sites.length === 1
                       ? '1 canal'

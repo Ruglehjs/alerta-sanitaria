@@ -1,5 +1,7 @@
 import { Repository } from '@/Repository'
 import { useState } from 'react'
+import { scopedPath } from '@/navigation'
+import type { RiverOption } from '@/rios/model'
 import {
   RiArrowRightLine as ArrowRight,
   RiContactsFill as ContactRound,
@@ -15,7 +17,9 @@ import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
 const pages = import.meta.env.MODE === 'pages'
 const endpoint = pages ? '/api/aportes' : '/aportes.html'
 
-export default function Contact() {
+export default function Contact({ river }: { river?: RiverOption }) {
+  const id = river?.id ?? 'mapocho'
+  const context = river && id !== 'mapocho' ? '[' + river.nombre + '] ' : ''
   const [state, set] = useState<
     'idle' | 'sending' | 'sent' | 'error' | 'invalid'
   >('idle')
@@ -29,6 +33,7 @@ export default function Contact() {
       set('invalid')
       return
     }
+    if (context) fields.set('mensaje', context + message)
     set('sending')
     try {
       const result = await fetch(endpoint, {
@@ -60,16 +65,16 @@ export default function Contact() {
         </div>
         <h2>Comparte una fuente</h2>
         <p>
-          ¿Encontraste una medición, una resolución o un artículo sobre Los
-          Bronces? Comparte el documento original y cuéntanos qué aporta o qué
-          dato debemos corregir.
+          ¿Encontraste una medición, una resolución o una noticia sobre el{' '}
+          {river?.nombre ?? 'Río Mapocho'}? Comparte el documento original y
+          cuéntanos qué aporta o qué dato debemos corregir.
         </p>
         <p className="note">
           <ShieldCheck className="inline size-4" /> Revisamos los aportes antes
           de publicarlos. Evita incluir domicilios, datos médicos o información
           privada.
         </p>
-        <a className="link" href="/aportes-ciudadanos">
+        <a className="link" href={scopedPath(id, 'aportes-ciudadanos')}>
           Ver aportes ciudadanos <ArrowRight />
         </a>
         <p>
@@ -99,12 +104,14 @@ export default function Contact() {
           placeholder="https://"
           maxLength={1500}
         />
-        <Label htmlFor="mensaje">Información o corrección</Label>
+        <Label htmlFor="mensaje">
+          Información o corrección{context && ' · ' + river?.nombre}
+        </Label>
         <Textarea
           id="mensaje"
           name="mensaje"
           required
-          maxLength={3500}
+          maxLength={3500 - context.length}
           minLength={10}
           className="min-h-32"
         />

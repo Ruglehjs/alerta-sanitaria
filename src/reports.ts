@@ -1,16 +1,99 @@
 import { waterReport, dgaCampaigns, gates, miningMeasures, cdeComplaint, cdeEnvironmentalAction } from './sources'
 import { siss, order, charges, criticism, response, review } from './sources'
+import { alertDecree, courtOrder, emergencyCommittee, universitySurvey } from './sources'
+import { environmentalAdvisers, environmentalCooperation, governmentUpdate25, healthUpdate } from './sources'
 import { gore, health, ficha } from './data'
-import { categories, newsFilter, newsPageNumber, newsPageSize } from './newsPages'
-const editionDate = '2026-12-24'
+import { categories, newsPageSize, paginate } from './newsPages'
+import type { Article } from './rios/model'
+const editionDate = '2026-12-25'
 const reports = [
   [
-    "2026-12-23",
-    "Oficial",
-    "Ministerio del Medio Ambiente",
-    "Autoridades ambientales y Fundación Cosmos acuerdan reforzar el seguimiento del humedal Río Maipo",
-    "La Seremi del Medio Ambiente de Valparaíso, el Servicio de Biodiversidad y Áreas Protegidas y Fundación Cosmos establecieron una mesa de trabajo en Santo Domingo para coordinar el seguimiento del estuario y comunicar eventuales alteraciones.",
-    "https://mma.gob.cl/seremi-del-medio-ambiente-de-valparaiso-sbap-y-fundacion-cosmos-coordinan-acciones-preventivas-para-el-resguardo-del-humedal-rio-maipo/",
+    '2026-12-25',
+    'Oficial',
+    'Gobierno de Chile',
+    'Mallarauco reabrió y las demás bocatomas siguen cerradas',
+    'El Gobierno confirmó la reapertura del canal el 24 de diciembre. El balance del 25 señala que los análisis aún no permiten abrir otras bocatomas y que continúa la alerta sanitaria en la Región Metropolitana.',
+    governmentUpdate25,
+  ],
+  [
+    '2026-12-25',
+    'Prensa',
+    'Diario y Radio Universidad de Chile',
+    'El SAG pidió avisar si aparecen animales silvestres afectados en el Mapocho',
+    'El servicio mantiene equipos en terreno. Pidió comunicar la ubicación de aves u otros animales con dificultades para desplazarse, sin acercarse ni manipularlos.',
+    'https://radio.uchile.cl/2026/12/25/sag-monitorea-fauna-silvestre-del-rio-mapocho-y-pide-ayuda-para-ubicar-animales-afectados/',
+  ],
+  [
+    '2026-12-24',
+    'Oficial',
+    'Ministerio de Salud',
+    'Salud pidió suspender la venta de lechugas regadas por surcos con agua del Mapocho',
+    'Una lechuga de la campaña del 11 de diciembre presentó más cobre de lo esperado. El Minsal indicó que se desconoce si el resultado se debe al agua de riego o al suelo.',
+    healthUpdate,
+  ],
+  [
+    '2026-12-24',
+    'Oficial',
+    'Ministerio del Medio Ambiente',
+    'Medio Ambiente y la ONU evalúan apoyo para la recuperación del Mapocho',
+    'La reunión abordó la vigilancia de la calidad del agua y el estudio de contaminantes en suelos y sedimentos. El ministerio también planteó la posibilidad de sumar especialistas internacionales.',
+    environmentalCooperation,
+  ],
+  [
+    '2026-12-24',
+    'Oficial',
+    'Segundo Tribunal Ambiental',
+    'El tribunal exige a Anglo American monitorear la cuenca del Mapocho',
+    'Ordenó tomar muestras de agua, sedimentos y organismos acuáticos y avisar de inmediato a los usuarios ante nuevas descargas. Son medidas preventivas mientras se investiga el posible daño ambiental.',
+    courtOrder,
+  ],
+  [
+    '2026-12-24',
+    'Oficial',
+    'Gobierno de Chile',
+    'La SMA verificó en terreno el estado de las descargas al San Francisco',
+    'El Gobierno informó que la SMA detectó descargas menores de líquido remanente el 23. En su visita del 24 no observó descargas al estero. Esa inspección por sí sola no acredita que el agua del río se haya recuperado.',
+    'https://www.gob.cl/noticias/los-bronces-gobierno-presenta-querella-contra-anglo-american-y-o/',
+  ],
+  [
+    '2026-12-24',
+    'Empresa',
+    'Anglo American',
+    'Anglo American informa que mantendrá suspendida la operación de Los Bronces',
+    'La minera señaló un plazo de 15 días hábiles desde el 24 de diciembre. Según la empresa, podría variar según el avance de las obras y la evaluación de las autoridades. No hay una fecha de reapertura confirmada en el comunicado.',
+    'https://www.angloamerican.com/media/press-releases/2026/24-12-2026',
+  ],
+  [
+    '2026-12-24',
+    'Prensa',
+    'Radio Pauta',
+    'Kast revisó con sus ministros las medidas exigidas a Anglo American',
+    'El mandatario encabezó un nuevo Comité de Emergencia. Las autoridades revisaron la fiscalización de la faena y el seguimiento del estero San Francisco.',
+    emergencyCommittee,
+  ],
+  [
+    '2026-12-24',
+    'Universidad',
+    'Centro de Ciencia del Clima y la Resiliencia (CR2)',
+    'El CR2 comparó el deshielo de 2026 con el de otros años',
+    'El equipo estimó que la nieve se derritió con rapidez en noviembre. En la salida de la cuenca, los caudales máximos observados en noviembre y diciembre quedaron por debajo de los de otros años. El estudio no atribuye responsabilidades por las descargas.',
+    'https://www.cr2.cl/analisis-cr2-los-bronces-y-los-deshielos-de-2026-condiciones-hidrometeorologicas-excepcionales/',
+  ],
+  [
+    '2026-12-23',
+    'Oficial',
+    'Ministerio del Medio Ambiente',
+    'Un equipo asesor estudiará cuánto tiempo permanecen los metales en el río',
+    'Medio Ambiente reunió a investigadores y representantes de la sociedad civil para evaluar los efectos de las descargas en el agua, los sedimentos y la vida acuática. El trabajo inicial durará al menos dos meses.',
+    environmentalAdvisers,
+  ],
+  [
+    '2026-12-23',
+    'Universidad',
+    'Facultad de Ciencias Biológicas UC',
+    'La UC estudiará peces y microorganismos para evaluar cambios en el río',
+    'Dos equipos compararán datos anteriores a las descargas y estudiarán zonas con distinta exposición. Entre los sitios previstos están Las Hualtatas y El Monte. La universidad aún no entregó resultados de estos estudios.',
+    universitySurvey,
   ],
   [
     "2026-12-23",
@@ -53,6 +136,22 @@ const reports = [
     'https://www.gob.cl/reportemapocho/',
   ],
   [
+    '2026-12-23',
+    'Universidad',
+    'Universidad de Santiago de Chile',
+    'La USACH presentó una simulación del recorrido del manganeso',
+    'Académicos de Informática usaron mediciones públicas para estimar cómo se desplazó el manganeso por el Mapocho hasta la desembocadura del Maipo. El simulador indica la incertidumbre de sus estimaciones.',
+    'https://informatica.usach.cl/academicos-del-diinf-desarrollan-simulacion-abierta-del-transporte-de-manganeso-en-la-cuenca-del-rio-mapocho/',
+  ],
+  [
+    '2026-12-22',
+    'Oficial',
+    'Ministerio de Salud · Ley Chile',
+    'El Diario Oficial publica el decreto de alerta sanitaria para la Región Metropolitana',
+    'El Decreto 100, fechado el 19 de diciembre, fijó un plazo de 45 días desde la publicación del 22. El artículo octavo permite terminar la alerta antes o prorrogarla según las condiciones sanitarias.',
+    alertDecree,
+  ],
+  [
     '2026-12-22',
     'Oficial',
     'Ministerio del Medio Ambiente',
@@ -73,7 +172,7 @@ const reports = [
     'Oficial',
     'SISS',
     'La SISS publica análisis de agua potable del 20 y 21 de diciembre',
-    'La planilla actualizada incluye 556 muestras de Las Condes, Lo Barnechea y Vitacura. El día 21, los siete resultados de manganeso total en la red fueron inferiores a 0,016 mg/L.',
+    'La planilla del 22 reunía 556 muestras de Las Condes, Lo Barnechea y Vitacura. Para el día 21 informaba siete resultados de manganeso total. El 24 la SISS agregó un octavo. Los ocho eran inferiores a 0,016 mg/L.',
     waterReport,
   ],
   [
@@ -254,6 +353,14 @@ const reports = [
     charges,
   ],
   [
+    '2026-12-16',
+    'Universidad',
+    'Observatorio de Salud UDP',
+    'La UDP reunió los antecedentes disponibles sobre el manganeso',
+    'La nota del 15, difundida el 16, revisó comunicados y noticias de las primeras semanas. El Observatorio explicó por qué importan el lugar, la fecha y el laboratorio al comparar las cifras del río.',
+    'https://observatoriosalud.udp.cl/indicador/contaminacion-del-mapocho-tres-semanas-de-incertidumbre-sobre-el-manganeso-y-la-salud/',
+  ],
+  [
     '2026-12-15',
     'Oficial',
     'DGA',
@@ -305,35 +412,30 @@ export function newsRows(filter: string, source = latestFirst) {
     : source.filter(([, kind]) => kind === filter)
 }
 
+// La serie de seis campos conserva su formato original. El bot agrega el
+// río, la consulta y la ubicación documental de cada noticia regional.
+export function taggedArticles(source = latestFirst): Article[] {
+  return source.filter(row => row[6] && row[6] !== 'mapocho').map(
+    ([fecha, tipo, fuente, titulo, texto, url, caso, consulta, ubicacion]) => ({
+      caso, fecha, tipo, fuente, titulo, texto, url, consulta, ubicacion,
+      publicacion: fecha, documento: titulo,
+    }),
+  )
+}
+
+const mapochoNews = (source: string[][]) => source.filter(row => !row[6] || row[6] === 'mapocho')
 const pageCount = (total: number) => Math.max(1, Math.ceil(total / newsPageSize))
 
 export function newsPageCounts(source = latestFirst) {
   return Object.fromEntries(
     categories.map((filter) => [
       filter.toLowerCase(),
-      pageCount(newsRows(filter, source).length),
+      pageCount(newsRows(filter, mapochoNews(source)).length),
     ]),
   )
 }
 
 export function selectNews(params: URLSearchParams, source = latestFirst) {
-  const filter = newsFilter(params)
-  const rows = newsRows(filter, source)
-  const pages = pageCount(rows.length)
-  const current = newsPageNumber(params, pages)
-  const ranges: [string, string][] = []
-  for (let start = 0; start < rows.length; start += newsPageSize) {
-    const end = Math.min(start + newsPageSize, rows.length) - 1
-    ranges.push([rows[end][0], rows[start][0]])
-  }
-  return {
-    editionDate,
-    filter,
-    rows: rows.slice(newsPageSize * (current - 1), newsPageSize * current),
-    ranges,
-    pages,
-    current,
-    total: rows.length,
-  }
+  return paginate(params, mapochoNews(source), editionDate)
 }
 export type NewsPage = ReturnType<typeof selectNews>

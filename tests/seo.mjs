@@ -5,6 +5,7 @@ import test from 'node:test'
 import { origin, paths, render } from '../.server/entry-server.js'
 import template from '../.server/template.js'
 import page from '../netlify/functions/pagina.mjs'
+import riverSamples from '../src/rios/muestras.json' with { type: 'json' }
 import snapshot from '../public/data/snapshot.json' with { type: 'json' }
 import revision from '../public/data/revision.json' with { type: 'json' }
 
@@ -78,9 +79,11 @@ test('El enlace filtrado conserva la estación, el parámetro y la referencia co
   const copper = html('/rio/SF-PMS?metal=cu')
   assert.match(copper, /Cobre total/)
   assert.match(copper, /href="\/mediciones\?estacion=SF-PMS&amp;metal=cu"/)
-  assert.match(copper, /el límite de cobre para riego/)
+  assert.match(copper, /class="heroCaption">Cobre (sobre|bajo|en) el límite de riego/)
+  assert.match(copper, /class="heroNumber" data-tone="(high|ok)"/)
   const dissolved = html('/?metal=mnd').match(/class="hero"[^]*?<\/figure>/)[0]
-  assert.match(dissolved, /Manganeso disuelto/)
+  assert.match(dissolved, /Manganeso disuelto sin referencia verificada/)
+  assert.match(dissolved, /class="heroNumber" data-tone="unknown"/)
   assert(!dissolved.includes('×'))
   assert(!dissolved.includes('Límite de riego'))
   const measurements = html('/mediciones?estacion=SF-PMS&metal=cu')
@@ -180,8 +183,9 @@ test('La portada incluye tres accesos ilustrados y mantiene los retratos de Cron
     ['/mediciones', '/cronologia', '/aportes-ciudadanos'],
   )
   assert.equal(shortcuts.match(/class="topicArt /g)?.length, 3)
-  for (const id of ['lagos', 'bachelet', 'pinera', 'boric', 'kast'])
+  for (const id of ['lagos', 'pinera', 'boric', 'kast'])
     assert(shortcuts.includes('href="/photos/' + id + '.jpg"'))
+  assert(shortcuts.includes('href="/photos/bachelet-2006.webp"'))
   assert.doesNotMatch(home, /Fuente de la fotografía/)
 })
 
@@ -221,6 +225,6 @@ test('El respaldo separa regiones y sirve la página de mediciones solicitada', 
   assert(table.includes('aria-label="Página 3"'))
   assert.equal(
     readFileSync('dist/series/rios/loa.csv', 'utf8').trim().split('\n').length,
-    8,
+    riverSamples.filter((row) => row.caso === 'loa').length + 1,
   )
 })

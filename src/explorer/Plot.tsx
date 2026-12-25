@@ -1,20 +1,13 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
-import { exceedance, num } from '@/data'
-import {
-  labName,
-  dayNumber,
-  refLabel,
-  pretty,
-  short,
-  stamp,
-  unique,
-} from './model'
+import { date, exceedance, num } from '@/data'
+import { labName, dayNumber, refLabel, short, unique } from './model'
+import { referenceFor } from '@/irrigation'
 import type { Display, Reading } from './types'
 
 type Props = {
   display: Display
   seriesKey: string
-  onCloseCompare: () => void
+  onCloseCompare?: () => void
   entries: Reading[]
   onPick: (r: Reading) => void
 }
@@ -44,6 +37,21 @@ export function Plot({
   onCloseCompare,
 }: Props) {
   const { primary, secondary, selected, reference } = display
+  const guide =
+    !reference &&
+    (primary.study.area === 'rio' || primary.study.area === 'riego')
+      ? referenceFor({ code: selected.parameter, unit: display.unit })
+      : undefined
+  const range = guide?.kind === 'range' ? guide : undefined
+  const levels = reference
+    ? [reference.value]
+    : range
+      ? [range.min, range.max]
+      : []
+  const measurement = (r: Reading) =>
+    [r.raw, display.unit].filter(Boolean).join(' ')
+  const stamp = (r: Reading) =>
+    [date(r.day), r.time].filter(Boolean).join(' · ')
   const svg = useRef<SVGSVGElement>(null)
   const id = useId()
   const [{ width, height }, setSize] = useState({ width: 640, height: 230 })
@@ -61,12 +69,14 @@ export function Plot({
   const a = primary.points[0],
     b = primary.points.at(-1)!
   const days = dayNumber(b.day) - dayNumber(a.day) + 1
+  const years = a.day.slice(0, 4) !== b.day.slice(0, 4)
   const times =
     (days === 1 && rows.every((p) => p.time)) ||
     sets.some((s) => new Set(s.points.map((p) => p.day)).size < s.points.length)
   const week =
     !secondary &&
     !times &&
+    !years &&
     days > 1 &&
     days <= 7 &&
     rows.every((p) => p.raw.length <= (width / days > 56 ? 8 : 5))
@@ -77,9 +87,7 @@ export function Plot({
   const domain = unique(rows.map(axis)).sort((a, b) => a - b)
   const min = domain[0],
     max = domain.at(-1)!
-  const step = scaleStep(
-    Math.max(...rows.map(amount), reference?.value ?? 0) || 1,
-  )
+  const step = scaleStep(Math.max(...rows.map(amount), ...levels) || 1)
   const base = height - (week ? 49 : 34)
   const left = week
     ? width / (2 * days)
@@ -99,7 +107,7 @@ export function Plot({
   // La distancia entre fechas de muestreo es irregular. Reservamos siempre
   // ambos extremos y dejamos espacio para el texto entre dos marcas.
   const ticks: number[] = []
-  const gap = small ? 46 : 57
+  const gap = years ? (small ? 74 : 84) : small ? 46 : 57
   for (const v of labels) {
     const prev = ticks.at(-1)
     if (
@@ -127,12 +135,39 @@ export function Plot({
     ? exceedance(selected.value!, reference.value) + '×'
     : selected.raw
   const w = Math.max(48, annotation.length * 7 + 18)
-  const labelX = Math.min(
-    width - w / 2,
-    Math.max((week ? 0 : left) + w / 2, selectedX),
-  )
-  const labelY = labs.length || selectedY > 47 ? selectedY - 35 : selectedY + 13
-  const lt = rows.filter((p) => p.value === null).length
+  // Las campañas con años de separación pueden quedar casi en la misma
+  // vertical. Si la etiqueta cubre otra muestra, buscar un espacio libre.
+  const edge = week ? 0 : left
+  const center = Math.min(width - w / 2, Math.max(edge + w / 2, selectedX))
+  const above = { x: center, y: selectedY - 35 }
+  const below = { x: center, y: selectedY + 13 }
+  const candidates = compressed
+    ? [above]
+    : [
+        above,
+        below,
+        { x: selectedX - w / 2 - 14, y: selectedY - 12 },
+        { x: selectedX + w / 2 + 14, y: selectedY - 12 },
+      ]
+  const fits = ({ x, y }: { x: number; y: number }) =>
+    x - w / 2 >= edge &&
+    x + w / 2 <= width &&
+    y >= 0 &&
+    y + 23 <= base &&
+    rows.every(
+      (r) =>
+        r === selected ||
+        Math.abs(X(r) - x) > w / 2 + 7 ||
+        Y(r) < y - 7 ||
+        Y(r) > y + 30,
+    )
+  const free = candidates.filter(fits)
+  const label =
+    free.find((p) =>
+      levels.every((level) => y(level) < p.y - 2 || y(level) > p.y + 25),
+    ) ?? free[0]
+  const lt = rows.some((p) => p.value === null && !p.raw.startsWith('>'))
+  const gt = rows.some((p) => p.value === null && p.raw.startsWith('>'))
   return (
     <>
       <div
@@ -151,7 +186,7 @@ export function Plot({
           (labs.length ? selected.sample + ' · ' : '') +
           stamp(selected) +
           ' · ' +
-          pretty(selected)
+          measurement(selected)
         }
         onKeyDown={(e) => {
           const moves: Record<string, number> = {
@@ -290,10 +325,11 @@ export function Plot({
                   >
                     {labs[v] ||
                       time ||
-                      short(
+                      date(
                         new Date(Math.floor(v) * 86400000)
                           .toISOString()
                           .slice(0, 10),
+                        years,
                       )}
                   </text>
                 )
@@ -308,17 +344,18 @@ export function Plot({
               strokeDasharray="3 5"
             />
           )}
-          {reference && (
+          {levels.map((level) => (
             <line
+              key={level}
               x1={week ? 0 : left}
               x2={week ? width : right}
-              y1={y(reference.value)}
-              y2={y(reference.value)}
+              y1={y(level)}
+              y2={y(level)}
               stroke="var(--salmon)"
               strokeDasharray="6 5"
               strokeWidth="1.5"
             />
-          )}
+          ))}
           {sets.map(({ study, points }, layer) => {
             const color = layer ? 'var(--sky)' : 'var(--sun)'
             return (
@@ -395,7 +432,7 @@ export function Plot({
                         {[
                           labs.length ? r.sample : study.short,
                           stamp(r),
-                          pretty(r),
+                          measurement(r),
                         ].join(' · ')}
                       </title>
                       {!!labs.length && !secondary && !selectedDay && (
@@ -431,6 +468,9 @@ export function Plot({
                         {r.value === null ? (
                           <path
                             d="M-4 -3 H4 L0 4 Z"
+                            transform={
+                              r.raw.startsWith('>') ? 'rotate(180)' : undefined
+                            }
                             fill="var(--graph)"
                             strokeWidth={1.5}
                           />
@@ -452,11 +492,11 @@ export function Plot({
               </g>
             )
           })}
-          {(!week || compressed) && !secondary && (
+          {(!week || compressed) && !secondary && label && (
             <g className="ex-annotation" key={seriesKey + ':' + cursor}>
               <rect
-                x={labelX - w / 2}
-                y={labelY}
+                x={label.x - w / 2}
+                y={label.y}
                 width={w}
                 height="23"
                 rx="4"
@@ -464,13 +504,13 @@ export function Plot({
               />
               {compressed && (
                 <path
-                  d={'M' + (selectedX - 4) + ' ' + (labelY + 22) + 'h8l-4 5z'}
+                  d={'M' + (selectedX - 4) + ' ' + (label.y + 22) + 'h8l-4 5z'}
                   fill="var(--chart-warning)"
                 />
               )}
               <text
-                x={labelX}
-                y={labelY + 16}
+                x={label.x}
+                y={label.y + 16}
                 textAnchor="middle"
                 fontSize="12"
                 fontWeight="700"
@@ -486,7 +526,16 @@ export function Plot({
         {reference && (
           <span>
             <i />
-            Límite de {reference.use} · {refLabel(reference)}
+            Límite de {reference.use} ·{' '}
+            {display.unit === 'mg/L'
+              ? refLabel(reference)
+              : [num(reference.value), display.unit].filter(Boolean).join(' ')}
+          </span>
+        )}
+        {range && (
+          <span>
+            <i />
+            Rango de riego · {num(range.min, 1)} a {num(range.max, 1)}
           </span>
         )}
         {secondary ? (
@@ -500,7 +549,12 @@ export function Plot({
               : primary.study.short}
           </a>
         )}
-        {!!lt && (
+        {gt && (
+          <span className="ex-qualifier">
+            △ El valor es mayor que la cifra marcada.
+          </span>
+        )}
+        {lt && (
           <span className="ex-qualifier">
             ▽ El valor es menor que la cifra marcada.
           </span>

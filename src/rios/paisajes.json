@@ -1,0 +1,83 @@
+{
+  "loa": {
+    "name": "Río Loa en Chiu Chiu, comuna de Calama",
+    "by": "Diego Delso · CC BY-SA 4.0 · 2016",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "credit": "Diego Delso · CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:R%C3%ADo_Loa,_Chiu_Chiu,_Chile,_2016-02-01,_DD_86.JPG",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/R%C3%ADo_Loa%2C_Chiu_Chiu%2C_Chile%2C_2016-02-01%2C_DD_86.JPG/1280px-R%C3%ADo_Loa%2C_Chiu_Chiu%2C_Chile%2C_2016-02-01%2C_DD_86.JPG",
+    "file": "loa.jpg"
+  },
+  "choapa": {
+    "name": "Río Choapa, Región de Coquimbo",
+    "by": "Mar del Sur · CC BY-SA 4.0 · 2018",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "credit": "Mar del Sur · CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:R%C3%ADo_Choapa_Coquimbo_Chile_04.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/R%C3%ADo_Choapa_Coquimbo_Chile_04.jpg/1280px-R%C3%ADo_Choapa_Coquimbo_Chile_04.jpg",
+    "file": "choapa.jpg"
+  },
+  "maipo": {
+    "name": "Desembocadura del río Maipo en Llolleo, San Antonio",
+    "by": "WeHaKa · CC BY-SA 4.0 · 2019",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "credit": "WeHaKa · CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Llolleo_Desembocadura_R%C3%ADo_Maipo.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Llolleo_Desembocadura_R%C3%ADo_Maipo.jpg/1280px-Llolleo_Desembocadura_R%C3%ADo_Maipo.jpg",
+    "file": "maipo.jpg"
+  },
+  "aconcagua": {
+    "name": "Río Aconcagua en Concón",
+    "by": "Carlos Figueroa Rojas · CC BY-SA 4.0 · 2023",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "credit": "Carlos Figueroa Rojas · CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:R%C3%ADo_Aconcagua,_Conc%C3%B3n_20230913_02.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/R%C3%ADo_Aconcagua%2C_Conc%C3%B3n_20230913_02.jpg/1280px-R%C3%ADo_Aconcagua%2C_Conc%C3%B3n_20230913_02.jpg",
+    "file": "aconcagua.jpg"
+  },
+  "cruces": {
+    "name": "Humedales del río Cruces en Valdivia",
+    "by": "Sebacorreabarra · CC BY-SA 3.0 · 2012",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "credit": "Sebacorreabarra · CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Humedales_de_los_rios_cruces_y_chorocomayo_en_la_ciudad_de_Valdivia,_Chile_01.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Humedales_de_los_rios_cruces_y_chorocomayo_en_la_ciudad_de_Valdivia%2C_Chile_01.jpg/1280px-Humedales_de_los_rios_cruces_y_chorocomayo_en_la_ciudad_de_Valdivia%2C_Chile_01.jpg",
+    "file": "cruces.jpg"
+  },
+  "blanco": {
+    "name": "Vista aérea de la localidad de Río Blanco, comuna de Los Andes",
+    "by": "WeHaKa · CC BY-SA 4.0 · 2019",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "credit": "WeHaKa · CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:2019-10-31_13-53-50_R%C3%ADo_Blanco.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/2019-10-31_13-53-50_R%C3%ADo_Blanco.jpg/1280px-2019-10-31_13-53-50_R%C3%ADo_Blanco.jpg",
+    "file": "blanco.jpg"
+  },
+  "damas": {
+    "name": "Río Damas desde el parque Chuyaca, Osorno",
+    "by": "Marcela F. · CC BY-SA 3.0 · 2013",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "credit": "Marcela F. · CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Rio_Damas.jpg",
+    "src": "https://upload.wikimedia.org/wikipedia/commons/3/30/Rio_Damas.jpg",
+    "file": "damas.jpg"
+  },
+  "la-ligua": {
+    "name": "Humedal Salinas de Pullally, desembocadura de los ríos La Ligua y Petorca",
+    "by": "Maria ines fuentevilla · CC BY-SA 3.0 · 2014",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "credit": "Maria ines fuentevilla · CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Las_Salinas_de_Pullally.jpg",
+    "src": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Las_Salinas_de_Pullally.jpg",
+    "file": "la-ligua.jpg"
+  },
+  "estrecho": {
+    "name": "Campamento Barriales bajo la nieve, cuenca del río Estrecho, Alto del Carmen",
+    "by": "valledelhuasco · CC BY-SA 3.0 · 2012",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "credit": "valledelhuasco · CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:CAMPAMENTO_%22BARRIALES%22_PASCUA_LAMA_-_panoramio.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/CAMPAMENTO_%22BARRIALES%22_PASCUA_LAMA_-_panoramio.jpg/1280px-CAMPAMENTO_%22BARRIALES%22_PASCUA_LAMA_-_panoramio.jpg",
+    "file": "estrecho.jpg"
+  }
+}

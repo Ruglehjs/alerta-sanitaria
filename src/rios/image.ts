@@ -1,4 +1,5 @@
 import { date } from '../data'
+import { reference, study, valueLabel } from './measurements'
 import { readingText, type Result, type RiverCase } from './model'
 
 // This card only uses type and rules. A historical result never borrows a
@@ -53,29 +54,38 @@ export async function caseImage(river: RiverCase, sample?: Result) {
   ctx.fillStyle = accent
   ctx.fillRect(66, 137, 948, 7)
   line(
-    river.region.toUpperCase() + '   /   ANTECEDENTE HISTÓRICO',
+    sample ? study(sample) : river.region.toUpperCase() + '   /   CRONOLOGÍA',
     225,
     31,
     muted,
   )
   line(river.nombre, 350, 112, ink, title, 700)
   if (sample) {
-    line(sample.parametro, 463, 48)
-    line(readingText(sample), 627, 148, accent, title, 700)
+    line(valueLabel(sample), 463, 48)
+    line(
+      readingText(sample),
+      627,
+      148,
+      color('reading-' + reference(sample).tone),
+      title,
+      700,
+    )
     line(
       date(sample.fecha) + (sample.hora ? ' · ' + sample.hora + ' h' : ''),
       703,
       43,
     )
-    const end = paragraph(sample.lugar, 794, 38)
-    if (sample.muestra) paragraph(sample.muestra, end + 62, 30, muted)
+    const end = paragraph(sample.lugar, 785, 37)
+    if (sample.muestra) line(sample.muestra, end + 54, 30, muted)
     paragraph(
-      'Sin referencia de uso aplicada. Este resultado histórico no permite saber si el agua es segura hoy.',
-      1035,
-      34,
+      reference(sample).text +
+        ' Una muestra aislada no acredita que el agua sea segura.',
+      978,
+      33,
       muted,
     )
-    line(sample.fuente, 1194, 29)
+    line(sample.fuente, 1160, 29)
+    line(sample.documento, 1200, 25, muted)
   } else {
     const item = river.hitos[0]
     line(date(item.fecha), 490, 55, accent)

@@ -18,6 +18,7 @@ SELECT jsonb_build_object(
     'pages', (SELECT jsonb_agg(to_jsonb(s) ORDER BY study, site, parameter, page)
               FROM current_series_pages s),
     'cases', coalesce((SELECT jsonb_agg(body ORDER BY position) FROM current_rivers), '[]'),
+    'news', coalesce((SELECT jsonb_agg(body ORDER BY position) FROM current_river_news), '[]'),
     'samples', coalesce((SELECT jsonb_agg(body ORDER BY position) FROM current_river_samples), '[]')
 );
 """
@@ -45,7 +46,7 @@ def validate(data, package, output):
     result = json.loads(edition, parse_float=Decimal)
     mirror.compare(data, package["edition"], result)
     selection = json.loads(pages, parse_float=Decimal)
-    for name, field in (("casos", "cases"), ("muestras", "samples")):
+    for name, field in (("casos", "cases"), ("muestras", "samples"), ("noticias", "news")):
         body = data["files"].get("src/rios/" + name + ".json", "[]")
         mirror.require(selection[field] == json.loads(body, parse_float=Decimal),
                        "National records differ after import")
