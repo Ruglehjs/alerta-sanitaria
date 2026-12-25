@@ -184,3 +184,43 @@ test('La portada incluye tres accesos ilustrados y mantiene los retratos de Cron
     assert(shortcuts.includes('href="/photos/' + id + '.jpg"'))
   assert.doesNotMatch(home, /Fuente de la fotografía/)
 })
+
+test('El respaldo separa regiones y sirve la página de mediciones solicitada', async () => {
+  const atlas = await page(new Request(origin + '/rios?region=Atacama'))
+  assert.equal(atlas.status, 200)
+  const vary = atlas.headers.get('Netlify-Vary').split('=')[1].split('|')
+  for (const name of [
+    'region',
+    'dato',
+    'pagina',
+    'estudio',
+    'punto',
+    'parametro',
+    'vista',
+    'periodo',
+  ])
+    assert(vary.includes(name), name)
+  const entries = (await atlas.text())
+    .split('class="atlasDirectory"')[1]
+    .split('</ul>')[0]
+  assert(entries.includes('/rios/estrecho'))
+  assert(!entries.includes('/rios/loa'))
+  const missing = await page(new Request(origin + '/rios/inexistente'))
+  assert.equal(missing.status, 404)
+  const table = html(
+    '/mediciones?estudio=arc023-01&punto=RM-LA&parametro=mn&vista=tabla&periodo=todo&pagina=3',
+  )
+  const state = JSON.parse(
+    table.match(/id="initial" type="application\/json">([^<]+)</)[1],
+  )
+  const blocks = Object.values(state.explorer.blocks)
+  assert.equal(blocks.length, 1)
+  assert.equal(blocks[0].length, 14)
+  assert.equal(blocks[0][0].position, 50)
+  assert.equal(blocks[0].at(-1).position, 63)
+  assert(table.includes('aria-label="Página 3"'))
+  assert.equal(
+    readFileSync('dist/series/rios/loa.csv', 'utf8').trim().split('\n').length,
+    8,
+  )
+})

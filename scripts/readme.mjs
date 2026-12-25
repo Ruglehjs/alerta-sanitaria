@@ -52,6 +52,9 @@ try {
     return Math.abs(svg.getBoundingClientRect().width - svg.viewBox.baseVal.width) < 1
   })
   await shot('mediciones', '.ex-intro', '.ex-advanced')
+  await page.goto(new URL('/rios', base).href)
+  await page.locator('.atlasDirectory').waitFor()
+  await shot('rios', '.atlas')
   await page.goto(new URL('/zona', base).href)
   await page.getByRole('tab', { name: 'Río y relaves' }).click()
   await page.locator('.waterway').first().waitFor()

@@ -1,0 +1,159 @@
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+
+export async function checkSeries(base, browser) {
+  const file = new URL('../public/data/archivo/RM-LA-mn.json', import.meta.url)
+  const { readings, unit } = JSON.parse(await readFile(file, 'utf8'))
+  // Hay dos muestras distintas tomadas a la misma hora. Conservar ambas.
+  const expected = readings
+    .filter((r) => r.lab === '023-01')
+    .sort(
+      (a, b) => b.at.localeCompare(a.at) || b.sample.localeCompare(a.sample),
+    )
+  assert.equal(expected.length, 64)
+  const url = new URL(
+    '/mediciones?estudio=arc023-01&punto=RM-LA&parametro=mn&vista=tabla&periodo=todo',
+    base,
+  )
+  for (const [width, height] of [
+    [320, 680],
+    [1440, 900],
+  ]) {
+    const page = await browser.newPage({
+      viewport: { width, height },
+      locale: 'es-CL',
+      timezoneId: 'America/Santiago',
+      reducedMotion: 'reduce',
+    })
+    try {
+      page.setDefaultTimeout(9000)
+      const errors = []
+      const blocks = []
+      const indexes = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      page.on('response', (response) => {
+        const path = new URL(response.url()).pathname
+        if (
+          response.status() >= 400 ||
+          /^\/data\/(?:archivo\/|snapshot\.json)/.test(path)
+        )
+          errors.push([response.status(), path])
+        if (path.startsWith('/series/indice/')) indexes.push(path)
+        else if (path.startsWith('/series/')) blocks.push(response)
+      })
+      const pager = page.getByRole('navigation', {
+        name: 'Páginas de mediciones',
+      })
+      const next = pager.getByRole('link', { name: 'Página siguiente' })
+      const table = page.getByRole('region', { name: 'Tabla de resultados' })
+      async function checkPage(n, loaded) {
+        await pager
+          .locator('a[aria-current="page"][aria-label="Página ' + n + '"]')
+          .waitFor()
+        const params = new URL(page.url()).searchParams
+        assert.equal(params.get('pagina'), n === 1 ? null : String(n))
+        for (const [k, v] of url.searchParams) assert.equal(params.get(k), v, k)
+        const start = (n - 1) * 25
+        const visible = expected.slice(start, start + 25)
+        const ids = await table
+          .locator('tbody tr td:last-child a')
+          .allTextContents()
+        assert.deepEqual(
+          ids,
+          visible.map((r) => r.sample),
+        )
+        assert.equal(await next.count(), n === 3 ? 0 : 1)
+        assert.equal(
+          await pager.locator('a[rel=prev]').count(),
+          n === 1 ? 0 : 1,
+        )
+        assert.equal(indexes.length, 1)
+        assert.equal(blocks.length, loaded)
+        const block = await blocks[loaded === 1 ? 0 : n - 1].json()
+        assert.deepEqual(
+          block.map((r) => r.row),
+          visible.map((r) => r.row),
+        )
+        assert(
+          block.every(
+            (r, i) =>
+              r.study === 'arc023-01' &&
+              r.site === 'RM-LA' &&
+              r.parameter === 'mn' &&
+              r.position === start + i,
+          ),
+        )
+        assert(
+          await page.evaluate(
+            () =>
+              globalThis.document.documentElement.scrollWidth <=
+              globalThis.innerWidth + 1,
+          ),
+        )
+      }
+      await page.goto(url.href)
+      await checkPage(1, 1)
+      await next.press('Enter')
+      await checkPage(2, 2)
+      await page.goBack()
+      await checkPage(1, 2)
+      await pager.getByRole('link', { name: 'Página 3' }).press('Enter')
+      await checkPage(3, 3)
+      const prev = pager.getByRole('link', { name: 'Página anterior' })
+      await prev.press('Enter')
+      await checkPage(2, 3)
+      await prev.press('Enter')
+      await checkPage(1, 3)
+      await pager.locator('a[aria-current="page"]:focus').waitFor()
+      await next.press('Enter')
+      await checkPage(2, 3)
+      await next.press('Enter')
+      await checkPage(3, 3)
+      await pager.locator('a[aria-current="page"]:focus').waitFor()
+
+      // En móvil, abrir la última página directamente, sin la caché en memoria.
+      // Solo la descarga del período debe reunir también las otras 50 filas.
+      if (width === 320) {
+        blocks.length = 0
+        indexes.length = 0
+        await page.reload()
+        await checkPage(3, 1)
+      }
+      await page.locator('.ex-downloads > summary').press('Enter')
+      const [csv] = await Promise.all([
+        page.waitForEvent('download'),
+        page
+          .getByRole('button', { name: 'Descargar CSV del período completo' })
+          .press('Enter'),
+      ])
+      assert.equal(await csv.failure(), null)
+      const lines = (await readFile(await csv.path(), 'utf8'))
+        .trim()
+        .split(/\r?\n/)
+        .slice(1)
+      assert.equal(lines.length, 64)
+      // El CSV ordena de antiguo a reciente, al revés que la tabla.
+      const actual = lines.reverse().map((line) => {
+        const fields = line.slice(1, -1).split('";"')
+        assert.equal(fields[2], 'Los Almendros')
+        assert.equal(fields[5], 'Manganeso total')
+        assert.equal(fields[8], unit)
+        return [
+          fields[3] + 'T' + fields[4],
+          fields[11],
+          Number(fields[16]),
+          Number(fields[7].replace(',', '.')),
+        ]
+      })
+      assert.deepEqual(
+        actual,
+        expected.map((r) => [r.at, r.sample, r.row, r.value]),
+      )
+      assert.equal(blocks.length, 3)
+      assert.equal(new Set(blocks.map((r) => r.url())).size, 3)
+      assert.deepEqual(errors, [])
+    } finally {
+      await page.close()
+    }
+  }
+}

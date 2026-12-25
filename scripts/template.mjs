@@ -1,8 +1,15 @@
-import { readFileSync, writeFileSync } from 'node:fs'
+import { writeRiverDownloads } from './river-csv.mjs'
+import cases from '../src/rios/casos.json' with { type: 'json' }
+import samples from '../src/rios/muestras.json' with { type: 'json' }
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { gzipSync } from 'node:zlib'
 import { addHead, origin, paths } from '../.server/entry-server.js'
 
+mkdirSync('dist/series/rios', { recursive: true })
+writeRiverDownloads({ cases, samples }, (name, value) =>
+  writeFileSync('dist/' + name, value),
+)
 const template = readFileSync('dist/index.html', 'utf8')
 const revision = JSON.parse(readFileSync('public/data/revision.json', 'utf8'))
 if (

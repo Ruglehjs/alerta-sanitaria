@@ -1,3 +1,5 @@
+import { checkRivers } from './rivers-browser.mjs'
+import { checkSeries } from './series-browser.mjs'
 import { chromium } from 'playwright'
 import AxeBuilder from '@axe-core/playwright'
 import { strict as assert } from 'node:assert'
@@ -1400,6 +1402,10 @@ try {
   await p.getByText('Reintentar').click()
   await p.locator('.heroNumber').waitFor()
   console.log('Estados OK')
+  if (process.env.PAGES_TEST) {
+    await checkRivers(base, browser)
+    await checkSeries(base, browser)
+  }
 } finally {
   await browser.close()
   await writeFile(

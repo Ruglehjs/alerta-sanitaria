@@ -10,7 +10,7 @@ import {
 import { riverPath } from '@/navigation'
 import { magnitude } from '@/irrigation'
 import { waterReport } from '@/sources'
-import potable from '../../public/data/resumen-potable.json'
+import potable from '../../public/data/resumen-potable.json' with { type: 'json' }
 import maipo from './data/maipo-2026-12-20.json'
 import report from '../../public/data/reporte-mapocho.json'
 import type { Area, Display, Reading, Reference, Series, Study } from './types'
@@ -77,7 +77,11 @@ export const span = (a: string, b: string) =>
 export const order = (a: Reading, b: Reading) =>
   a.day.localeCompare(b.day) ||
   a.time.localeCompare(b.time) ||
-  (a.sample || '').localeCompare(b.sample || '') ||
+  ((a.sample ?? '') < (b.sample ?? '')
+    ? -1
+    : (a.sample ?? '') > (b.sample ?? '')
+      ? 1
+      : 0) ||
   (a.row ?? 0) - (b.row ?? 0)
 
 export function reference(study: Study, key: string): Reference | undefined {
@@ -140,10 +144,26 @@ export function refLabel(ref: Reference) {
   return num(ref.value, ref.value < 1 ? 2 : 0) + ' mg/L'
 }
 export const sitesOf = (s: Study) => {
-  const places = unique(s.points.map((p) => p.site))
+  const places = unique((s.index?.series ?? s.points).map((p) => p.site))
   return places.includes('RM-LA')
     ? ['RM-LA', ...places.filter((p) => p !== 'RM-LA')]
     : places
+}
+
+export const pageSize = 25
+export const studyDays = (s: Study) =>
+  s.index?.days ?? unique(s.points.map((p) => p.day)).sort()
+export function seriesInfo(s: Study, site: string, key: string) {
+  return s.index?.series.find((v) => v.site === site && v.parameter === key)
+}
+function calendar(s: Study, site: string, key: string) {
+  const index = s.index
+  const info = seriesInfo(s, site, key)
+  return index && info
+    ? index.calendars[info.calendar].map((n) => index.days[n])
+    : series(s, site, key)
+        .map((p) => p.day)
+        .reverse()
 }
 
 type View = 'grafico' | 'tabla' | 'comparar'
@@ -162,6 +182,7 @@ export interface Selection {
   period: Period
   from: string
   to: string
+  page?: number
   peer?: string
   peerSite?: string
   day?: string
@@ -194,6 +215,9 @@ export function readSelection(
       : undefined,
     from: q.get('desde') ?? undefined,
     to: q.get('hasta') ?? undefined,
+    page: /^\d+$/.test(q.get('pagina') ?? '')
+      ? Number(q.get('pagina'))
+      : undefined,
     peer: q.get('con') ?? undefined,
     peerSite: q.get('otro') ?? undefined,
     day: q.get('fecha') ?? undefined,
@@ -221,6 +245,8 @@ export function link(sel: Selection) {
   )
   const q = url.searchParams
   if (sel.view !== 'grafico') q.set('vista', sel.view)
+  if (sel.view === 'tabla' && sel.page && sel.page > 1)
+    q.set('pagina', String(sel.page))
   if (sel.view === 'comparar') {
     if (sel.peer) q.set('con', sel.peer)
     if (sel.peerSite) q.set('otro', sel.peerSite)
@@ -273,37 +299,39 @@ function matches(
       continue
     for (const other of same ? sitesOf(peer) : [site]) {
       if (same && other === site) continue
-      const points = series(peer, other, key).filter((p) => days.has(p.day))
-      if (points.length)
+      const shared = calendar(peer, other, key).filter((d) => days.has(d))
+      if (shared.length)
         pairs.push({
           study: peer,
           site: other,
-          points,
-          days: new Set(points.map((p) => p.day)),
+          points: series(peer, other, key).filter((p) => days.has(p.day)),
+          days: new Set(shared.reverse()),
         })
     }
   }
   return pairs.sort(
     (a, b) =>
       Number(a.study === source) - Number(b.study === source) ||
-      b.points.at(-1)!.day.localeCompare(a.points.at(-1)!.day),
+      Array.from(b.days).at(-1)!.localeCompare(Array.from(a.days).at(-1)!),
   )
 }
 
-export function selectData(catalog: Study[], input: Partial<Selection>) {
+export function resolveQuery(catalog: Study[], input: Partial<Selection>) {
   const study = catalog.find((s) => s.id === input.study) ?? catalog[0]
   const sites = sitesOf(study)
   const site = sites.find((s) => s === input.site) ?? sites[0]
   const present = new Set(
-    study.points.filter((p) => p.site === site).map((p) => p.parameter),
+    (study.index?.series ?? study.points)
+      .filter((p) => p.site === site)
+      .map((p) => p.parameter),
   )
   const keys = Object.keys(names).filter((k) => present.has(k))
   const metal =
     keys.find((k) => k === input.metal) ??
     keys.find((k) => k.replace(/x$/, '') === input.metal?.replace(/x$/, '')) ??
     keys[0]
-  const data = series(study, site, metal)
-  const days = unique(data.map((p) => p.day))
+  const dates = calendar(study, site, metal)
+  const days = unique(dates).reverse()
   const last = days.at(-1)!
   const daysLong = dayNumber(last) - dayNumber(days[0]) + 1
   let period = input.period ?? defaultPeriod(study.id)
@@ -342,14 +370,107 @@ export function selectData(catalog: Study[], input: Partial<Selection>) {
     : input.view === 'tabla'
       ? 'tabla'
       : 'grafico'
-  const points = data.filter((p) =>
+  const inRange = (day: string) =>
     pair
-      ? pair.days.has(p.day)
-      : p.day >= from &&
-        p.day <= to &&
+      ? pair.days.has(day)
+      : day >= from &&
+        day <= to &&
         (!(Number(period) > 0) ||
-          dayNumber(last) - dayNumber(p.day) < Number(period)),
+          dayNumber(last) - dayNumber(day) < Number(period))
+  const positions = dates.flatMap((day, i) => (inRange(day) ? [i] : []))
+  const total = positions.length
+  const split = seriesInfo(study, site, metal)?.splits?.find(
+    ([i, time, sample, row]) =>
+      dates[i] === input.day &&
+      (input.time === undefined || time === input.time) &&
+      (!input.sample || sample === input.sample) &&
+      (!input.row || row === input.row),
   )
+  const requested = split?.[0] ?? positions.find((i) => dates[i] === input.day)
+  // Date filters use complete server pages. Short ranges can cross a boundary
+  // and still fit in one table, without another trip to the pager.
+  const buckets = unique(positions.map((i) => Math.floor(i / pageSize)))
+  const pages = total <= pageSize ? 1 : buckets.length
+  const chosenPage =
+    requested === undefined
+      ? 1
+      : buckets.indexOf(Math.floor(requested / pageSize)) + 1
+  const page =
+    view === 'tabla'
+      ? Math.min(
+          pages,
+          Math.max(
+            1,
+            Math.floor(
+              requested !== undefined && positions.includes(requested)
+                ? chosenPage
+                : input.page || 1,
+            ),
+          ),
+        )
+      : 1
+  const visible =
+    view === 'tabla' && pages > 1
+      ? positions.filter((i) => Math.floor(i / pageSize) === buckets[page - 1])
+      : positions
+  const state: Selection = {
+    study: study.id,
+    site,
+    metal,
+    period,
+    view,
+    from,
+    to,
+    page: view === 'tabla' ? page : undefined,
+    peer: pair?.study.id,
+    peerSite: pair?.site,
+    ...(requested !== undefined && visible.includes(requested)
+      ? {
+          day: input.day,
+          time: input.time,
+          sample: input.sample,
+          row: input.row,
+        }
+      : {}),
+  }
+  return {
+    study,
+    sites,
+    keys,
+    metal,
+    site,
+    days,
+    daysLong,
+    pairs,
+    pair,
+    total,
+    pages,
+    page,
+    visible,
+    dates,
+    state,
+    range: [dates[positions.at(-1)!], dates[positions[0]]],
+  }
+}
+
+export function selectData(catalog: Study[], input: Partial<Selection>) {
+  const query = resolveQuery(catalog, input)
+  const { study, site, metal, pair, dates } = query
+  const data = series(study, site, metal)
+  const wanted = new Set(query.visible)
+  const points = data.filter((p, i) =>
+    wanted.has(p.position ?? dates.length - i - 1),
+  )
+  if (
+    !points.length ||
+    points.length !== query.visible.length ||
+    points.some((p, i) => p.day !== dates[query.visible.at(-1 - i)!]) ||
+    (pair &&
+      pair.points.length !==
+        calendar(pair.study, pair.site, metal).filter((d) => pair.days.has(d))
+          .length)
+  )
+    throw Error('La serie no corresponde a esta edición.')
   const entries = pair
     ? points.filter((p, i) => points[i + 1]?.day !== p.day)
     : points
@@ -379,30 +500,7 @@ export function selectData(catalog: Study[], input: Partial<Selection>) {
     unit: unit(metal),
     reference: reference(study, metal),
   }
-  const state: Selection = {
-    study: study.id,
-    site,
-    metal,
-    period,
-    view,
-    from,
-    to,
-    peer: pair?.study.id,
-    peerSite: pair?.site,
-    ...keyAt(chosen),
-  }
-  return {
-    state,
-    display,
-    pairs,
-    pair,
-    entries,
-    sites,
-    keys,
-    data,
-    days,
-    daysLong,
-    study,
-  }
+  const state = { ...query.state, ...keyAt(chosen) }
+  return { ...query, state, display, entries, data }
 }
 export type Model = ReturnType<typeof selectData>

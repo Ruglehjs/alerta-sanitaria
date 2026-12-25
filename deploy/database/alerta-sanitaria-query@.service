@@ -1,0 +1,24 @@
+[Unit]
+Description=Preparar o confirmar una edición de Alerta Sanitaria en PostgreSQL
+Requires=docker.service
+After=docker.service
+
+[Service]
+WorkingDirectory=/opt/alerta-sanitaria-db
+ExecStart=/usr/bin/flock -w 90 /opt/alerta-sanitaria-db /usr/bin/python3 -I -B query.py
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+UMask=0077
+PrivateNetwork=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+NoNewPrivileges=yes
+MemoryMax=512M
+CPUQuota=100%
+TasksMax=80
+RuntimeMaxSec=6min

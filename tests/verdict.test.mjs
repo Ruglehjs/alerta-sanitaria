@@ -1,13 +1,9 @@
 import { strict as assert } from 'node:assert'
-import test, { after } from 'node:test'
-import { createServer } from 'vite'
+import test from 'node:test'
+import { testVite } from './vite.mjs'
 import snapshot from '../public/data/snapshot.json' with { type: 'json' }
 
-const vite = await createServer({
-  server: { middlewareMode: true, hmr: false, ws: false, watch: null },
-  optimizeDeps: { noDiscovery: true },
-})
-after(() => vite.close())
+const vite = await testVite()
 const { catalog } = await vite.ssrLoadModule('/src/explorer/catalog.ts')
 const { selectData } = await vite.ssrLoadModule('/src/explorer/model.ts')
 const { verdict } = await vite.ssrLoadModule('/src/explorer/verdict.ts')

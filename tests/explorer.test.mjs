@@ -1,14 +1,10 @@
 import { strict as assert } from 'node:assert'
-import test, { after } from 'node:test'
-import { createServer } from 'vite'
+import test from 'node:test'
+import { testVite } from './vite.mjs'
 import snapshot from '../public/data/snapshot.json' with { type: 'json' }
 
 // Vite resuelve los módulos TS y las planillas del catálogo sin abrir un puerto.
-const vite = await createServer({
-  server: { middlewareMode: true, hmr: false, watch: null },
-  optimizeDeps: { noDiscovery: true },
-})
-after(() => vite.close())
+const vite = await testVite()
 const { catalog } = await vite.ssrLoadModule('/src/explorer/catalog.ts')
 const { riverSelection } = await vite.ssrLoadModule('/src/navigation.ts')
 const { selectData, keyAt, link, readSelection, parameter } =

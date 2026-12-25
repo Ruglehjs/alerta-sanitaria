@@ -468,6 +468,15 @@ export default function Sources({
       </>,
     ],
     [
+      'Ríos de Chile y ubicación de las estaciones',
+      <>
+        <p>En <a className="link" href="/rios">Ríos de Chile</a> cada hito y resultado histórico incluye el documento, la página o la fila y la fecha de consulta. Los puntos indicados por la Dirección General de Aguas (DGA) son referencias geográficas. Pueden estar lejos del área estudiada.</p>
+        <Source href="https://dga.mop.gob.cl/uploads/sites/13/2026/09/Informe-Nacional-25.09.2026.xlsx">DGA · Estaciones de calidad de agua, hoja Nacional del 25 de septiembre de 2026</Source>
+        <p>El mapa muestra regiones de Chile continental, con límites simplificados para orientar la lectura. Los colores indican qué regiones tienen fichas en este sitio.</p>
+        <Source href="https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/">Natural Earth · Regiones, escala 1 a 10 millones, dominio público</Source>
+      </>,
+    ],
+    [
       'Créditos de fotografías',
       <>
         <h3>Ríos y esteros</h3>
@@ -576,6 +585,7 @@ export default function Sources({
               FileClock,
               ScrollText,
               Network,
+              MapIcon,
               MapIcon,
               Images,
             ][i]

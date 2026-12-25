@@ -19,7 +19,8 @@ import report from '../../public/data/reporte-mapocho.json'
 import { Pages } from '@/Pages'
 import { visit, newsPath } from '@/navigation'
 import { date } from '@/data'
-import { categories, newsPageSize, newsRows, type NewsPage } from '@/reports'
+import { categories, newsPageSize } from '@/newsPages'
+import type { NewsPage } from '@/reports'
 
 const dates = new Intl.DateTimeFormat('es-CL', {
   timeZone: 'UTC',
@@ -28,16 +29,9 @@ const dates = new Intl.DateTimeFormat('es-CL', {
   year: 'numeric',
 })
 
-function PageOptions({ filter }: { filter: string }) {
-  const rows = newsRows(filter)
-  const pages = Math.ceil(rows.length / newsPageSize)
-  return Array.from({ length: pages }, (_, i) => {
-    const start = i * newsPageSize
-    const end = Math.min(start + newsPageSize, rows.length) - 1
-    const range = dates.formatRange(
-      new Date(rows[end][0]),
-      new Date(rows[start][0]),
-    )
+function PageOptions({ ranges }: Pick<NewsPage, 'ranges'>) {
+  return ranges.map(([from, to], i) => {
+    const range = dates.formatRange(new Date(from), new Date(to))
     return (
       <SelectItem key={i} value={String(i + 1)}>
         Página {i + 1} · {range.replaceAll('.', '').replaceAll(' de ', ' ')}
@@ -98,7 +92,7 @@ function NewsIndex({ news }: { news: NewsPage }) {
             <SelectValue>{page}</SelectValue>
           </SelectTrigger>
           <SelectContent position="popper" align="end" className="newsOptions">
-            {open && <PageOptions filter={filter} />}
+            {open && <PageOptions ranges={news.ranges} />}
           </SelectContent>
         </Select>
       )}

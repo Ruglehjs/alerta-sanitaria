@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react'
 import {
   Pagination,
   PaginationContent,
@@ -30,6 +31,18 @@ export function Pages({
   change?: (n: number) => void
   label: string
 }) {
+  const nav = useRef<HTMLElement>(null)
+  const activated = useRef<Element | null>(null)
+  useLayoutEffect(() => {
+    // Al llegar a un extremo se retira «Anterior» o «Siguiente».
+    // Si la persona ya movió el foco, respetamos su nueva posición.
+    const link = activated.current
+    activated.current = null
+    if (link && !link.isConnected && document.activeElement === document.body)
+      nav.current
+        ?.querySelector<HTMLAnchorElement>('a[aria-current="page"]')
+        ?.focus()
+  }, [current, total])
   if (total < 2) return null
   const start = Math.max(1, Math.min(total - 2, current - 1))
   function link(n: number) {
@@ -44,7 +57,15 @@ export function Pages({
     }
   }
   return (
-    <Pagination className="pager" aria-label={label}>
+    <Pagination
+      ref={nav}
+      className="pager"
+      aria-label={label}
+      onClickCapture={(event) => {
+        const active = document.activeElement
+        activated.current = event.currentTarget.contains(active) ? active : null
+      }}
+    >
       <PaginationContent>
         {current > 1 && (
           <PaginationItem>

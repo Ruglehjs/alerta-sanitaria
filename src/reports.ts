@@ -1,6 +1,7 @@
 import { waterReport, dgaCampaigns, gates, miningMeasures, cdeComplaint, cdeEnvironmentalAction } from './sources'
 import { siss, order, charges, criticism, response, review } from './sources'
 import { gore, health, ficha } from './data'
+import { categories, newsFilter, newsPageNumber, newsPageSize } from './newsPages'
 const editionDate = '2026-12-24'
 const reports = [
   [
@@ -294,30 +295,42 @@ const reports = [
   ],
 ]
 
-export const categories = ['Todas', 'Oficial', 'Prensa', 'Empresa']
-export const newsPageSize = 5
+export { categories, newsPageSize }
 
 const latestFirst = [...reports].sort((a, b) => b[0].localeCompare(a[0]))
 
-export function newsRows(filter: string) {
+export function newsRows(filter: string, source = latestFirst) {
   return filter === 'Todas'
-    ? latestFirst
-    : latestFirst.filter(([, kind]) => kind === filter)
+    ? source
+    : source.filter(([, kind]) => kind === filter)
 }
 
-export function selectNews(params: URLSearchParams) {
-  const filter =
-    categories.find((x) => x.toLowerCase() === params.get('tipo')) ?? 'Todas'
-  const rows = newsRows(filter)
-  const pages = Math.max(1, Math.ceil(rows.length / newsPageSize))
-  const current = Math.min(
-    pages,
-    Math.max(1, Math.floor(Number(params.get('pagina')) || 1)),
+const pageCount = (total: number) => Math.max(1, Math.ceil(total / newsPageSize))
+
+export function newsPageCounts(source = latestFirst) {
+  return Object.fromEntries(
+    categories.map((filter) => [
+      filter.toLowerCase(),
+      pageCount(newsRows(filter, source).length),
+    ]),
   )
+}
+
+export function selectNews(params: URLSearchParams, source = latestFirst) {
+  const filter = newsFilter(params)
+  const rows = newsRows(filter, source)
+  const pages = pageCount(rows.length)
+  const current = newsPageNumber(params, pages)
+  const ranges: [string, string][] = []
+  for (let start = 0; start < rows.length; start += newsPageSize) {
+    const end = Math.min(start + newsPageSize, rows.length) - 1
+    ranges.push([rows[end][0], rows[start][0]])
+  }
   return {
     editionDate,
     filter,
     rows: rows.slice(newsPageSize * (current - 1), newsPageSize * current),
+    ranges,
     pages,
     current,
     total: rows.length,

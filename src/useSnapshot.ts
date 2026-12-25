@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Snapshot } from './data'
 import type { Initial, Section } from './navigation'
 
-async function fetchSnapshot(signal: AbortSignal): Promise<Snapshot> {
+export async function fetchSnapshot(signal: AbortSignal): Promise<Snapshot> {
   const [raw, revision] = await Promise.all(
     ['snapshot', 'revision'].map(async (file) => {
       const response = await fetch('/data/' + file + '.json', { signal })

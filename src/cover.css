@@ -858,3 +858,41 @@ header.siteHeader {
     gap: 4px;
   }
 }
+
+.siteHeader .riverAtlasLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  margin-left: 14px;
+  padding: 0 8px;
+  font: 600 14px/1.2 var(--font-sans);
+  color: var(--highlight);
+  white-space: nowrap;
+}
+.riverAtlasLink:is(:hover, [aria-current]) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 1100px) {
+  .siteHeader .riverAtlasLink { margin-left: 4px; }
+}
+@media (max-width: 540px) {
+  .siteHeader .riverAtlasLink { margin-left: auto; gap: 5px; padding: 0 6px; }
+  .riverAtlasLink span span { display: none; }
+  .siteHeader .bar .theme { margin-left: 1px; }
+}
+@media (max-width: 415px) {
+  .siteHeader .bar .brand { gap:6px; flex:none }
+  .siteHeader .bar .brand span { font-size:20px }
+  .siteHeader .bar .brand small { font-size:7px;letter-spacing:.14em }
+  .siteHeader .bar .brand img { width:28px;height:30px }
+  .siteHeader .bar .theme, .siteHeader .bar .menuButton {width:40px; height:42px}
+}
+@media (max-width: 370px) {
+  .siteHeader .riverAtlasLink { padding: 0 5px; min-width: 34px; justify-content: center; }
+  .riverAtlasLink > span { display: none; }
+
+}
+.editionError { display: grid; gap: 18px; padding-block: 48px; justify-items: start; }
+.editionError :is(button, a) { color: var(--highlight); text-decoration: underline; }

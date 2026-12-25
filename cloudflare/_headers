@@ -12,3 +12,6 @@
 /api/revisar
   Content-Type: application/json; charset=utf-8
   Cache-Control: no-cache
+
+/series/*
+  Cache-Control: public, max-age=0, must-revalidate

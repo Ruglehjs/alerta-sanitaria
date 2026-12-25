@@ -2,6 +2,8 @@
 import { chromium } from 'playwright'
 import { mkdirSync, readFileSync } from 'node:fs'
 import photos from '../src/riverPhotos.json' with { type: 'json' }
+import regions from '../src/rios/regiones.json' with { type: 'json' }
+import rivers from '../src/rios/casos.json' with { type: 'json' }
 import cards from '../src/cards.json' with { type: 'json' }
 
 const base64 = (path) => readFileSync(path).toString('base64')
@@ -40,7 +42,15 @@ try {
   .station h1{font:700 96px/1 Display;letter-spacing:-.016em;text-transform:uppercase}
   .station span{display:block;margin-top:15px;font:600 30px/1.3 Plex;color:#ffdc5c}
   .station header{font:700 33px Display;letter-spacing:.01em;text-transform:uppercase}
-  </style><img class="photo" src="data:image/jpeg;base64,${base64('public/photos/mapocho.jpg')}">
+  .national {background:#141515;color:#f7f6f0}
+  .national header {font-family:Plex;font-weight:500;font-size:29px}
+  .national main {box-sizing:border-box;height:100%;padding:0;align-content:center}
+  .national h1{font:700 100px/1.05 Display;letter-spacing:-.015em;margin-block:22px}
+  .national span {color:#ffdc5c;font:500 34px Plex}
+  .national svg {display:block}
+  .map {display:none;position:absolute;right:72px;top:30px;height:90%}
+  .national .mark {position:absolute;top:0;left:125px;width:7px;height:100%;background:#ffdc5c}
+  </style><i class="mark"></i><svg class="map" viewBox="0 0 150 630"></svg><img class="photo" src="data:image/jpeg;base64,${base64('public/photos/mapocho.jpg')}">
   <main><header><img src="data:image/svg+xml;base64,${base64('public/gota.svg')}"><div>Alerta Sanitaria</div></header>
   <small>Deensel · CC BY 2.0</small>
   <h1>Mapocho</h1><span></span></main></html>`)
@@ -60,7 +70,17 @@ try {
     mkdirSync(folder, { recursive: true })
     // Mantener todas las palabras dentro del recorte cuadrado central.
     await page.evaluate(
-      async ({ cover, photo, station, labels: [title, subtitle] }) => {
+      async ({ map, cover, photo, station, labels: [title, subtitle] }) => {
+        document.body.classList.toggle('national', Boolean(map))
+        const svg = document.querySelector('.map')
+        svg.replaceChildren()
+        if (map) for (const {d,active} of map) {
+          const shape=document.createElementNS('http://www.w3.org/2000/svg','path')
+          shape.setAttribute('d',d)
+          shape.setAttribute('stroke','#141515')
+          shape.setAttribute('fill',active?'#ffdc5c':'#636965')
+          svg.append(shape)
+        }
         document.body.classList.toggle('cover', cover)
         document.body.classList.toggle('station', station)
         if (photo) {
@@ -91,7 +111,11 @@ try {
           if (el.getBoundingClientRect().width > 552) throw Error(text)
         }
       },
-      { cover, labels, photo, station: cover && id !== 'RM-LA' },
+      { cover, labels, photo, station: cover && id !== 'RM-LA',
+        map: id.startsWith('rios') ? Object.entries(regions).map(([name,d]) => ({
+          d,active: id === 'rios' ? name === 'Metropolitana' || rivers.some((r) => r.region===name)
+            : rivers.some((r) => 'rios-'+r.id === id && r.region===name)
+        })) : undefined },
     )
     for (const height of [630, 600]) {
       await page.setViewportSize({ width: 1200, height })

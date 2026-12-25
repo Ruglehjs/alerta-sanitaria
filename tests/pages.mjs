@@ -1,7 +1,7 @@
 import test from 'node:test'
 import { strict as assert } from 'node:assert'
 import { createHash } from 'node:crypto'
-import { readFileSync, existsSync } from 'node:fs'
+import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import {
@@ -129,7 +129,8 @@ test('Cada URL pública conserva HTML, datos, tarjeta y dominio canónico', asyn
       assert(html.includes('class="ex-graph"'))
       assert(html.includes('href="/fuentes#once"'))
       assert(!html.includes('class="hero"'))
-      assert.equal(state(html).data.batches.at(-1).samples.length, 5)
+      assert.deepEqual(state(html).data.batches, [])
+      assert.equal(Object.keys(state(html).explorer.blocks).length, 1)
     }
     if (path === '/' || path.startsWith('/rio/') || path === '/potable') {
       const dataset = page.mainEntity
@@ -167,14 +168,158 @@ test('La portada usa el último muestreo y Fuentes conserva todos los anexos', (
     state(home).data.batches.at(-1).samples,
     latest.samples.filter((s) => s.station === 'RM-LA'),
   )
-  assert.deepEqual(state(file('mediciones.html')).data.batches, batches)
   const sources = file('fuentes.html')
   for (const { document, letter } of batches) {
-    assert(sources.includes(`href="https://snifa.sma.gob.cl/General/Descargar/${document}"`))
+    assert(
+      sources.includes(
+        `href="https://snifa.sma.gob.cl/General/Descargar/${document}"`,
+      ),
+    )
     if (letter) {
-      assert(sources.includes(`href="https://snifa.sma.gob.cl/General/Descargar/${letter}"`))
+      assert(
+        sources.includes(
+          `href="https://snifa.sma.gob.cl/General/Descargar/${letter}"`,
+        ),
+      )
     }
   }
+})
+
+test('Los índices diferidos y las páginas publicadas conservan cada medición de la edición una sola vez', () => {
+  const revision = parse('data/revision.json')
+  const receipt = parse('series/edicion.json')
+  assert.equal(receipt.version, revision.version)
+  assert.equal(receipt.checkedAt, revision.checkedAt)
+  assert.equal(receipt.pageSize, 25)
+  if (receipt.engine === 'postgresql') {
+    assert.match(receipt.commit, /^[a-f0-9]{40}$/)
+    assert.match(receipt.edition, /^[a-f0-9]{64}$/)
+    if (process.env.ALERTA_COMMIT)
+      assert.equal(receipt.commit, process.env.ALERTA_COMMIT)
+  } else {
+    assert(!process.env.ALERTA_POSTGRES)
+    assert.equal(receipt.engine, 'portable')
+    assert.equal(receipt.commit, null)
+    assert.equal(receipt.edition, null)
+  }
+  const { batches } = parse('data/snapshot.json')
+  const certificates = new Map(
+    batches.flatMap(({ samples, ...batch }) =>
+      samples.map((sample) => [
+        batch.day + sample.station,
+        { ...sample, ...batch },
+      ]),
+    ),
+  )
+  // Cada estudio aparece diferido en al menos una de las tres entradas.
+  const entries = ['mediciones', 'potable', 'alimentos'].map(
+    (name) => state(file(name + '.html')).explorer,
+  )
+  const directory = entries[0].directory
+  const studies = new Set(directory.map((s) => s.id))
+  assert.equal(studies.size, directory.length)
+  assert.equal(directory.find((s) => s.id === 'sma').index.series.length, 35)
+  for (const entry of entries)
+    assert.deepEqual(new Set(entry.directory.map((s) => s.id)), studies)
+
+  const indices = new Set()
+  const pages = new Set()
+  function checked(folder, id, seen) {
+    assert.match(id, /^[a-f0-9]{64}$/)
+    const name = id + '.json'
+    assert(!seen.has(name), 'Archivo repetido ' + name)
+    seen.add(name)
+    const bytes = readFileSync(join(dist, 'series', folder, name))
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), id, name)
+    const data = JSON.parse(bytes.toString('utf8'))
+    assert(Array.isArray(data), name)
+    return data
+  }
+  let readings = 0
+  for (const { id, index } of directory) {
+    const versions = entries.map(
+      (e) => e.directory.find((s) => s.id === id).index,
+    )
+    const lookup = versions.find((v) => v.lookup)?.lookup
+    const lists = checked('indice', lookup, indices)
+    assert.equal(lists.length, index.series.length, id)
+    for (const [i, v] of versions.entries()) {
+      const active = Object.values(entries[i].blocks).some(
+        (rows) => rows[0].study === id,
+      )
+      assert.equal(v.lookup, active ? undefined : lookup, id)
+      assert.deepEqual(v.days, index.days, id)
+      assert.deepEqual(v.calendars, index.calendars, id)
+      assert.deepEqual(
+        v.series,
+        index.series.map((s, n) => ({ ...s, pages: active ? lists[n] : [] })),
+        id,
+      )
+    }
+    const distinct = new Set()
+    for (const [i, { site, parameter, calendar }] of index.series.entries()) {
+      const key = JSON.stringify([id, site, parameter])
+      assert(!distinct.has(key), key)
+      distinct.add(key)
+      const dates = index.calendars[calendar]
+      assert(dates.length > 0, key)
+      assert.equal(
+        lists[i].length,
+        Math.ceil(dates.length / receipt.pageSize),
+        key,
+      )
+      if (id === 'sma') assert.equal(dates.length, batches.length)
+      const samples = new Set()
+      for (const hash of lists[i]) {
+        const rows = checked('', hash, pages)
+        assert.equal(
+          rows.length,
+          Math.min(receipt.pageSize, dates.length - samples.size),
+          key,
+        )
+        for (const entry of entries)
+          if (entry.blocks[hash])
+            assert.deepEqual(entry.blocks[hash], rows, key)
+        for (const row of rows) {
+          assert.equal(row.study, id, key)
+          assert.equal(row.site, site, key)
+          assert.equal(row.parameter, parameter, key)
+          assert.equal(row.position, samples.size, key)
+          assert.equal(row.day, index.days[dates[row.position]], key)
+          if (id === 'sma') {
+            assert(row.certificate, key)
+            assert.deepEqual(row.certificate, certificates.get(row.day + site))
+            assert.equal(row.siblings.length, 7)
+          }
+          const identity =
+            id === 'sma'
+              ? row.day
+              : JSON.stringify([
+                  row.day,
+                  row.time,
+                  row.sample,
+                  row.row,
+                  row.url,
+                ])
+          assert(!samples.has(identity), key + ' ' + identity)
+          samples.add(identity)
+        }
+      }
+      assert.equal(samples.size, dates.length, key)
+      readings += samples.size
+    }
+  }
+  for (const entry of entries)
+    for (const hash of Object.keys(entry.blocks))
+      assert(pages.has(hash + '.json'))
+  assert.equal(readings, receipt.readings)
+  assert.equal(pages.size, receipt.pages)
+  assert([...pages].some((name) => 'series/' + name === receipt.probe))
+  assert.deepEqual(new Set(readdirSync(join(dist, 'series/indice'))), indices)
+  const published = readdirSync(join(dist, 'series')).filter(
+    (n) => n.endsWith('.json') && n !== 'edicion.json',
+  )
+  assert.deepEqual(new Set(published), pages)
 })
 
 test('La portada comparte la fotografía del Mapocho con el dominio en ambos formatos', () => {

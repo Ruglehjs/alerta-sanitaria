@@ -6,7 +6,7 @@ import {
 import { ZoneMap, providerColor } from '@/ZoneMap'
 import { sit, waterReport, waterSheet } from '@/sources'
 import { usePotableRows } from '@/usePotableRows'
-import report from '../../../public/data/resumen-potable.json'
+import report from '../../../public/data/resumen-potable.json' with { type: 'json' }
 import { date, num } from '@/data'
 import type { Area, Coord, Place } from '@/geo'
 

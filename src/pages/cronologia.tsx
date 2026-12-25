@@ -8,36 +8,22 @@ import {
 } from '@remixicon/react'
 import { Button } from '@/components/ui/button'
 import { Portrait, presidents } from '@/portraits'
-import { events as history, type Event } from '@/events'
+import type { Event } from '@/events'
 import { companyPhotos, minePhoto, type CompanyRecord } from '@/company'
 import rivers from '../../public/geo/rios.json'
 import { gauges } from '@/geo'
 
 // El lector y el índice siguen el mismo orden, del presente al pasado.
-const events = history.toReversed()
-const spill = events.findIndex((e) => e.anchor === 'spill')
-const charges = events.findIndex((e) => e.anchor === 'charges')
-const places = [
-  { label: 'Pérez Caldera 2', point: [-70.343229, -33.221139], step: spill },
-  {
-    label: 'San Francisco',
-    point: gauges['SF-AYL'],
-    step: events.findLastIndex((e, i) => i < spill && e.place === 2),
-  },
-  {
-    label: 'Los Almendros',
-    point: gauges['RM-LA'],
-    step: events.findLastIndex((e) => e.place === 3),
-  },
-]
 function project([x, y]: number[]) {
   return [Math.round((x + 70.78) * 940), Math.round((-33.135 - y) * 1126)]
 }
 function Basin({
   selected,
   go,
+  places,
 }: {
-  selected: (typeof events)[number]['place']
+  places: { label: string; point: number[]; step: number }[]
+  selected: Event['place']
   go: (i: number) => void
 }) {
   return (
@@ -194,7 +180,9 @@ function EventSources({ item }: { item: Event }) {
 function Governments({
   current,
   go,
+  events,
 }: {
+  events: Event[]
   current: number
   go: (step: number) => void
 }) {
@@ -250,7 +238,28 @@ function Governments({
   )
 }
 
-export default function Timeline() {
+export default function Timeline({
+  timeline: history,
+}: {
+  timeline?: Event[]
+}) {
+  const events = history!.toReversed()
+  const spill = events.findIndex((e) => e.anchor === 'spill')
+  const charges = events.findIndex((e) => e.anchor === 'charges')
+  const places = [
+    { label: 'Pérez Caldera 2', point: [-70.343229, -33.221139], step: spill },
+    {
+      label: 'San Francisco',
+      point: gauges['SF-AYL'],
+      step: events.findLastIndex((e, i) => i < spill && e.place === 2),
+    },
+    {
+      label: 'Los Almendros',
+      point: gauges['RM-LA'],
+      step: events.findLastIndex((e) => e.place === 3),
+    },
+  ]
+
   const [step, setStep] = useState(0)
   const reader = useRef<HTMLDivElement>(null)
   const item = events[step]
@@ -301,7 +310,7 @@ export default function Timeline() {
         role="group"
         aria-label="Cronología por gobierno"
       >
-        <Governments current={item.president} go={move} />
+        <Governments events={events} current={item.president} go={move} />
         <div className="storyControls">
           <Button
             variant="outline"
@@ -396,7 +405,10 @@ export default function Timeline() {
         </div>
         <div className="mapIndex">
           <h3>Cuenca alta del Mapocho</h3>
-          <Basin selected={item.place} go={jump} />
+          <Basin places={places} selected={item.place} go={jump} />
+          <a className="link" href="/rios">
+            Hitos de otros ríos de Chile
+          </a>
         </div>
       </div>
       <a className="link mt-6" href="/aportes-ciudadanos">

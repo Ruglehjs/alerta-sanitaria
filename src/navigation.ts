@@ -6,10 +6,14 @@ import {
   type Snapshot,
   type Station,
 } from './data'
+import type { Explorer } from './explorer/series'
+import type { RiverRecord } from './rios/model'
+import type { Event } from './events'
 import type { NewsPage } from './reports'
 
 export const links = [
   ['rio', 'Inicio'],
+  ['rios', 'Ríos de Chile'],
   ['mediciones', 'Mediciones'],
   ['zona', 'Mi comuna'],
   ['potable', 'Agua potable'],
@@ -29,6 +33,10 @@ export type PageComponent = ComponentType<{
   metal: Metal
   search?: string
   news?: NewsPage
+  newsPages?: Record<string, number>
+  explorer?: Explorer
+  rivers?: RiverRecord
+  timeline?: Event[]
 }>
 
 export function route(path: string) {
@@ -43,6 +51,10 @@ export type Initial = {
   selection?: ReturnType<typeof riverSelection>
   search?: string
   news?: NewsPage
+  newsPages?: Record<string, number>
+  explorer?: Explorer
+  rivers?: RiverRecord
+  timeline?: Event[]
   clock: number
   data?: Snapshot
 }

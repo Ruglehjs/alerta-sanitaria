@@ -8,7 +8,7 @@ import {
 } from './data'
 import { gauges } from './geo'
 import cards from './cards.json'
-import potable from '../public/data/resumen-potable.json'
+import potable from '../public/data/resumen-potable.json' with { type: 'json' }
 import { route, type Initial } from './navigation'
 import { newsPath, stationPath } from './navigation'
 
@@ -26,9 +26,13 @@ const team = {
   name: brand,
   url: origin + '/',
   description:
-    'Proyecto ciudadano independiente que reúne y verifica datos publicados sobre el agua en la cuenca del Mapocho.',
+    'Proyecto ciudadano independiente que reúne y verifica datos publicados sobre el agua en los ríos de Chile.',
 }
 const sections = {
+  rios: [
+    'Ríos de Chile y calidad del agua por región',
+    'Busca un río de Chile y consulta los hechos documentados, los resultados históricos disponibles y las fuentes de cada caso.',
+  ],
   mediciones: [
     'Mediciones del río Mapocho y sus afluentes',
     'Explora las muestras de agua superficial por estación y fecha. Compara metales con las referencias de riego y consulta la evolución, los certificados y los datos descargables.',
@@ -146,11 +150,24 @@ function escapeHtml(value: string) {
 }
 
 // El servidor y la navegación sin recarga usan los mismos datos y etiquetas.
-export function head({ path, news, data }: Initial) {
+export function head({ path, news, data, rivers }: Initial) {
   const { page, station } = route(path)
   const section = page as keyof typeof sections
-  const key = page === 'rio' ? station : section
+  const selectedCase = rivers?.current
+  const key = selectedCase
+    ? 'rios-' + selectedCase.id
+    : page === 'rio'
+      ? station
+      : section
   let [title, description] = page === 'rio' ? river(station) : sections[section]
+  if (selectedCase) {
+    title =
+      selectedCase.nombre +
+      ' · ' +
+      selectedCase.region +
+      ' · Hitos y calidad del agua'
+    description = selectedCase.resumen
+  }
   const filtered = news && news.filter !== 'Todas'
   if (news) {
     if (filtered) title += ' · ' + news.filter
@@ -162,11 +179,13 @@ export function head({ path, news, data }: Initial) {
   }
   const url =
     origin +
-    (news
-      ? newsPath(news.filter, news.current)
-      : page === 'rio'
-        ? stationPath(station)
-        : '/' + page)
+    (selectedCase
+      ? '/rios/' + selectedCase.id
+      : news
+        ? newsPath(news.filter, news.current)
+        : page === 'rio'
+          ? stationPath(station)
+          : '/' + page)
   const cover = key === 'RM-LA'
   const image =
     origin +
@@ -174,7 +193,7 @@ export function head({ path, news, data }: Initial) {
     key.toLowerCase()
   const photo = page === 'rio' ? photos[riverForStation(station)] : null
   const alt =
-    cards[key].join(' · ') +
+    cards[key as keyof typeof cards].join(' · ') +
     (cover
       ? '. Fotografía del río Mapocho en Santiago por Deensel (CC BY 2.0).'
       : photo
@@ -183,7 +202,9 @@ export function head({ path, news, data }: Initial) {
           ' · ' +
           photo.credit +
           '.'
-        : '. Ilustración del Mapocho en Santiago.')
+        : page === 'rios'
+          ? '. Mapa de referencia de Chile continental.'
+          : '. Ilustración del Mapocho en Santiago.')
   const graph = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -196,7 +217,7 @@ export function head({ path, news, data }: Initial) {
         publisher: team,
         inLanguage: 'es-CL',
         description:
-          'Proyecto ciudadano independiente de seguimiento de la cuenca del Mapocho en Santiago de Chile.',
+          'Proyecto ciudadano independiente de seguimiento de la calidad del agua en ríos de Chile.',
       },
       {
         '@type':

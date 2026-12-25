@@ -1,0 +1,10 @@
+[Unit]
+Description=Respaldo diario verificado de Alerta Sanitaria
+
+[Timer]
+OnCalendar=*-*-* 07:35:00 UTC
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

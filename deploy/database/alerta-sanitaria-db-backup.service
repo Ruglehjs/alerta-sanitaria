@@ -1,0 +1,28 @@
+[Unit]
+Description=Respaldar la base privada de Alerta Sanitaria y probar su restauración
+After=docker.service
+Requires=docker.service
+StartLimitIntervalSec=1h
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/alerta-sanitaria-db
+ExecStart=/usr/bin/flock -w 120 /opt/alerta-sanitaria-db /usr/bin/python3 -I -B backup.py
+UMask=0077
+PrivateNetwork=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ReadWritePaths=/var/backups/alerta-sanitaria-db
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+NoNewPrivileges=yes
+CPUQuota=75%
+MemoryMax=256M
+TasksMax=64
+TimeoutStartSec=15min
+Restart=on-failure
+RestartSec=10min

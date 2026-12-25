@@ -1,0 +1,10 @@
+[Unit]
+Description=Replicar la edición verificada después del turno de seis horas
+
+[Timer]
+OnCalendar=*-*-* 00,06,12,18:49:00 UTC
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

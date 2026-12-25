@@ -1,0 +1,26 @@
+[Unit]
+Description=Verificar y copiar a PostgreSQL la última edición publicada de Alerta Sanitaria
+After=docker.service
+Requires=docker.service
+StartLimitIntervalSec=45min
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/alerta-sanitaria-db
+ExecStart=/usr/bin/flock -w 90 /opt/alerta-sanitaria-db /usr/bin/python3 -I -B mirror.py
+UMask=0077
+PrivateNetwork=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+NoNewPrivileges=yes
+MemoryMax=384M
+CPUQuota=75%
+TasksMax=80
+TimeoutStartSec=8min
+Restart=on-failure
+RestartSec=7min

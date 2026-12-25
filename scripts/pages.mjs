@@ -1,5 +1,7 @@
 // Render a complete Pages release, independent of the live Netlify build.
 import { createHash } from 'node:crypto'
+import { writeRiverDownloads } from './river-csv.mjs'
+import { writeNetworkPages } from './network-pages.mjs'
 import {
   cpSync,
   existsSync,
@@ -17,6 +19,7 @@ import {
   newsPath,
   origin,
   paths,
+  publication,
   render,
   selectNews,
 } from '../.pages/server/entry-server.js'
@@ -26,9 +29,28 @@ const data = process.env.ALERTA_DATA || join(base, 'data')
 const work = resolve(process.env.ALERTA_WORK || '.pages/site')
 const output = join(work, 'dist')
 const read = (file) => readFileSync(file, 'utf8')
-const snapshot = read(join(data, 'snapshot.json'))
+const database = process.env.ALERTA_POSTGRES
+  ? JSON.parse(read(process.env.ALERTA_POSTGRES))
+  : undefined
+const release = database?.release
+function source(name, folder = data) {
+  const actual = read(join(folder, name))
+  if (!release) return actual
+  const value = release.files['data/' + name]
+  if (value !== actual)
+    throw Error('Archivo desactualizado en PostgreSQL · ' + name)
+  return value
+}
+const snapshot = source('snapshot.json')
 const revision = JSON.parse(read(join(data, 'revision.json')))
-const csv = read(join(data, 'mediciones.csv'))
+const csv = source('mediciones.csv')
+if (
+  release &&
+  (release.commit !== process.env.ALERTA_COMMIT ||
+    revision.version !== release.version ||
+    Date.parse(release.checkedAt) !== Date.parse(revision.checkedAt))
+)
+  throw Error('El servidor devolvió otra revisión')
 const live = { ...JSON.parse(snapshot), checkedAt: revision.checkedAt }
 if (
   createHash('sha256').update(snapshot).digest('hex') !== revision.version ||
@@ -40,6 +62,7 @@ if (
     'La revisión, las mediciones y el CSV deben corresponder a la misma versión',
   )
 
+const edition = publication(live, database)
 const template = read(join(base, 'index.html'))
 mkdirSync(work, { recursive: true })
 const stage = mkdtempSync(join(work, 'release-'))
@@ -49,7 +72,7 @@ function write(name, value) {
   writeFileSync(target, value)
 }
 function page(path, filename) {
-  const html = render(origin + path, live, template)
+  const html = render(origin + path, live, template, edition)
   if (!html.includes('id="initial"') || !html.includes('rel="canonical"'))
     throw Error(path)
   write(filename, html)
@@ -58,6 +81,43 @@ function page(path, filename) {
 try {
   for (const name of ['assets', 'data', 'geo', 'photos', 'social', 'gota.svg'])
     cpSync(join(base, name), join(stage, name), { recursive: true })
+  if (release) {
+    for (const name of Object.keys(release.files)) {
+      if (
+        /^data\/(?:archivo\/)?[\w-]+\.json$/.test(name) &&
+        name !== 'data/snapshot.json'
+      )
+        write(name, source(name.slice(5), join(base, 'data')))
+    }
+  }
+  for (const [id, body] of edition.lookups)
+    write('series/indice/' + id + '.json', body)
+  for (const [id, body] of edition.files) write('series/' + id + '.json', body)
+  writeRiverDownloads(edition.rivers, write)
+  writeNetworkPages(
+    JSON.parse(source('potable.json', join(base, 'data'))),
+    write,
+  )
+  write(
+    'series/edicion.json',
+    JSON.stringify({
+      engine: release ? 'postgresql' : 'portable',
+      edition: release?.edition ?? null,
+      commit: release?.commit ?? null,
+      version: revision.version,
+      checkedAt: revision.checkedAt,
+      pageSize: 25,
+      pages: edition.files.size,
+      readings: [...edition.files.values()].reduce(
+        (n, body) => n + JSON.parse(body).length,
+        0,
+      ),
+      rivers: edition.rivers.cases.length,
+      riverReadings: edition.rivers.samples.length,
+      riverEvents: edition.rivers.cases.reduce((n, c) => n + c.hitos.length, 0),
+      probe: 'series/' + edition.files.keys().next().value + '.json',
+    }),
+  )
   write('data/snapshot.json', snapshot)
   write('data/mediciones.csv', csv)
   write('data/revision.json', JSON.stringify(revision, null, 2) + '\n')
@@ -69,7 +129,10 @@ try {
   const editions = {}
   for (const category of categories) {
     const key = category.toLowerCase()
-    const { pages } = selectNews(new URLSearchParams({ tipo: key }))
+    const { pages } = selectNews(
+      new URLSearchParams({ tipo: key }),
+      edition.reports,
+    )
     editions[key] = pages
     for (let n = 1; n <= pages; n++) {
       const route = newsPath(category, n)

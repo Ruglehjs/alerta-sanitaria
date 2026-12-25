@@ -5,14 +5,7 @@ import {
   RiArrowRightSLine,
   RiCheckLine,
 } from '@remixicon/react'
-import {
-  date,
-  num,
-  series,
-  type Metal,
-  type Station,
-  type Snapshot,
-} from '@/data'
+import { date, num, type Metal, type Station } from '@/data'
 import { riverPath } from '@/navigation'
 import { Dga } from '@/components/Dga'
 import { Regional } from '@/History'
@@ -21,6 +14,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog'
 import report from '../../public/data/reporte-mapocho.json'
 import maipo from './data/maipo-2026-12-20.json'
 import government from './data/gob-2026-12-24.json'
+import { assemble, loadSeries, type Explorer } from './series'
 import { downloadCsv } from './Export'
 import {
   keyAt,
@@ -31,7 +25,10 @@ import {
   span,
   stamp,
   studyURL,
-  unique,
+  studyDays,
+  resolveQuery,
+  link,
+  selectData,
   type Model,
   type Selection,
 } from './model'
@@ -80,26 +77,35 @@ function SourceNote({ study, row: r }: { study: Study; row: Reading }) {
 
 export function StudyDetails({
   model,
-  data,
+  explorer,
   change,
-}: Props & { data: Snapshot }) {
+}: Props & { explorer: Explorer }) {
   const { display, study, state } = model
   const { primary, selected, secondary, reference } = display
   const [open, setOpen] = useState(false)
-  const point =
-    study.id === 'sma'
-      ? series(data, state.site as Station).find(
-          (p) => p.sample === selected.sample,
-        )
-      : null
-  const samples = study.points.filter(
-    (p) =>
-      p.site === selected.site &&
-      p.day === selected.day &&
-      p.time === selected.time &&
-      p.sample === selected.sample &&
-      p.url === selected.url,
-  )
+  const [download, setDownload] = useState<'idle' | 'loading' | 'error'>('idle')
+  const point = selected.certificate
+  const samples = selected.siblings?.map(([parameter, raw, row]) =>
+    parameter === selected.parameter
+      ? selected
+      : { ...selected, parameter, raw, row },
+  ) ?? [selected]
+  async function exportPeriod() {
+    if (state.view !== 'tabla' || model.pages < 2) return downloadCsv(display)
+    setDownload('loading')
+    try {
+      const full = { ...state, view: 'grafico' as const, page: undefined }
+      const search = link(full).split('?')[1] ?? ''
+      const all = await loadSeries(explorer, '/mediciones', search)
+      const result = selectData(assemble(all), full)
+      if (result.display.primary.points.length !== model.total)
+        throw Error('El período está incompleto')
+      downloadCsv(result.display)
+      setDownload('idle')
+    } catch {
+      setDownload('error')
+    }
+  }
   const otherRow = secondary?.points.find((r) => r.day === selected.day)
   return (
     <>
@@ -179,9 +185,22 @@ export function StudyDetails({
               )
             )}
           </div>
-          <button className="ex-action" onClick={() => downloadCsv(display)}>
-            <RiDownload2Line /> Descargar CSV
+          <button
+            className="ex-action"
+            disabled={download === 'loading'}
+            onClick={exportPeriod}
+          >
+            <RiDownload2Line />{' '}
+            {download === 'loading' ? 'Preparando CSV…' : 'Descargar CSV'}
+            {state.view === 'tabla' && model.pages > 1
+              ? ' del período completo'
+              : ''}
           </button>
+          {download === 'error' && (
+            <p role="alert">
+              No pudimos reunir el período completo. Vuelve a intentarlo.
+            </p>
+          )}
         </div>
         {study.id === 'sma' && (
           <div className="ex-links">
@@ -234,9 +253,11 @@ export function Sources({
   const list = studies.filter((s) => s.area === study.area)
   const earliest = report.intake.earlier
   const otherId = study.id === 'anam' ? 'pre' : 'anam'
-  const otherIrrigation = studies
-    .find((s) => s.id === otherId)
-    ?.points.find((p) => p.site === site)
+  const otherIrrigation =
+    study.area === 'riego' &&
+    studies.some((s) => s.id === otherId && sitesOf(s).includes(site))
+      ? resolveQuery(studies, { study: otherId, site, metal }).dates[0]
+      : undefined
   return (
     <>
       <details className="ex-fold ex-context" key={'context-' + study.id}>
@@ -292,7 +313,7 @@ export function Sources({
                 {otherId === 'pre'
                   ? 'el resultado preliminar'
                   : 'las dos tomas'}{' '}
-                del {short(otherIrrigation.day)} en {site} <RiArrowRightLine />
+                del {short(otherIrrigation)} en {site} <RiArrowRightLine />
               </a>
             )}
             <aside className="ex-call">
@@ -356,7 +377,7 @@ export function Sources({
             Elige un estudio para ver sus fechas, puntos y parámetros.
           </p>
           {list.map((src) => {
-            const days = unique(src.points.map((p) => p.day)).sort()
+            const days = studyDays(src)
             const count = sitesOf(src).length
             return (
               <a

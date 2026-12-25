@@ -2,6 +2,10 @@
 
 Revisión de fuentes universitarias del 25 de diciembre de 2026, hora de Santiago. La serie diaria procede de los documentos públicos del titular. Las mediciones de la DGA, las universidades, el municipio y la red de agua potable se presentan por separado. La autoridad fiscalizadora aloja el expediente. El tablero es independiente.
 
+## Ríos de Chile
+
+El [registro de cotejo](rios.md) identifica fuentes, documentos, páginas, tablas y filas de los siete casos históricos. Incluye las estaciones de la DGA y la atribución del mapa regional de Natural Earth.
+
 ## Cuenca baja del Maipo · PUCV y UPLA
 
 El 24 de diciembre a las 22:28 de Chile, el [gobernador de Valparaíso](https://x.com/rmunda/status/2136272875367604578) difundió tres imágenes del informe preliminar del Centro de Acción Climática PUCV. La publicación figura el día 25 en UTC. La [cobertura de la toma](https://g5noticias.cl/2026/12/20/gobernador-mundaca-y-expertos-de-la-pucv-toman-muestras-del-rio-maipo-en-la-provincia-de-san-antonio/) y [Meganoticias, párrafo sobre la fecha de las muestras](https://www.meganoticias.cl/nacional/539459-informe-pucv-agua-riego-rio-maipo-manganeso-cobre-aluminio-hierro-valparaiso-25-12-2026.html) sitúan la campaña el 20 de diciembre. Las imágenes disponibles no indican la hora, la fracción del metal, los identificadores de laboratorio ni el método de cada análisis.

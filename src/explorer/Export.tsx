@@ -1,15 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
-import {
-  RiCheckLine,
-  RiDownload2Line,
-  RiFileCopyLine,
-  RiShareFill,
-} from '@remixicon/react'
-import { Button } from '@/components/ui/button'
+import { ImageActions } from '@/components/ImageActions'
+import { RiShareFill } from '@remixicon/react'
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
@@ -140,9 +133,6 @@ export function Share({ display, url }: Props) {
 }
 
 function ShareOptions({ display, url }: Props) {
-  const [image, setImage] = useState<{ file: File; src: string } | null>()
-  const [status, setStatus] = useState('')
-  const field = useRef<HTMLInputElement>(null)
   const { primary, secondary, selected, reference } = display
   const area = areas[primary.study.area]
   const place =
@@ -174,115 +164,24 @@ function ShareOptions({ display, url }: Props) {
     first === last ? '' : ` Período del ${date(first)} al ${date(last)}.`
   const text = `${reference?.preliminary ? 'Preliminar · ' : ''}${area} · ${parameter} · ${date(selected.day)}. ${description}. ${norm}.${range}`
 
-  // Radix monta las opciones al abrir. El enlace sigue disponible si falla el PNG.
-  useEffect(() => {
-    let active = true
-    let src: string | undefined
-    import('./image')
-      .then(({ measurementImage }) =>
-        measurementImage(display, {
-          area,
-          parameter,
-          norm,
-          host: import.meta.env.DEV
-            ? 'alertasanitaria.cl'
-            : new URL(url).hostname,
-        }),
-      )
-      .then((blob) => {
-        if (!active) return
-        const file = new File([blob], filename(display) + '.png', {
-          type: 'image/png',
-        })
-        src = URL.createObjectURL(file)
-        setImage({ file, src })
-      })
-      .catch(() => {
-        if (active) setImage(null)
-      })
-    return () => {
-      active = false
-      if (src) URL.revokeObjectURL(src)
-    }
-  }, [display, area, parameter, norm, url])
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(url)
-      setStatus('Enlace copiado')
-    } catch {
-      field.current?.select()
-      setStatus('Copia el enlace seleccionado.')
-    }
-  }
-
-  async function send() {
-    try {
-      const files = image && [image.file]
-      await navigator.share(
-        files && navigator.canShare?.({ files }) ? { files } : { text, url },
-      )
-    } catch (error) {
-      if (error instanceof Error && error.name === 'AbortError') return
-      setStatus('No se pudo compartir. Puedes copiar el enlace.')
-    }
-  }
-
   return (
-    <>
-      <DialogDescription>
-        {place} · {parameter} · {date(selected.day)}
-      </DialogDescription>
-      {image ? (
-        <img className="sharePreview" src={image.src} alt={text} />
-      ) : image === null ? (
-        <p role="status">
-          No se pudo preparar la imagen. Puedes compartir el enlace.
-        </p>
-      ) : (
-        <div className="sharePreview" role="status">
-          Preparando imagen…
-        </div>
-      )}
-      <div className="shareButtons">
-        {image ? (
-          <Button asChild>
-            <a href={image.src} download={image.file.name}>
-              <RiDownload2Line aria-hidden="true" /> Guardar imagen
-            </a>
-          </Button>
-        ) : (
-          image === undefined && (
-            <Button disabled>
-              <RiDownload2Line aria-hidden="true" /> Guardar imagen
-            </Button>
-          )
-        )}
-        <Button variant="outline" onClick={copy}>
-          {status === 'Enlace copiado' ? (
-            <RiCheckLine aria-hidden="true" />
-          ) : (
-            <RiFileCopyLine aria-hidden="true" />
-          )}
-          Copiar enlace
-        </Button>
-        {typeof navigator !== 'undefined' && !!navigator.share && (
-          <Button onClick={send} disabled={image === undefined}>
-            <RiShareFill aria-hidden="true" /> Compartir en otra app
-          </Button>
-        )}
-      </div>
-      <input
-        aria-label="Enlace de la selección"
-        ref={field}
-        readOnly
-        value={url}
-        onFocus={(event) => event.target.select()}
-        className="min-w-0 w-full rounded border p-2"
-      />
-      <span role="status" className="text-center text-sm empty:hidden">
-        {status}
-      </span>
-    </>
+    <ImageActions
+      label={[place, parameter, date(selected.day)].join(' · ')}
+      text={text}
+      url={url}
+      name={filename(display)}
+      makeImage={() =>
+        import('./image').then(({ measurementImage }) =>
+          measurementImage(display, {
+            area,
+            parameter,
+            norm,
+            host: import.meta.env.DEV
+              ? 'alertasanitaria.cl'
+              : new URL(url).hostname,
+          }),
+        )
+      }
+    />
   )
 }

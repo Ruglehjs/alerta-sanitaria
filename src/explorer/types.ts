@@ -21,6 +21,25 @@ export interface Reading {
   row?: number
   ld?: number
   lq?: number
+  // Related results from the very same sample, needed by its detail sheet.
+  siblings?: [string, string, number?][]
+  certificate?: import('../data').Point
+  position?: number
+}
+
+export interface StudyIndex {
+  days: string[]
+  // Calendars are shared between parameters with the same sampling dates.
+  // One day index per result, including multiple results on the same date.
+  calendars: number[][]
+  lookup?: string
+  series: {
+    site: string
+    parameter: string
+    calendar: number
+    pages: string[]
+    splits?: [number, string, string, number][]
+  }[]
 }
 
 export interface Study {
@@ -31,6 +50,7 @@ export interface Study {
   info: string
   mode: 'daily' | 'spot' | 'max' | 'labs'
   points: Reading[]
+  index?: StudyIndex
 }
 
 export interface Series {

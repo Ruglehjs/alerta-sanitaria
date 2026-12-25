@@ -1,48 +1,139 @@
 import { useEffect, useState } from 'react'
-import { waterSheet } from './sources'
-import report from '../public/data/resumen-potable.json'
+import {
+  buildIndex,
+  checkIndex,
+  checkPage,
+  indexPath,
+  latestPath,
+  latestReadings,
+  pagePath,
+  pageSize,
+  seriesRows,
+  type Document,
+  type Metal,
+  type NetworkIndex,
+  type NetworkPage,
+  type Row,
+} from './networkPages'
 
-export type Metal = keyof typeof report.metales
-export type Row = {
-  town: string
-  date: string
-  metal: Metal
-  op: '<' | '='
-  value: number
-  row: number
+const pages = import.meta.env.MODE === 'pages'
+const original = 'data/potable.json'
+
+async function load<T>(path: string, signal: AbortSignal): Promise<T> {
+  const response = await fetch('/' + path, { signal, cache: 'no-cache' })
+  if (!response.ok) throw Error('No se pudo consultar el detalle de la red')
+  return response.json()
 }
-export const keys = Object.keys(report.metales) as Metal[]
-export const total = keys.reduce((n, k) => n + report.metales[k].resultados, 0)
 
+// Mi comuna muestra únicamente el último día con resultados por comuna.
 export function usePotableRows() {
   const [rows, setRows] = useState<Row[]>()
   useEffect(() => {
     const controller = new AbortController()
-    fetch('/data/potable.json', { signal: controller.signal })
-      .then((r) => {
-        if (!r.ok) throw Error()
-        return r.json()
-      })
-      .then((d) => {
-        if (
-          d.source !== waterSheet ||
-          d.published !== report.publicacion ||
-          d.unit !== report.unidad ||
-          d.sheet !== report.hoja ||
-          !Array.isArray(d.readings) ||
-          d.readings.length !== total ||
-          d.readings.some((r: Row) => {
-            const day = r.date.slice(0, 10)
-            return day < report.inicio || day > report.ultimoMuestreoMetales
-          })
-        )
-          throw Error()
-        setRows(d.readings)
+    const { signal } = controller
+    load<Document>(pages ? latestPath : original, signal)
+      .then(latestReadings)
+      .then((data) => {
+        if (!signal.aborted) setRows(data)
       })
       .catch(() => {
-        if (!controller.signal.aborted) setRows([])
+        if (!signal.aborted) setRows([])
       })
     return () => controller.abort()
   }, [])
   return rows
+}
+
+type Source = { index: NetworkIndex; localRows?: Row[] }
+
+async function loadIndex(signal: AbortSignal): Promise<Source> {
+  if (pages) return { index: checkIndex(await load(indexPath, signal)) }
+  // En desarrollo y en Netlify sigue disponible el documento original.
+  const doc = await load<Document>(original, signal)
+  return { index: buildIndex(doc), localRows: doc.readings }
+}
+
+async function loadPage(
+  { index, localRows }: Source,
+  town: string,
+  metal: Metal,
+  page: number,
+  signal: AbortSignal,
+) {
+  const { version } = index
+  if (!index.stats[town][metal].resultados)
+    return { version, town, metal, page, rows: [] }
+  const result: NetworkPage = localRows
+    ? {
+        version,
+        town,
+        metal,
+        page,
+        rows: seriesRows(localRows, town, metal).slice(
+          (page - 1) * pageSize,
+          page * pageSize,
+        ),
+      }
+    : await load(pagePath(version, town, metal, page), signal)
+  return checkPage(result, index, town, metal, page)
+}
+
+export function useNetworkPage(
+  active: boolean,
+  town: string,
+  metal: Metal,
+  page: number,
+) {
+  const [source, setSource] = useState<Source>()
+  const [result, setResult] = useState<NetworkPage>()
+  const [failed, setFailed] = useState(false)
+  const [attempt, retry] = useState(0)
+  useEffect(() => {
+    if (!active) return
+    const controller = new AbortController()
+    const { signal } = controller
+    loadIndex(signal)
+      .then((data) => {
+        if (!signal.aborted) setSource(data)
+      })
+      .catch(() => {
+        if (!signal.aborted) setFailed(true)
+      })
+    return () => controller.abort()
+  }, [active, attempt])
+
+  useEffect(() => {
+    if (!source) return
+    const controller = new AbortController()
+    const { signal } = controller
+    setFailed(false)
+    loadPage(source, town, metal, page, signal)
+      .then((data) => {
+        if (!signal.aborted) setResult(data)
+      })
+      .catch(() => {
+        if (!signal.aborted) setFailed(true)
+      })
+    return () => controller.abort()
+  }, [source, town, metal, page])
+
+  // Mantener la página y el foco del control hasta recibir la siguiente.
+  // Nunca mostrar las filas anteriores junto a un filtro distinto.
+  const current =
+    result &&
+    result.version === source?.index.version &&
+    result.town === town &&
+    result.metal === metal
+      ? result
+      : undefined
+  return {
+    current,
+    stats: source?.index.stats[town],
+    busy: active && !failed && current?.page !== page,
+    failed,
+    retry: () => {
+      setFailed(false)
+      retry((n) => n + 1)
+    },
+  }
 }

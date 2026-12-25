@@ -27,7 +27,8 @@ import {
 } from '@remixicon/react'
 import { visit, type PageComponent } from '@/navigation'
 import { date, num, ficha, hour } from '@/data'
-import { catalog } from '@/explorer/catalog'
+import { assemble, selectionFor } from '@/explorer/series'
+import { Pages } from '@/Pages'
 import { Share } from '@/explorer/Export'
 import { Plot } from '@/explorer/Plot'
 import {
@@ -38,7 +39,8 @@ import {
   parameter,
   place,
   pretty,
-  readSelection,
+  resolveQuery,
+  studyDays,
   selectData,
   span,
   short,
@@ -302,8 +304,10 @@ function Insight({ display }: { display: Display }) {
 function Readings({
   model,
   onPick,
+  href,
 }: {
   model: Model
+  href: (page: number) => string
   onPick: (r: Reading) => void
 }) {
   const { primary, selected, parameter, unit } = model.display
@@ -346,7 +350,11 @@ function Readings({
           {parameter} {unit && '· ' + unit}
         </strong>
         <span>
-          {points.length === 1 ? '1 registro' : points.length + ' registros'}
+          {model.total === 1
+            ? '1 registro'
+            : (model.pages > 1 ? points.length + ' de ' : '') +
+              model.total +
+              ' registros'}
         </span>
       </div>
       <div
@@ -393,6 +401,12 @@ function Readings({
           </tbody>
         </table>
       </div>
+      <Pages
+        current={model.page}
+        total={model.pages}
+        href={href}
+        label="Páginas de mediciones"
+      />
       <p className="ex-note">
         Elige una fecha para verla en el gráfico. Hora de Chile.
       </p>
@@ -449,6 +463,14 @@ function Graph({
   const entries =
     !secondary && state.period === '7' ? model.data : model.entries
   const index = entries.indexOf(selected)
+  // El calendario incluye los días anteriores al primer bloque descargado.
+  // Cargar esos resultados solo si la persona deja la semana de portada.
+  const earlier =
+    !secondary && state.period === '7'
+      ? model.days.filter((d) => d < entries[0].day).reverse()
+      : []
+  const chooseDay = (day: string) => change({ ...keyAt(), period: 'todo', day })
+  const canStep = entries.length > 1 || earlier.length > 0
   // La serie cambia con los filtros. Recorrerla solo renueva la lectura
   // y el marcador, sin desmontar el control que tiene el foco.
   const seriesKey = link({ ...state, ...keyAt() })
@@ -528,16 +550,18 @@ function Graph({
           </div>
         </div>
         <div className="ex-step">
-          {index >= 0 && entries.length > 1 && (
+          {index >= 0 && canStep && (
             <button
               aria-label="Medición anterior"
-              disabled={!index}
-              onClick={() => pick(entries[index - 1])}
+              disabled={!index && !earlier.length}
+              onClick={() =>
+                index ? pick(entries[index - 1]) : chooseDay(earlier[0])
+              }
             >
               <RiArrowLeftSLine />
             </button>
           )}
-          {entries.length > 1 ? (
+          {canStep ? (
             <label>
               <span key={readingKey}>
                 {secondary ? short(selected.day) : stamp(selected)}
@@ -554,7 +578,11 @@ function Graph({
               <select
                 aria-label={labs ? 'Laboratorio' : 'Fecha de muestra'}
                 value={index}
-                onChange={(e) => pick(entries[Number(e.target.value)])}
+                onChange={(e) => {
+                  const i = Number(e.target.value)
+                  if (i < 0) chooseDay(earlier[-i - 1])
+                  else pick(entries[i])
+                }}
               >
                 {entries
                   .map((p, i) => (
@@ -567,6 +595,11 @@ function Graph({
                     </option>
                   ))
                   .reverse()}
+                {earlier.map((d, i) => (
+                  <option key={d} value={-i - 1}>
+                    {date(d)}
+                  </option>
+                ))}
               </select>
             </label>
           ) : (
@@ -574,7 +607,7 @@ function Graph({
               {secondary ? short(selected.day) : stamp(selected)}
             </span>
           )}
-          {entries.length > 1 && (
+          {canStep && (
             <button
               aria-label="Medición siguiente"
               disabled={index === entries.length - 1}
@@ -615,7 +648,7 @@ function StudyChoice({
       studies
         .filter((s) => s.area === study.area)
         .map((s) => {
-          const days = unique(s.points.map((p) => p.day)).sort()
+          const days = studyDays(s)
           return {
             id: s.id,
             name: s.title + ' · ' + span(days[0], days.at(-1)!),
@@ -714,8 +747,8 @@ function Controls({ model, change }: { model: Model; change: Change }) {
               onClick={() =>
                 change({
                   period: 'fechas',
-                  from: model.display.primary.points[0].day,
-                  to: model.display.primary.points.at(-1)!.day,
+                  from: model.range[0],
+                  to: model.range[1],
                 })
               }
             >
@@ -752,7 +785,7 @@ function Controls({ model, change }: { model: Model; change: Change }) {
                 place(c.site) +
                 ' · ' +
                 (c.days.size === 1
-                  ? short(c.points[0].day)
+                  ? short(Array.from(c.days)[0])
                   : c.days.size + ' fechas'),
             ])}
           />
@@ -822,15 +855,11 @@ function routeFor(section: Page, state: Selection) {
 export default function Measurements({
   data,
   search = '',
-  station,
-  metal,
+  explorer,
   clock,
   section = 'mediciones',
 }: ComponentProps<PageComponent> & { section?: Page }) {
-  const studies = useMemo(
-    () => catalog(data).filter((s) => s.points.length),
-    [data],
-  )
+  const studies = useMemo(() => assemble(explorer!), [explorer])
   const query = new URLSearchParams(search)
   const tab = query.get('tab')
   const food =
@@ -838,16 +867,10 @@ export default function Measurements({
       ? !['muestreos', 'captaciones'].includes(tab ?? '')
       : section === 'mediciones' && query.get('estudio') === 'alimentos'
   const gates = section === 'alimentos' && tab === 'captaciones'
-  const model = useMemo(() => {
-    const q = new URLSearchParams(search)
-    if (section === 'potable') q.set('estudio', 'red')
-    if (
-      section === 'alimentos' &&
-      !studies.some((s) => s.area === 'riego' && s.id === q.get('estudio'))
-    )
-      q.set('estudio', 'anam')
-    return selectData(studies, readSelection(q.toString(), station, metal))
-  }, [studies, search, section, station, metal])
+  const model = useMemo(
+    () => selectData(studies, selectionFor('/' + section, search, studies)),
+    [studies, search, section],
+  )
   const { display, state, study } = model
   const { selected } = display
   const topic: Topic = food ? 'alimentos' : study.area
@@ -857,16 +880,15 @@ export default function Measurements({
   const explicit = state.view !== 'grafico'
   const advanced = explicit || expanded || gates
   const change: Change = (next) => {
-    const target = selectData(studies, { ...state, ...next })
+    const target = resolveQuery(studies, { ...state, page: undefined, ...next })
+    const targetDay = target.state.day ?? target.dates[target.visible[0]]
     const dest = routeFor(section, target.state)
     setNotice(
-      next.site &&
-        next.site !== state.site &&
-        target.display.selected.day !== selected.day
+      next.site && next.site !== state.site && targetDay !== selected.day
         ? 'Sin datos del ' +
             short(selected.day) +
             ' en este lugar. Se muestra el ' +
-            short(target.display.selected.day) +
+            short(targetDay) +
             '.'
         : '',
     )
@@ -885,8 +907,8 @@ export default function Measurements({
       ...(!display.secondary &&
         ['7', '30'].includes(state.period) && {
           period: 'fechas' as const,
-          from: display.primary.points[0].day,
-          to: display.primary.points.at(-1)!.day,
+          from: model.range[0],
+          to: model.range[1],
         }),
     }),
     typeof window === 'undefined'
@@ -939,6 +961,15 @@ export default function Measurements({
               Ver pozo de Cuncumén
             </a>
           )}
+          {topic === 'rio' && (
+            <>
+              {' '}
+              ·{' '}
+              <a className="ex-link" href="/rios">
+                Otros ríos de Chile
+              </a>
+            </>
+          )}
         </p>
         {!food && (
           <StudyChoice model={model} studies={studies} change={change} />
@@ -963,6 +994,7 @@ export default function Measurements({
           {state.view === 'tabla' ? (
             <Readings
               model={model}
+              href={(page) => routeFor(section, { ...state, ...keyAt(), page })}
               onPick={(r) => change({ view: 'grafico', ...keyAt(r) })}
             />
           ) : (
@@ -1021,7 +1053,7 @@ export default function Measurements({
             </summary>
             <Controls model={model} change={change} />
             <Insight key={link(state)} display={display} />
-            <StudyDetails model={model} data={data} change={change} />
+            <StudyDetails model={model} explorer={explorer!} change={change} />
             {topic === 'potable' && (
               <details className="ex-network ex-fold">
                 <summary>Resumen y datos de las tres comunas</summary>

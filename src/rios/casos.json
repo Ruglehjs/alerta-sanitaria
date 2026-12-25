@@ -1,0 +1,325 @@
+[
+  {
+    "id": "choapa",
+    "nombre": "Río Choapa",
+    "region": "Coquimbo",
+    "lugar": "Salamanca, donde la quebrada de Quilmenco se une al río",
+    "resumen": "Tras una fuga en Minera Tres Valles en junio de 2024, la SMA ordenó limpiar los sectores afectados y medir la calidad del agua.",
+    "pendiente": "Falta confirmar la ubicación de otras tomas antes de atribuirlas al río. Las muestras de pozos se revisan por separado.",
+    "hitos": [
+      {
+        "fecha": "2026-08-12",
+        "titulo": "Terminó el procedimiento de medidas urgentes",
+        "texto": "La SMA cerró el procedimiento de medidas urgentes con la Resolución 2299. Los cargos contra la minera se tramitaron en otro expediente.",
+        "fuente": "Superintendencia del Medio Ambiente (SMA)",
+        "documento": "Medidas urgentes MP-031-2024, Resolución 2299",
+        "url": "https://snifa.sma.gob.cl/MedidaProvisional/Ficha/481",
+        "ubicacion": "Documento 102, resolución de término del procedimiento",
+        "publicacion": null,
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2025-12-02",
+        "titulo": "La SMA informó de los cargos contra la minera",
+        "texto": "La SMA informó que abrió un proceso por el manejo del líquido usado para extraer cobre y otros hechos, entre ellos la falta de informes de calidad del aire.",
+        "fuente": "Superintendencia del Medio Ambiente (SMA)",
+        "documento": "Comunicado sobre los cargos a los titulares de Minera Tres Valles",
+        "url": "https://portal.sma.gob.cl/index.php/sma-formula-ocho-cargos-contra-titulares-de-minera-tres-valles/",
+        "ubicacion": "Párrafos sobre el origen del caso y los cargos graves",
+        "publicacion": "2025-12-02",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2024-07-24",
+        "titulo": "La SMA ordenó controles semanales",
+        "texto": "La autoridad ordenó a la minera continuar la limpieza y encargar análisis semanales del agua. Las medidas se extendieron por 60 días desde la notificación.",
+        "fuente": "Superintendencia del Medio Ambiente (SMA)",
+        "documento": "Formulación de cargos D-320-2025, Resolución 1 del 28 de noviembre de 2025",
+        "url": "https://snifa.sma.gob.cl/Sancionatorio/Ficha/4383",
+        "ubicacion": "Documento 1, página 9, numeral 38, Resolución 1212",
+        "publicacion": null,
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2024-06-27",
+        "titulo": "Tomaron muestras antes y después de la unión con la quebrada",
+        "texto": "La SMA registró dos tomas de agua superficial en el Choapa. Una se hizo antes de que el río recibiera las aguas de la quebrada y otra después.",
+        "fuente": "Superintendencia del Medio Ambiente (SMA)",
+        "documento": "Formulación de cargos D-320-2025, Resolución 1 del 28 de noviembre de 2025",
+        "url": "https://snifa.sma.gob.cl/Sancionatorio/Ficha/4383",
+        "ubicacion": "Documento 1, página 9, numeral 35",
+        "publicacion": null,
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2024-06-24",
+        "titulo": "Una fuga llegó a la quebrada de Quilmenco",
+        "texto": "Según la SMA, el líquido usado para extraer cobre llegó desde la faena de Tres Valles hasta la quebrada. El 28 de junio la autoridad informó que ordenó reparar el sector y limpiar los cursos de agua.",
+        "fuente": "Superintendencia del Medio Ambiente (SMA)",
+        "documento": "Comunicado sobre la fuga en Minera Tres Valles",
+        "url": "https://portal.sma.gob.cl/index.php/sma-dicta-medidas-contra-minera-tres-valles-por-fuga-de-lixiviados-ordena-la-reparacion-y-limpieza-en-sectores-afectados/",
+        "ubicacion": "Primeros tres párrafos y lista de medidas",
+        "publicacion": "2024-06-28",
+        "consulta": "2026-12-25"
+      }
+    ]
+  },
+  {
+    "id": "blanco-aconcagua",
+    "nombre": "Ríos Blanco y Aconcagua",
+    "region": "Valparaíso",
+    "lugar": "Los Andes, sector de Saladillo y primera sección del Aconcagua",
+    "resumen": "Tras el derrame de relaves en el río Blanco, los regantes del Aconcagua cerraron y reabrieron las compuertas el 5 de noviembre de 2026.",
+    "pendiente": "Falta cotejar los análisis finales de laboratorio por punto. El cierre preventivo por sí solo no demuestra que los relaves llegaran a los canales.",
+    "hitos": [
+      {
+        "fecha": "2026-11-26",
+        "titulo": "La SMA revisaba los antecedentes de Codelco",
+        "texto": "La SMA informó a la Cámara que había recibido los antecedentes de División Andina y seguía analizándolos. Había pedido mediciones en el río Blanco, aguas arriba y abajo del derrame.",
+        "fuente": "Superintendencia del Medio Ambiente (SMA)",
+        "documento": "Oficio 3051 de 2026 a la Cámara de Diputadas y Diputados",
+        "url": "https://www.camara.cl/verdoc.aspx?prmID=182886&prmTIPO=OFICIO_FISCALIZACION_RESPUESTA#page=2",
+        "ubicacion": "Página 2, últimos dos párrafos",
+        "publicacion": null,
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2026-11-06",
+        "titulo": "El SAG inspeccionó cuatro sectores del río Blanco",
+        "texto": "El SAG acompañó a la empresa SGS, que tomó muestras en tres puntos. Según el servicio, el pH, la conductividad y la temperatura en terreno no mostraron diferencias significativas con los registros previos.",
+        "fuente": "Servicio Agrícola y Ganadero (SAG)",
+        "documento": "Oficio 4183 del 19 de noviembre de 2026 e informe técnico adjunto",
+        "url": "https://www.camara.cl/verdoc.aspx?prmID=182595&prmTIPO=OFICIO_FISCALIZACION_RESPUESTA#page=1",
+        "ubicacion": "Página 1 del oficio e informe técnico, sección «Medidas tomadas por el SAG»",
+        "publicacion": null,
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2026-11-05",
+        "titulo": "Los regantes cerraron las compuertas por precaución",
+        "texto": "La Junta de Vigilancia informó que cerró las compuertas de 25 canales y encargó a DICTUC tomar muestras en cuatro puntos. Las reabrió a las 18:00 tras recibir resultados preliminares.",
+        "fuente": "Junta de Vigilancia de la Primera Sección del Río Aconcagua",
+        "documento": "Comunicado sobre el cierre preventivo de compuertas",
+        "url": "https://primeraseccionaconcagua.cl/2026/11/06/primera-seccion-del-rio-aconcagua-aplico-cierre-preventivo-de-compuertas-ante-alerta-de-derrame-de-relaves/",
+        "ubicacion": "Párrafos sobre el cierre, el muestreo de DICTUC y la reapertura",
+        "publicacion": "2026-11-06",
+        "consulta": "2026-12-25"
+      }
+    ]
+  },
+  {
+    "id": "loa",
+    "nombre": "Río Loa",
+    "region": "Antofagasta",
+    "lugar": "Tranque Sloman y Quillagua",
+    "resumen": "El Servicio Agrícola y Ganadero documentó cambios de color y espuma en el Loa en 1997 y 2000. Quillagua fue una de las localidades afectadas.",
+    "pendiente": "Falta aclarar la unidad del arsénico en Quillagua. El informe de 1997 usa mg/L en la tabla y partes por millón en el gráfico.",
+    "hitos": [
+      {
+        "fecha": "2000-01-31",
+        "titulo": "Volvieron a observar agua oscura y espuma",
+        "texto": "El SAG describió un episodio entre el 31 de enero y el 1 de febrero de 2000 que se extendió hasta la desembocadura. Lo comparó con otro de marzo de 1997.",
+        "fuente": "Servicio Agrícola y Ganadero (SAG) de Antofagasta",
+        "documento": "Informe de contaminación del río Loa, mayo de 2000. Copia alojada en Edición Cero",
+        "url": "https://edicioncero.cl/wp-content/uploads/2019/02/Informe_SAG_Contaminacion_Rio_Loa_1997-2.pdf#page=8",
+        "ubicacion": "Página 8, sección I.2, primeros dos párrafos",
+        "publicacion": null,
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "1997-04-22",
+        "titulo": "La CONAMA informó sobre los controles de agua",
+        "texto": "El informe reúne análisis de marzo y abril en distintos sectores del Loa. Distingue las muestras del tranque Sloman de las tomadas en Quillagua y de los antecedentes de años anteriores.",
+        "fuente": "Comisión Nacional del Medio Ambiente (CONAMA) de Antofagasta",
+        "documento": "Contingencia ambiental río Loa. Informe de monitoreo del 22 de abril de 1997",
+        "url": "https://metadatos.mma.gob.cl/sinia/F433.pdf#page=2",
+        "ubicacion": "Páginas 2, 5, 7, 10 y 11 del PDF",
+        "publicacion": null,
+        "consulta": "2026-12-25"
+      }
+    ]
+  },
+  {
+    "id": "estrecho",
+    "nombre": "Río Estrecho",
+    "region": "Atacama",
+    "lugar": "Alto del Carmen, cuenca del Huasco",
+    "resumen": "La SMA incluyó las descargas de aguas ácidas al Estrecho entre los motivos para ordenar la clausura de Pascua Lama en 2018.",
+    "pendiente": "Falta verificar en los anexos cuándo comenzaron las mediciones del río. El título del informe y la ficha del expediente indican fechas distintas.",
+    "hitos": [
+      {
+        "fecha": "2026-05-29",
+        "titulo": "Un informe registró la descarga de una planta",
+        "texto": "El expediente de Pascua Lama reúne antecedentes de la descarga de la planta de tratamiento entre febrero y abril de 2026. Esos resultados se revisan por separado de las muestras del río.",
+        "fuente": "Sistema Nacional de Información de Fiscalización Ambiental (SNIFA)",
+        "documento": "Seguimiento 1094137, descarga de la planta DAR",
+        "url": "https://snifa.sma.gob.cl/SeguimientoAmbiental/Ficha/1094137",
+        "ubicacion": "Descripción, período y documentos 1, 3 y 6",
+        "publicacion": null,
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2022-07-14",
+        "titulo": "La SMA informó que la Corte Suprema confirmó la clausura",
+        "texto": "Según la SMA, la Corte rechazó los recursos contra el fallo del Primer Tribunal Ambiental. Se mantuvo la clausura definitiva del proyecto minero.",
+        "fuente": "Superintendencia del Medio Ambiente (SMA)",
+        "documento": "Comunicado sobre el fallo de la Corte Suprema, rol 127.275-2020",
+        "url": "https://portal.sma.gob.cl/index.php/corte-suprema-confirma-las-sanciones-aplicadas-por-la-sma-al-proyecto-pascua-lama/",
+        "ubicacion": "Bajada y primeros dos párrafos",
+        "publicacion": "2022-07-14",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2018-01-17",
+        "titulo": "La SMA anunció la clausura de Pascua Lama",
+        "texto": "La autoridad señaló que la minera descargó aguas ácidas al río Estrecho sin cumplir las normas de calidad del agua. Fue uno de los motivos de la sanción.",
+        "fuente": "Superintendencia del Medio Ambiente (SMA)",
+        "documento": "Comunicado del 17 de enero de 2018 sobre la clausura de Pascua Lama",
+        "url": "https://portal.sma.gob.cl/index.php/sma-sanciona-a-pascua-lama-2018/",
+        "ubicacion": "Párrafo que enumera los motivos de la clausura",
+        "publicacion": "2018-01-18",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2016-12-01",
+        "titulo": "El expediente reunió análisis del río Estrecho",
+        "texto": "El título del informe indica que abarca desde octubre de 2009. La ficha señala como inicio el 28 de diciembre de 2012. Ambos sitúan el término en marzo de 2016.",
+        "fuente": "Sistema Nacional de Información de Fiscalización Ambiental (SNIFA)",
+        "documento": "Seguimiento 52299, informe de verificación de la calidad del agua",
+        "url": "https://snifa.sma.gob.cl/SeguimientoAmbiental/Ficha/52299",
+        "ubicacion": "Título, período y documentos 1, 2 y 4",
+        "publicacion": null,
+        "consulta": "2026-12-25"
+      }
+    ]
+  },
+  {
+    "id": "damas",
+    "nombre": "Río Damas",
+    "region": "Los Lagos",
+    "lugar": "Osorno, sector de la descarga de la planta de Watt’s",
+    "resumen": "Tras la mortandad de peces de febrero de 2019 en Osorno, la SMA revisó muestras del río Damas tomadas aguas arriba y abajo de la descarga de Watt’s.",
+    "pendiente": "Falta confirmar el número del oficio que remitió los análisis. La resolución de la SMA cita el 476 en el numeral 20 y el 467 al pie de la tabla 4.",
+    "hitos": [
+      {
+        "fecha": "2024-01-15",
+        "titulo": "La SMA acreditó el pago de la multa",
+        "texto": "La SMA registró el término del procedimiento contra Watt’s en Osorno. La resolución que impuso la sanción era del 30 de noviembre de 2023.",
+        "fuente": "Superintendencia del Medio Ambiente (SMA)",
+        "documento": "Expediente D-231-2021, Watt’s Osorno",
+        "url": "https://snifa.sma.gob.cl/Sancionatorio/Ficha/2734",
+        "ubicacion": "Estado del expediente y documentos 38 y 41",
+        "publicacion": null,
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2019-02-26",
+        "titulo": "Tomaron muestras del río y de la descarga industrial",
+        "texto": "El informe 197 corresponde al agua del río, 400 metros antes de la descarga. El informe 196 describe el líquido que salía de la planta.",
+        "fuente": "Superintendencia del Medio Ambiente (SMA)",
+        "documento": "Formulación de cargos D-231-2021 del 27 de octubre de 2021",
+        "url": "https://snifa.sma.gob.cl/Sancionatorio/Ficha/2734",
+        "ubicacion": "Documento 2, página 11, numeral 24 y tabla 5",
+        "publicacion": null,
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2019-02-08",
+        "titulo": "Compararon dos puntos del río Damas",
+        "texto": "El Laboratorio de Salud Pública y Laboral de Osorno analizó muestras del río tomadas aguas arriba y aguas abajo de la descarga. La SMA reunió esos resultados tras la mortandad de peces.",
+        "fuente": "Superintendencia del Medio Ambiente (SMA)",
+        "documento": "Formulación de cargos D-231-2021 del 27 de octubre de 2021",
+        "url": "https://snifa.sma.gob.cl/Sancionatorio/Ficha/2734",
+        "ubicacion": "Documento 2, páginas 9 a 11, numerales 20 a 23 y tabla 4, informes 140 y 139",
+        "publicacion": null,
+        "consulta": "2026-12-25"
+      }
+    ]
+  },
+  {
+    "id": "cruces",
+    "nombre": "Río Cruces",
+    "region": "Los Ríos",
+    "lugar": "Humedal del río Cruces y sus afluentes",
+    "resumen": "Tras la crisis ambiental de 2004, un tribunal ordenó vigilar el humedal del río Cruces. La Universidad Austral de Chile registró muestras de agua en distintas épocas del año.",
+    "pendiente": "Para comparar otras campañas falta verificar las fechas de cada estación. Los recuentos de aves y la cobertura de plantas se estudian por separado.",
+    "hitos": [
+      {
+        "fecha": "2015-07-27",
+        "titulo": "Comenzó el muestreo de invierno",
+        "texto": "El 27 y el 28 de julio, la Universidad Austral de Chile tomó muestras en el río Cruces y sus afluentes. El informe identifica por separado los puntos de los ríos Pichoy, Cayumapu y Calle Calle.",
+        "fuente": "Universidad Austral de Chile (UACh)",
+        "documento": "Monitoreo del humedal del río Cruces y sus afluentes. Informe anual de abril de 2016",
+        "url": "https://sub.cehum.org/bitstream/CEHUM2018/1249/1/UACH.%20Programa%20de%20monitoreo%20ambiental%20actualizado%20del%20humedal%20del%20r%C3%ADo%20Cruces%20y%20sus%20r%C3%ADos%20tributarios.%20Informe%20anual%20correspondiente%20al%20periodo%20abril%202015%20%E2%80%93%20marzo%202016.pdf#page=42",
+        "ubicacion": "Página 42 del PDF, tabla 4.1.1.1, período de mayor caudal",
+        "publicacion": null,
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2015-04-07",
+        "titulo": "Comenzó el muestreo de otoño",
+        "texto": "Entre el 7 y el 9 de abril, el equipo estudió la calidad del agua en un período de menor caudal. Entre los lugares donde tomó muestras estaban Ciruelos, Rucaco y Punucapa.",
+        "fuente": "Universidad Austral de Chile (UACh)",
+        "documento": "Monitoreo del humedal del río Cruces y sus afluentes. Informe anual de abril de 2016",
+        "url": "https://sub.cehum.org/bitstream/CEHUM2018/1249/1/UACH.%20Programa%20de%20monitoreo%20ambiental%20actualizado%20del%20humedal%20del%20r%C3%ADo%20Cruces%20y%20sus%20r%C3%ADos%20tributarios.%20Informe%20anual%20correspondiente%20al%20periodo%20abril%202015%20%E2%80%93%20marzo%202016.pdf#page=42",
+        "ubicacion": "Página 42 del PDF, tabla 4.1.1.1, período de menor caudal",
+        "publicacion": null,
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2013-07-27",
+        "titulo": "El tribunal ordenó vigilar el humedal",
+        "texto": "Tras la muerte y migración de cisnes de cuello negro en 2004, el Primer Juzgado Civil de Valdivia ordenó a Arauco monitorear el humedal por al menos cinco años, según la Universidad Austral de Chile.",
+        "fuente": "Universidad Austral de Chile (UACh)",
+        "documento": "Monitoreo del humedal del río Cruces y sus afluentes. Informe anual de abril de 2016",
+        "url": "https://sub.cehum.org/bitstream/CEHUM2018/1249/1/UACH.%20Programa%20de%20monitoreo%20ambiental%20actualizado%20del%20humedal%20del%20r%C3%ADo%20Cruces%20y%20sus%20r%C3%ADos%20tributarios.%20Informe%20anual%20correspondiente%20al%20periodo%20abril%202015%20%E2%80%93%20marzo%202016.pdf#page=7",
+        "ubicacion": "Páginas 7 y 8 del PDF, introducción",
+        "publicacion": null,
+        "consulta": "2026-12-25"
+      }
+    ]
+  },
+  {
+    "id": "la-ligua",
+    "nombre": "Río La Ligua",
+    "region": "Valparaíso",
+    "lugar": "Cabildo, unión de la quebrada Rincón del Chinchorro con el río",
+    "resumen": "En junio de 2024 la SMA observó rastros de relaves donde la quebrada Rincón del Chinchorro se une al río La Ligua.",
+    "pendiente": "Falta comprobar si hay análisis del río aguas abajo de la confluencia. La inspección describe lo que se vio en las orillas.",
+    "hitos": [
+      {
+        "fecha": "2025-07-24",
+        "titulo": "La SMA informó de cinco cargos contra Minera Las Cenizas",
+        "texto": "Uno de los cargos señaló atrasos en la limpieza e incumplimientos en el monitoreo del agua. El comunicado da cuenta del inicio del proceso sancionatorio.",
+        "fuente": "Superintendencia del Medio Ambiente (SMA)",
+        "documento": "Comunicado sobre los cargos a Minera Las Cenizas",
+        "url": "https://portal.sma.gob.cl/index.php/por-escurrimiento-de-aguas-contaminadas-durante-2024-sma-formula-cinco-cargos-contra-minera-las-cenizas/",
+        "ubicacion": "Párrafos sobre las medidas de junio de 2024 y el cuarto cargo",
+        "publicacion": "2025-07-24",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2024-06-14",
+        "titulo": "La SMA encontró rastros en la unión con el río",
+        "texto": "La autoridad informó que vio rastros de relaves en ambas orillas de la confluencia. Ordenó limpiar y controlar la calidad del agua en dos quebradas y en el río La Ligua.",
+        "fuente": "Superintendencia del Medio Ambiente (SMA)",
+        "documento": "Comunicado sobre los relaves de Minera Las Cenizas en Cabildo",
+        "url": "https://portal.sma.gob.cl/index.php/sma-dicta-medida-contra-minera-las-cenizas-por-escurrimiento-de-relaves-en-cabildo/",
+        "ubicacion": "Párrafo sobre la fiscalización en terreno y última medida",
+        "publicacion": "2024-06-14",
+        "consulta": "2026-12-25"
+      },
+      {
+        "fecha": "2024-06-13",
+        "titulo": "Los relaves llegaron a la quebrada",
+        "texto": "Según la SMA, tras las lluvias el agua sobrepasó el muro de contención del depósito de Minera Las Cenizas. Los relaves alcanzaron la quebrada Rincón del Chinchorro.",
+        "fuente": "Superintendencia del Medio Ambiente (SMA)",
+        "documento": "Comunicado sobre los relaves de Minera Las Cenizas en Cabildo",
+        "url": "https://portal.sma.gob.cl/index.php/sma-dicta-medida-contra-minera-las-cenizas-por-escurrimiento-de-relaves-en-cabildo/",
+        "ubicacion": "Primer punto del comunicado y párrafos iniciales",
+        "publicacion": "2024-06-14",
+        "consulta": "2026-12-25"
+      }
+    ]
+  }
+]

@@ -1,0 +1,52 @@
+name: alerta-sanitaria-db
+services:
+  db:
+    image: postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873
+    container_name: alerta-sanitaria-db
+    user: postgres
+    entrypoint: ["postgres"]
+    command:
+      - -c
+      - listen_addresses=
+      - -c
+      - max_connections=12
+      - -c
+      - shared_buffers=64MB
+      - -c
+      - work_mem=4MB
+      - -c
+      - maintenance_work_mem=32MB
+      - -c
+      - jit=off
+      - -c
+      - password_encryption=scram-sha-256
+    network_mode: none
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777,size=24m
+      - /var/run/postgresql:uid=70,gid=70,mode=0700,size=4m
+    volumes:
+      - pgdata:/var/lib/postgresql
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    restart: unless-stopped
+    stop_grace_period: 60s
+    cpus: 1
+    mem_limit: 512m
+    pids_limit: 64
+    shm_size: 96m
+    healthcheck:
+      test: ["CMD", "pg_isready", "-q", "-U", "postgres", "-d", "postgres"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+      start_interval: 1s
+    logging:
+      options:
+        max-size: 5m
+        max-file: "3"
+volumes:
+  pgdata:
+    external: true
+    name: alerta-sanitaria-pg18

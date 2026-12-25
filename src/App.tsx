@@ -61,7 +61,10 @@ export function App({
       station={station}
       metal={metal}
       news={initial.news}
-      search={mounted ? location.search : initial.search}
+      search={initial.search}
+      explorer={initial.explorer}
+      rivers={initial.rivers}
+      timeline={initial.timeline}
     />
   )
   return (
@@ -76,14 +79,19 @@ export function App({
       >
         Saltar al contenido
       </a>
-      <Header page={page} station={station} metal={metal} />
+      <Header
+        page={page}
+        station={station}
+        metal={metal}
+        riverCase={!!initial.rivers?.current}
+      />
       <main
         className={page === 'rio' ? 'riverPage' : 'sectionPage'}
         id="contenido"
         data-ready={mounted}
         tabIndex={-1}
       >
-        {report ? (
+        {page === 'rios' ? null : report ? (
           <RiverHero report={report} loading={!data && !error} />
         ) : !['mediciones', 'alimentos', 'potable'].includes(page) ||
           (page === 'mediciones' && !data) ? (
@@ -91,7 +99,7 @@ export function App({
             {links.find((l) => l[0] === page)?.[1]} · Río Mapocho
           </h1>
         ) : null}
-        {page !== 'contacto' && (
+        {page !== 'contacto' && page !== 'rios' && (
           <aside className="bullet">
             <a className="wrap" href={health} target="_blank" rel="noreferrer">
               <RiMegaphoneFill size={20} />

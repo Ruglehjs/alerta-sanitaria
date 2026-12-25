@@ -1,5 +1,5 @@
 import { sma } from './data'
-import potable from '../public/data/resumen-potable.json'
+import potable from '../public/data/resumen-potable.json' with { type: 'json' }
 export const siss = 'https://www.siss.gob.cl/589/w3-article-24071.html'
 export const order =
   'https://portal.sma.gob.cl/index.php/sma-dicta-nuevas-medidas-urgentes-a-anglo-american-por-contingencia-en-los-bronces-y-avanza-con-expediente-de-investigacion/'

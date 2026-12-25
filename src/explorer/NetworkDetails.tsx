@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   RiDownload2Fill,
   RiCalendarScheduleFill as CalendarClock,
@@ -26,40 +26,46 @@ import { Button } from '@/components/ui/button'
 import { Pages } from '@/Pages'
 import { waterReport, waterSheet, waterCharts, siss } from '@/sources'
 import { date, num } from '@/data'
-import report from '../../public/data/resumen-potable.json'
+import report from '../../public/data/resumen-potable.json' with { type: 'json' }
 
+import { useNetworkPage } from '@/usePotableRows'
 import {
-  usePotableRows,
-  type Row,
   type Metal,
+  allTowns,
   keys,
+  pageSize,
   total,
-} from '@/usePotableRows'
-
-const allTowns = 'Las tres comunas'
-
-// El resumen revisado está en el HTML inicial. Solo el filtro por comuna
-// necesita recalcular máximos a partir del detalle sin domicilios.
-function forTown(rows: Row[], metal: Metal) {
-  const entries = rows.filter((r) => r.metal === metal)
-  const values = entries.filter((r) => r.op === '=').map((r) => r.value)
-  return {
-    resultados: entries.length,
-    conSignoMenor: entries.length - values.length,
-    maximoCuantificado: values.length ? Math.max(...values) : null,
-  }
-}
+  towns,
+} from '@/networkPages'
 
 export function NetworkDetails() {
-  const rows = usePotableRows()
+  const section = useRef<HTMLElement>(null)
+  const [active, activate] = useState(false)
   const [town, change] = useState(allTowns)
   const [metal, select] = useState<Metal>('mn')
   const [page, move] = useState(1)
-  const filtered =
-    town === allTowns ? rows : rows?.filter((r) => r.town === town)
-  const entries = filtered?.filter((r) => r.metal === metal)
+  useEffect(() => {
+    const details = section.current?.closest('details')
+    if (!details || details.open) {
+      activate(true)
+      return
+    }
+    const opened = () => {
+      if (details.open) activate(true)
+    }
+    details.addEventListener('toggle', opened)
+    return () => details.removeEventListener('toggle', opened)
+  }, [])
+  const {
+    current,
+    stats: summary,
+    busy,
+    failed,
+    retry,
+  } = useNetworkPage(active, town, metal, page)
+  const pages = Math.ceil((summary?.[metal].resultados ?? 0) / pageSize)
   return (
-    <section className="drinking">
+    <section ref={section} className="drinking" aria-busy={busy}>
       <div className="sectionIntro potableIntro">
         <div>
           <h3>Resumen de las tres comunas</h3>
@@ -100,7 +106,7 @@ export function NetworkDetails() {
         <h3>Metales en el agua de la red</h3>
         <Select
           value={town}
-          disabled={!rows?.length}
+          disabled={!summary}
           onValueChange={(v) => {
             change(v)
             move(1)
@@ -110,7 +116,7 @@ export function NetworkDetails() {
             <SelectValue>{town}</SelectValue>
           </SelectTrigger>
           <SelectContent>
-            {[allTowns, ...report.comunas].map((t) => (
+            {towns.map((t) => (
               <SelectItem key={t} value={t}>
                 {t}
               </SelectItem>
@@ -127,8 +133,7 @@ export function NetworkDetails() {
       <div className="tapMetals" key={town}>
         {keys.map((k) => {
           const item = report.metales[k]
-          const stats =
-            town === allTowns || !filtered ? item : forTown(filtered, k)
+          const stats = summary?.[k] ?? item
           const max = stats.maximoCuantificado
           return (
             <Button
@@ -186,16 +191,31 @@ export function NetworkDetails() {
           Gráficos de la SISS · PDF
         </a>
       </div>
-      {!entries ? (
-        <Skeleton className="my-5 h-60" />
-      ) : !entries.length ? (
+      {failed ? (
         <p role="alert" className="my-5">
-          No se pudo cargar el detalle. Consulta la planilla de la SISS.
+          No se pudo cargar el detalle. Consulta la planilla de la SISS.{' '}
+          <button className="link" onClick={retry}>
+            Reintentar
+          </button>
+        </p>
+      ) : !current ? (
+        <Skeleton
+          className="my-5 h-60"
+          role="status"
+          aria-label="Cargando resultados de la red"
+        />
+      ) : !current.rows.length ? (
+        <p role="status" className="my-5">
+          La planilla no registra este metal en {town}.
         </p>
       ) : (
         <>
           <h3 className="mt-6" aria-live="polite">
             {report.metales[metal].nombre} · {town}
+            <span className="sr-only">
+              {' '}
+              · Página {current.page} de {pages}
+            </span>
           </h3>
           <p className="note mt-2">
             Las filas corresponden a {report.hoja} de la planilla publicada el{' '}
@@ -214,8 +234,8 @@ export function NetworkDetails() {
                 <TableHead>Fila</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody key={town + metal + page}>
-              {entries.slice((page - 1) * 8, page * 8).map((r) => (
+            <TableBody key={town + metal + current.page}>
+              {current.rows.map((r) => (
                 <TableRow key={r.row}>
                   <TableCell>{r.town}</TableCell>
                   <TableCell>
@@ -240,8 +260,8 @@ export function NetworkDetails() {
           </Table>
           <Pages
             label="Resultados de la red"
-            current={page}
-            total={Math.ceil(entries.length / 8)}
+            current={current.page}
+            total={pages}
             change={move}
           />
         </>

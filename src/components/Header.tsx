@@ -4,13 +4,19 @@ import {
   RiCloseLine,
   RiMenu3Line,
   RiMoonFill,
+  RiMap2Line,
   RiSunFill,
 } from '@remixicon/react'
 import { Button } from '@/components/ui/button'
 import { links, riverPath, type Section } from '@/navigation'
 import type { Station, Metal } from '@/data'
 
-type NavigationProps = { page: Section; station: Station; metal: Metal }
+type NavigationProps = {
+  page: Section
+  station: Station
+  metal: Metal
+  riverCase: boolean
+}
 
 function keyboard(event: KeyboardEvent<HTMLDetailsElement>) {
   const group = event.currentTarget
@@ -28,7 +34,7 @@ function keyboard(event: KeyboardEvent<HTMLDetailsElement>) {
   items[(next + items.length) % items.length].focus()
 }
 
-function Sections({ page, station, metal }: NavigationProps) {
+function Sections({ page, station, metal, riverCase }: NavigationProps) {
   const current =
     page === 'potable' || page === 'alimentos' ? 'mediciones' : page
   const nav = useRef<HTMLElement>(null)
@@ -59,9 +65,11 @@ function Sections({ page, station, metal }: NavigationProps) {
     return (
       <a
         href={
-          id === 'rio' || id === 'mediciones'
-            ? riverPath(station, metal, id)
-            : '/' + id
+          riverCase && (id === 'mediciones' || id === 'cronologia')
+            ? '#' + id
+            : id === 'rio' || id === 'mediciones'
+              ? riverPath(station, metal, id)
+              : '/' + id
         }
         key={id}
         aria-current={id === current ? 'page' : undefined}
@@ -147,6 +155,17 @@ export function Header(props: NavigationProps) {
           <img src="/gota.svg?v=3" width="38" height="38" alt="" />
           <span>
             Alerta Sanitaria<small>Monitoreo ciudadano</small>
+          </span>
+        </a>
+        <a
+          className="riverAtlasLink"
+          href="/rios"
+          aria-label="Ríos de Chile"
+          aria-current={props.page === 'rios' ? 'page' : undefined}
+        >
+          <RiMap2Line size={18} aria-hidden />
+          <span>
+            Ríos<span> de Chile</span>
           </span>
         </a>
         <Sections {...props} />

@@ -7,8 +7,11 @@ export default async function page(request) {
     return new Response(null, { status: 405 })
   const path = new URL(request.url).pathname
   if (!validStation(path))
-    return new Response('Estación no encontrada', { status: 404 })
-  const live = /^\/(rio|mediciones|zona|fuentes|$)/.test(path) ? await latest() : null
+    return new Response('Lugar no encontrado', { status: 404 })
+  const live =
+    /^\/(rio(?:\/|$)|mediciones|potable|alimentos|zona|fuentes|$)/.test(path)
+      ? await latest()
+      : null
   const html = render(
     request.url,
     live
@@ -22,7 +25,8 @@ export default async function page(request) {
       'Cache-Control': 'public, max-age=0, must-revalidate',
       'Netlify-CDN-Cache-Control':
         'public, s-maxage=300, stale-while-revalidate=60',
-      'Netlify-Vary': 'query=pagina|tipo',
+      'Netlify-Vary':
+        'query=pagina|tipo|estudio|punto|parametro|metal|estacion|vista|periodo|desde|hasta|con|otro|fecha|hora|muestra|fila|tab|dato|region',
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'no-referrer',
       'Permissions-Policy': 'geolocation=(self), camera=(), microphone=()',
@@ -33,6 +37,8 @@ export default async function page(request) {
 export const config = {
   path: [
     '/',
+    '/rios',
+    '/rios/:caso',
     '/rio',
     '/rio/:station',
     '/mediciones',
