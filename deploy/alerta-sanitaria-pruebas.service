@@ -1,0 +1,26 @@
+[Unit]
+Description=Validar las propuestas editoriales con Node y Chromium
+OnSuccess=alerta-sanitaria-dictamen.service
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+StateDirectory=alerta-sanitaria-pruebas
+StateDirectoryMode=0700
+CacheDirectory=alerta-sanitaria-pruebas
+LoadCredential=entrega:/var/lib/alerta-sanitaria-editorial/entrega.json
+Environment=PATH=/opt/alerta-sanitaria-editorial/runtime/bin:/usr/bin:/bin
+Environment=HOME=/tmp
+Environment=npm_config_cache=/var/cache/alerta-sanitaria-pruebas
+Environment=LC_ALL=C.UTF-8
+Environment=GIT_TERMINAL_PROMPT=0
+BindReadOnlyPaths=/opt/alerta-sanitaria-editorial/chrome:/opt/google/chrome/chrome
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+InaccessiblePaths=-/var/lib/alerta-sanitaria -/etc/alerta-sanitaria -/var/lib/alerta-sanitaria-editorial
+MemoryMax=2300M
+TasksMax=220
+TimeoutStartSec=12min
+ExecStart=/usr/bin/python3 -I /opt/alerta-sanitaria-editorial/editorial_build.py

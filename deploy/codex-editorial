@@ -1,0 +1,40 @@
+#!/bin/sh
+# Run the login or probe as the existing isolated editorial identity.
+set -eu
+mode=${1:-status}
+variant=${2:-astra}
+case "$variant" in
+  sol) model=gpt-6.2-sol ;;
+  astra) model=gpt-6.3-astra ;;
+  *) echo 'Modelo esperado: sol o astra' >&2; exit 2 ;;
+esac
+case "$mode" in
+  login) terminal=--pty; limit=10min ;;
+  status) terminal=--pipe; limit=45s ;;
+  verify) terminal=--pipe; limit=4min ;;
+  *) echo 'Uso: codex-editorial {login|status|verify} [sol|astra]' >&2; exit 2 ;;
+esac
+
+# The fixed unit name prevents concurrent login and probe operations.
+exec systemd-run --unit=alerta-sanitaria-editorial-codex --wait --collect "$terminal" \
+  --property=User=alerta-sanitaria-editorial --property=DynamicUser=yes \
+  --property=StateDirectory=alerta-sanitaria-editorial --property=StateDirectoryMode=0700 \
+  --property=ProtectHome=yes --property=ProtectSystem=strict --property=NoNewPrivileges=yes \
+  --property=PrivateTmp=yes --property=PrivateDevices=yes --property=UMask=0077 \
+  --property=MemoryMax=512M --property=TasksMax=96 --property="RuntimeMaxSec=$limit" \
+  --property='InaccessiblePaths=-/var/lib/alerta-sanitaria -/etc/alerta-sanitaria' \
+  --property='UnsetEnvironment=OPENAI_API_KEY CODEX_API_KEY OPENAI_BASE_URL OPENAI_ORG_ID OPENAI_PROJECT_ID' \
+  --setenv=HOME=/var/lib/alerta-sanitaria-editorial \
+  --setenv=CODEX_HOME=/var/lib/alerta-sanitaria-editorial/codex \
+  --setenv=LC_ALL=C.UTF-8 \
+  /bin/sh -ec '
+    mkdir -p "$CODEX_HOME"
+    bin=/opt/alerta-sanitaria-editorial/runtime/bin/codex
+    exec 9>"$STATE_DIRECTORY/codex.lock"
+    flock -n 9 || { echo "Codex editorial ya está ocupado." >&2; exit 1; }
+    case "$1" in
+      login) exec "$bin" login --device-auth ;;
+      status) exec "$bin" login status ;;
+      verify) exec /usr/bin/python3 -I /opt/alerta-sanitaria-editorial/editorial_codex_probe.py "$bin" "$2" ;;
+    esac
+  ' codex-editorial "$mode" "$model"
