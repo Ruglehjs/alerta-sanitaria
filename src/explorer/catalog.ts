@@ -10,6 +10,7 @@ import report from '../../public/data/reporte-mapocho.json'
 import irrigation from '../../public/data/riego.json'
 import schema from '../../public/data/schema.json'
 import additionalReports from './data/dga-2026-12-22.json'
+import maipo from './data/maipo-2026-12-20.json'
 import government from './data/gob-2026-12-24.json'
 
 const archive = import.meta.glob<typeof archiveFile>(
@@ -275,6 +276,45 @@ function localStudies() {
   return [gore, first, follow]
 }
 
+function universityStudies() {
+  const river = study(
+    'maipo',
+    'rio',
+    'Maipo · PUCV y UPLA',
+    'PUCV y UPLA',
+    'Tres puntos del río Maipo en la provincia de San Antonio. Cada laboratorio informó su propio resultado preliminar.',
+    'labs',
+  )
+  const well = study(
+    'cuncumen',
+    'captacion',
+    'Cuncumén · PUCV y UPLA',
+    'PUCV y UPLA',
+    'Agua subterránea del pozo de Cuncumén antes del tratamiento. Estos resultados preliminares no describen el agua de la red.',
+    'labs',
+  )
+  for (const point of maipo.points) {
+    const target = { rio: river, captacion: well }[point.matrix]
+    if (!target) throw Error('Matriz desconocida en el informe del Maipo')
+    for (const [lab, results] of Object.entries(point.results)) {
+      const sample = {
+        site: point.site,
+        fullSite: point.location + ' · ' + point.code,
+        day: maipo.day,
+        sample: lab,
+        source: maipo.source,
+        url: maipo.figure,
+        published: maipo.published,
+        dateLabel: 'Difundido',
+        note: 'Resultado preliminar. La figura usa la referencia de riego. No informa la fracción del metal ni el protocolo de análisis.',
+      }
+      for (const [key, value] of Object.entries(results))
+        add(target, sample, key, value)
+    }
+  }
+  return [river, well]
+}
+
 function archiveStudies() {
   const labs = new Map(
     ['017-01', '023-01'].map((lab) => [
@@ -465,6 +505,7 @@ export function catalog(snapshot: Snapshot): Study[] {
   return [
     daily(snapshot),
     ...dgaStudies(),
+    ...universityStudies(),
     ...localStudies(),
     ...archiveStudies(),
     ...intakeStudies(),

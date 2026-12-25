@@ -1,5 +1,5 @@
 import { date, exceedance, num } from '@/data'
-import { dayNumber, order, pretty, short, unique } from './model'
+import { labName, dayNumber, order, pretty, short, unique } from './model'
 import type { Display, Reading } from './types'
 
 const sans = '"IBM Plex Sans", sans-serif'
@@ -133,6 +133,7 @@ function chart(
   const multiple = series.some(({ points }) =>
     points.some((p, i) => p.day === points[i - 1]?.day),
   )
+  const labs = primary.study.mode === 'labs' ? unique(points.map(labName)) : []
   const timed = (single || multiple) && points.every((p) => p.time)
   function position(p: Reading) {
     const day = dayNumber(p.day)
@@ -147,8 +148,13 @@ function chart(
     ...points.map((p) => p.value ?? p.limit ?? 0),
   )
   const x = (p: Reading) =>
-    start === end ? 550 : 147 + (814 * (position(p) - start)) / (end - start)
-  const y = (value: number) => 974 - (240 * value) / (peak || 1)
+    labs.length
+      ? 147 + (814 * (labs.indexOf(labName(p)) + 0.5)) / labs.length
+      : start === end
+        ? 550
+        : 147 + (814 * (position(p) - start)) / (end - start)
+  const y = (value: number) =>
+    974 - ((labs.length ? 218 : 240) * value) / (peak || 1)
   for (const tick of peak ? [0, peak / 2, peak] : [0]) {
     line(147, y(tick), 961, y(tick), grid, 2, [5, 7])
     text(num(tick), 128, y(tick) + 8, 24, muted, 500, 118, 'right')
@@ -174,6 +180,17 @@ function chart(
       if (level === null) continue
       const active = secondary ? p.day === selected.day : p === selected
       const radius = active ? 11 : points.length > 40 ? 4 : 7
+      if (labs.length && !secondary)
+        text(
+          p.raw,
+          x(p),
+          y(level) - 25,
+          28,
+          active ? palette.first : ink,
+          600,
+          210,
+          'center',
+        )
       mark(
         x(p),
         y(level),
@@ -183,21 +200,22 @@ function chart(
       )
     }
   }
-  const ticks =
-    start === end
+  const ticks = labs.length
+    ? primary.points
+    : start === end
       ? [first]
       : !multiple && !secondary && end - start <= 6
         ? points
         : [first, last]
   for (const p of ticks) {
     text(
-      single && timed ? p.time : short(p.day),
+      labs.length ? labName(p) : single && timed ? p.time : short(p.day),
       x(p),
       1029,
       26,
       ink,
       520,
-      125,
+      labs.length ? 220 : 125,
       'center',
     )
   }
@@ -243,7 +261,8 @@ export async function measurementImage(display: Display, labels: Labels) {
   ctx.fillRect(0, 0, canvas.width, canvas.height)
 
   const maxima = primary.study.mode === 'max'
-  const preliminary = selected.sample === 'Preliminar'
+  const preliminary = reference?.preliminary
+  const labs = primary.study.mode === 'labs'
   const partial =
     maxima && primary.points.find((p) => p.sample?.includes('hasta'))
   const differentSites = secondary && secondary.site !== primary.site
@@ -282,7 +301,7 @@ export async function measurementImage(display: Display, labels: Labels) {
       if (day.length <= 5) {
         const compact = day.length > 2
         day.forEach((p, i) => {
-          const stamp = p.time || 'Hora sin informar'
+          const stamp = labs ? labName(p) : p.time || 'Hora sin informar'
           text(
             stamp + '  ·  ' + pretty(p),
             x,
@@ -326,9 +345,21 @@ export async function measurementImage(display: Display, labels: Labels) {
       partial === selected
         ? primary.study.short + ' · ' + partialMaximum(selected)
         : primary.study.title
-    text(study, 64, 442, 33, first, 640)
+    text(labs ? selected.sample! : study, 64, 442, 33, first, 640)
     text(pretty(selected), 64, 563, 125, first, 700, 952, 'left', condensed)
-    text(qualifier(display) || method(selected), 64, 619, 34, ink, 590)
+    text(
+      labs &&
+        selected.limit !== null &&
+        reference &&
+        selected.limit <= reference.value
+        ? 'Bajo el límite de riego · Valor exacto desconocido'
+        : qualifier(display) || method(selected),
+      64,
+      619,
+      34,
+      ink,
+      590,
+    )
     text(
       [selected.source, !maxima && !preliminary && selected.sample]
         .filter(Boolean)
@@ -364,7 +395,11 @@ export async function measurementImage(display: Display, labels: Labels) {
         : 'Máximos diarios'
     text(missing > 0 ? note + ' · ' + gaps : note, 64, 1150, 28, muted)
   } else {
-    const note = secondary ? 'Muestras independientes' : 'Muestras puntuales'
+    const note = labs
+      ? 'Resultados por laboratorio · Sin hora informada'
+      : secondary
+        ? 'Muestras independientes'
+        : 'Muestras puntuales'
     const local = selected.time && (!secondary || differentSites)
     text(local ? note + ' · Hora de Chile' : note, 64, 1150, 28, muted)
   }

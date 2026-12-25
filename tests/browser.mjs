@@ -629,6 +629,44 @@ try {
           .click(),
       ])
       assert.equal(dl.suggestedFilename(), 'mediciones.csv')
+      await study.selectOption('maipo')
+      await station.selectOption('M3')
+      await combo('Parámetro').selectOption('cux')
+      assert.equal(await result.innerText(), '0,764 mg/L')
+      const labs = p.getByRole('slider', {
+        name: 'Recorrer resultados por laboratorio',
+      })
+      await labs.press('ArrowLeft')
+      await p.waitForURL(
+        (url) => url.searchParams.get('muestra') === 'CEAM-UPLA',
+      )
+      assert.equal(await result.innerText(), '0,098 mg/L')
+      assert.match(await reading.innerText(), /Bajo el límite de riego/)
+      await p.locator('.explorerShare').click()
+      const labURL = new URL(
+        await p.getByLabel('Enlace de la selección').inputValue(),
+      )
+      assert.equal(labURL.searchParams.get('muestra'), 'CEAM-UPLA')
+      assert.equal(labURL.searchParams.get('punto'), 'M3')
+      await p.locator('img.sharePreview').waitFor()
+      await p.keyboard.press('Escape')
+      await p.locator('.ex-labs a').click()
+      await p.waitForURL(
+        (url) => url.searchParams.get('estudio') === 'cuncumen',
+      )
+      assert.match(await result.innerText(), /Menos de.*0,050/s)
+      assert.match(await reading.innerText(), /riego.*0,20 mg\/L/s)
+      assert.equal(
+        await p
+          .locator('.ex-context')
+          .getByText(/Dos cifras por aclarar/)
+          .count(),
+        0,
+      )
+      await p.goBack()
+      await p.waitForURL(labURL.href)
+      assert.equal(await result.innerText(), '0,098 mg/L')
+      if (width === 390) await audit('laboratorios del Maipo')
     }
     await nav('Mi comuna')
     await p.locator('#address').waitFor()

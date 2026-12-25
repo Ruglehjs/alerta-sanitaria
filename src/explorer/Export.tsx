@@ -37,6 +37,7 @@ function series({ primary, secondary }: Display) {
 }
 
 function observation(study: Study, point: Reading) {
+  if (study.mode === 'labs') return 'Puntual · Preliminar'
   if (study.mode === 'max') return point.sample || 'Máximo diario'
   return 'Puntual'
 }
@@ -171,7 +172,7 @@ function ShareOptions({ display, url }: Props) {
   const last = primary.points.at(-1)!.day
   const range =
     first === last ? '' : ` Período del ${date(first)} al ${date(last)}.`
-  const text = `${area} · ${parameter} · ${date(selected.day)}. ${description}. ${norm}.${range}`
+  const text = `${reference?.preliminary ? 'Preliminar · ' : ''}${area} · ${parameter} · ${date(selected.day)}. ${description}. ${norm}.${range}`
 
   // Radix monta las opciones al abrir. El enlace sigue disponible si falla el PNG.
   useEffect(() => {

@@ -9,18 +9,14 @@ interface Verdict {
   detail: string
 }
 
-function compareLimit(
-  ref: Reference,
-  { value, limit, study }: Reading,
-): Verdict {
+function compareLimit(ref: Reference, { value, limit }: Reading): Verdict {
   const label = 'el límite de ' + ref.use
   const amount = refLabel(ref)
-  const context =
-    study === 'pre'
-      ? 'Preliminar · '
-      : ref.use === 'captación'
-        ? 'Agua cruda · '
-        : ''
+  const context = ref.preliminary
+    ? 'Preliminar · '
+    : ref.use === 'captación'
+      ? 'Agua cruda · '
+      : ''
 
   // «<» acota el valor real, pero no permite calcular un múltiplo.
   if (value === null) {

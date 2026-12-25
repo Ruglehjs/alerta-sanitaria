@@ -29,7 +29,7 @@ export interface Study {
   title: string
   short: string
   info: string
-  mode: 'daily' | 'spot' | 'max'
+  mode: 'daily' | 'spot' | 'max' | 'labs'
   points: Reading[]
 }
 
@@ -45,6 +45,7 @@ export interface Reference {
   use: string
   url: string
   source: string
+  preliminary?: boolean
 }
 
 export interface Display {

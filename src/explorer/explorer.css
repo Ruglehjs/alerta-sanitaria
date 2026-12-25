@@ -275,6 +275,12 @@
   line-height: 1.4;
   color: var(--quiet);
 }
+.ex-labs {
+  margin-top: 12px;
+  flex-wrap: wrap;
+  color: var(--quiet);
+  font-size: 14px;
+}
 .ex-study {
   position: relative;
   display: flex;

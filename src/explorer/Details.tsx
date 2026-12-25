@@ -19,6 +19,7 @@ import { Regional } from '@/History'
 import { SampleDetail } from '@/components/SampleDetail'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import report from '../../public/data/reporte-mapocho.json'
+import maipo from './data/maipo-2026-12-20.json'
 import government from './data/gob-2026-12-24.json'
 import { downloadCsv } from './Export'
 import {
@@ -240,7 +241,24 @@ export function Sources({
     <>
       <details className="ex-fold ex-context" key={'context-' + study.id}>
         <summary>Más sobre estos resultados</summary>
-        {study.area === 'captacion' && (
+        {study.mode === 'labs' && (
+          <>
+            <p>
+              El {maipo.publisher} reunió las cifras en la figura 2. El
+              gobernador regional las difundió el {date(maipo.published)}. La
+              fecha de la toma proviene de la cobertura de la campaña.
+              Consultamos las fuentes el {date(maipo.consulted)}.
+            </p>
+            <div className="ex-links">
+              <Original url={maipo.map} label="Mapa de puntos" />
+              <Original url={maipo.figure} label="Figura 2 · pág. 3" />
+              <Original url={maipo.conclusion} label="Conclusión técnica" />
+              <Original url={maipo.post} label="Publicación original" />
+              <Original url={maipo.sampling} label="Fecha de muestreo" />
+            </div>
+          </>
+        )}
+        {['siss', 'peak'].includes(study.id) && (
           <aside className="ex-call">
             <h2>Dos cifras por aclarar · 23 dic</h2>
             <p>
@@ -308,7 +326,7 @@ export function Sources({
             </a>
           </aside>
         )}
-        {['riego', 'rio'].includes(study.area) && (
+        {study.mode !== 'labs' && ['riego', 'rio'].includes(study.area) && (
           <a className="ex-action ex-jump" href="/fuentes#once">
             11 de diciembre · ¿Por qué hay tres cifras de manganeso?
             <RiArrowRightLine />

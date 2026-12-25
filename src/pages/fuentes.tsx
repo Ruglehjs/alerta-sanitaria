@@ -1,3 +1,4 @@
+import maipo from '@/explorer/data/maipo-2026-12-20.json'
 import report from '../../public/data/reporte-mapocho.json'
 import { Source } from '@/components/Source'
 import { StudyNotes } from '@/components/StudyNotes'
@@ -36,6 +37,7 @@ import {
 } from '@/data'
 
 import {
+  universityFollowUp,
   siss,
   order,
   charges,
@@ -110,6 +112,54 @@ export default function Sources({
         <Source href={letter21}>Carta del 21 dic 2026</Source>
         <br />
         <Source href={sma + '2071300009399'}>Carta del 20 dic 2026</Source>
+        <h3 className="mt-5">PUCV y UPLA · Cuenca baja del Maipo</h3>
+        <p>
+          El 20 de diciembre, los equipos tomaron muestras en tres puntos del{' '}
+          <a className="link" href="/mediciones?estudio=maipo">
+            río Maipo
+          </a>{' '}
+          y en el{' '}
+          <a className="link" href="/mediciones?estudio=cuncumen">
+            pozo de Cuncumén
+          </a>
+          , antes del tratamiento. El Centro de Acción Climática de la
+          Pontificia Universidad Católica de Valparaíso reunió los resultados
+          preliminares de su laboratorio LSA y del CEAM de la Universidad de
+          Playa Ancha.
+        </p>
+        <p>
+          La figura 2 compara el manganeso y el cobre con la referencia de riego
+          de 0,20 mg/L. En M3, los laboratorios difieren sobre si el cobre
+          supera ese límite. Las figuras no indican la hora, la fracción ni el
+          método. Faltan los certificados. Las muestras no permiten determinar
+          la causa ni evaluar el agua de la red.
+        </p>
+        <Source href={maipo.post}>
+          Difusión del 24 dic 2026 · Consulta del 25 dic
+        </Source>
+        <br />
+        <Source href={maipo.map}>Figura 1 · Puntos de muestreo</Source>
+        <br />
+        <Source href={maipo.figure}>
+          Figura 2 · Resultados por laboratorio, p. 3
+        </Source>
+        <br />
+        <Source href={maipo.conclusion}>PUCV · Conclusión técnica</Source>
+        <br />
+        <Source href={maipo.sampling}>Meganoticias · Fecha de muestreo</Source>
+        <h3 className="mt-5">Resultados universitarios pendientes</h3>
+        <p>
+          La conclusión de la PUCV menciona aluminio y hierro. En las páginas
+          disponibles faltan las cifras por punto. Para El Monte y Peñaflor
+          seguimos a la espera de los informes de laboratorio. En el estuario
+          del Maipo, la UC informó el 24 de diciembre que aún faltaban los
+          análisis de metales.
+        </p>
+        {universityFollowUp.map(([label, url]) => (
+          <div key={url}>
+            <Source href={url}>{label}</Source>
+          </div>
+        ))}
         <h3 className="mt-5">Laboratorio Ambiental de la DGA</h3>
         <p>
           El comunicado de la DGA del 22 de diciembre describía 13 campañas. El

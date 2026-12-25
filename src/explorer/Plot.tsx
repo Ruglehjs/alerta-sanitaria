@@ -1,6 +1,14 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { exceedance, num } from '@/data'
-import { dayNumber, refLabel, pretty, short, stamp, unique } from './model'
+import {
+  labName,
+  dayNumber,
+  refLabel,
+  pretty,
+  short,
+  stamp,
+  unique,
+} from './model'
 import type { Display, Reading } from './types'
 
 type Props = {
@@ -63,9 +71,10 @@ export function Plot({
     days <= 7 &&
     rows.every((p) => p.raw.length <= (width / days > 56 ? 8 : 5))
   const small = width < 490
-  const domain = unique(rows.map((p) => position(p, times))).sort(
-    (a, b) => a - b,
-  )
+  const labs = primary.study.mode === 'labs' ? unique(rows.map(labName)) : []
+  const axis = (p: Reading) =>
+    labs.length ? labs.indexOf(labName(p)) : position(p, times)
+  const domain = unique(rows.map(axis)).sort((a, b) => a - b)
   const min = domain[0],
     max = domain.at(-1)!
   const step = scaleStep(
@@ -77,9 +86,14 @@ export function Plot({
     : Math.max(32, num(step * 3).length * 7 + 9)
   const right = width - (week ? left : 22)
   const x = (v: number) =>
-    max === min ? width / 2 : left + ((v - min) / (max - min)) * (right - left)
-  const y = (v: number) => base - ((base - 18) * v) / (3 * step)
-  const X = (r: Reading) => x(position(r, times))
+    labs.length
+      ? left + ((right - left) * (v + 0.5)) / labs.length
+      : max === min
+        ? width / 2
+        : left + ((v - min) / (max - min)) * (right - left)
+  const y = (v: number) =>
+    base - ((base - (labs.length ? 40 : 18)) * v) / (3 * step)
+  const X = (r: Reading) => x(axis(r))
   const Y = (r: Reading) => y(amount(r))
   const labels = unique(domain.map((v) => (days === 1 ? v : Math.floor(v))))
   // La distancia entre fechas de muestreo es irregular. Reservamos siempre
@@ -103,6 +117,7 @@ export function Plot({
   // El eje lineal mantiene la magnitud de los picos. Si el límite y la
   // lectura quedan a pocos píxeles, indica el múltiplo sobre la toma.
   const compressed =
+    !labs.length &&
     !secondary &&
     reference &&
     selected.value !== null &&
@@ -116,7 +131,7 @@ export function Plot({
     width - w / 2,
     Math.max((week ? 0 : left) + w / 2, selectedX),
   )
-  const labelY = selectedY > 47 ? selectedY - 35 : selectedY + 13
+  const labelY = labs.length || selectedY > 47 ? selectedY - 35 : selectedY + 13
   const lt = rows.filter((p) => p.value === null).length
   return (
     <>
@@ -124,11 +139,20 @@ export function Plot({
         className="ex-plot"
         tabIndex={0}
         role="slider"
-        aria-label="Recorrer mediciones por fecha"
+        aria-label={
+          labs.length
+            ? 'Recorrer resultados por laboratorio'
+            : 'Recorrer mediciones por fecha'
+        }
         aria-valuemin={1}
         aria-valuemax={entries.length}
         aria-valuenow={cursor + 1}
-        aria-valuetext={stamp(selected) + ' · ' + pretty(selected)}
+        aria-valuetext={
+          (labs.length ? selected.sample + ' · ' : '') +
+          stamp(selected) +
+          ' · ' +
+          pretty(selected)
+        }
         onKeyDown={(e) => {
           const moves: Record<string, number> = {
             Home: 0,
@@ -156,7 +180,8 @@ export function Plot({
               px = ((e.clientX - rect.left) * width) / rect.width,
               py = ((e.clientY - rect.top) * height) / rect.height
             const distance = (p: Reading) =>
-              (X(p) - px) ** 2 + (Y(p) - py) ** 2 * (week ? 0 : 0.12)
+              (X(p) - px) ** 2 +
+              (Y(p) - py) ** 2 * (week || labs.length ? 0 : 0.12)
             const nearest = rows.reduce((best, p) =>
               distance(p) < distance(best) ? p : best,
             )
@@ -241,18 +266,20 @@ export function Plot({
                   <text
                     key={v}
                     x={
-                      ticks.length === 1
-                        ? width / 2
-                        : i === 0
-                          ? left
-                          : i === ticks.length - 1
-                            ? right
-                            : x(v)
+                      labs.length
+                        ? x(v)
+                        : ticks.length === 1
+                          ? width / 2
+                          : i === 0
+                            ? left
+                            : i === ticks.length - 1
+                              ? right
+                              : x(v)
                     }
                     y={base + 24}
                     fontSize={small ? 11 : 13}
                     textAnchor={
-                      ticks.length === 1
+                      labs.length || ticks.length === 1
                         ? 'middle'
                         : !i
                           ? 'start'
@@ -261,7 +288,8 @@ export function Plot({
                             : 'middle'
                     }
                   >
-                    {time ||
+                    {labs[v] ||
+                      time ||
                       short(
                         new Date(Math.floor(v) * 86400000)
                           .toISOString()
@@ -270,7 +298,7 @@ export function Plot({
                   </text>
                 )
               })}
-          {!week && !secondary && (
+          {!week && !secondary && !labs.length && (
             <line
               x1={selectedX}
               x2={selectedX}
@@ -304,6 +332,20 @@ export function Plot({
                   className="ex-trace"
                   style={{ '--baseline': base + 'px' } as CSSProperties}
                 >
+                  {!!labs.length &&
+                    !secondary &&
+                    points.map((p) => (
+                      <line
+                        key={p.sample}
+                        x1={X(p)}
+                        x2={X(p)}
+                        y1={base}
+                        y2={Y(p)}
+                        strokeWidth={Math.min(100, width / 6)}
+                        opacity={p === selected ? 0.24 : 0.1}
+                        stroke={p === selected ? color : 'var(--silver)'}
+                      />
+                    ))}
                   {!times &&
                     study.mode !== 'spot' &&
                     (!secondary || secondary.study === primary.study) &&
@@ -350,8 +392,32 @@ export function Plot({
                       fill={selectedDay ? color : 'var(--graph)'}
                     >
                       <title>
-                        {[study.short, stamp(r), pretty(r)].join(' · ')}
+                        {[
+                          labs.length ? r.sample : study.short,
+                          stamp(r),
+                          pretty(r),
+                        ].join(' · ')}
                       </title>
+                      {!!labs.length && !secondary && !selectedDay && (
+                        <text
+                          y={
+                            reference &&
+                            Y(r) > y(reference.value) &&
+                            Y(r) - y(reference.value) < 30
+                              ? -36
+                              : -12
+                          }
+                          fill="var(--ink)"
+                          paintOrder="stroke"
+                          stroke="var(--graph)"
+                          strokeWidth={5}
+                          textAnchor="middle"
+                          fontSize={13}
+                          fontWeight={600}
+                        >
+                          {r.raw}
+                        </text>
+                      )}
                       {selectedDay && (
                         <circle
                           className="ex-marker"

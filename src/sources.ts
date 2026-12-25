@@ -40,3 +40,18 @@ export const sit = 'https://sit.siss.gob.cl'
 export const cdeComplaint =
   'https://www.cde.cl/cde-presenta-querella-criminal-contra-gerentes-de-anglo-american-sur-por-el-delito-de-afectacion-grave-del-medio-ambiente/'
 export const cdeEnvironmentalAction = 'https://www.cde.cl/ofensiva-judicial-del-cde-contra-anglo-american/'
+
+export const universityFollowUp = [
+  [
+    'UC y TVN · El Monte, 24 dic 2026',
+    'https://www.tvn.cl/programas/buenos-dias-a-todos/actualidad/mapocho-supera-16-veces-el-limite-de-manganeso-para-riego-los-resultados',
+  ],
+  [
+    'UC y T13 · Peñaflor, 23 dic 2026',
+    'https://www.t13.cl/noticia/nacional/los-metales-encontraron-medicion-agua-del-rio-mapocho-23-12-2026',
+  ],
+  [
+    'ECIM UC · Estuario del Maipo, 24 dic 2026',
+    'https://biologia.uc.cl/monitoreo-en-la-costa-de-la-provincia-de-san-antonio-desde-ecim-aun-no-hay-senales-de-contaminacion-en-el-estuario-del-rio-maipo/',
+  ],
+] as const

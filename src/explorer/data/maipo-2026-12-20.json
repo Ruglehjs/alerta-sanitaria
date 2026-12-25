@@ -1,0 +1,56 @@
+{
+  "day": "2026-12-20",
+  "published": "2026-12-24",
+  "consulted": "2026-12-25",
+  "publisher": "Centro de Acción Climática PUCV",
+  "post": "https://x.com/rmunda/status/2136272875367604578",
+  "map": "https://pbs.twimg.com/media/HaWQ0YDWEAAeKr9.jpg?name=orig",
+  "figure": "https://pbs.twimg.com/media/HaWQ1XTWMAEy6Ta.jpg?name=orig",
+  "conclusion": "https://pbs.twimg.com/media/HaWQ2OeWgAAqZne.jpg?name=orig",
+  "sampling": "https://www.meganoticias.cl/nacional/539459-informe-pucv-agua-riego-rio-maipo-manganeso-cobre-aluminio-hierro-valparaiso-25-12-2026.html",
+  "source": "PUCV · Figura 2, p. 3",
+  "unit": "mg/L",
+  "irrigation": "0,20",
+  "points": [
+    {
+      "site": "M1",
+      "location": "Río Maipo · M1",
+      "code": "PO1/M1",
+      "matrix": "rio",
+      "results": {
+        "LSA-PUCV": { "mnx": "0,509", "cux": "0,205" },
+        "CEAM-UPLA": { "mnx": "0,970", "cux": "0,541" }
+      }
+    },
+    {
+      "site": "M2",
+      "location": "Pozo de Cuncumén · M2",
+      "code": "PO2/M2",
+      "matrix": "captacion",
+      "results": {
+        "LSA-PUCV": { "mnx": "1,004", "cux": "<0,050" },
+        "CEAM-UPLA": { "mnx": "0,403", "cux": "0,038" }
+      }
+    },
+    {
+      "site": "M3",
+      "location": "Río Maipo · M3",
+      "code": "PO3/M3",
+      "matrix": "rio",
+      "results": {
+        "LSA-PUCV": { "mnx": "0,741", "cux": "0,764" },
+        "CEAM-UPLA": { "mnx": "1,080", "cux": "0,098" }
+      }
+    },
+    {
+      "site": "M4",
+      "location": "Río Maipo · M4",
+      "code": "PO4/M4",
+      "matrix": "rio",
+      "results": {
+        "LSA-PUCV": { "mnx": "0,662", "cux": "0,378" },
+        "CEAM-UPLA": { "mnx": "0,628", "cux": "0,282" }
+      }
+    }
+  ]
+}

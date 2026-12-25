@@ -8,8 +8,10 @@ import {
   type Metal,
 } from '@/data'
 import { riverPath } from '@/navigation'
+import { magnitude } from '@/irrigation'
 import { waterReport } from '@/sources'
 import potable from '../../public/data/resumen-potable.json'
+import maipo from './data/maipo-2026-12-20.json'
 import report from '../../public/data/reporte-mapocho.json'
 import type { Area, Display, Reading, Reference, Series, Study } from './types'
 
@@ -41,6 +43,7 @@ const names: Record<string, string> = {
   ce: 'Conductividad',
 }
 const locations: Record<string, string> = {
+  ...Object.fromEntries(maipo.points.map((p) => [p.site, p.location])),
   'RM-LA': 'Los Almendros',
   'SF-AYL': 'San Francisco antes de Yerba Loca',
   'SF-VTO': 'San Francisco · SF-VTO',
@@ -57,6 +60,8 @@ export const unit = (key: string) =>
 export const pretty = (p: Reading) =>
   [p.raw, unit(p.parameter)].filter(Boolean).join(' ')
 export const unique = <T>(v: T[]) => [...new Set(v)]
+// Una sola campaña, sin horas publicadas. El eje identifica laboratorios, no horas.
+export const labName = (p: Reading) => p.sample?.split('-').at(-1) ?? ''
 export const dayNumber = (d: string) => Date.parse(d + 'T00:00:00Z') / 86400000
 export const short = (d: string) => date(d, false)
 export const stamp = (p: Reading) =>
@@ -76,6 +81,19 @@ export const order = (a: Reading, b: Reading) =>
   (a.row ?? 0) - (b.row ?? 0)
 
 export function reference(study: Study, key: string): Reference | undefined {
+  // La figura 2 aplica la misma referencia de riego al río y al pozo.
+  // La captación de San Enrique tiene otra referencia y otro uso.
+  if (study.mode === 'labs') {
+    if (key === 'mnx' || key === 'cux')
+      return {
+        preliminary: true,
+        value: magnitude(maipo.irrigation)!,
+        use: 'riego',
+        source: 'NCh 1333 según PUCV',
+        url: maipo.figure,
+      }
+    return
+  }
   if (study.area === 'captacion')
     return {
       value: Number(report.intake.intakeLimit.replace(',', '.')),
@@ -99,7 +117,14 @@ export function reference(study: Study, key: string): Reference | undefined {
     const value = (
       { mnx: 0.2, cux: 0.2, alx: 5, fex: 5 } as Record<string, number>
     )[key]
-    if (value) return { value, use: 'riego', source: 'Gob.cl', url: report.url }
+    if (value)
+      return {
+        value,
+        preliminary: true,
+        use: 'riego',
+        source: 'Gob.cl',
+        url: report.url,
+      }
     return
   }
   if (Object.hasOwn(irrigationMaxima, key)) {
@@ -332,7 +357,7 @@ export function selectData(catalog: Study[], input: Partial<Selection>) {
     entries.find(
       (r) =>
         r.day === input.day &&
-        r.time === input.time &&
+        (r.time === input.time || (input.sample && !input.time && !r.time)) &&
         (!input.sample || r.sample === input.sample) &&
         (!input.row || r.row === input.row),
     ) ?? entries.findLast((p) => p.day === input.day)

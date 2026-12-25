@@ -33,6 +33,7 @@ import { Plot } from '@/explorer/Plot'
 import {
   areas,
   keyAt,
+  labName,
   link,
   parameter,
   place,
@@ -138,7 +139,11 @@ function Values({ display }: { display: Display }) {
               <>
                 {readings.map((p, i) => (
                   <div className="ex-subsample" key={i}>
-                    <span>{p.time || 'Sin hora'}</span>
+                    <span>
+                      {series.study.mode === 'labs'
+                        ? labName(p)
+                        : p.time || 'Sin hora'}
+                    </span>
                     <b>{pretty(p)}</b>
                     <PairStatus display={display} reading={p} />
                   </div>
@@ -222,11 +227,13 @@ function Insight({ display }: { display: Display }) {
   if (secondary) {
     note = undefined
     message =
-      study === secondary.study
-        ? 'Cada símbolo identifica un lugar. Las horas pueden variar entre puntos del mismo día.'
-        : 'Son tomas independientes en ' +
-          primary.label +
-          '. Los horarios y métodos de análisis son distintos.'
+      study.mode === 'labs'
+        ? 'Cada símbolo identifica un punto del río. El eje inferior muestra qué laboratorio analizó el agua.'
+        : study === secondary.study
+          ? 'Cada símbolo identifica un lugar. Las horas pueden variar entre puntos del mismo día.'
+          : 'Son tomas independientes en ' +
+            primary.label +
+            '. Los horarios y métodos de análisis son distintos.'
   } else if (study.area === 'potable') {
     message =
       points.filter((p) => p.value === null).length +
@@ -306,7 +313,12 @@ function Readings({
     <button
       className="ex-link"
       onClick={() => onPick(p)}
-      aria-label={'Ver ' + stamp(p) + ' en gráfico'}
+      aria-label={
+        'Ver ' +
+        stamp(p) +
+        (primary.study.mode === 'labs' ? ' · ' + p.sample : '') +
+        ' en gráfico'
+      }
     >
       {short(p.day)}
     </button>
@@ -325,6 +337,8 @@ function Readings({
     ],
   ]
   if (byField) fields.unshift(['Lugar', () => primary.label])
+  if (primary.study.mode === 'labs')
+    fields.unshift(['Laboratorio', (p) => <strong>{labName(p)}</strong>])
   return (
     <div className="ex-table">
       <div className="ex-split">
@@ -431,6 +445,7 @@ function Graph({
 }) {
   const { display, state, study, sites, keys } = model
   const { primary, secondary, selected } = display
+  const labs = study.mode === 'labs'
   const entries =
     !secondary && state.period === '7' ? model.data : model.entries
   const index = entries.indexOf(selected)
@@ -484,6 +499,7 @@ function Graph({
                   site,
                   view: 'grafico',
                   ...keyAt(),
+                  sample: labs ? selected.sample : undefined,
                   day: selected.day,
                   time: selected.time,
                   peer: undefined,
@@ -498,7 +514,11 @@ function Graph({
               value={state.metal}
               choices={keys.map((key) => [key, parameter(key)])}
               onPick={(metal) =>
-                change({ metal, sample: undefined, row: undefined })
+                change({
+                  metal,
+                  sample: labs ? selected.sample : undefined,
+                  row: undefined,
+                })
               }
             />
             {primary.study.mode === 'max' && (
@@ -521,16 +541,18 @@ function Graph({
             <label>
               <span key={readingKey}>
                 {secondary ? short(selected.day) : stamp(selected)}
-                {positions.has(selected) && (
-                  <small className="ex-occurrence">
-                    <span className="sr-only">Muestra </span>
-                    {positions.get(selected)}
-                  </small>
-                )}
+                {labs
+                  ? ' · ' + labName(selected)
+                  : positions.has(selected) && (
+                      <small className="ex-occurrence">
+                        <span className="sr-only">Muestra </span>
+                        {positions.get(selected)}
+                      </small>
+                    )}
                 <RiArrowDropDownLine aria-hidden />
               </span>
               <select
-                aria-label="Fecha de muestra"
+                aria-label={labs ? 'Laboratorio' : 'Fecha de muestra'}
                 value={index}
                 onChange={(e) => pick(entries[Number(e.target.value)])}
               >
@@ -539,7 +561,9 @@ function Graph({
                     <option key={i} value={i}>
                       {date(p.day)}
                       {!secondary && p.time && ' · ' + p.time}
-                      {positions.has(p) && ' · Muestra ' + positions.get(p)}
+                      {labs
+                        ? ' · ' + p.sample
+                        : positions.has(p) && ' · Muestra ' + positions.get(p)}
                     </option>
                   ))
                   .reverse()}
@@ -737,8 +761,10 @@ function Controls({ model, change }: { model: Model; change: Change }) {
               ? 'Una fecha en común'
               : pair.days.size + ' fechas en común'}{' '}
             · {model.display.parameter}
-            {model.display.unit && ' en ' + model.display.unit}. Cada toma
-            conserva su hora.
+            {model.display.unit && ' en ' + model.display.unit}.{' '}
+            {study.mode === 'labs'
+              ? 'Resultados preliminares sin hora informada.'
+              : 'Cada toma conserva su hora.'}
           </p>
         </div>
       )}
@@ -756,7 +782,7 @@ const topics = {
   captacion: {
     id: 'peak',
     icon: RiFloodLine,
-    text: 'Aquí se recoge agua del río antes de hacerla potable.',
+    text: 'Agua que se capta antes de hacerla potable.',
   },
   riego: {
     id: 'anam',
@@ -867,6 +893,14 @@ export default function Measurements({
       ? 'https://alertasanitaria.cl'
       : window.location.origin,
   ).href
+  const explanation =
+    study.mode !== 'labs'
+      ? topics[topic].text
+      : study.area === 'captacion'
+        ? 'Agua del pozo antes de tratarla. La muestra no evalúa el agua de la red.'
+        : state.site === 'M3' && state.metal === 'cux'
+          ? 'En M3, el cobre superó el límite de riego según la PUCV. La UPLA midió menos que el límite.'
+          : 'La PUCV y la UPLA midieron metales en el río Maipo, provincia de San Antonio.'
   return (
     <section className="explorer" id="mediciones" ref={root}>
       <div className="ex-split ex-intro">
@@ -893,7 +927,19 @@ export default function Measurements({
         })}
       </nav>
       <div className="ex-explain">
-        <p key={topic}>{topics[topic].text}</p>
+        <p key={study.id}>
+          {explanation}{' '}
+          {!food && study.id === 'sma' && (
+            <a className="ex-link" href={studyURL('maipo')}>
+              Ver Maipo · PUCV y UPLA
+            </a>
+          )}
+          {!food && study.id === 'peak' && (
+            <a className="ex-link" href={studyURL('cuncumen')}>
+              Ver pozo de Cuncumén
+            </a>
+          )}
+        </p>
         {!food && (
           <StudyChoice model={model} studies={studies} change={change} />
         )}
@@ -921,6 +967,23 @@ export default function Measurements({
             />
           ) : (
             <Graph model={model} change={change} notice={notice} />
+          )}
+          {study.mode === 'labs' && (
+            <div className="ex-split ex-labs">
+              <span>Muestreo del {date(selected.day)}</span>
+              <a
+                className="ex-link"
+                href={studyURL(
+                  study.area === 'rio' ? 'cuncumen' : 'maipo',
+                  undefined,
+                  state.metal,
+                )}
+              >
+                {study.area === 'rio'
+                  ? 'Ver pozo de Cuncumén'
+                  : 'Ver río Maipo'}
+              </a>
+            </div>
           )}
           <details
             className="ex-advanced"
