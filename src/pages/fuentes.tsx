@@ -52,6 +52,8 @@ import {
   waterCharts,
   gates,
   gatesResolution,
+  governmentUpdate26,
+  healthUpdate26,
   dgaLab,
   dgaCampaigns,
   dgaReport2025,
@@ -355,9 +357,14 @@ export default function Sources({
       <>
         <h3 className="mt-2">Bocatoma San Enrique</h3>
         <p>
-          El {date(mapocho.day)} la SISS informó {mapocho.reading} mg/L de
-          manganeso en agua cruda a las {mapocho.time} h. El gráfico de Aguas
-          Andinas del 25 también identifica la lectura de{' '}
+          El {date(mapocho.day)} a las {mapocho.time} h, la captación registró{' '}
+          {mapocho.reading} mg/L de manganeso en agua cruda. Gob.cl atribuye la
+          lectura a la SISS. El balance del 26 consigna la hora. El día anterior
+          a las {mapocho.yesterday.time} h la lectura fue de{' '}
+          {mapocho.yesterday.value} mg/L.
+        </p>
+        <p>
+          El gráfico de Aguas Andinas del 25 identifica la lectura de{' '}
           {mapocho.morning.value} mg/L del {date(mapocho.morning.day, false)} a
           las {mapocho.morning.time} h. El balance anterior no precisaba su
           hora.
@@ -381,6 +388,12 @@ export default function Sources({
           norma de agua potable NCh409/1.
         </p>
         <Source href={mapocho.url}>Gob.cl · Reporte Mapocho</Source>
+        <br />
+        <Source href={governmentUpdate26}>Gob.cl · Balance del 26 dic</Source>
+        <br />
+        <Source href={mapocho.figure26}>
+          Gráfico del 26 dic · San Enrique
+        </Source>
         <br />
         <Source href={mapocho.balance}>Gob.cl · Balance del 24 dic</Source>
         <br />
@@ -482,8 +495,21 @@ export default function Sources({
         ))}
         <h3 className="mt-5">Riego y captaciones</h3>
         <p>
-          La orden de cierre de bocatomas se refiere al San Francisco y los
-          sistemas que reciben sus aguas. No aporta análisis de alimentos.
+          Según el Gobierno, la DGA confirmó el 26 de diciembre la reapertura de
+          las 19 bocatomas de riego. El Minsal mantuvo la restricción de venta
+          de lechugas solo para el predio de María Pinto donde se detectó la
+          muestra con más cobre de lo esperado.
+        </p>
+        <Source href={governmentUpdate26}>
+          Gobierno · Reapertura del riego
+        </Source>
+        <br />
+        <Source href={healthUpdate26}>
+          Minsal · Venta de lechugas, 26 dic
+        </Source>
+        <p>
+          La orden de cierre del 19 de diciembre se refería al San Francisco y
+          los sistemas que reciben sus aguas. No aportaba análisis de alimentos.
         </p>
         <Source href={gatesResolution}>
           DGA RMS · Resolución exenta N.º 2425 del 19 dic 2026

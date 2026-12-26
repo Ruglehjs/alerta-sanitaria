@@ -32,7 +32,9 @@ import {
   environmentalAdvisers,
   environmentalCooperation,
   governmentUpdate25,
+  governmentUpdate26,
   healthUpdate,
+  healthUpdate26,
   gates,
   gatesResolution,
   waterReport,
@@ -807,12 +809,12 @@ export const events: Event[] = [
     president: 4,
     date: '24 dic 2026',
     title: 'La SISS actualiza los controles de la red de Aguas Cordillera',
-    text: 'En Las Condes, Lo Barnechea y Vitacura, el manganeso total fue inferior a 0,016 mg/L en las ocho tomas diarias del 20 y 21 y en las siete de cada día del 22 y 23. La referencia para agua potable es 0,1 mg/L.',
+    text: 'La edición del 24 registró manganeso total inferior a 0,016 mg/L en ocho tomas diarias del 20 y 21 y en siete de cada día del 22 y 23. La referencia para agua potable es 0,1 mg/L.',
     scope:
-      'La planilla del 24 amplía la del 22. Los resultados corresponden a la red de distribución. No describen el agua cruda de San Enrique ni permiten evaluar cada domicilio.',
+      'El 25, la SISS agregó dos resultados del 22 y tres del 23. La serie corresponde a la red de distribución de Las Condes, Lo Barnechea y Vitacura. No describe el agua cruda de San Enrique.',
     place: 'Red de agua potable',
     refs: [
-      ['SISS · Comunicado del 24', waterReport],
+      ['SISS · Comunicado actualizado', waterReport],
       ['Aguas Cordillera · Hoja1', waterSheet],
       ['SISS · Gráfico de manganeso, p. 1', waterCharts + '#page=1'],
       ['Resultados por comuna', '/mediciones?estudio=red'],
@@ -847,7 +849,7 @@ export const events: Event[] = [
   {
     president: 4,
     date: '25 dic 2026',
-    title: 'El Gobierno confirma la reapertura de Mallarauco y mantiene las demás restricciones de riego',
+    title: 'El Gobierno confirma la reapertura de Mallarauco en su primer balance del día',
     text: 'La bocatoma de Mallarauco reabrió el 24. El balance del 25 señaló que los análisis aún no permitían autorizar otras aperturas y que la alerta sanitaria seguía vigente en la Región Metropolitana.',
     scope:
       'Agricultura identificó a 36 productores de lechugas en 18 hectáreas. Trabajaba con ellos para certificar la eliminación de las lechugas regadas por surcos con agua del Mapocho.',
@@ -856,6 +858,34 @@ export const events: Event[] = [
       ['Gobierno · Agua de riego y medidas preventivas', governmentUpdate25],
       ['Reporte Mapocho · Estado del día', mapocho.url],
       ['Decreto 100 · Plazo y condiciones', alertDecree],
+    ],
+  },
+  {
+    president: 4,
+    date: '26 dic 2026',
+    title: 'El Minsal acota la restricción de venta de lechugas a un predio',
+    text: 'La medida sigue solo en el predio de María Pinto donde se detectó una lechuga con más cobre de lo esperado. Salud suspendió la restricción para los demás predios.',
+    scope:
+      'La muestra se tomó el 11 de diciembre y el resultado se informó el 24. Se desconoce si el cobre provenía del agua de riego o del suelo.',
+    place: 'María Pinto',
+    refs: [
+      ['Minsal · Alcance de la restricción', healthUpdate26],
+      ['Gobierno · Ubicación del predio', governmentUpdate26],
+      ['Resultado del estudio', '/alimentos?tab=alimentos'],
+    ],
+  },
+  {
+    president: 4,
+    date: '26 dic 2026',
+    title: 'La DGA confirma la reapertura de las 19 bocatomas de riego',
+    text: 'Según el Gobierno, la apertura comenzó el 25 a las 21:50. La DGA confirmó su ejecución la mañana del 26. Mallarauco ya había reabierto el 24.',
+    scope:
+      'La decisión se basó en la comparación con registros históricos. La hora de inicio del riego en cada predio no está informada.',
+    place: 'Cuenca del Mapocho',
+    refs: [
+      ['Gobierno · Reapertura de las 19 bocatomas', governmentUpdate26],
+      ['Minsal · Antecedentes de la DGA', healthUpdate26],
+      ['Riego y captaciones', '/alimentos?tab=captaciones'],
     ],
   },
 ]

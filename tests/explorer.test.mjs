@@ -216,10 +216,19 @@ test('El 11 de diciembre se distinguen el cauce, la captación y los datos pendi
     '0,795',
   )
   const latestIntake = open('?estudio=siss').display.selected
-  assert.equal(latestIntake.raw, '0,693')
-  assert.equal(latestIntake.day, '2026-12-25')
+  assert.equal(latestIntake.raw, '0,601')
+  assert.equal(latestIntake.day, '2026-12-26')
   assert.equal(latestIntake.time, '07:00')
   assert.equal(latestIntake.source, 'SISS vía Gob.cl')
+  assert.match(latestIntake.url, /reabren-las-19-bocatomas/)
+  assert.equal(
+    open('?estudio=siss&fecha=2026-12-25&hora=07:00').display.selected.raw,
+    '0,693',
+  )
+  const maxima = open('?estudio=peak').display
+  assert.equal(maxima.selected.day, '2026-12-24')
+  assert.match(maxima.primary.study.info, /Falta confirmar si la cifra del 22/)
+  assert(!maxima.primary.points.some((point) => point.day === '2026-12-22'))
   const early = open('?estudio=siss&fecha=2026-12-24&hora=07:00').display
     .selected
   assert.equal(early.raw, '0,83')

@@ -1,0 +1,26 @@
+{
+  "checkedAt": "2026-12-26T12:38:42-03:00",
+  "url": "https://www.gob.cl/reportemapocho/",
+  "section": "Estado del día, apartados 3 y 4",
+  "bulletin": "https://www.gob.cl/noticias/actualizacion-los-bronces-reabren-las-19-bocatomas-de-riego-y-le/",
+  "health": "https://www.minsal.cl/ministerio-de-salud-restringe-venta-de-lechugas-solo-del-predio-donde-se-detecto-muestra-contaminada/",
+  "intake": {
+    "day": "2026-12-26",
+    "time": "07:00",
+    "value": "0,601",
+    "unit": "mg/L",
+    "fraction": null,
+    "method": null,
+    "sampleId": null
+  },
+  "figure": "https://d3902enfq7h2m2.cloudfront.net/public_files/Campa%C3%B1as/Contingencia-Mapocho/e5.png",
+  "sha256": "fc29a6e540a7b35e3dd8bc5e77e20ad1605d093b618cd365881e17ce69498a9b",
+  "irrigation": {
+    "started": "2026-12-25T21:50:00-03:00",
+    "confirmed": "2026-12-26",
+    "open": 19,
+    "total": 19,
+    "campaigns": 14
+  },
+  "note": "El balance precisa la hora de la toma. El reporte la atribuye a la SISS. El gráfico de Aguas Andinas identifica los puntos desde el 23 como lecturas puntuales. La cifra del 22 queda pendiente de clasificación."
+}

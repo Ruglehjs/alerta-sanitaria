@@ -2,7 +2,12 @@ import type { CSSProperties } from 'react'
 import { Source } from '@/components/Source'
 import { mapocho } from '@/components/MapochoReport'
 import { studyDocuments } from '@/components/StudyNotes'
-import { governmentUpdate25, healthUpdate } from '@/sources'
+import {
+  governmentUpdate25,
+  governmentUpdate26,
+  healthUpdate,
+  healthUpdate26,
+} from '@/sources'
 import './food-study.css'
 
 function Furrows() {
@@ -29,11 +34,14 @@ export function FoodStudy() {
     <article className="foodStudy">
       <div className="foodBalance">
         <h2>
-          <em>Una lechuga</em> tenía más cobre de lo esperado
+          La restricción de venta de lechugas sigue en{' '}
+          <em>un predio de María Pinto</em>
         </h2>
         <p className="foodDate">
-          Muestras del <time dateTime="2026-12-11">11 dic 2026</time> ·
-          Resultado informado el <time dateTime="2026-12-24">24 dic</time>
+          Minsal · <time dateTime="2026-12-26">26 dic 2026</time>
+          <br />
+          Muestras del <time dateTime="2026-12-11">11 dic</time> · Resultado del{' '}
+          <time dateTime="2026-12-24">24 dic</time>
         </p>
         <figure>
           <div className="foodMarks" aria-hidden="true">
@@ -53,12 +61,9 @@ export function FoodStudy() {
           </figcaption>
         </figure>
         <p>
-          Por precaución, el Minsal pidió suspender la venta{' '}
-          <strong>
-            solo de lechugas regadas por surcos con agua de la cuenca del
-            Mapocho
-          </strong>
-          .
+          El 26 de diciembre, el Minsal informó que la restricción se mantiene
+          solo en el predio donde una lechuga tenía más cobre de lo esperado.
+          Para los demás predios, la medida quedó suspendida.
         </p>
       </div>
 
@@ -67,9 +72,10 @@ export function FoodStudy() {
         <div className="foodScope">
           <div>
             <p>
-              La medida excluye a las demás lechugas y a los otros cultivos.
-              Según el Gobierno, las hortalizas regadas con agua de pozos
-              profundos pueden seguir produciéndose y vendiéndose.
+              El 24 de diciembre, el Minsal pidió suspender la venta de lechugas
+              regadas por surcos con agua del Mapocho. El 26 acotó la medida a
+              un predio. La restricción no abarca a toda la comuna ni a otros
+              cultivos.
             </p>
             <p>
               El 24 de diciembre, el Gobierno anunció que INDAP registraría y
@@ -85,15 +91,17 @@ export function FoodStudy() {
       <details className="ex-fold">
         <summary>Evaluación de riesgo y fuentes</summary>
         <p>
-          Según el Gobierno, ACHIPIA calificó como «insignificante» el riesgo de
-          consumir lechuga con la cantidad de cobre detectada. Es el nivel más
-          bajo de su escala. Las otras 11 muestras estaban dentro de los rangos
-          del Reglamento Sanitario de los Alimentos.
+          En el balance del 24, el Gobierno informó que ACHIPIA calificó como
+          «insignificante» el riesgo de consumir lechuga con la cantidad de
+          cobre detectada. Es el nivel más bajo de su escala. Las otras 11
+          muestras estaban dentro de los rangos del Reglamento Sanitario de los
+          Alimentos.
         </p>
         <p>
           Se desconoce si el resultado se relaciona con el riego o con el suelo.
-          El balance no indica la concentración de cobre, el lote, el predio ni
-          cuántas muestras eran de lechuga.
+          El Gobierno ubicó el predio en María Pinto. Los comunicados no
+          precisan la concentración de cobre, el lote ni cuántas muestras eran
+          de lechuga.
         </p>
         <p>
           El Minsal precisó el 24 de diciembre que las muestras se tomaron el
@@ -101,6 +109,10 @@ export function FoodStudy() {
           vendieran las lechugas incluidas en la medida.
         </p>
         <div className="studyLinks">
+          <Source href={healthUpdate26}>Minsal · Restricción del 26 dic</Source>
+          <Source href={governmentUpdate26}>
+            Gobierno · María Pinto, 26 dic
+          </Source>
           <Source href={healthUpdate}>
             Minsal · Muestreo y medida preventiva
           </Source>

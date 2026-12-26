@@ -6,7 +6,9 @@ import {
   alertDecree,
   dgaLab,
   governmentUpdate25,
+  governmentUpdate26,
   healthUpdate,
+  healthUpdate26,
 } from '@/sources'
 import dgaReports from '@/explorer/data/dga-2026-12-22.json'
 import government from '@/explorer/data/gob-2026-12-24.json'
@@ -213,12 +215,14 @@ export function StudyNotes() {
             <article>
               <h3>Alimentos · Resultado comunicado</h3>
               <p>
-                El Minsal comunicó el 24 de diciembre el resultado de las
-                muestras del 11. El 25, el Gobierno informó que trabajaba con 36
-                productores de lechugas. Faltan el informe individual, la
+                El 26 de diciembre el Minsal limitó la restricción de venta de
+                lechugas a un predio de María Pinto. La muestra se tomó el 11 y
+                el resultado se informó el 24. Faltan el informe individual, la
                 concentración de cobre y el detalle de las 12 muestras.
               </p>
               <div className="studyLinks">
+                <Source href={healthUpdate26}>Minsal · 26 dic</Source>
+                <Source href={governmentUpdate26}>Gobierno · 26 dic</Source>
                 <Source href={healthUpdate}>Minsal · 24 dic</Source>
                 <Source href={mapocho.balance}>Gobierno · 24 dic</Source>
                 <Source href={governmentUpdate25}>
@@ -237,16 +241,20 @@ export function StudyNotes() {
               <p>
                 Los Almendros usa certificados del expediente de la SMA. En San
                 Enrique mostramos en escala lineal los máximos rotulados por
-                Aguas Andinas. El 22 no figura una cifra y el 24 solo incluye
-                datos hasta las 12:00. El gráfico del 25 muestra lecturas de las
-                07:00 para los días 23, 24 y 25. Se guardan con las lecturas
-                puntuales de la SISS.
+                Aguas Andinas. El del 24 solo incluye datos hasta las 12:00. El
+                gráfico del 26 muestra 1,6 mg/L para el 22. Falta confirmar si
+                corresponde al máximo de ese día. Los puntos del 23 al 26 son
+                lecturas puntuales en ese gráfico.
               </p>
               <div className="studyLinks">
                 <Source href={ficha}>SMA · Ficha 536</Source>
                 <Source href={studyDocuments.annex}>Anexo del 11 dic</Source>
                 <Source href={mapocho.chart}>Gráfico del 24 dic</Source>
                 <Source href={mapocho.figure}>Gráfico del 25 dic</Source>
+                <Source href={mapocho.figure26}>Gráfico del 26 dic</Source>
+                <Source href={governmentUpdate26}>
+                  Hora de la toma del 26
+                </Source>
                 <Source href={mapocho.url}>Reporte Mapocho</Source>
                 <a className="link" href="/mediciones?estudio=peak">
                   Máximos diarios
@@ -281,17 +289,17 @@ export function StudyNotes() {
               <h3>Agua de riego · Cuatro canales</h3>
               <p>
                 La Minuta 12 de ACHIPIA, del 22 de diciembre, publica las ocho
-                tomas del 21. Gob.cl presenta resultados preliminares de ANAM
-                del 22 y 23. El Minsal autorizó reabrir Mallarauco el 24. El
-                Gobierno confirmó al día siguiente que la bocatoma había
-                reabierto el 24.
+                tomas del 21. Gob.cl difundió resultados preliminares de ANAM
+                del 22 y 23. Mallarauco reabrió el 24. Según el Gobierno, el 26
+                la DGA confirmó la apertura de las 19 bocatomas.
               </p>
               <div className="studyLinks">
                 <Source href={studyDocuments.channels}>ACHIPIA · Tablas</Source>
                 <Source href={mapocho.url}>ANAM y DGA</Source>
                 <Source href={standard}>NCh 1333</Source>
                 <Source href={healthUpdate}>Autorización</Source>
-                <Source href={governmentUpdate25}>Reapertura</Source>
+                <Source href={governmentUpdate25}>Mallarauco</Source>
+                <Source href={governmentUpdate26}>Las 19 bocatomas</Source>
                 <a className="link" href="/mediciones?estudio=anam">
                   Mediciones de riego
                 </a>

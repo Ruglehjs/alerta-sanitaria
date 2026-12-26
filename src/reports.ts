@@ -2,17 +2,34 @@ import { waterReport, dgaCampaigns, gates, miningMeasures, cdeComplaint, cdeEnvi
 import { siss, order, charges, criticism, response, review } from './sources'
 import { alertDecree, courtOrder, emergencyCommittee, universitySurvey } from './sources'
 import { environmentalAdvisers, environmentalCooperation, governmentUpdate25, healthUpdate } from './sources'
+import { governmentUpdate26, healthUpdate26 } from './sources'
 import { gore, health, ficha } from './data'
 import { categories, newsPageSize, paginate } from './newsPages'
 import type { Article } from './rios/model'
-const editionDate = '2026-12-25'
+const editionDate = '2026-12-26'
 const reports = [
+  [
+    '2026-12-26',
+    'Oficial',
+    'Gobierno de Chile',
+    'La DGA confirmó la reapertura de las 19 bocatomas de riego',
+    'Según el Gobierno, la apertura comenzó el 25 a las 21:50 y la DGA confirmó su ejecución el 26. En San Enrique, el manganeso en agua cruda registró 0,601 mg/L a las 07:00, sobre la referencia de 0,6 mg/L para esa captación.',
+    governmentUpdate26,
+  ],
+  [
+    '2026-12-26',
+    'Oficial',
+    'Ministerio de Salud',
+    'Salud mantiene la restricción de venta de lechugas solo en un predio',
+    'El Minsal suspendió la medida para los demás predios. La restricción sigue donde se detectó la lechuga con más cobre de lo esperado en la campaña del 11 de diciembre.',
+    healthUpdate26,
+  ],
   [
     '2026-12-25',
     'Oficial',
     'Gobierno de Chile',
-    'Mallarauco reabrió y las demás bocatomas siguen cerradas',
-    'El Gobierno confirmó la reapertura del canal el 24 de diciembre. El balance del 25 señala que los análisis aún no permiten abrir otras bocatomas y que continúa la alerta sanitaria en la Región Metropolitana.',
+    'El primer balance del 25 confirmó la reapertura de Mallarauco',
+    'El canal reabrió el 24 de diciembre. Al momento del balance seguían las demás restricciones de riego y la alerta sanitaria regional. La apertura de las otras bocatomas se autorizó esa noche.',
     governmentUpdate25,
   ],
   [
