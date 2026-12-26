@@ -21,6 +21,7 @@ import potable from '../../public/data/resumen-potable.json' with { type: 'json'
 import maipo from './data/maipo-2026-12-20.json'
 import rows22 from './data/red-filas-2026-12-22.json'
 import rows24 from './data/red-filas-2026-12-24.json'
+import rows25 from './data/red-filas-2026-12-25.json'
 import report from '../../public/data/reporte-mapocho.json'
 import type { Area, Display, Reading, Reference, Series, Study } from './types'
 
@@ -242,6 +243,28 @@ export interface Selection {
 export function keyAt(p?: Reading) {
   return { day: p?.day, time: p?.time, sample: p?.sample, row: p?.row }
 }
+
+// Cada tabla traduce los números de fila a los de la edición siguiente.
+// Los enlaces anteriores al 25 no incluían la fecha de la planilla.
+const networkEditions: [string, Record<string, number>][] = [
+  ['2026-12-22', rows22],
+  ['2026-12-24', rows24],
+  ['2026-12-25', rows25],
+]
+
+function networkRow(q: URLSearchParams, sample?: string, row?: number) {
+  const old = /^Fila (\d+)$/.exec(sample ?? '')?.[1]
+  const edition = q.get('planilla') ?? (old ? '2026-12-22' : '2026-12-24')
+  const start = networkEditions.findIndex(([date]) => date === edition)
+  if (start < 0) return
+  let current = Number(old ?? /^Hoja1 · Fila (\d+)$/.exec(sample ?? '')?.[1] ?? row)
+  for (let i = start; i < networkEditions.length; i++) {
+    current = networkEditions[i][1][String(current)]
+    if (!current) return
+  }
+  return current
+}
+
 export function readSelection(
   search: string,
   station: Station,
@@ -251,14 +274,8 @@ export function readSelection(
   const study = q.get('estudio') || 'sma'
   let sample = q.get('muestra') ?? undefined
   let row = q.has('fila') ? Number(q.get('fila')) : undefined
-  if (study === 'red' && !q.has('planilla')) {
-    // Los enlaces del 22 decían «Fila» y los del 24, «Hoja1 · Fila».
-    // Ambas ediciones numeraron de otra manera las mismas tomas.
-    const old = /^Fila (\d+)$/.exec(sample ?? '')?.[1]
-    const prior = old
-      ? rows22[old as keyof typeof rows22]
-      : /^Hoja1 · Fila (\d+)$/.exec(sample ?? '')?.[1] ?? row
-    const current = rows24[String(prior) as keyof typeof rows24]
+  if (study === 'red') {
+    const current = networkRow(q, sample, row)
     if (current) {
       sample = 'Hoja1 · Fila ' + current
       if (row) row = current
