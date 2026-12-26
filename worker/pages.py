@@ -24,6 +24,7 @@ from worker.refresh import (
 PROJECT = 'alerta-sanitaria'
 SITE = 'https://alerta-sanitaria.pages.dev'
 DOMAIN = 'https://alertasanitaria.cl'
+HTML_CHECKS = ('index.html', 'mediciones', 'rios')
 ORIGIN = build_opener(LocalOnly)
 
 
@@ -53,7 +54,7 @@ def public_file(site, name, limit):
     })
     with ORIGIN.open(request, timeout=30) as response:
         body = response.read(limit + 1)
-        check(response.status == 200 and 0 < len(body) <= limit, name)
+        check(response.status == 200 and 0 < len(body) <= limit, name or 'index.html')
         return body
 
 
@@ -107,6 +108,27 @@ def resume(data, state):
     event('review_restored', commit=live['commit'], version=live['version'], checkedAt=live['checkedAt'])
 
 
+def matches_public(site, name, expected, received):
+    if received == expected:
+        return True
+    if site != DOMAIN or name not in HTML_CHECKS:
+        return False
+    # Cloudflare Web Analytics inserts one script immediately before </body>
+    # on the custom domain. Compare every other byte, including the data and
+    # scripts rendered by the application. Reject any other insertion.
+    start = expected.rfind(b'</body>')
+    end = start + len(received) - len(expected)
+    if start < 0 or end <= start or received[:start] + received[end:] != expected:
+        return False
+    return re.fullmatch(
+        br'<script type="module" src="https://static\.cloudflareinsights\.com/beacon\.min\.js/v[0-9a-f]{32,64}" '
+        br"""integrity="sha512-[A-Za-z0-9+/]{86}==" data-cf-beacon='"""
+        br"""\{"version":"\d+\.\d+\.\d+","token":"[a-f0-9]{32}","r":1,"spa":2\}' """
+        br'crossorigin="anonymous"></script>\n',
+        received[start:end],
+    ) is not None
+
+
 def verify(dist, site=SITE):
     files = ['data/revision.json', 'data/snapshot.json', 'data/mediciones.csv', 'api/revisar', 'index.html']
     if (dist / 'despliegue.json').exists():
@@ -117,7 +139,9 @@ def verify(dist, site=SITE):
     for name in files:
         expected = (dist / (name + '.html' if name in ('mediciones', 'rios') else name)).read_bytes()
         path = '' if name == 'index.html' else name
-        check(public_file(site, path, len(expected)) == expected, name)
+        allowance = 1024 if site == DOMAIN and name in HTML_CHECKS else 0
+        received = public_file(site, path, len(expected) + allowance)
+        check(matches_public(site, name, expected, received), name)
 
 
 def render(data, stage, sha, revision, *, prepare=None):
