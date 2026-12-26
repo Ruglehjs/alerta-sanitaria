@@ -203,6 +203,10 @@ test('El respaldo separa regiones y sirve la página de mediciones solicitada', 
     'parametro',
     'vista',
     'periodo',
+    'muestra',
+    'fila',
+    'planilla',
+    'hallazgo',
   ])
     assert(vary.includes(name), name)
   const entries = (await atlas.text())
@@ -228,6 +232,20 @@ test('El respaldo separa regiones y sirve la página de mediciones solicitada', 
     readFileSync('dist/series/rios/loa.csv', 'utf8').trim().split('\n').length,
     riverSamples.filter((row) => row.caso === 'loa').length + 1,
   )
+})
+
+test('El respaldo entrega la misma toma para las tres ediciones de la SISS', () => {
+  const path =
+    '/mediciones?estudio=red&punto=Lo+Barnechea&parametro=as&fecha=2026-12-21&hora=08:23&muestra='
+  for (const sample of [
+    'Fila+47',
+    'Hoja1+%C2%B7+Fila+92',
+    'Hoja1+%C2%B7+Fila+116&planilla=2026-12-25',
+  ]) {
+    const body = html(path + sample).split('<script id="initial"')[0]
+    assert(body.includes('Hoja1 · Fila 116'))
+    assert(body.includes('0,0057'))
+  }
 })
 
 test('Un enlace a los documentos de un hallazgo conserva el caso en el servidor', () => {
