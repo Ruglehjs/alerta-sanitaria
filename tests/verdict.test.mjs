@@ -29,6 +29,22 @@ test('El gráfico usa la selección y cada fila usa su propia toma', () => {
   assert.equal(verdict(canal).title, 'Bajo el límite de riego')
 })
 
+test('El porcentaje redondeado conserva la diferencia con el límite y con cero', () => {
+  const intake = display('siss', 'mnx', 'Bocatoma San Enrique', '2026-12-26')
+  assert.equal(intake.selected.raw, '0,601')
+  assert.equal(
+    verdict(intake).detail,
+    'Agua cruda · 100,17 % del límite (0,60 mg/L)',
+  )
+  const detail = (value) =>
+    verdict(intake, { ...intake.selected, value }).detail
+  assert.match(detail(0.600001), /Más del 100 %/)
+  assert.match(detail(0.599999), /Menos del 100 %/)
+  assert.match(detail(0.6), /· 100 %/)
+  assert.match(detail(0.000001), /Menos del 0,01 %/)
+  assert.match(detail(0), /· 0 %/)
+})
+
 test('«<» permite concluir solo si el umbral no supera el límite', () => {
   const network = display('red', 'mn')
   const censored = (limit) =>
