@@ -40,7 +40,7 @@ export default async function page(request) {
       'Netlify-CDN-Cache-Control':
         'public, s-maxage=300, stale-while-revalidate=60',
       'Netlify-Vary':
-        'query=pagina|tipo|estudio|punto|parametro|metal|estacion|vista|periodo|desde|hasta|con|otro|fecha|hora|muestra|fila|planilla|tab|dato|lectura|region|rio|hito|ficha|segundo|hallazgo',
+        'query=pagina|tipo|estudio|punto|parametro|metal|estacion|vista|periodo|desde|hasta|con|otro|fecha|hora|muestra|fila|planilla|tab|dato|lectura|region|rio|hito|ficha|segundo|hallazgo|aporte|referencia',
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'no-referrer',
       'Permissions-Policy': 'geolocation=(self), camera=(), microphone=()',
