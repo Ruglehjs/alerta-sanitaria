@@ -50,7 +50,7 @@ La aprobación solo selecciona la revisión de la SMA. La SISS, la DGA y las dem
 
 ## Publicar y comprobar
 
-Confirma que Linux sigue fuera de servicio y que la rama local incorpora el último `origin/main`. Sube el commit preparado por el flujo habitual. Si trabajas directamente en `main`, usa `git push origin main`. Espera que GitHub complete **Validar Alerta Sanitaria** para ese SHA.
+Confirma que Linux sigue fuera de servicio. Sube los cambios en una rama y sigue la [revisión del repositorio](../CONTRIBUTING.md) mediante un pull request a `main`. Tras integrarlo, actualiza la copia local de `main` con `git pull --ff-only origin main`. Si el SHA integrado es distinto del preparado, repite la preparación para ese SHA. Espera que GitHub complete **Validar Alerta Sanitaria** sobre esa versión de `main`.
 
 ```sh
 npm run contingencia:publicar

@@ -87,10 +87,21 @@ async function checkSelection(map) {
 }
 
 async function pinch(page) {
-  const { x, y, width, height } = await page
-    .locator('.atlasViewport')
-    .boundingBox()
+  const viewport = page.locator('.atlasViewport')
+  const { x, y, width, height } = await viewport.boundingBox()
   const session = await page.context().newCDPSession(page)
+  // El protocolo confirma el envío incluso si el navegador aún está
+  // procesando el gesto. Esperar al último dedo antes de iniciar otro toque.
+  await viewport.evaluate((map) => {
+    function end(e) {
+      if (e.touches.length) return
+      map.removeEventListener('touchend', end)
+      map.removeEventListener('touchcancel', end)
+      map.dataset.gestureEnd = e.type
+    }
+    map.addEventListener('touchend', end)
+    map.addEventListener('touchcancel', end)
+  })
   const input = (type, offset) =>
     session.send('Input.dispatchTouchEvent', {
       type,
@@ -106,7 +117,14 @@ async function pinch(page) {
     await input('touchStart', 40)
     await input('touchMove', 70)
     await input('touchMove', 110)
+    await page.locator('.atlasViewport[data-dragging=true]').waitFor()
     await input('touchEnd')
+    await page
+      .locator(
+        '.atlasViewport[data-gesture-end][data-zoomed=true][data-dragging=false]',
+      )
+      .waitFor()
+    assert.equal(await viewport.getAttribute('data-gesture-end'), 'touchend')
   } finally {
     await session.detach()
   }
@@ -152,16 +170,29 @@ export async function checkAtlas(base, browser) {
           before,
         )
       if (touch) {
-        await page.getByRole('switch').tap()
+        const theme = page.getByRole('switch')
+        const wasDark = await theme.isChecked()
+        await theme.tap()
+        await page.getByRole('switch', { checked: !wasDark }).waitFor()
         assert.equal(await page.locator('.atlasPause').isVisible(), false)
         assert.equal(
           await page.locator('.atlasFlow').first().isVisible(),
           false,
         )
         await pinch(page)
-        await page.locator('.atlasViewport[data-zoomed=true]').waitFor()
         assert.notEqual(await transform(), before)
-        await button('Restablecer mapa').tap()
+        const reset = button('Restablecer mapa')
+        await reset.evaluate((button) => {
+          button.addEventListener(
+            'click',
+            () => {
+              button.dataset.clicked = 'true'
+            },
+            { once: true },
+          )
+        })
+        await reset.tap()
+        await map.locator('button[data-clicked=true]').waitFor()
         await waitForOverview()
         await button('Centrar el mapa en el Río Mapocho').tap()
         await map.locator('[data-label=mapocho][data-active=true]').waitFor()
