@@ -9,6 +9,14 @@ import type { Article } from './rios/model'
 const editionDate = '2026-12-26'
 const reports = [
   [
+    "2026-12-25",
+    "Prensa",
+    "24 Horas · TVN",
+    "Obras Públicas evalúa una propuesta para recuperar el Mapocho con apoyo del canal San Carlos",
+    "Según TVN, investigadores de la Universidad de Chile presentaron el viernes una propuesta para aportar agua del Maipo al Mapocho y retirar sedimentos en el Parque Fluvial La Familia, en Quinta Normal. La iniciativa está en evaluación.",
+    "https://www.24horas.cl/actualidad/nacional/las-alternativas-que-se-evaluan-para-recuperar-el-rio-mapocho-canal-san",
+  ],
+  [
     '2026-12-26',
     'Oficial',
     'Gobierno de Chile',
