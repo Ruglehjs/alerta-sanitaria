@@ -62,6 +62,27 @@ class Pages(unittest.TestCase):
             self.assertEqual(req.full_url, pages.SITE + '/data/revision.json')
             self.assertIn('AlertaSanitaria', req.get_header('User-agent'))
 
+    def test_only_the_cloudflare_beacon_can_differ_on_the_custom_domain(self):
+        config = json.dumps(dict(version='2024.11.0', token='1' * 32, r=1, spa=2), separators=(',', ':'))
+        beacon = (
+            '<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v'
+            + 'a' * 45 + '" integrity="sha512-' + 'A' * 86 + '==" '
+            + f"data-cf-beacon='{config}' " + 'crossorigin="anonymous"></script>\n'
+        ).encode()
+        original = b'<body>24 dic 2026</body>\n'
+        public = original.replace(b'</body>', beacon + b'</body>')
+        for name in pages.HTML_CHECKS:
+            self.assertTrue(pages.matches_public(pages.DOMAIN, name, original, original))
+            self.assertTrue(pages.matches_public(pages.DOMAIN, name, original, public))
+            self.assertFalse(pages.matches_public(pages.SITE, name, original, public))
+            for changed in (public.replace(b'24 dic', b'23 dic'), beacon + original,
+                            public.replace(beacon, beacon * 2),
+                            public.replace(b'insights.com', b'insights.invalid'),
+                            public.replace(b'</script>', b'alert(1)</script>'),
+                            public.replace(b'type="module"', b'type="module" onload="other()"')):
+                self.assertFalse(pages.matches_public(pages.DOMAIN, name, original, changed))
+        self.assertFalse(pages.matches_public(pages.DOMAIN, 'data/snapshot.json', original, public))
+
 
 class Publication(unittest.TestCase):
     """Simulate the bridge, render and upload. No network or production credentials."""
