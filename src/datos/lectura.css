@@ -1,0 +1,572 @@
+/* La conclusión y el registro se leen juntos. Los anexos quedan abajo. */
+.insights {
+  padding-block: clamp(18px, 3vw, 36px) 12px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+html[data-filtros]
+  main[data-ready='false']
+  .insights
+  :is(.insightArticle, .insightControls) {
+  visibility: hidden;
+}
+.insights :is(a, button, summary, [tabindex='0']):focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 3px;
+}
+.insightIntro,
+.insightControls,
+.insightIntro a,
+.insightSources summary,
+.insightIndex a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.insightIntro {
+  background: none;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 18px;
+}
+.insightIntro h1 {
+  margin: 0 0 5px;
+  font: 700 clamp(33px, 3.4vw, 48px)/1.04 var(--font-display);
+  letter-spacing: -0.012em;
+  text-transform: uppercase;
+}
+.insightIntro p {
+  color: var(--quiet);
+  font-size: clamp(15px, 1.45vw, 17px);
+  line-height: 1.4;
+}
+.insightIntro a {
+  gap: 3px;
+  color: var(--highlight);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  min-height: 44px;
+}
+.insightIntro a:hover {
+  text-decoration: underline;
+}
+.insightMissing {
+  margin-top: 12px;
+  line-height: 1.5;
+}
+.insightControls {
+  padding-block: 14px;
+  scroll-margin-top: 8px;
+}
+.insightControls nav {
+  width: auto;
+  margin: 0;
+  order: 0;
+  overflow: visible;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.insightControls nav > span {
+  min-width: 62px;
+  text-align: center;
+}
+.insightControls nav a {
+  width: 44px;
+  height: 44px;
+  color: var(--ink);
+  border: 1px solid var(--line2);
+  background: var(--paper);
+}
+.insightControls nav a:hover {
+  color: var(--highlight);
+  border-color: currentColor;
+}
+.insightControls nav a svg {
+  width: 20px;
+  height: 20px;
+}
+.insightControls .insightShare {
+  height: 44px;
+  background: var(--highlight);
+  color: var(--on-highlight);
+  padding-inline: 18px;
+  font-weight: 650;
+  font-size: 15px;
+}
+.insightShare:hover {
+  background: var(--primary-hover);
+  color: var(--on-primary);
+}
+.insightStory {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: 'story chart' 'scope chart';
+  column-gap: clamp(20px, 4.4vw, 68px);
+  row-gap: 24px;
+  align-items: center;
+  padding: clamp(10px, 1.4vw, 20px) 0 clamp(22px, 3vw, 36px);
+}
+.insightLead {
+  grid-area: story;
+  align-self: end;
+}
+.insightPlace {
+  font-weight: 650;
+  font-size: 15px;
+  line-height: 1.42;
+}
+.insightPlace span {
+  font-weight: 500;
+  color: var(--quiet);
+}
+.insightLead h2 {
+  font: 700 clamp(34px, 3.75vw, 54px)/1.02 var(--font-display);
+  letter-spacing: -0.012em;
+  text-transform: none;
+  margin: 10px 0 18px;
+  text-wrap: balance;
+}
+.insightSummary {
+  font-size: clamp(17px, 1.52vw, 20px);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.insightScope {
+  grid-area: scope;
+  align-self: start;
+  border-left: 3px solid var(--highlight);
+  padding-left: 16px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.insightScope strong {
+  font-weight: 650;
+}
+.insightScope p {
+  margin-top: 3px;
+  color: var(--quiet);
+  text-wrap: pretty;
+}
+.insightStory figure {
+  grid-area: chart;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  justify-content: center;
+  padding: clamp(22px, 2.6vw, 36px);
+  background: var(--chart-bg);
+  min-width: 0;
+  margin: 0;
+}
+.insightStory figcaption {
+  font-weight: 550;
+  font-size: clamp(17px, 1.7vw, 22px);
+  line-height: 1.26;
+  text-wrap: balance;
+  margin-bottom: 20px;
+}
+.insightStory figcaption strong {
+  display: block;
+  margin-bottom: 8px;
+  font: 700 clamp(55px, 6vw, 90px)/0.98 var(--font-display);
+  color: var(--highlight);
+  letter-spacing: -0.015em;
+}
+.insightClock {
+  display: flex;
+  align-items: stretch;
+  text-align: center;
+  margin: 6px 0 20px;
+  font-size: clamp(13px, 1.15vw, 16px);
+  font-weight: 650;
+}
+.insightClock span {
+  padding: 10px 1px;
+  background: var(--ink);
+  color: var(--paper);
+  position: relative;
+}
+.insightClock span + span {
+  flex: 1;
+  background: var(--highlight);
+  color: var(--on-highlight);
+}
+.insightClock span + span:before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: -8px;
+  bottom: -8px;
+  width: 5px;
+  border-inline: 1px solid var(--chart-bg);
+  border-left: 2px dashed var(--chart-limit);
+  background: var(--chart-bg);
+}
+.insightRows > div,
+.insightBars > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 12px;
+  align-items: baseline;
+  font-size: clamp(14px, 1.27vw, 17px);
+  line-height: 1.35;
+}
+.insightRows > div {
+  border-top: 1px solid var(--chart-grid);
+  padding-block: 11px;
+}
+.insightRows > div:last-child {
+  padding-bottom: 0;
+}
+.insightRows dt,
+.insightBars dt {
+  color: var(--quiet);
+}
+.insightRows dd,
+.insightBars dd {
+  font-weight: 650;
+}
+.insightRows[data-kind='sequence'] > div {
+  grid-template-columns: 6em minmax(0, 1fr);
+}
+.insightRows[data-kind='sequence'] dt {
+  color: var(--highlight);
+  font-weight: 650;
+}
+.insightRows[data-kind='sequence'] dd {
+  font-weight: 500;
+}
+.insightBars {
+  display: grid;
+  gap: 16px;
+}
+.insightTrack {
+  grid-column: 1/-1;
+  height: 12px;
+  background: var(--chart-grid);
+  position: relative;
+}
+.insightTrack span {
+  display: block;
+  height: 100%;
+  background: var(--highlight);
+}
+.insightTrack i {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  margin-left: -2px;
+  border-left: 2px dashed var(--ink);
+  box-shadow: 0 0 0 1px var(--chart-bg);
+}
+.insightLimit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: 14px;
+}
+.insightLimit:before {
+  content: '';
+  width: 20px;
+  border-top: 2px dashed currentColor;
+}
+.insightMarks {
+  display: grid;
+  gap: 4px;
+  margin: 3px 0 20px;
+}
+.insightMarks span {
+  height: 20px;
+  background: var(--chart-grid);
+}
+.insightMarks span[data-marked='true'] {
+  background: var(--highlight);
+}
+.insightMarks:has(> :nth-child(40)) span {
+  height: 12px;
+}
+.insightFoot {
+  border-block: 1px solid var(--rule);
+  display: flex;
+  gap: 0 20px;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.insightFoot .link {
+  font-size: 15px;
+  min-height: 44px;
+}
+.insightSources[open] {
+  width: 100%;
+}
+.insightSources summary {
+  cursor: pointer;
+  justify-content: flex-start;
+  min-height: 56px;
+  list-style: none;
+  font-weight: 600;
+  gap: 9px;
+  font-size: 16px;
+}
+.insightSources summary::-webkit-details-marker {
+  display: none;
+}
+.insightSources summary:hover,
+.insightSources summary svg:first-child {
+  color: var(--highlight);
+}
+.insightSources[open] > summary svg:last-child,
+.insightRecords[open] > summary svg {
+  transform: rotate(180deg);
+}
+.insightDocumentation {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px 6%;
+  padding-block: 16px 24px;
+  line-height: 1.55;
+}
+.insightDocumentation h3 {
+  margin-bottom: 12px;
+}
+.insightDocumentation .link {
+  display: inline;
+  min-height: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.insightDocumentation li p,
+.insightDate {
+  font-size: 14px;
+  margin-top: 4px;
+  color: var(--quiet);
+}
+.insightDocumentation li + li {
+  margin-top: 15px;
+}
+.insightDocumentation .insightDate {
+  margin-top: 14px;
+}
+.insightDocumentation button {
+  min-height: 44px;
+  margin-top: 14px;
+}
+.insightRecords {
+  border-top: 1px solid var(--rule);
+}
+.insightRecords > div {
+  overflow: auto;
+  max-height: 60vh;
+  margin-bottom: 18px;
+}
+.insightRecords table {
+  width: 100%;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.insightRecords :is(th, td) {
+  text-align: left;
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--rule);
+}
+.insightRecords th {
+  position: sticky;
+  top: 0;
+  background: var(--lift);
+}
+.insightIndex {
+  margin-top: clamp(36px, 4vw, 60px);
+}
+.insightIndex h2 {
+  font-size: clamp(26px, 2.35vw, 34px);
+  margin: 0 0 18px;
+  scroll-margin-top: 18px;
+}
+.insightIndex h2 span {
+  color: var(--quiet);
+  margin-left: 5px;
+  font-weight: 500;
+}
+.insightIndex ol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 4%;
+}
+.insightIndex li {
+  border-top: 1px solid var(--rule);
+}
+.insightIndex a {
+  height: 100%;
+  padding: 18px 0;
+  justify-content: start;
+  gap: 18px;
+}
+.insightNumber {
+  font: 600 29px/1 var(--font-display);
+  color: var(--quiet);
+}
+.insightIndex small {
+  display: block;
+  color: var(--quiet);
+  font-size: 13px;
+  line-height: 1.4;
+  margin-bottom: 3px;
+}
+.insightIndex strong {
+  display: block;
+  font-size: 17px;
+  line-height: 1.35;
+  font-weight: 600;
+  text-wrap: pretty;
+}
+.insightIndex a svg {
+  margin-left: auto;
+}
+.insightIndex
+  a:is([aria-current], :hover, :focus-visible)
+  :is(strong, svg, .insightNumber) {
+  color: var(--highlight);
+}
+.insightIndex a[aria-current] strong {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 850px) {
+  .insightStory {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'story' 'chart' 'scope';
+    gap: 18px;
+    padding-top: 4px;
+  }
+  .insightStory figure {
+    padding: 20px;
+  }
+  .insightStory figcaption strong {
+    font-size: clamp(54px, 14vw, 72px);
+  }
+  .insightLead h2 {
+    font-size: clamp(32px, 6vw, 42px);
+    margin: 6px 0 12px;
+  }
+  .insightDocumentation,
+  .insightIndex ol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .insightRows > div,
+  .insightBars > div {
+    font-size: 16px;
+  }
+  .insightIntro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 8px;
+    padding-bottom: 12px;
+  }
+  .insightIntro > div {
+    display: contents;
+  }
+  .insightIntro h1 {
+    margin: 0;
+  }
+  .insightIntro p {
+    grid-column: 1/-1;
+  }
+  .insightIntro a {
+    grid-area: 1/2;
+    font-size: 14px;
+  }
+  .insightPlace {
+    font-size: 14px;
+  }
+  .insightScope {
+    padding-left: 12px;
+  }
+  .insightSources summary {
+    font-size: 15px;
+  }
+  .insightControls .insightShare {
+    padding-inline: 12px;
+    font-size: 14px;
+  }
+  .insightIndex a {
+    gap: 12px;
+    padding: 14px 0;
+  }
+}
+@media (max-width: 500px) {
+  .insightControls {
+    padding-block: 12px;
+  }
+  .insightControls nav {
+    gap: 6px;
+  }
+  .insightStory figure {
+    padding: 16px;
+  }
+  .insightStory figcaption {
+    margin-bottom: 15px;
+  }
+  .insightRows > div,
+  .insightBars > div {
+    font-size: 14px;
+    gap: 7px;
+  }
+  .insightRows > div {
+    padding-block: 9px;
+  }
+  .insightIntro h1 {
+    font-size: clamp(26px, 7.7vw, 33px);
+  }
+  .insightSummary {
+    font-size: 16px;
+  }
+  .insightClock {
+    margin-bottom: 14px;
+  }
+  .insightClock span {
+    padding-block: 8px;
+  }
+  .insightMarks {
+    gap: 3px;
+  }
+}
+@media (max-width: 360px) {
+  .insightControls nav {
+    gap: 2px;
+  }
+  .insightControls {
+    gap: 5px;
+  }
+  .insightControls .insightShare {
+    gap: 4px;
+    padding-inline: 8px;
+  }
+  .insightSources summary {
+    font-size: 14px;
+    gap: 5px;
+  }
+  .insightStory figure {
+    padding: 13px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .insightArticle,
+  .insightSources[open] > .insightDocumentation {
+    animation: revealData 0.23s ease-out;
+  }
+  .insightTrack span,
+  .insightClock,
+  .insightMarks {
+    transform-origin: left;
+    animation: insightGrow 0.32s ease-out;
+  }
+}
+@keyframes insightGrow {
+  from {
+    transform: scaleX(0);
+  }
+}

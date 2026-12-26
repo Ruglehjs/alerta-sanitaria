@@ -1,0 +1,138 @@
+[
+  {
+    "id": "monitoreo",
+    "tema": "Plan de monitoreo",
+    "corto": "Mapocho",
+    "lugar": "Cuenca del Mapocho",
+    "fecha": "15 oct 2026",
+    "titulo": "El plan pide controles diarios en tres puntos",
+    "resumen": "Ante una descarga excepcional, los puntos de control son Paso Marchant, antes de Yerba Loca y Los Almendros.",
+    "rotulo": "Qué se debía medir",
+    "filas": [
+      {
+        "etiqueta": "Calidad del agua",
+        "valor": "Una vez al día"
+      },
+      {
+        "etiqueta": "Caudal vertido",
+        "valor": "De forma continua"
+      }
+    ],
+    "referencia": "Planilla 544889 · Hoja1, fila 70",
+    "alcance": "La planilla no prueba que se hicieran los controles.",
+    "pendiente": "¿Cuándo se activó este plan y qué resultados se usaron para dar por terminados los controles?",
+    "metodo": "El compromiso LB-0014-0381 prevé controles diarios durante la descarga excepcional de drenajes y uno o dos días más. Los dos primeros puntos están en el estero San Francisco y el tercero en el río Mapocho. Solo el caudal vertido se registra en forma continua. La verificación semestral se refiere a la revisión del compromiso.",
+    "fuentes": [
+      {
+        "nombre": "Planilla 544889 · Registro de compromisos",
+        "lugar": "Hoja1, celda A2 para la fecha. Fila 70, columnas A, B y F para el compromiso, los puntos y la frecuencia. Columnas U a W para la verificación."
+      },
+      {
+        "nombre": "Planilla 544889 · Seguimiento trimestral",
+        "lugar": "Hoja1, fila 962, compromiso LB-1396-0202. Considera SF-AYL e YL-ASF y un informe anual."
+      }
+    ]
+  },
+  {
+    "id": "quilapilun",
+    "tema": "Plazos en Quilapilún",
+    "corto": "Quilapilún",
+    "lugar": "Quilapilún",
+    "fecha": "11 mar 2019",
+    "titulo": "Dos plazos separados por 136 días",
+    "resumen": "Para el plan de mantención tras una fuga de agua de proceso, una presentación indica el 30 de abril. La planilla dice 13 de septiembre.",
+    "rotulo": "Plazo para el plan de mantención",
+    "filas": [
+      {
+        "etiqueta": "Presentación · Lámina 13",
+        "valor": "30 abr 2019"
+      },
+      {
+        "etiqueta": "Planilla · Celda Q75",
+        "valor": "13 sep 2019"
+      }
+    ],
+    "referencia": "Presentación 7137 y planilla 46",
+    "alcance": "Los documentos no indican cuándo se hizo el trabajo. La diferencia no prueba un atraso.",
+    "pendiente": "¿Qué plazo se aprobó para cada medida y cuándo se cumplió?",
+    "metodo": "Tras la fuga en Quilapilún, los documentos fijaron plazos distintos para tres medidas. La mayor diferencia corresponde al plan de mantención. Una cuarta medida coincide y otra cambia de contenido.",
+    "fuentes": [
+      {
+        "nombre": "Planilla 46 · Incidentes ambientales",
+        "lugar": "Hoja 2019, fila 73 para el hecho y celdas P75 a Q77 para las tres acciones y sus fechas."
+      },
+      {
+        "nombre": "Presentación 7137 · Quilapilún",
+        "lugar": "Lámina 5 para la filtración del 11 de marzo y lámina 13 para las medidas. La fecha de edición del archivo no acredita aprobación ni ejecución."
+      }
+    ],
+    "plazos": {
+      "titulo": "Otros dos plazos difieren en Quilapilún",
+      "resumen": "Para el monitoreo remoto figuran el 30 de junio y el 30 de septiembre. Para la gestión del cambio, el 30 de marzo y el 30 de abril.",
+      "rotulo": "Diferencia entre plazos de 2019",
+      "filas": [
+        {
+          "etiqueta": "Monitoreo remoto",
+          "valor": "92 días"
+        },
+        {
+          "etiqueta": "Gestión del cambio",
+          "valor": "31 días"
+        }
+      ],
+      "referencia": "Presentación 7137 · Lámina 13 y planilla 46 · P75 a Q77",
+      "alcance": "Comparamos las acciones por su descripción. Sin fechas de ejecución, estas diferencias no prueban un atraso."
+    }
+  },
+  {
+    "id": "colina",
+    "tema": "Rebalse en Colina",
+    "corto": "Colina",
+    "lugar": "Colina · Estación SAR 2",
+    "fecha": "1 y 2 ene 2019",
+    "titulo": "Un rebalse, dos cifras distintas",
+    "resumen": "La planilla de incidentes registra 260 m³ y menciona suelo afectado. Una presentación estima que 408 m³ superaron la barrera de contención.",
+    "rotulo": "Volúmenes consignados",
+    "filas": [
+      {
+        "etiqueta": "Planilla de incidentes",
+        "valor": "260 m³"
+      },
+      {
+        "etiqueta": "Estimación de la presentación",
+        "valor": "408 m³"
+      }
+    ],
+    "referencia": "Planilla 46 y presentación 50",
+    "alcance": "Las cifras podrían corresponder a etapas distintas. Ninguno de los documentos mide cuánto llegó al río Colina.",
+    "pendiente": "¿Qué parte del rebalse incluyó la planilla en los 260 m³?",
+    "metodo": "La planilla llama a los 260 m³ «cantidad derramada / afectada». La presentación estima que 408 m³ superaron la barrera y señala que parte del agua llegó al río. Al reconstruir su gráfico, obtuvimos 837,207 m³ acumulados. Al restar los 428,7 m³ de contención, quedan 408,507 m³ de exceso teórico.",
+    "fuentes": [
+      {
+        "nombre": "Planilla 46 · Incidentes ambientales",
+        "lugar": "Hoja 2019, H8 y L8 a N8. La columna M se titula «Cantidad derramada / afectada». Acciones en P8 a P21."
+      },
+      {
+        "nombre": "Presentación 50 · Estación SAR 2",
+        "lugar": "Láminas 5 y 6 para la estimación y la ruta. Láminas 9 y 10 para la capacidad y el gráfico. Láminas 26 y 27 para las medidas."
+      }
+    ],
+    "plazos": {
+      "titulo": "Tres plazos distintos entre 14 medidas en Colina",
+      "resumen": "Para la comunicación figuran el 15 de marzo y el 30 de septiembre. Para otras dos medidas, el 30 de junio y el 30 de septiembre.",
+      "rotulo": "Diferencia entre plazos de 2019",
+      "filas": [
+        {
+          "etiqueta": "Comunicación",
+          "valor": "199 días"
+        },
+        {
+          "etiqueta": "Otras dos medidas",
+          "valor": "92 días"
+        }
+      ],
+      "referencia": "Planilla 46 · Q18 a Q20 y presentación 50 · Lámina 27",
+      "alcance": "En los dos registros, las 14 medidas coinciden en texto y orden. La diferencia de plazos no prueba un atraso."
+    }
+  }
+]

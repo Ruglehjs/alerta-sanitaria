@@ -1,0 +1,278 @@
+[
+  {
+    "station": "QV-ASF",
+    "code": "9-13",
+    "site": "Quebrada Valenzuela antes Estero San Francisco",
+    "days": [
+      {
+        "day": "2026-12-20",
+        "time": "09:24",
+        "sample": "72622-1/2026.0",
+        "result": "<0,00002",
+        "row": 135,
+        "table": 7
+      },
+      {
+        "day": "2026-12-21",
+        "time": "08:46",
+        "sample": "73054-1/2026.0",
+        "result": "0,0014",
+        "row": 79,
+        "table": 7
+      }
+    ]
+  },
+  {
+    "station": "SF-V2950",
+    "code": "9-9",
+    "site": "Estero San Francisco En Vertedero 2950",
+    "days": [
+      {
+        "day": "2026-12-20",
+        "time": "09:02",
+        "sample": "72624-1/2026.0",
+        "result": "<0,00002",
+        "row": 107,
+        "table": 7
+      },
+      {
+        "day": "2026-12-21",
+        "time": "09:04",
+        "sample": "73056-1/2026.0",
+        "result": "0,0011",
+        "row": 107,
+        "table": 7
+      }
+    ]
+  },
+  {
+    "station": "EP-AED",
+    "code": "9-10",
+    "site": "Estero El Plomo antes Estero Dolores",
+    "days": [
+      {
+        "day": "2026-12-20",
+        "time": "07:51",
+        "sample": "72603-1/2026.0",
+        "result": "<0,00002",
+        "row": 37,
+        "table": 7
+      },
+      {
+        "day": "2026-12-21",
+        "time": "07:49",
+        "sample": "73117-1/2026.0",
+        "result": "0,0027",
+        "row": 23,
+        "table": 7
+      }
+    ]
+  },
+  {
+    "station": "ED-AEP",
+    "code": "9-11",
+    "site": "Estero Dolores antes Estero Plomo",
+    "days": [
+      {
+        "day": "2026-12-20",
+        "time": "07:45",
+        "sample": "72602-1/2026.0",
+        "result": "<0,00002",
+        "row": 23,
+        "table": 7
+      },
+      {
+        "day": "2026-12-21",
+        "time": "07:56",
+        "sample": "73116-1/2026.0",
+        "result": "0,0017",
+        "row": 37,
+        "table": 7
+      }
+    ]
+  },
+  {
+    "station": "ED-Km42",
+    "code": "9-30",
+    "site": "Vega Dolores Km 42",
+    "days": [
+      {
+        "day": "2026-12-20",
+        "time": "07:31",
+        "sample": "72601-1/2026.0",
+        "result": "<0,00002",
+        "row": 9,
+        "table": 7
+      },
+      {
+        "day": "2026-12-21",
+        "time": "07:26",
+        "sample": "73115-1/2026.0",
+        "result": "0,0016",
+        "row": 9,
+        "table": 7
+      }
+    ]
+  },
+  {
+    "station": "SF-FPN",
+    "code": "9-31",
+    "site": "SF-FPN",
+    "days": [
+      {
+        "day": "2026-12-20",
+        "time": "08:41",
+        "sample": "72625-1/2026.0",
+        "result": "<0,00002",
+        "row": 79,
+        "table": 8
+      },
+      {
+        "day": "2026-12-21",
+        "time": "08:13",
+        "sample": "73057-1/2026.0",
+        "result": "0,0007",
+        "row": 51,
+        "table": 8
+      }
+    ]
+  },
+  {
+    "station": "SF-VT1",
+    "code": "9-16",
+    "site": "Estero San Francisco en Ventana 1 (Entrada Tunel)",
+    "days": [
+      {
+        "day": "2026-12-20",
+        "time": "09:53",
+        "sample": "72623-1/2026.0",
+        "result": "<0,00002",
+        "row": 191,
+        "table": 8
+      },
+      {
+        "day": "2026-12-21",
+        "time": "09:29",
+        "sample": "73055-1/2026.0",
+        "result": "0,0032",
+        "row": 149,
+        "table": 8
+      }
+    ]
+  },
+  {
+    "station": "Q-Los Piches",
+    "code": "9-17",
+    "site": "Quebrada Los Piches antes Estero San Francisco",
+    "days": [
+      {
+        "day": "2026-12-20",
+        "time": "08:49",
+        "sample": "72599-1/2026.0",
+        "result": "<0,00002",
+        "row": 93,
+        "table": 8
+      },
+      {
+        "day": "2026-12-21",
+        "time": "09:25",
+        "sample": "73113-1/2026.0",
+        "result": "0,0048",
+        "row": 135,
+        "table": 8
+      }
+    ]
+  },
+  {
+    "station": "SF-VT4",
+    "code": "9-18",
+    "site": "Estero San Francisco en Ventana 4 (Salida Tunel)",
+    "days": [
+      {
+        "day": "2026-12-20",
+        "time": "09:03",
+        "sample": "72600-1/2026.0",
+        "result": "<0,00002",
+        "row": 121,
+        "table": 8
+      },
+      {
+        "day": "2026-12-21",
+        "time": "09:51",
+        "sample": "73114-1/2026.0",
+        "result": "0,0013",
+        "row": 163,
+        "table": 8
+      }
+    ]
+  },
+  {
+    "station": "RM-PSE",
+    "code": "9-268",
+    "site": "Aguas arriba planta San Enrique",
+    "days": [
+      {
+        "day": "2026-12-20",
+        "time": "11:24",
+        "sample": "72619-1/2026.0",
+        "result": "<0,00002",
+        "row": 233,
+        "table": 8
+      },
+      {
+        "day": "2026-12-21",
+        "time": "10:56",
+        "sample": "73052-1/2026.0",
+        "result": "0,021",
+        "row": 219,
+        "table": 8
+      }
+    ]
+  },
+  {
+    "station": "P2-QV",
+    "code": "9-702",
+    "site": "Punto 2 Quebrada Valenzuela",
+    "days": [
+      {
+        "day": "2026-12-20",
+        "time": "09:39",
+        "sample": "72609-1/2026.0",
+        "result": "<0,00002",
+        "row": 149,
+        "table": 9
+      },
+      {
+        "day": "2026-12-21",
+        "time": "09:16",
+        "sample": "73044-1/2026.0",
+        "result": "0,0012",
+        "row": 121,
+        "table": 9
+      }
+    ]
+  },
+  {
+    "station": "AA-QLP",
+    "code": "9-269",
+    "site": "Aguas abajo quebrada Los Piches",
+    "days": [
+      {
+        "day": "2026-12-20",
+        "time": "08:31",
+        "sample": "72588-1/2026.0",
+        "result": "<0,00002",
+        "row": 65,
+        "table": 9
+      },
+      {
+        "day": "2026-12-21",
+        "time": "09:04",
+        "sample": "73103-1/2026.0",
+        "result": "0,0062",
+        "row": 93,
+        "table": 9
+      }
+    ]
+  }
+]

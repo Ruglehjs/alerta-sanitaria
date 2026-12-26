@@ -16,12 +16,16 @@ import {
 } from './rios/model'
 import type { Event } from './events'
 import type { NewsPage } from './reports'
+import { isArchiveChart, isInvestigation } from './aportes/informe'
+import { selectInsight, type Insight } from './datos/model'
+import type { Comparisons } from './aportes/cotejo'
 
 export const links = [
   ['rio', 'Inicio'],
   ['rios', 'Ríos de Chile'],
   ['mediciones', 'Mediciones'],
   ['zona', 'Mi comuna'],
+  ['datos-importantes', 'Datos importantes'],
   ['potable', 'Agua potable'],
   ['alimentos', 'Riego y alimentos'],
   ['cronologia', 'Cronología'],
@@ -33,8 +37,11 @@ export const links = [
 
 export type Section = (typeof links)[number][0]
 export type PageComponent = ComponentType<{
+  path?: string
   river?: RiverOption
   data: Snapshot
+  insights?: Insight[]
+  findings?: Comparisons
   clock: number
   station: Station
   metal: Metal
@@ -49,7 +56,10 @@ export type PageComponent = ComponentType<{
 export function route(path: string) {
   const [key, station] = path.slice(1).split('/')
   return {
-    page: links.find(([id]) => id === key)?.[0] ?? ('rio' as const),
+    // Los gráficos de Aportes reutilizan el explorador de Mediciones.
+    page: isArchiveChart(path)
+      ? ('mediciones' as const)
+      : (links.find(([id]) => id === key)?.[0] ?? ('rio' as const)),
     station: (Object.hasOwn(stations, station) ? station : 'RM-LA') as Station,
   }
 }
@@ -65,6 +75,8 @@ export type Initial = {
   timeline?: Event[]
   clock: number
   data?: Snapshot
+  insights?: Insight[]
+  findings?: Comparisons
 }
 
 export type ViewChange = (render: () => void) => Promise<void>
@@ -128,24 +140,32 @@ export function riverContext(initial: Initial) {
   const { page } = route(initial.path)
   const params = new URLSearchParams(initial.search)
   const study = page === 'mediciones' && params.get('estudio')
-  const shared = ['zona', 'aportes-ciudadanos', 'contacto', 'rios'].includes(
-    page,
-  )
+  const shared =
+    !isInvestigation(initial.path) &&
+    ['zona', 'aportes-ciudadanos', 'contacto', 'rios'].includes(page)
   const choice =
     study === 'maipo' || study === 'cuncumen'
       ? 'maipo'
       : shared
         ? params.get('rio')
         : null
+  const insights = initial.insights
+  const current =
+    page === 'datos-importantes' && insights
+      ? insights[selectInsight(insights, initial.search).index]
+      : undefined
   const id =
+    current?.river ??
     initial.rivers?.current?.id ??
     initial.options?.find((o) => o.id === choice)?.id ??
     'mapocho'
-  const section = initial.rivers?.current
-    ? initial.rivers.section
-    : page === 'potable' || page === 'alimentos'
-      ? 'mediciones'
-      : page
+  const section = isArchiveChart(initial.path)
+    ? 'aportes-ciudadanos'
+    : initial.rivers?.current
+      ? initial.rivers.section
+      : page === 'potable' || page === 'alimentos'
+        ? 'mediciones'
+        : page
   return { id, section }
 }
 

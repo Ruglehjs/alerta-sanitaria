@@ -21,7 +21,7 @@ export default async function page(request) {
   if (!validStation(path))
     return new Response('Lugar no encontrado', { status: 404 })
   const live =
-    /^\/(rios\/?$|rio(?:\/|$)|mediciones|potable|alimentos|zona|fuentes|$)/.test(
+    /^\/(rios\/?$|rio(?:\/|$)|mediciones|potable|alimentos|zona|datos-importantes|fuentes|aportes-ciudadanos\/los-bronces|$)/.test(
       path,
     )
       ? await latest()
@@ -40,7 +40,7 @@ export default async function page(request) {
       'Netlify-CDN-Cache-Control':
         'public, s-maxage=300, stale-while-revalidate=60',
       'Netlify-Vary':
-        'query=pagina|tipo|estudio|punto|parametro|metal|estacion|vista|periodo|desde|hasta|con|otro|fecha|hora|muestra|fila|tab|dato|lectura|region|rio|hito',
+        'query=pagina|tipo|estudio|punto|parametro|metal|estacion|vista|periodo|desde|hasta|con|otro|fecha|hora|muestra|fila|tab|dato|lectura|region|rio|hito|ficha|segundo|hallazgo',
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'no-referrer',
       'Permissions-Policy': 'geolocation=(self), camera=(), microphone=()',
@@ -58,11 +58,14 @@ export const config = {
     '/rio/:station',
     '/mediciones',
     '/zona',
+    '/datos-importantes',
     '/potable',
     '/alimentos',
     '/cronologia',
     '/noticias',
     '/aportes-ciudadanos',
+    '/aportes-ciudadanos/los-bronces',
+    '/aportes-ciudadanos/los-bronces/graficos',
     '/fuentes',
     '/contacto',
   ],

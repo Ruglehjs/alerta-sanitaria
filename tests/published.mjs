@@ -61,17 +61,17 @@ test('Drinking water has its own summary and download before JavaScript loads', 
     page('/alimentos'),
   ])
   const report = await response.json()
-  assert.equal(report.ultimoMuestreoMetales, '2026-12-23')
+  assert.equal(report.ultimoMuestreoMetales, '2026-12-24')
   assert.equal(report.soloTerreno, null)
-  assert.equal(report.muestras, 584)
-  assert.equal(report.resultados, 2563)
+  assert.equal(report.muestras, 591)
+  assert.equal(report.resultados, 2638)
   assert.equal(state.data, undefined)
   assert(!html.includes('mediciones.csv'))
   assert(html.includes('href="/data/resumen-potable.json"'))
   const text = html.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ')
-  assert.match(text, /Metales hasta el 23 de diciembre/)
+  assert.match(text, /Metales hasta el 24 de diciembre/)
   assert.match(text, /siete resultados de manganeso total/)
-  assert.match(text, /2\.563 resultados de 584 muestras/)
+  assert.match(text, /2\.638 resultados de 591 muestras/)
   for (const n of ['0,078', '0,00752', '0,147']) {
     assert(text.includes(n + ' mg/L'))
   }
@@ -140,6 +140,19 @@ test('Contact registration, repository links and public timeline', async () => {
     assert(
       (await form.text()).match(/name=['"]form-name['"] value=['"]aportes['"]/),
     )
+  }
+})
+
+test('Las dos investigaciones y sus referencias están disponibles sin JavaScript', async () => {
+  for (const [path, title] of [
+    ['/datos-importantes', 'Datos importantes'],
+    ['/aportes-ciudadanos/los-bronces', 'Quilapilún'],
+    ['/aportes-ciudadanos/los-bronces/graficos', 'manganeso'],
+    ['/fuentes', '2071300009427'],
+  ]) {
+    const { html, state } = await page(path)
+    assert.equal(state.path, path)
+    assert(html.toLowerCase().includes(title.toLowerCase()), path)
   }
 })
 

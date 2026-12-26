@@ -25,6 +25,13 @@ import { selectNews, newsPageCounts } from './reports'
 import { type Snapshot, stations } from './data'
 
 import { head, origin, sectionPaths } from './seo'
+import {
+  chartPath,
+  investigationPath,
+  isInvestigation,
+} from './aportes/informe'
+import { buildInsights } from './datos/hallazgos'
+import { compareReports } from './aportes/cotejo'
 
 // Eager on the server so every direct visit receives complete HTML.
 const pages = import.meta.glob<PageComponent>('./pages/*.tsx', {
@@ -43,6 +50,8 @@ const riverPaths = localRivers.cases.flatMap((c) => [
 export const paths = [
   ...Object.keys(stations).map(stationPath),
   ...sectionPaths,
+  investigationPath,
+  chartPath,
   ...riverPaths,
   ...Array.from(
     { length: selectNews(new URLSearchParams()).pages - 1 },
@@ -87,6 +96,11 @@ export function render(
       }
     props.rivers = riverRecord(source?.rivers ?? localRivers, pathname)
   }
+  if (page === 'datos-importantes')
+    props.insights = buildInsights(
+      snapshot,
+      (source?.rivers ?? localRivers).samples,
+    )
   if (page === 'cronologia') props.timeline = source?.events ?? events
   if (page === 'rio' || page === 'mediciones')
     props.selection = riverSelection(pathname, searchParams.toString())
@@ -102,6 +116,8 @@ export function render(
   }
   if (page === 'noticias')
     props.news = selectNews(searchParams, source?.reports)
+  if (page === 'aportes-ciudadanos' && isInvestigation(pathname) && snapshot)
+    props.findings = compareReports(snapshot)
   if (page === 'rio' || page === 'zona' || page === 'fuentes') {
     const count =
       page === 'zona' ? 1 : page === 'rio' ? 12 : snapshot.batches.length

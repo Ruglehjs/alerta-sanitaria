@@ -327,6 +327,33 @@ test('Todas las comparaciones autorizadas conservan únicamente las fechas comun
   assert.equal(invalid.display.secondary, undefined)
 })
 
+test('El plan abre las tres estaciones sin descargar la DGA hasta pedir el contraste', () => {
+  const path = '/mediciones'
+  const query = '?estudio=monitoreo&punto=RM-LA&parametro=mnd&fecha=2026-12-17'
+  const compact = wire(directory)
+  for (const study of compact)
+    if (study.id !== 'sma')
+      for (const entry of study.index.series) entry.pages = []
+  for (const extra of [
+    '',
+    '&vista=comparar',
+    '&vista=comparar&con=sma&otro=SF-PMS',
+  ]) {
+    const ids = requiredBlocks(compact, path, query + extra)
+    assert.equal(ids.length, 3)
+    assert(ids.every((id) => blocks[id]?.[0].study === 'sma'))
+    const { model } = open(path + query + extra)
+    assert.equal(model.entries.length, 15)
+    assert.equal(model.display.selected.time, '10:48')
+  }
+  const { ids, model } = open(
+    path + query + '&vista=comparar&con=nsca&otro=RM-LA',
+  )
+  assert.equal(ids.length, 4)
+  assert.equal(model.entries.length, 1)
+  assert.equal(model.display.secondary.points[0].time, '11:05')
+})
+
 test('Ninguna gráfica ni comparación acepta bloques incompletos', () => {
   const search = '?estudio=arc023-01&punto=RM-LA&parametro=mn&periodo=todo'
   const ids = requiredBlocks(directory, '/mediciones', search)

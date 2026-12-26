@@ -1,5 +1,6 @@
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
+import { archiveRedirect } from './aportes/informe'
 import { previousRiverLink } from './rios/model'
 import { App } from './App'
 import {
@@ -18,6 +19,8 @@ import './edition.css'
 import './cover.css'
 import './timeline.css'
 import './grafito.css'
+import './aportes/lectura.css'
+import './datos/lectura.css'
 import './motion.css'
 import './rios/visual.css'
 import './rios/atlas/atlas.css'
@@ -35,7 +38,7 @@ function loadPage(path: string) {
 const root = document.getElementById('root')!
 const embedded = document.getElementById('initial')
 const paths =
-  /^\/(?:rios(?:\/[a-z-]+(?:\/(?:mediciones|cronologia|noticias|fuentes))?)?|rio(?:\/[A-Z-]+)?|mediciones|zona|alimentos|potable|cronologia|noticias|aportes-ciudadanos|fuentes|contacto)?\/?$/
+  /^\/(?:rios(?:\/[a-z-]+(?:\/(?:mediciones|cronologia|noticias|fuentes))?)?|rio(?:\/[A-Z-]+)?|mediciones|zona|datos-importantes|alimentos|potable|cronologia|noticias|aportes-ciudadanos(?:\/los-bronces(?:\/graficos)?)?|fuentes|contacto)?\/?$/
 async function local(url: URL): Promise<Initial> {
   if (!import.meta.env.DEV) {
     if (route(url.pathname).page === 'rio')
@@ -102,7 +105,8 @@ function showError() {
   root.append(panel)
 }
 async function start() {
-  const landing = previousRiverLink(new URL(location.href))
+  const url = new URL(location.href)
+  const landing = archiveRedirect(url) ?? previousRiverLink(url)
   if (landing) {
     location.replace(landing)
     return
@@ -165,6 +169,8 @@ async function start() {
       page === 'rio' ||
       page === 'rios' ||
       page === 'cronologia' ||
+      page === 'datos-importantes' ||
+      page === 'aportes-ciudadanos' ||
       (import.meta.env.MODE === 'pages' &&
         ['mediciones', 'potable', 'alimentos'].includes(page))
     if (filters && active.path === url.pathname)
@@ -180,7 +186,7 @@ async function start() {
   }
   let transition: AbortController | undefined
   async function navigate(url: URL, pop = false, start?: Visit['start']) {
-    const landing = previousRiverLink(url)
+    const landing = archiveRedirect(url) ?? previousRiverLink(url)
     if (landing) {
       url = new URL(landing, url.origin)
       if (pop) history.replaceState(null, '', landing)
@@ -213,7 +219,10 @@ async function start() {
         active = initial
         const page = route(initial.path).page
         const changedPage =
-          page !== currentPage || (page === 'rios' && pageBefore !== initial.path)
+          page !== currentPage ||
+          (page === 'mediciones' && pageBefore !== initial.path) ||
+          ((page === 'rios' || page === 'aportes-ciudadanos') &&
+            pageBefore !== initial.path)
         currentPage = page
         updateHead(initial)
         flushSync(() => app.render(<App initial={initial} Page={Page} />))
@@ -222,7 +231,10 @@ async function start() {
         const main = document.querySelector('main')!
         main.focus({ preventScroll: true })
         window.scrollTo({ top: 0, behavior: 'instant' })
-        if (!change && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (
+          !change &&
+          !matchMedia('(prefers-reduced-motion: reduce)').matches
+        ) {
           const target =
             page === 'cronologia' ? main.querySelector('.sectionIntro') : main
           target?.animate(

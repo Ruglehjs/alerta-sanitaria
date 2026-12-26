@@ -1,0 +1,130 @@
+.ex-investigation,
+.researchSource,
+.agencyLink {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.researchSource,
+.ex-investigation {
+  color: var(--quiet);
+  font: 500 14px/1.4 var(--font-sans);
+  gap: 5px 12px;
+}
+.researchTag {
+  color: var(--highlight);
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  background: color-mix(in srgb, var(--highlight) 9%, var(--paper));
+  border-radius: 3px;
+}
+.agencyLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.agencyLink {
+  color: var(--highlight);
+  font: 610 15px/1.4 var(--font-sans);
+  min-height: 44px;
+  cursor: pointer;
+}
+.agencyLink svg {
+  flex-shrink: 0;
+  width: 18px;
+}
+.ex-investigation {
+  margin-bottom: 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ex-investigation {
+    animation: revealData var(--move) var(--ease);
+  }
+}
+
+.monitoringChecks {
+  margin-bottom: 12px;
+}
+.agencyDifference {
+  margin: 0 0 12px;
+  font-size: 16px;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.agencyDifference strong {
+  color: var(--highlight);
+  white-space: nowrap;
+}
+.agencyContext {
+  max-width: 78ch;
+}
+.agencyContext p {
+  margin-bottom: 6px;
+  line-height: 1.5;
+  color: var(--quiet);
+}
+.agencyLink {
+  flex-wrap: nowrap;
+  padding-block: 7px;
+}
+.monitoringChecks h2 {
+  font-size: 23px;
+  margin-block: 20px 8px;
+}
+.monitoringPeer {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 6px 16px;
+  align-items: center;
+  border-top: 1px solid var(--rule);
+  padding: 11px 0;
+}
+.monitoringPeer > span {
+  font-weight: 600;
+}
+.monitoringPeer small {
+  display: block;
+  color: var(--quiet);
+  font-weight: 500;
+  font-size: 13px;
+  margin-top: 2px;
+}
+.monitoringPeer > span:last-child {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--highlight);
+}
+.monitoringPeer:hover > span:last-child {
+  text-decoration: underline;
+}
+.monitoringMethod p {
+  max-width: 78ch;
+  margin: 0 0 12px;
+  color: var(--quiet);
+  line-height: 1.58;
+}
+.monitoringMethod summary::after {
+  content: '+';
+}
+.monitoringMethod[open] summary::after {
+  content: '−';
+}
+@media (max-width: 580px) {
+  .monitoringPeer {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 5px 9px;
+    font-size: 14px;
+    align-items: start;
+  }
+  .monitoringPeer > span:last-child {
+    grid-column: 1 / -1;
+  }
+  .monitoringChecks h2 {
+    font-size: 21px;
+  }
+}

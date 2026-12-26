@@ -1,0 +1,168 @@
+.archiveStudy {
+  font-variant-numeric: tabular-nums;
+}
+.archiveStudy h2 {
+  margin: 10px 0 6px;
+  font: 600 clamp(26px, 3vw, 38px)/1.1 var(--font-display);
+}
+.archiveStudy > p {
+  color: var(--quiet);
+  font-size: 16px;
+  text-wrap: pretty;
+}
+.archiveStudy .archivePlot {
+  margin-block: 15px;
+}
+.archiveStudy .archiveStep {
+  flex-wrap: wrap;
+}
+.archiveStep [role='group'],
+.archiveJumps,
+.archiveValues,
+.archiveValues div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.archiveStep [role='group'] {
+  gap: 4px;
+  padding: 3px;
+  background: var(--paper);
+  border-radius: 6px;
+}
+.archivePlot .archiveStep [role='group'] button {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 4px;
+  color: var(--quiet);
+  font-weight: 600;
+  transition-property: transform;
+}
+.archivePlot .archiveStep [role='group'] [aria-pressed='true'] {
+  background: var(--highlight);
+  color: var(--on-highlight);
+}
+.archiveStep .ex-step > span {
+  font-weight: 600;
+  text-align: center;
+  min-width: 170px;
+}
+.archiveValues {
+  flex-wrap: wrap;
+  column-gap: 30px;
+  row-gap: 6px;
+  margin-top: 13px;
+  min-height: 68px;
+}
+.archiveValues div {
+  align-items: baseline;
+  gap: 6px;
+}
+.archiveValues div > span {
+  font-size: 14px;
+  font-weight: 600;
+}
+.archiveValues strong {
+  color: var(--highlight);
+  font: 600 clamp(30px, 4vw, 46px)/1.1 var(--font-display);
+}
+.archiveValues div + div strong {
+  color: var(--chart-second);
+}
+.archiveValues small {
+  font: 550 15px/1 var(--font-sans);
+  color: var(--ink);
+}
+.archiveValues p {
+  color: var(--quiet);
+}
+.archiveDraw input {
+  position: absolute;
+  top: 0;
+  margin: 0;
+  height: 100%;
+  cursor: crosshair;
+  opacity: 0;
+  touch-action: pan-y;
+}
+.archiveDraw:has(input:focus-visible) {
+  outline: 2px solid var(--highlight);
+  outline-offset: 4px;
+}
+.archivePlot .ex-legend {
+  justify-content: flex-start;
+}
+.archivePlot .archiveEntry i {
+  border-top: 3px solid var(--sun);
+}
+.archivePlot .archiveExit i {
+  border-color: var(--sky);
+}
+.archiveJumps {
+  justify-content: start;
+  padding-top: 3px;
+  gap: clamp(10px, 3vw, 30px);
+}
+.archiveJumps button,
+.archiveMore {
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--quiet);
+}
+.archiveJumps button:is([aria-pressed='true'], :hover) {
+  color: var(--highlight);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.archiveMore {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.archiveSources p {
+  max-width: 76ch;
+  margin-bottom: 12px;
+  line-height: 1.55;
+}
+.archiveSources summary::after {
+  content: '+';
+}
+.archiveSources[open] summary::after {
+  content: '−';
+}
+@media (max-width: 660px) {
+  .archiveStep [role='group'],
+  .archiveStep .ex-step {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .archivePlot .archiveStep [role='group'] button {
+    flex: 1;
+    padding-inline: 6px;
+  }
+  .archiveValues {
+    column-gap: 12px;
+    font-size: 14px;
+    margin-top: 11px;
+  }
+  .archiveValues div {
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    white-space: nowrap;
+  }
+  .archiveValues div:only-of-type {
+    flex: 1 0 100%;
+    white-space: normal;
+  }
+  .archiveValues strong {
+    font-size: clamp(25px, 7.4vw, 33px);
+  }
+  .archiveValues small {
+    font-size: 13px;
+  }
+  .archiveJumps {
+    justify-content: space-between;
+  }
+}

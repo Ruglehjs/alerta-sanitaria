@@ -7,9 +7,8 @@ import unittest
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
-from deploy.database import mirror, query
+from deploy.database import mirror, query, temporary
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,23 +20,7 @@ class MirrorTransactionTest(unittest.TestCase):
     def setUp(self):
         if os.geteuid() == 0 or not all(shutil.which(cmd) for cmd in ("initdb", "pg_ctl", "psql")):
             self.skipTest("Se necesita PostgreSQL local y un usuario sin privilegios")
-        # A short private directory keeps the Unix socket under the macOS path limit.
-        self.work = Path(self.enterContext(TemporaryDirectory(prefix="alerta-pg-", dir="/tmp")))
-        self.env = {"PATH": os.environ["PATH"], "HOME": str(self.work), "LC_ALL": "C"}
-        cluster = self.work / "pgdata"
-        subprocess.run(["initdb", "-D", cluster, "-N", "--no-locale", "-E", "UTF8",
-                        "--auth-local=peer", "--auth-host=reject"], check=True,
-                       env=self.env, stdout=subprocess.DEVNULL, timeout=60)
-        with (cluster / "postgresql.conf").open("a") as out:
-            out.write(f"\nlisten_addresses = ''\nunix_socket_directories = '{self.work}'\n")
-        command = ["pg_ctl", "-D", cluster, "-w", "-t", "30"]
-        subprocess.run([*command, "-l", self.work / "log", "start"], env=self.env,
-                       check=True, stdout=subprocess.DEVNULL)
-        self.addCleanup(subprocess.run, [*command, "-m", "fast", "stop"], env=self.env,
-                        check=True, stdout=subprocess.DEVNULL)
-        self.sql(b"CREATE DATABASE alerta;", db="postgres")
-        for script in ("permissions.sql", "schema.sql", "002_publication.sql", "003_evidence.sql", "004_review.sql", "005_rivers.sql"):
-            self.sql((mirror.ROOT / script).read_bytes())
+        self.work, self.env = self.enterContext(temporary.cluster())
         self.assertEqual(self.sql(b"SHOW listen_addresses;").strip(), b"")
 
     def sql(self, sql, *, db="alerta", error=None):

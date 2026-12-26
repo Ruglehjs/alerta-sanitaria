@@ -53,6 +53,39 @@ async function onCourse(map, id, fraction) {
   }, fraction)
 }
 
+async function checkSelection(map) {
+  const { diameter, stroke, hit } = await map
+    .locator('.atlasMap')
+    .evaluate((svg) => {
+      const width = (el) =>
+        parseFloat(
+          el.ownerDocument.defaultView.getComputedStyle(el).strokeWidth,
+        )
+      return {
+        // El antiguo degradado ocupaba cientos de píxeles al acercar el mapa.
+        diameter: Math.max(
+          ...Array.from(svg.querySelectorAll('ellipse, circle'), (el) => {
+            const { width, height } = el.getBoundingClientRect()
+            return Math.max(width, height)
+          }),
+        ),
+        stroke: Math.max(
+          ...Array.from(
+            svg.querySelectorAll('[data-stream][data-active=true] use'),
+            width,
+          ),
+        ),
+        hit: width(svg.querySelector('.atlasHit')),
+      }
+    })
+  assert(
+    diameter >= 10 && diameter <= 14,
+    'Halo del marcador de ' + diameter + ' px',
+  )
+  assert(stroke > 0 && stroke <= 8, 'Halo del cauce de ' + stroke + ' px')
+  assert(hit >= 15, 'El área de toque se redujo')
+}
+
 async function pinch(page) {
   const { x, y, width, height } = await page
     .locator('.atlasViewport')
@@ -133,6 +166,7 @@ export async function checkAtlas(base, browser) {
         await button('Centrar el mapa en el Río Mapocho').tap()
         await map.locator('[data-label=mapocho][data-active=true]').waitFor()
         await map.locator('[data-stream=mapocho] .atlasArrow').waitFor()
+        await checkSelection(map)
         const close = await transform()
         assert.notEqual(close, before)
         await map.locator('[data-label=mapocho]').tap()
@@ -164,6 +198,14 @@ export async function checkAtlas(base, browser) {
         const loa = map.locator('[data-label=loa]')
         await loa.focus()
         await map.locator('.atlasDetail').waitFor()
+        await loa.locator('span').evaluate((el) => {
+          const style = el.ownerDocument.defaultView.getComputedStyle(el)
+          if (
+            style.outlineStyle === 'none' ||
+            parseFloat(style.outlineWidth) < 2
+          )
+            throw Error('Falta el foco de teclado del rótulo')
+        })
         await page.locator('li[data-active=true] [data-entry=loa]').waitFor()
         await page.keyboard.press('Enter')
         await page.locator('.country[data-opening=true]').waitFor()
@@ -181,10 +223,31 @@ export async function checkAtlas(base, browser) {
         const { x, y } = await onCourse(map, 'choapa', 0.4)
         await page.mouse.move(x, y)
         await map.locator('[data-label=choapa][data-active=true]').waitFor()
-        await page.mouse.click(x, y)
+        await map.locator('.atlasDetail').waitFor()
+        await page.mouse.down()
+        assert.equal(
+          await map.locator('.atlasDetail').isVisible(),
+          false,
+          'La lupa se superpone al pulsar un punto',
+        )
+        assert.equal(
+          await map
+            .locator('.atlasMap a:focus:not(:focus-visible)')
+            .evaluateAll((links) =>
+              links.some(
+                (link) =>
+                  link.ownerDocument.defaultView.getComputedStyle(link)
+                    .outlineStyle !== 'none',
+              ),
+            ),
+          false,
+          'El clic dibuja un recuadro sobre el cauce',
+        )
+        await page.mouse.up()
         await page
           .locator('.country[data-opening=true] [data-zoomed=true]')
           .waitFor()
+        await checkSelection(map)
         await page.waitForURL(url('/rios/choapa'))
         await page
           .locator(':root:not([data-atlas-transition]) main:focus .heroTitle')

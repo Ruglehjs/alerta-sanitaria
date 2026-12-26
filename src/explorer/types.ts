@@ -69,6 +69,7 @@ export interface Reference {
 }
 
 export interface Display {
+  monitoring?: boolean
   primary: Series
   secondary?: Series
   selected: Reading

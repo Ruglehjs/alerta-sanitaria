@@ -39,7 +39,14 @@
         filtros.has('hito') ||
         filtros.has('rio') ||
         (ruta.startsWith('/rios/') && filtros.size) ||
-        (['/mediciones', '/potable', '/alimentos'].includes(ruta) && filtros.size)
+        (ruta.startsWith('/aportes-ciudadanos/') && filtros.size) ||
+        ([
+          '/mediciones',
+          '/potable',
+          '/alimentos',
+          '/datos-importantes',
+        ].includes(ruta) &&
+          filtros.size)
       )
         document.documentElement.dataset.filtros = ''
       try {

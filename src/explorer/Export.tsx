@@ -1,4 +1,11 @@
 import { ImageActions } from '@/components/ImageActions'
+import {
+  agencyColumn,
+  agencyLabel,
+  agencyPair,
+  agencySource,
+  unconfirmedFraction,
+} from '@/aportes/monitoreo'
 import { RiShareFill } from '@remixicon/react'
 import {
   Dialog,
@@ -8,7 +15,7 @@ import {
 } from '@/components/ui/dialog'
 import { date, num } from '@/data'
 import { referenceFor } from '@/irrigation'
-import { order, pretty, refLabel } from './model'
+import { order, parameter as parameterName, pretty, refLabel } from './model'
 import type { Display, Reading, Study } from './types'
 import { verdict } from './verdict'
 import './export.css'
@@ -20,8 +27,10 @@ const areas = {
   potable: 'Red de agua potable',
 }
 
-function fraction({ selected, parameter }: Display) {
+function fraction(selected: Reading) {
+  if (unconfirmedFraction(selected)) return 'Sin especificar'
   if (selected.parameter.endsWith('x')) return 'Sin informar'
+  const parameter = parameterName(selected.parameter)
   if (/disuelt[oa]/i.test(parameter)) return 'Disuelta'
   if (/\btotal\b/i.test(parameter)) return 'Total'
   return ''
@@ -37,13 +46,13 @@ function observation(study: Study, point: Reading) {
   return 'Puntual'
 }
 
-function filename({ selected, secondary }: Display) {
+function filename({ selected, secondary, monitoring }: Display) {
   const { study, parameter, day } = selected
-  return `alerta-${study}-${parameter}-${day}${secondary ? '-comparacion' : ''}`
+  return `alerta-${monitoring ? 'monitoreo' : study}-${parameter}-${day}${secondary ? '-comparacion' : ''}`
 }
 
 export function downloadCsv(display: Display): void {
-  const { parameter, unit, reference } = display
+  const { unit } = display
   const rows = series(display)
     .flatMap(({ points, label, study }) =>
       points.map((point) => ({ point, label, study })),
@@ -77,33 +86,40 @@ export function downloadCsv(display: Display): void {
       'URL del límite',
       'Punto en la fuente',
     ],
-    ...rows.map(({ point: p, label, study }) => [
-      study.title,
-      areas[study.area],
-      label,
-      p.day,
-      p.time,
-      parameter,
-      fraction(display),
-      p.raw,
-      unit,
-      observation(study, p),
-      p.source,
-      p.sample,
-      p.method,
-      p.published,
-      p.dateLabel,
-      p.url,
-      p.row,
-      p.note,
-      p.ld == null ? '' : num(p.ld),
-      p.lq == null ? '' : num(p.lq),
-      reference?.use,
-      reference && num(reference.value, reference.value < 1 ? 2 : 0),
-      reference?.source,
-      reference?.url,
-      p.fullSite,
-    ]),
+    ...rows.map(({ point: p, label, study }) => {
+      const reference = unconfirmedFraction(p) ? undefined : display.reference
+      return [
+        study.title,
+        areas[study.area],
+        label,
+        p.day,
+        p.time,
+        unconfirmedFraction(p) || (agencyPair(display) && study.id !== 'sma')
+          ? agencyColumn(p.parameter)
+          : parameterName(p.parameter),
+        fraction(p),
+        p.raw,
+        unit,
+        observation(study, p),
+        p.source,
+        p.sample,
+        p.method,
+        p.published,
+        p.dateLabel,
+        p.url,
+        p.row,
+        display.monitoring
+          ? [agencySource(display), p.note].filter(Boolean).join(' ')
+          : p.note,
+        p.ld == null ? '' : num(p.ld),
+        p.lq == null ? '' : num(p.lq),
+        reference?.use,
+        reference && num(reference.value, reference.value < 1 ? 2 : 0),
+        reference?.source,
+        reference?.url,
+        p.fullSite,
+      ]
+    }),
   ]
   const quote = (value: string | number | undefined) =>
     '"' + String(value ?? '').replaceAll('"', '""') + '"'
@@ -151,14 +167,25 @@ export function measurementSummary(display: Display) {
       ? primary.label + ' y ' + secondary.label
       : primary.label
   const parameter =
-    fraction(display) === 'Sin informar'
-      ? display.parameter + ' · Fracción sin informar'
-      : display.parameter
+    unconfirmedFraction(selected) && !secondary
+      ? display.parameter + ' · Fracción sin confirmar'
+      : fraction(selected) === 'Sin informar'
+        ? display.parameter + ' · Fracción sin informar'
+        : agencyLabel(display)
   const guide = shareReference(display)
-  const norm = guide ?? 'Sin límite aplicado'
+  const norm =
+    guide && agencyPair(display)
+      ? guide + ' · Solo CEA'
+      : agencyPair(display) && selected.parameter === 'mnd'
+        ? 'El límite de riego corresponde al total'
+        : (guide ?? 'Sin límite aplicado')
   const result = (p: Reading) => {
     return [
       p.time && p.time + ' h',
+      agencyPair(display) &&
+        (p.study !== 'sma'
+          ? agencyColumn(p.parameter)
+          : parameterName(p.parameter)),
       pretty(p),
       guide && verdict(display, p).title,
       p.limit !== null && 'Valor exacto desconocido',
@@ -189,7 +216,7 @@ function ShareOptions({ display, url }: Props) {
   return (
     <ImageActions
       label={[place, parameter, date(display.selected.day)].join(' · ')}
-      text={text}
+      text={display.monitoring ? agencySource(display) + ' ' + text : text}
       url={url}
       name={filename(display)}
       makeImage={() =>

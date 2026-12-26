@@ -10,8 +10,15 @@ import { gauges } from './geo'
 import cards from './cards.json'
 import potable from '../public/data/resumen-potable.json' with { type: 'json' }
 import { links, route, type Initial } from './navigation'
+import { insightPath } from './datos/model'
 import { sectionPath } from './rios/model'
 import { newsPath, stationPath, riverContext } from './navigation'
+import {
+  chartPath,
+  investigationPath,
+  isArchiveChart,
+  isInvestigation,
+} from './aportes/informe'
 
 export const origin = new URL(
   import.meta.env.VITE_SITE_URL ||
@@ -37,6 +44,10 @@ const sections = {
   mediciones: [
     'Mediciones del río Mapocho y sus afluentes',
     'Explora las muestras de agua superficial por estación y fecha. Compara metales con las referencias de riego y consulta la evolución, los certificados y los datos descargables.',
+  ],
+  'datos-importantes': [
+    'Datos importantes de los ríos de Chile',
+    'Revisa avisos tardíos, errores de registro y diferencias entre informes y mediciones. Cada hallazgo incluye el documento original y el cálculo.',
   ],
   zona: [
     '¿Qué sanitaria abastece mi comuna en Santiago?',
@@ -68,7 +79,7 @@ const sections = {
   ],
   'aportes-ciudadanos': [
     'Aportes ciudadanos sobre Los Bronces y el Mapocho',
-    'Lecturas que comparte la comunidad. Javier Zúñiga Tapia reconstruye la disputa entre Codelco y Anglo American por la empresa dueña de Los Bronces en 2011 y 2012.',
+    'Consulta los archivos filtrados de Los Bronces y el artículo de Javier Zúñiga Tapia sobre la disputa entre Codelco y Anglo American.',
   ],
 }
 export const sectionPaths = Object.keys(sections).map((key) => '/' + key)
@@ -157,14 +168,45 @@ export function head(initial: Initial) {
   const { page, station } = route(path)
   const section = page as keyof typeof sections
   const selectedCase = rivers?.current
+  const investigation = isInvestigation(path)
+  const chart = isArchiveChart(path)
   const key = selectedCase
     ? 'rios-' +
       selectedCase.id +
       (rivers.section === 'rio' ? '' : '-' + rivers.section)
     : page === 'rio'
       ? station
-      : section
+      : chart
+        ? 'los-bronces-graficos'
+        : investigation
+          ? 'los-bronces'
+          : section
   let [title, description] = page === 'rio' ? river(station) : sections[section]
+  const requested =
+    page === 'datos-importantes'
+      ? new URLSearchParams(initial.search).get('hallazgo')
+      : null
+  const insight =
+    requested && initial.insights?.find((item) => item.id === requested)
+  if (insight) {
+    title = insight.title
+    description = [
+      insight.place,
+      insight.date,
+      insight.summary,
+      insight.scope,
+    ].join(' · ')
+  }
+  if (investigation) {
+    title = 'Los Bronces · Archivos filtrados de Anglo American'
+    description =
+      'Revisa los puntos del plan de monitoreo de Los Bronces y los registros internos de los incidentes de Colina y Quilapilún.'
+  }
+  if (chart) {
+    title = 'Los Bronces · Gráficos y mediciones'
+    description =
+      'Explora las mediciones públicas en los tres puntos del plan del Mapocho y el registro de caudales del rebalse en Colina de 2019.'
+  }
   if (selectedCase) {
     const section =
       rivers.section === 'rio'
@@ -200,13 +242,19 @@ export function head(initial: Initial) {
   }
   const url =
     origin +
-    (selectedCase
-      ? sectionPath(selectedCase.id, rivers.section)
-      : news
-        ? newsPath(news.filter, news.current)
-        : page === 'rio'
-          ? stationPath(station)
-          : '/' + page)
+    (insight
+      ? insightPath(insight.id)
+      : selectedCase
+        ? sectionPath(selectedCase.id, rivers.section)
+        : news
+          ? newsPath(news.filter, news.current)
+          : page === 'rio'
+            ? stationPath(station)
+            : investigation
+              ? chart
+                ? chartPath
+                : investigationPath
+              : '/' + page)
   const cover = key === 'RM-LA'
   const image =
     origin +
@@ -241,8 +289,9 @@ export function head(initial: Initial) {
           'Proyecto ciudadano independiente de seguimiento de la calidad del agua en ríos de Chile.',
       },
       {
-        '@type':
-          news || page === 'aportes-ciudadanos'
+        '@type': investigation
+          ? 'Article'
+          : news || page === 'aportes-ciudadanos'
             ? 'CollectionPage'
             : page === 'contacto'
               ? 'ContactPage'

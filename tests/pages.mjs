@@ -56,7 +56,9 @@ test('La portada mantiene acotado el JS inicial y la cronología conserva sus fu
 test('El aporte histórico conserva autor, fuentes y atribución sin JavaScript', () => {
   const html = file('aportes-ciudadanos.html')
   assert.equal(state(html).path, '/aportes-ciudadanos')
-  const article = html.match(/<article\b.*?<\/article>/s)[0]
+  const article = html.match(
+    /<article\b[^>]*aria-labelledby="conflicto".*?<\/article>/s,
+  )[0]
   assert(article.includes('Javier Zúñiga Tapia'))
   assert(article.includes('Nota del autor'))
   assert(
@@ -67,6 +69,90 @@ test('El aporte histórico conserva autor, fuentes y atribución sin JavaScript'
   assert(article.includes('01comunicado_aac_230812.pdf'))
   assert(!article.includes('@'))
   assert(file('sitemap.xml').includes(origin + '/aportes-ciudadanos'))
+})
+
+test('Los hallazgos del ZIP solo aparecen en Aportes y se abren a pedido', () => {
+  const path = '/aportes-ciudadanos/los-bronces'
+  const page = file(path.slice(1) + '.html')
+  assert.equal(state(page).path, path)
+  assert(file('sitemap.xml').includes(origin + path))
+  assert(file('aportes-ciudadanos.html').includes('href="' + path + '"'))
+  assert.match(page, /Planilla 544889/)
+  assert.match(page, /Quilapilún/)
+  assert(!page.includes('href="/documentos/'))
+  assert(!existsSync(join(dist, 'documentos')))
+  const home = file('index.html')
+  for (const html of [
+    home,
+    file('rio/SF-PMS.html'),
+    file('mediciones.html'),
+    file('cronologia.html'),
+    file('fuentes.html'),
+  ]) {
+    assert.equal(state(html).findings, undefined)
+    assert.doesNotMatch(
+      html,
+      /Archivos filtrados de Anglo|Plan filtrado de Anglo|544889|aportes-ciudadanos\/los-bronces|estudio=(monitoreo|colina)|weekPlan/i,
+    )
+  }
+  const index = file('aportes-ciudadanos.html')
+  assert.doesNotMatch(
+    index,
+    /broncesEvidence|broncesPair|documentComparison|544889/,
+  )
+  assert.equal(state(index).findings, undefined)
+  assert.match(page, /<details class="broncesFold">/)
+  assert.match(page, /<details class="broncesPart broncesSources">/)
+  assert.match(page, /<details class="researchReadings">/)
+  const charts = path + '/graficos'
+  assert(
+    page.includes(
+      charts + '?estudio=monitoreo&amp;punto=SF-PMS&amp;parametro=cu',
+    ),
+  )
+  const series = file(charts.slice(1) + '.html')
+  assert.equal(state(series).path, charts)
+  assert.match(series, /class="ex-plot/)
+  assert.match(series, /<details class="ex-advanced">/)
+  const { copper, comparison, earlier } = state(page).findings
+  assert.deepEqual(earlier, {
+    cea: '3,17',
+    time: '10:43',
+    sheetTime: '10:43',
+    dga: '1,340',
+    dgaTime: '11:35',
+  })
+  assert(page.includes('con=dga&amp;otro=RM-LA&amp;fecha=2026-12-10'))
+  assert.deepEqual(comparison, {
+    cea: '2,05',
+    time: '10:48',
+    sheetTime: '10:26',
+    dga: '0,898',
+    dgaTime: '11:05',
+  })
+  assert.equal(home.match(/class="weekPlot"/g)?.length, 1)
+  assert(page.includes('con=nsca&amp;otro=RM-LA'))
+  assert(page.includes('Una muestra, dos horas distintas'))
+  assert.equal(copper.length, 3)
+  const { batches } = parse('data/snapshot.json')
+  for (const { site, peak, last } of copper) {
+    assert.deepEqual([peak.day, last.day], ['2026-12-19', '2026-12-23'])
+    assert(last.value < 0.02 * peak.value && last.value > 0.2)
+    for (const { day, value, time } of [peak, last]) {
+      const original = batches
+        .find((b) => b.day === day)
+        .samples.find((s) => s.station === site)
+      assert.equal(value, original.results.cu.value)
+      assert(
+        page.includes('punto=' + site + '&amp;parametro=cu&amp;fecha=' + day),
+      )
+      assert(page.replaceAll('<!-- -->', '').includes(time + ' h'))
+    }
+  }
+  assert.doesNotMatch(
+    page + home,
+    /swisstransfer|files\.zip|categorias\.zip|FCKMINERA\.zip/i,
+  )
 })
 
 test('Solo las noticias directas, los aportes y las visitas pasan por la función', () => {
@@ -170,6 +256,11 @@ test('La portada usa el último muestreo y Fuentes conserva todos los anexos', (
     latest.samples.filter((s) => s.station === 'RM-LA'),
   )
   const sources = file('fuentes.html')
+  for (const id of ['2071300009426', '2071300009427']) {
+    assert(sources.includes('https://snifa.sma.gob.cl/General/Descargar/' + id))
+    assert(!batches.some((b) => b.document === id))
+  }
+  assert(sources.includes('la misma carta en dos entradas'))
   for (const { document, letter } of batches) {
     assert(
       sources.includes(
@@ -607,4 +698,18 @@ test('San Enrique mantiene su fuente y sus horas fuera de las series de laborato
     /anunció la alerta el 19 de diciembre.*Decreto 100.*se publicó el 22.*plazo de 45 días.*prorrogarla/,
   )
   assert.equal(report.drinkingWater.time, null)
+})
+
+test('Datos importantes tiene contenido y documentos en el HTML, sin sumar registros a Inicio', () => {
+  const path = '/datos-importantes'
+  const html = file('datos-importantes.html')
+  const home = file('index.html')
+  assert(home.includes('href="' + path + '"'))
+  assert(!state(home).insights)
+  assert.equal(state(html).path, path)
+  assert.equal(state(html).insights.length, 20)
+  assert(html.includes('20 h 46 min'))
+  assert(html.includes('class="insightSources"'))
+  assert(html.includes('1104458097#page=21'))
+  assert(file('sitemap.xml').includes(origin + path))
 })

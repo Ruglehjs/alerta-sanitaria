@@ -1,3 +1,4 @@
+import { isArchiveChart } from '../aportes/informe'
 import { riverSelection, route } from '../navigation'
 import {
   pageSize,
@@ -17,6 +18,8 @@ export function selectionFor(path: string, search: string, directory: Study[]) {
   const { page } = route(path)
   const { station, metal } = riverSelection(path, search)
   const q = new URLSearchParams(search)
+  if (isArchiveChart(path) && q.get('estudio') !== 'colina')
+    q.set('estudio', 'monitoreo')
   if (page === 'potable') q.set('estudio', 'red')
   if (
     page === 'alimentos' &&
@@ -34,14 +37,24 @@ export function requiredBlocks(
   search: string,
 ) {
   const input = selectionFor(path, search, directory)
-  const { study, site, metal, visible, pair } = resolveQuery(directory, input)
+  const { study, site, metal, visible, pair, pairs, state } = resolveQuery(
+    directory,
+    input,
+  )
   const main = seriesInfo(study, site, metal)!
   const blocks = visible.map((i) => main.pages[Math.floor(i / pageSize)])
-  if (pair) {
-    const peer = seriesInfo(pair.study, pair.site, metal)!
-    const index = pair.study.index!
+  // Para el plan interno se muestran también las otras tomas del día.
+  // Los tres puntos reutilizan la edición SMA. El índice de la DGA
+  // solo se descarga al abrir su comparación con Los Almendros.
+  for (const other of state.study === 'monitoreo'
+    ? pairs.filter((p) => p.study === study || p === pair)
+    : pair
+      ? [pair]
+      : []) {
+    const peer = seriesInfo(other.study, other.site, metal)!
+    const index = other.study.index!
     index.calendars[peer.calendar].forEach((n, i) => {
-      if (pair.days.has(index.days[n]))
+      if (other.days.has(index.days[n]))
         blocks.push(peer.pages[Math.floor(i / pageSize)])
     })
   }

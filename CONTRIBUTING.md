@@ -67,6 +67,10 @@ Para incluir las pruebas de integración, antepón `SNIFA_INTEGRATION=1` al últ
 
 Los pull requests pueden generar **vistas previas públicas**. Revisa que el código, los datos y las capturas no contengan información privada. Abrir un pull request no modifica el sitio principal.
 
+## Si Linux está fuera de servicio
+
+La [guía de contingencia desde el Mac](deploy/contingencia.md) explica cómo consultar fuentes, preparar un commit con PostgreSQL temporal y publicar en Cloudflare con la validación de GitHub. El uso es manual y se mantienen los turnos de seis horas.
+
 ## Comprobar una publicación
 
 En el sitio principal, contrasta el SHA de `/despliegue.json` con `main` y el comprobante de `/series/edicion.json` con la [edición activa en PostgreSQL](deploy/database/README.md). Comprueba el HTML, los recursos de la interfaz, las noticias y el corte de la SMA.

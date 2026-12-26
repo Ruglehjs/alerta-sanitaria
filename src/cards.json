@@ -15,12 +15,15 @@
   "rios-cruces": ["Río Cruces", "Los Ríos"],
   "rios-la-ligua": ["Río La Ligua", "Valparaíso"],
   "mediciones": ["Mediciones", "Metales por estación y fecha"],
+  "datos-importantes": ["Datos importantes", "Lo que revelan los informes"],
   "zona": ["Mi zona", "Agua potable y relaves en la RM"],
   "potable": ["Agua potable", "Controles en Santiago oriente"],
   "alimentos": ["Alimentos", "Riego en la cuenca del Mapocho"],
   "cronologia": ["Los Bronces", "Cronología del caso Mapocho"],
   "noticias": ["Noticias", "Los Bronces y el río Mapocho"],
   "aportes-ciudadanos": ["Aportes ciudadanos", "Lecturas sobre Los Bronces"],
+  "los-bronces": ["Los Bronces", "Archivos filtrados de Anglo American"],
+  "los-bronces-graficos": ["Los Bronces", "Mediciones del Mapocho y rebalse en Colina"],
   "fuentes": ["Fuentes", "Datos y metodología del monitoreo"],
   "contacto": ["Contacto", "Comparte una fuente o corrección"]
 }

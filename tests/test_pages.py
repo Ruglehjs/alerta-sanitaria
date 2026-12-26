@@ -24,7 +24,8 @@ class Pages(unittest.TestCase):
         save(snap, self.data, self.state, self.revision['checkedAt'])
 
     def test_deploy_existing_preserves_clock_and_current_data(self):
-        with patch.object(pages, 'run') as fetch, patch.object(pages, 'publish') as publish:
+        with patch.object(pages, 'run') as fetch, patch.object(pages, 'publish') as publish, \
+                patch.object(pages, 'live_cut', return_value=(self.revision, None)):
             pages.cycle(self.home, existing=True)
             fetch.assert_not_called()
             publish.assert_called_once_with(self.data, self.home / 'site', self.state)
@@ -84,6 +85,7 @@ class Publication(unittest.TestCase):
         self.probe = 'series/' + hashlib.sha256(b'[]').hexdigest() + '.json'
         self.receipt = dict(engine='postgresql', commit=self.sha, edition=self.candidate,
                             probe=self.probe, **self.revision)
+        self.enterContext(patch.object(pages, 'live_cut', return_value=(self.receipt, snap)))
         self.enterContext(patch.dict(os.environ, {'ALERTA_COMMIT': self.sha, 'UPLOAD_ONLY': 'test'},
                                      clear=True))
         self.enterContext(patch.object(pages.time, 'sleep'))

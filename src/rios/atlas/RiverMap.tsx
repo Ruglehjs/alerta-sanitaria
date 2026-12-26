@@ -109,7 +109,6 @@ function Stream({ id, k }: { id: string; k: number }) {
   const href = '#course-' + id
   return (
     <>
-      <use href={href} className="atlasGlow" />
       <use href={href} className="atlasBed" />
       <use href={href} className="atlasWater" />
       <use href={href} className="atlasTrail" />
@@ -209,7 +208,6 @@ export function RiverMap({
   const origin = project(size, view, { x: 0, y: 0 })
   const k = scale(size, view)
   const bar = ruler(k, view.y)
-  const zone = current && course(current.id)
 
   function cancel() {
     visit(location.pathname + location.search)
@@ -308,10 +306,6 @@ export function RiverMap({
           aria-hidden="true"
         >
           <defs>
-            <radialGradient id="atlas-light">
-              <stop stopColor="var(--highlight)" stopOpacity=".6" />
-              <stop offset="1" stopColor="var(--highlight)" stopOpacity="0" />
-            </radialGradient>
             {ids.map((id) => (
               <path
                 key={id}
@@ -340,18 +334,6 @@ export function RiverMap({
                 <title>{name}</title>
               </path>
             ))}
-            {zone && (
-              <ellipse
-                key={current?.id}
-                className="atlasLight"
-                pointerEvents="none"
-                fill="url(#atlas-light)"
-                cx={(zone.bounds[0] + zone.bounds[2]) / 2}
-                cy={(zone.bounds[1] + zone.bounds[3]) / 2}
-                rx={(zone.bounds[2] - zone.bounds[0]) * 0.65 + 34 / k}
-                ry={(zone.bounds[3] - zone.bounds[1]) * 0.65 + 28 / k}
-              />
-            )}
             <g className="atlasStreams">
               {hitLines(15)}
               {ids.map((id) => (

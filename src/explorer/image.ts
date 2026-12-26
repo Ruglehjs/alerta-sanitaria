@@ -1,5 +1,18 @@
 import { date, exceedance, num } from '@/data'
-import { labName, dayNumber, order, pretty, short, unique } from './model'
+import {
+  agencyColumn,
+  agencyPair,
+  measurementDifference,
+} from '@/aportes/monitoreo'
+import {
+  parameter as parameterName,
+  labName,
+  dayNumber,
+  order,
+  pretty,
+  short,
+  unique,
+} from './model'
 import type { Display, Reading } from './types'
 import { verdict } from './verdict'
 
@@ -137,13 +150,21 @@ function chart(
     : date(first.day) + ' – ' + date(last.day)
   text(range, 64, 680, 27, muted)
   text(
-    points.length === 1 ? '1 registro' : points.length + ' registros',
+    agencyPair(display)
+      ? '2 tomas · mismo sector'
+      : display.monitoring
+        ? points.length +
+          (points.length === 1 ? ' toma' : ' tomas') +
+          (secondary ? ' · 2 de 3 puntos' : ' · 1 de 3 puntos')
+        : points.length === 1
+          ? '1 registro'
+          : points.length + ' registros',
     1016,
     680,
     27,
     muted,
     550,
-    300,
+    display.monitoring ? 435 : 300,
     'right',
   )
 
@@ -178,9 +199,38 @@ function chart(
     text(num(tick), 128, y(tick) + 8, 24, muted, 500, 118, 'right')
   }
   if (reference)
-    line(147, y(reference.value), 961, y(reference.value), limit, 3, [12, 9])
+    line(
+      147,
+      y(reference.value),
+      agencyPair(display) ? 554 : 961,
+      y(reference.value),
+      limit,
+      3,
+      [12, 9],
+    )
 
-  if (!secondary && primary.study.mode !== 'spot' && !multiple) {
+  if (display.monitoring && secondary && !multiple) {
+    for (const [index, group] of series.entries()) {
+      group.points.forEach((p, i) => {
+        const prev = group.points[i - 1]
+        if (
+          prev?.value == null ||
+          p.value == null ||
+          position(p) - position(prev) !== 1
+        )
+          return
+        line(
+          x(prev),
+          y(prev.value),
+          x(p),
+          y(p.value),
+          index ? palette.second : palette.first,
+          4,
+          index ? [12, 8] : [],
+        )
+      })
+    }
+  } else if (!secondary && primary.study.mode !== 'spot' && !multiple) {
     points.forEach((p, i) => {
       const prev = points[i - 1]
       if (
@@ -222,9 +272,15 @@ function chart(
     ? primary.points
     : start === end
       ? [first]
-      : !multiple && !secondary && end - start <= 6
-        ? points
-        : [first, last]
+      : single && timed && secondary
+        ? [first, last]
+        : !multiple && (!secondary || display.monitoring) && end - start <= 6
+          ? primary.points
+          : display.monitoring &&
+              x(selected) - x(first) >= 128 &&
+              x(last) - x(selected) >= 128
+            ? [first, selected, last]
+            : [first, last]
   for (const p of ticks) {
     text(
       labs.length ? labName(p) : single && timed ? p.time : short(p.day),
@@ -290,7 +346,12 @@ export async function measurementImage(display: Display, labels: Labels) {
   const partial =
     maxima && primary.points.find((p) => p.sample?.includes('hasta'))
   const differentSites = secondary && secondary.site !== primary.site
-  const title = differentSites ? 'Comparación de puntos' : primary.label
+  const title =
+    display.monitoring && differentSites
+      ? 'Cuenca del Mapocho'
+      : differentSites
+        ? 'Comparación de puntos'
+        : primary.label
   const time = selected.time ? selected.time + ' h' : 'Hora sin informar'
   const stamp = [
     area,
@@ -300,7 +361,13 @@ export async function measurementImage(display: Display, labels: Labels) {
   text('ALERTA SANITARIA', 64, 82, 45, ink, 700, 500, 'left', condensed)
   text('MONITOREO CIUDADANO', 64, 116, 20, muted, 600)
   text(
-    preliminary ? 'PRELIMINAR' : secondary ? 'COMPARACIÓN' : 'MEDICIONES',
+    display.monitoring
+      ? 'PLAN FILTRADO DE ANGLO'
+      : preliminary
+        ? 'PRELIMINAR'
+        : secondary
+          ? 'COMPARACIÓN'
+          : 'MEDICIONES',
     1016,
     83,
     24,
@@ -312,13 +379,40 @@ export async function measurementImage(display: Display, labels: Labels) {
   line(64, 150, 1016, 150)
   text(stamp.join('   /   ').toUpperCase(), 64, 209, 30, first, 650)
   text(title, 64, 305, 88, ink, 700, 952, 'left', condensed)
-  text(parameter + '  ·  ' + (unit || 'Sin unidad'), 64, 364, 39)
+  text(
+    parameter + '  ·  ' + (unit || 'Sin unidad'),
+    64,
+    364,
+    39,
+    ink,
+    550,
+    display.monitoring ? 505 : 952,
+  )
+  if (display.monitoring)
+    text(
+      agencyPair(display)
+        ? 'Mediciones del CEA y la DGA'
+        : 'Mediciones del CEA',
+      1016,
+      364,
+      30,
+      muted,
+      550,
+      425,
+      'right',
+    )
 
   if (secondary) {
     for (const [index, series] of [primary, secondary].entries()) {
       const x = 64 + 494 * index
       const day = series.points.filter((p) => p.day === selected.day)
-      const name = differentSites ? series.label : series.study.title
+      const name = agencyPair(display)
+        ? series.study.id !== 'sma'
+          ? 'DGA · ' + agencyColumn(selected.parameter)
+          : 'CEA · ' + parameterName(selected.parameter)
+        : differentSites
+          ? series.label
+          : series.study.title
       const color = index ? second : first
       mark(x + 12, 430, 11, !!index)
       text(name, x + 38, 441, 33, color, 650, 418)
@@ -354,6 +448,10 @@ export async function measurementImage(display: Display, labels: Labels) {
           )
       }
       const methods = unique(day.map(method))
+      if ((display.monitoring || agencyPair(display)) && day.length === 1) {
+        const status = verdict(display, day[0])
+        text(status.title, x, 571, 29, readings[status.tone], 600, 458)
+      }
       text(methods.join(' / '), x, 631, 26, muted, 510, 458)
       text(
         unique(day.map((p) => p.source)).join(' / '),
@@ -409,6 +507,19 @@ export async function measurementImage(display: Display, labels: Labels) {
       500,
       908,
     )
+  } else if (agencyPair(display)) {
+    const difference = measurementDifference(display)
+    text(
+      difference
+        ? 'Diferencia de ' + difference + ' · Dos métodos y muestras distintas'
+        : 'La columna «' +
+            agencyColumn(selected.parameter) +
+            '» de la DGA no especifica la fracción.',
+      64,
+      1150,
+      27,
+      muted,
+    )
   } else if (maxima) {
     const days = primary.points.map((p) => dayNumber(p.day))
     const missing = days.at(-1)! - days[0] + 1 - days.length
@@ -429,11 +540,13 @@ export async function measurementImage(display: Display, labels: Labels) {
   }
   line(64, 1190, 1016, 1190)
   text(host, 64, 1304, 35, ink, 700, 465, 'left', condensed)
-  const credit = secondary
-    ? differentSites
-      ? primary.study.title
-      : 'Hora de Chile'
-    : [selected.dateLabel, date(selected.published)].filter(Boolean).join(' ')
+  const credit = display.monitoring
+    ? 'Lugares según planilla filtrada 544889 · Fila 70'
+    : secondary
+      ? differentSites
+        ? primary.study.title
+        : 'Hora de Chile'
+      : [selected.dateLabel, date(selected.published)].filter(Boolean).join(' ')
   text(credit, 1016, 1302, 24, muted, 500, 470, 'right')
 
   return new Promise<Blob>((resolve, reject) => {

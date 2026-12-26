@@ -180,15 +180,48 @@ node --test tests/rios-data.test.mjs tests/estaciones-rios.test.mjs tests/labora
 
 ## Red potable y canales del Mapocho
 
-Se consultaron los originales el 25 de diciembre de 2026. La hora de las tomas se interpreta en hora civil de Chile continental. Los documentos consignan fechas de publicación separadas de esas tomas. Ninguna de estas cifras cambia la fecha de Los Almendros.
+Se consultaron los originales el 25 y el 26 de diciembre de 2026. La hora de las tomas se interpreta en hora civil de Chile continental. Los documentos consignan fechas de publicación separadas de esas tomas. Ninguna de estas cifras cambia la fecha de Los Almendros.
 
 ### Aguas Cordillera
 
+#### Edición del 25 de diciembre
+
+La [SISS](https://www.siss.gob.cl/589/w3-article-24075.html) informó el 25 que las plantas que tratan agua del Mapocho seguían cerradas. La [planilla de Aguas Cordillera](https://www.siss.gob.cl/589/articles-24075_DatosAA.xlsx?ts=1798220376) registra controles de agua potable en Las Condes, Lo Barnechea y Vitacura del 1 de noviembre al 24 de diciembre. En Hoja1 se cuentan 2.638 resultados de 591 muestras. El último muestreo de los tres metales fue el 24 de diciembre a las 08:58 en Lo Barnechea. Las filas 234, 236 y 238 registran arsénico, cobre y manganeso totales. No se informa el método en la planilla.
+
+| Páginas de los [gráficos de la SISS](https://www.siss.gob.cl/589/articles-24075_GraficosAA.pdf?ts=1798220400) | Resultados | Con «<» | Máximo cuantificado (mg/L) | Referencia para agua potable (mg/L) |
+| --- | ---: | ---: | ---: | ---: |
+| 1 · Manganeso total | 277 | 275 | 0,078 | 0,10 |
+| 2 · Arsénico total | 263 | 7 | 0,00752 | 0,01 |
+| 3 · Cobre total | 214 | 2 | 0,147 | 2 |
+
+La consulta del 26 de diciembre confirmó las 2.563 filas de la edición anterior y 75 adicionales. De las 26 nuevas de estos tres metales, 21 son del 24 y cinco corresponden a manganeso de fechas anteriores. El 22 pasó de siete a nueve resultados y el 23 de siete a diez. Las siete tomas de manganeso del 24 se informaron como «<0,016 mg/L». Se conservan las cotas. La página 4 registra por separado 590 controles de cloro.
+
+Se compararon el sitio y `main` antes de regenerar el [detalle anónimo](../public/data/potable.json) y su [resumen](../public/data/resumen-potable.json). La [lectura independiente del XML](../tests/test_potable_source.py) cotejó cada resultado y los identificadores privados de las 728 filas anteriores. La [correspondencia de filas](../src/explorer/data/red-filas-2026-12-24.json) usa solo números de fila. Las URL nuevas incluyen la fecha de la planilla. No se publican los libros locales, los domicilios ni los identificadores de muestra.
+
+Huellas SHA-256 de los originales consultados el 26 de diciembre de 2026
+
+- Planilla del 25 · `38cf5a8c5ba8edae0291ee201aee2cbe309f09131ae8ca89dd19f7e036aa780f`
+- Gráficos del 25 · `8076ca6a952447eb4c75f2b9ded04c0caf1e828bc4f42bc700baa395047be6bd`
+- Planilla del 24 · `46df8dd2a529c5c2c889c9e0dfee1a2bcef64da01be63159e36c8b9a8f628d73`
+
+Para reproducir el cotejo, guarda los dos originales verificados en la carpeta privada del ejemplo. El generador usa `openpyxl`. La segunda lectura usa directamente el XML del archivo comprimido.
+
+```sh
+mkdir -p .cache/siss
+git show 0f8573464dd19f4530b3421297c98a976e400e16:public/data/potable.json > .cache/siss/detalle-24.json
+export SISS_XLSX="$PWD/.cache/siss/libro-25.xlsx"
+export SISS_PREVIOUS_XLSX="$PWD/.cache/siss/libro-24.xlsx"
+.venv/bin/python scripts/potable.py "$SISS_XLSX" .cache/siss/detalle-24.json
+.venv/bin/python -m unittest discover -s tests -p test_potable_source.py -v
+```
+
+#### Edición del 24 de diciembre
+
 El [comunicado de la SISS del 24](https://www.siss.gob.cl/589/w3-article-24075.html) actualizó el mismo enlace. La [planilla](https://www.siss.gob.cl/589/articles-24075_DatosAA.xlsx?ts=1798129552) incluye 2.563 resultados de 584 muestras en Las Condes, Lo Barnechea y Vitacura. Los [gráficos de las páginas 1 a 3](https://www.siss.gob.cl/589/articles-24075_GraficosAA.pdf?ts=1798129397) respaldan la unidad, las referencias de agua potable y los recuentos de 265 resultados de manganeso, 256 de arsénico y 207 de cobre. Son fracciones totales. De esos 728 resultados, 272 llevan «<». La última toma de esos metales fue el 23 de diciembre a las 07:44 en Lo Barnechea. Los controles posteriores del libro son de cloro.
 
-Dos extracciones independientes reprodujeron el [detalle](../public/data/potable.json) y el [resumen](../public/data/resumen-potable.json). Se conservaron los 669 resultados del 22 y se incorporaron 59, entre ellos 17 de fechas previas al 22. Las dos versiones del enlace de la SISS entregan hoy el nuevo libro. El histórico se contrastó con los JSON del 22 archivados en el sitio y en la rama principal. No se recuperó la planilla original del 22.
+Dos extracciones independientes reprodujeron el detalle y el resumen del 24. Se conservaron los 669 resultados del 22 y se incorporaron 59, entre ellos 17 de fechas previas al 22. En la consulta del 25, las dos versiones del enlace de la SISS entregaban el libro del 24. El histórico se contrastó con los JSON del 22 archivados en el sitio y en la rama principal. No se recuperó la planilla original del 22.
 
-Para reproducir el cruce, ejecutar `python scripts/potable.py libro-del-24.xlsx detalle-del-22.json`. El segundo archivo es opcional si ya existe la [correspondencia de filas](../src/explorer/data/red-filas-2026-12-22.json). Se cotejan comuna, minuto, metal, signo, valor y número de repeticiones. En dos pares de manganeso idénticos se conserva el orden relativo sin atribuir una dirección o identidad. La web omite domicilios e identificadores.
+El procedimiento de esa edición se conserva en el commit `0f85734` y en la [correspondencia de filas del 22 al 24](../src/explorer/data/red-filas-2026-12-22.json). Se cotejan comuna, minuto, metal, signo, valor y número de repeticiones. En dos pares de manganeso idénticos se conserva el orden relativo sin atribuir una dirección o identidad. La web omite domicilios e identificadores.
 
 ### Riego
 

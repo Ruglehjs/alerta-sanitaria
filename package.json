@@ -5,6 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "contingencia:revisar": ".venv/bin/python -m deploy.contingencia revisar",
+    "contingencia:preparar": ".venv/bin/python -m deploy.contingencia preparar",
+    "contingencia:publicar": ".venv/bin/python -m deploy.contingencia publicar",
     "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir .server && node scripts/template.mjs",
     "build:pages": "npm test && tsc --noEmit && vite build --mode pages --outDir .pages/public && vite build --mode pages --ssr src/entry-server.tsx --outDir .pages/server && node scripts/pages.mjs && node --test tests/pages.mjs",
     "preview": "vite preview",

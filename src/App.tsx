@@ -22,6 +22,7 @@ import { date, hour, ficha } from './data'
 import { alertDecree } from './sources'
 import { riverReport } from './riverReport'
 import { sampleId } from './rios/model'
+import { isInvestigation } from './aportes/informe'
 import './index.css'
 
 function Loading() {
@@ -71,9 +72,14 @@ export function App({
   )
   const content = (
     <Page
-      key={page === 'rios' ? initial.path : page}
+      key={
+        page === 'rios' || isInvestigation(initial.path) ? initial.path : page
+      }
+      path={initial.path}
       river={river}
       data={data ?? { batches: [], checkedAt: '' }}
+      findings={initial.findings}
+      insights={initial.insights}
       clock={clock}
       station={station}
       metal={metal}
@@ -112,7 +118,9 @@ export function App({
         data-ready={mounted}
         tabIndex={-1}
       >
-        {page === 'rios' ? null : report ? (
+        {page === 'rios' ||
+        page === 'datos-importantes' ||
+        isInvestigation(initial.path) ? null : report ? (
           <RiverHero report={report} loading={!data && !error} />
         ) : !['mediciones', 'alimentos', 'potable'].includes(page) ||
           (page === 'mediciones' && !data) ? (
@@ -120,23 +128,26 @@ export function App({
             {links.find((l) => l[0] === page)?.[1]} · {river.nombre}
           </h1>
         ) : null}
-        {id === 'mapocho' && page !== 'contacto' && page !== 'rios' && (
-          <aside className="bullet">
-            <a
-              className="wrap"
-              href={alertDecree}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <RiMegaphoneFill size={20} />
-              <span>
-                <b>Alerta sanitaria en la Región Metropolitana</b>
-                <small>Decreto 100 · 22 dic 2026</small>
-              </span>
-              <strong>Ver decreto</strong>
-            </a>
-          </aside>
-        )}
+        {id === 'mapocho' &&
+          page !== 'contacto' &&
+          page !== 'rios' &&
+          page !== 'datos-importantes' && (
+            <aside className="bullet">
+              <a
+                className="wrap"
+                href={alertDecree}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <RiMegaphoneFill size={20} />
+                <span>
+                  <b>Alerta sanitaria en la Región Metropolitana</b>
+                  <small>Decreto 100 · 22 dic 2026</small>
+                </span>
+                <strong>Ver decreto</strong>
+              </a>
+            </aside>
+          )}
         <div className={regionalCover ? 'regionalLanding' : 'wrap'}>
           {page === 'zona' && river.id !== 'mapocho' && (
             <aside className="notice" aria-label="Cobertura de Mi comuna">

@@ -127,7 +127,13 @@ function Sections({ page, station, metal, river, reading }: NavigationProps) {
         <li>{link('cronologia')}</li>
         <li>{link('noticias')}</li>
         <li>
-          {group('Más', ['zona', 'fuentes', 'aportes-ciudadanos', 'contacto'])}
+          {group('Más', [
+            'zona',
+            'datos-importantes',
+            'fuentes',
+            'aportes-ciudadanos',
+            'contacto',
+          ])}
         </li>
       </ul>
     </nav>

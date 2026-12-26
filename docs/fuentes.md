@@ -6,6 +6,12 @@ Revisión de fuentes universitarias del 25 de diciembre de 2026, hora de Santiag
 
 El [registro de cotejo](rios.md) identifica fuentes, documentos, páginas, tablas y filas de los siete casos históricos. Incluye las estaciones de la DGA y la atribución del mapa regional de Natural Earth.
 
+## Los Bronces · Archivos filtrados
+
+El [cotejo de Los Bronces](los-bronces.md) identifica los cuatro archivos del ZIP usados en las tres fichas, el cruce de los puntos del plan con el histórico del CEA y el cálculo del rebalse en Colina.
+
+En Los Almendros, el [anexo del 10 de diciembre](https://snifa.sma.gob.cl/General/Descargar/2072100009375) y el [informe 411-A/26](https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/informes/Informe%20de%20ensayo%20411-A-26.pdf#page=3) documentan dos muestras de manganeso disuelto tomadas con 52 minutos de diferencia. El [anexo del 17 de diciembre](https://snifa.sma.gob.cl/General/Descargar/2071200009393) registra dos horas para una misma muestra. El [informe 423/26 de la DGA](https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/informes/Informe%20de%20ensayo%20423-26.pdf#page=3) documenta una toma independiente. Al revisar los originales el 25 de diciembre se limitó la diferencia numérica al manganeso disuelto. Se corrigió la clasificación de seis columnas del informe 423/26 que se mostraban como totales sin que ese informe lo explicitara. Se conservaron todos los valores. El [detalle de la rectificación](los-bronces.md#los-almendros-10-y-17-de-diciembre-de-2026) identifica los informes, las páginas y las celdas.
+
 ## Cuenca baja del Maipo · PUCV y UPLA
 
 El 24 de diciembre a las 22:28 de Chile, el [gobernador de Valparaíso](https://x.com/rmunda/status/2136272875367604578) difundió tres imágenes del informe preliminar del Centro de Acción Climática PUCV. La publicación figura el día 25 en UTC. La [cobertura de la toma](https://g5noticias.cl/2026/12/20/gobernador-mundaca-y-expertos-de-la-pucv-toman-muestras-del-rio-maipo-en-la-provincia-de-san-antonio/) y [Meganoticias, párrafo sobre la fecha de las muestras](https://www.meganoticias.cl/nacional/539459-informe-pucv-agua-riego-rio-maipo-manganeso-cobre-aluminio-hierro-valparaiso-25-12-2026.html) sitúan la campaña el 20 de diciembre. Las imágenes disponibles no indican la hora, la fracción del metal, los identificadores de laboratorio ni el método de cada análisis.
@@ -64,7 +70,9 @@ El [informe regional publicado el 15 de diciembre](https://www.gobiernosantiago.
 
 En la ficha 536, el [anexo del 23](https://snifa.sma.gob.cl/General/Descargar/2071400009425) figura como «Presentación-Otros». El recolector lo vincula por título y fecha a una única [carta diaria](https://snifa.sma.gob.cl/General/Descargar/2071300009424) de clase «Presentación-Reporte Titular». Verifica que la carta dentro del ZIP sea idéntica al PDF de la ficha y que el reporte diario de la Resolución 3291 corresponda al día de muestreo. La propiedad `letter` del JSON conserva el identificador de esa carta.
 
-La segunda lectura de DatosMonitoreo y de los cinco certificados confirmó los 35 resultados del 23, todos con operador de igualdad. La [carta complementaria del 24](https://snifa.sma.gob.cl/General/Descargar/2071300009426) responde al requerimiento sobre instalaciones y flujos internos. Se excluye de la serie de agua superficial.
+La segunda lectura de DatosMonitoreo y de los cinco certificados confirmó los 35 resultados del 23, todos con operador de igualdad. El 26 de diciembre de 2026 se cotejaron las filas 55 y 56 del expediente. La [carta complementaria del 24](https://snifa.sma.gob.cl/General/Descargar/2071300009426) y la [entrada rotulada como carta del 24](https://snifa.sma.gob.cl/General/Descargar/2071300009427) entregaban el mismo PDF de ocho páginas, con huella SHA-256 `d1ad7c828cca42be75c4a8f46a6aa1615e7bd85de75caa019c74943d2a22b453`. La primera página explica que complementa la presentación del 21 sobre instalaciones y flujos internos. Ninguna de las dos entradas aporta una toma nueva. A esa consulta el último anexo diario era el del 23.
+
+El mismo 26 se comparó el [índice de laboratorio de la DGA](https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/datos/informes.json) con los 29 PDF disponibles y la revisión anterior. La fecha de emisión más reciente fue el 22 y la toma más reciente, el 17. No se encontró una medición del 24 en ese índice. La consulta incluye otras cuencas. Solo se incorporan resultados que se puedan atribuir a una muestra y estación verificadas.
 
 La ficha 536 incluye dos ZIP del 21 de diciembre con la clase «Presentación-Anexos». El [informe diario](https://snifa.sma.gob.cl/General/Descargar/2071200009411) contiene las mediciones. El [otro ZIP](https://snifa.sma.gob.cl/General/Descargar/2071200009415) acompaña la [respuesta al requerimiento de información de la SMA](https://snifa.sma.gob.cl/General/Descargar/2071100009409). El recolector separa estos adjuntos cuando el título completo después de «Anexos» y la fecha de presentación coinciden con los de una respuesta identificada en la ficha. Si dos informes diarios compiten por la misma fecha, detiene la actualización y conserva la serie anterior.
 
@@ -164,6 +172,10 @@ El productor solo utiliza coordenadas y atributos necesarios para el mapa. El ex
 ## Archivo y red domiciliaria
 
 [Planilla de contexto](https://snifa.sma.gob.cl/General/Descargar/2071200009393) del 17 dic, anexo 2, FormatoSMA_Agua superficial2026_complementaria.xlsx. El importador `python -m worker.history` comprueba el hash del archivo revisado y conserva 2.899 resultados anteriores al 9 de diciembre. La columna E contiene una búsqueda de códigos. Solo se compara el valor guardado con el código conocido, sin evaluar fórmulas. Separamos cada laboratorio y no trazamos una tendencia sin método. Los días posteriores usan los anexos diarios contrastados.
+
+### Agua potable · 25 de diciembre
+
+La [planilla de la SISS](https://www.siss.gob.cl/589/articles-24075_DatosAA.xlsx?ts=1798220376) consultada el 26 agrega 75 resultados. La serie de tres metales de Aguas Cordillera incorpora 21 resultados del 24 y cinco de manganeso del 22 y 23. El [cotejo por fila](mediciones-rios.md#aguas-cordillera) identifica los dos libros y los gráficos, conserva el historial y reproduce los 754 resultados publicados. Este cambio corresponde a la red potable.
 
 ### Agua potable · 24 de diciembre
 

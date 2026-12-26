@@ -36,6 +36,17 @@ try {
       animations: 'disabled',
     })
   }
+  async function waitForPlot() {
+    await page.waitForFunction(() => {
+      const svg = document.querySelector('.ex-plot svg')
+      return (
+        svg &&
+        Math.abs(
+          svg.getBoundingClientRect().width - svg.viewBox.baseVal.width,
+        ) < 1
+      )
+    })
+  }
   await page.goto(base.href)
   await page.locator('.heroNumber').waitFor()
   await page.locator('.picture img').evaluate((img) => img.decode())
@@ -43,6 +54,9 @@ try {
   await page.locator('.topicArt').first().waitFor()
   await page.waitForLoadState('load')
   await shot('accesos', '.topics')
+  await page.goto(new URL('/datos-importantes', base).href)
+  await page.locator('.insightArticle').waitFor()
+  await shot('datos-importantes', 'header.siteHeader', '.insightFoot')
   await page.goto(new URL('/rios/loa', base).href)
   await page.locator('.heroNumber').waitFor()
   await page.locator('.picture img').evaluate((img) => img.decode())
@@ -51,23 +65,48 @@ try {
   await page.getByRole('switch').click()
   await page.goto(new URL('/mediciones', base).href)
   await page.locator('.ex-reading').waitFor()
-  await page.waitForFunction(() => {
-    const svg = document.querySelector('.ex-plot svg')
-    return (
-      Math.abs(svg.getBoundingClientRect().width - svg.viewBox.baseVal.width) <
-      1
-    )
-  })
+  await waitForPlot()
   await shot('mediciones', '.ex-intro', '.ex-advanced')
+  await page.goto(
+    new URL(
+      '/aportes-ciudadanos/los-bronces/graficos?estudio=monitoreo&punto=RM-LA&parametro=mnd&vista=comparar&con=nsca&otro=RM-LA&fecha=2026-12-17',
+      base,
+    ).href,
+  )
+  await page.locator('.agencyDifference').waitFor()
+  await waitForPlot()
+  await shot(
+    'contraste-los-almendros',
+    '.ex-intro',
+    '.agencyContext:has(.agencyLink)',
+  )
+  await page.goto(
+    new URL(
+      '/aportes-ciudadanos/los-bronces/graficos?estudio=monitoreo&punto=SF-PMS&parametro=cu&vista=comparar&con=sma&otro=RM-LA&fecha=2026-12-19',
+      base,
+    ).href,
+  )
+  await page.locator('.monitoringPeer').waitFor()
+  await waitForPlot()
+  await shot('monitoreo-anglo', '.ex-intro', '.monitoringChecks')
+  await page.goto(
+    new URL(
+      '/aportes-ciudadanos/los-bronces/graficos?estudio=colina&segundo=1349',
+      base,
+    ).href,
+  )
+  await page.locator('.archiveDraw').waitFor()
+  await waitForPlot()
+  await shot('colina-2019', '.ex-intro', '.archiveMore')
+  await page.goto(new URL('/aportes-ciudadanos/los-bronces', base).href)
+  await page.locator('.broncesReading').waitFor()
+  await shot('los-bronces', '.broncesTop', '.broncesReading')
+  await page.locator('.broncesFold > summary').click()
+  await page.locator('.broncesChecks').waitFor()
+  await shot('cruces-archivo', '.broncesChecks')
   await page.goto(new URL('/rios/loa/mediciones', base).href)
   await page.locator('.ex-reading').waitFor()
-  await page.waitForFunction(() => {
-    const svg = document.querySelector('.ex-plot svg')
-    return (
-      Math.abs(svg.getBoundingClientRect().width - svg.viewBox.baseVal.width) <
-      1
-    )
-  })
+  await waitForPlot()
   await shot('loa-mediciones', '.ex-intro', '.ex-advanced')
   await page.goto(new URL('/rios', base).href)
   await page.locator('.atlasDirectory').waitFor()

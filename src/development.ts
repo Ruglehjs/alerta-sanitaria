@@ -5,6 +5,9 @@ import { partition } from './explorer/partition'
 import type { Reading } from './explorer/types'
 import { events } from './events'
 import { selectNews, taggedArticles } from './reports'
+import { isInvestigation } from './aportes/informe'
+import { buildInsights } from './datos/hallazgos'
+import { compareReports } from './aportes/cotejo'
 import { fetchSnapshot } from './useSnapshot'
 import { riverOptions, riverRecord } from './rios/model'
 import stations from './rios/estaciones.json'
@@ -23,6 +26,17 @@ export async function development(url: URL): Promise<Initial> {
   }
   if (page === 'noticias') props.news = selectNews(searchParams)
   if (page === 'cronologia') props.timeline = events
+  if (
+    page === 'datos-importantes' ||
+    (page === 'aportes-ciudadanos' && isInvestigation(path))
+  ) {
+    const data = await fetchSnapshot(AbortSignal.timeout(12000)).catch(
+      () => undefined,
+    )
+    if (page === 'datos-importantes')
+      props.insights = buildInsights(data, samples)
+    else if (data) props.findings = compareReports(data)
+  }
   if (page === 'rios' && /^\/rios\/?$/.test(path)) {
     const data = await fetchSnapshot(AbortSignal.timeout(12000)).catch(
       () => undefined,

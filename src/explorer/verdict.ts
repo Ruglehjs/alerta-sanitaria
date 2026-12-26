@@ -1,5 +1,6 @@
 import { exceedance, num } from '@/data'
 import { assess, referenceFor } from '@/irrigation'
+import { unconfirmedFraction } from '@/aportes/monitoreo'
 import { refLabel } from './model'
 import type { Display, Reading, Reference } from './types'
 
@@ -61,6 +62,14 @@ export function verdict(
       tone: 'neutral',
       title: 'Sin referencia',
       detail: 'La toma no corresponde a esta serie.',
+    }
+
+  if (unconfirmedFraction(reading))
+    return {
+      tone: 'neutral',
+      title: 'Fracción sin confirmar',
+      detail:
+        'El informe 423/26 de la DGA no indica si este valor corresponde al metal total.',
     }
 
   const irrigation =

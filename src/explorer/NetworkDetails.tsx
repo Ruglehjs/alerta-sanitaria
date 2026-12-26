@@ -94,11 +94,12 @@ export function NetworkDetails() {
         <Alert role="note" className="waterCutoff">
           <CalendarClock />
           <AlertTitle className="line-clamp-none">
-            Metales hasta el 23 de diciembre
+            Metales hasta el 24 de diciembre
           </AlertTitle>
           <AlertDescription>
-            El 23 de diciembre, los siete resultados de manganeso total en la
-            red de las tres comunas fueron inferiores a 0,016 mg/L.
+            El 24 de diciembre, los siete resultados de manganeso total en la
+            red de las tres comunas fueron inferiores a 0,016 mg/L. El límite
+            para agua potable es de 0,10 mg/L.
           </AlertDescription>
         </Alert>
       </div>
@@ -125,12 +126,12 @@ export function NetworkDetails() {
         </Select>
       </div>
       <p className="note waterScope">
-        Del 1 de noviembre al 23 de diciembre de 2026, la planilla de las tres
+        Del 1 de noviembre al 24 de diciembre de 2026, la planilla de las tres
         comunas reúne <strong>{num(report.resultados)} resultados</strong> de{' '}
         <strong>{num(report.muestras)} muestras</strong>. De ellos, {total}{' '}
-        corresponden a estos tres metales. La SISS agregó registros de fechas
-        anteriores. Ahora figuran ocho resultados de manganeso tanto el 20 como
-        el 21 de diciembre. En la planilla del 22 eran siete por día.
+        corresponden a estos tres metales. La SISS agregó 21 resultados de
+        metales del 24 y cinco de manganeso de días anteriores, dos del 22 y
+        tres del 23.
       </p>
       <div className="tapMetals" key={town}>
         {keys.map((k) => {
@@ -279,7 +280,7 @@ export function NetworkDetails() {
       <div className="sectionIntro">
         <h3>¿De dónde viene el agua de mi casa?</h3>
         <p>
-          El 24 de diciembre la SISS informó que las plantas que tratan agua del
+          El 25 de diciembre la SISS informó que las plantas que tratan agua del
           Mapocho seguían cerradas. El 14 de diciembre había indicado que Aguas
           Andinas usaba alternativas como el Maipo, aguas subterráneas y el
           estero Arrayán. Las captaciones pueden cambiar. Verifica la sanitaria

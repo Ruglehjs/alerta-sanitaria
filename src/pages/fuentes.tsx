@@ -98,6 +98,14 @@ export default function Sources({
           certificado. La carta de presentación no contiene los resultados. El
           ZIP del 14 contiene otro ZIP.
         </p>
+        <p>
+          El 24 de diciembre de 2026, la SMA publicó la misma carta en dos
+          entradas. Anglo American describe instalaciones y flujos internos. La
+          carta no incluye resultados de agua del río.{' '}
+          <Source href={sma + '2071300009426'}>Carta del 24</Source>
+          {' · '}
+          <Source href={sma + '2071300009427'}>Segunda copia</Source>
+        </p>
         {data.batches.toReversed().map((b) => (
           <div key={b.document}>
             <Source href={sma + b.document}>
@@ -401,15 +409,18 @@ export default function Sources({
         <h3 className="mt-5">Agua potable de la red</h3>
         <p>
           La planilla de Aguas Cordillera contiene análisis de la red de Las
-          Condes, Lo Barnechea y Vitacura. La última toma de metales es del 23 de
-          diciembre de 2026 a las 07:44. Las tomas posteriores de ese día son de
-          cloro. La SISS agregó 59 resultados de metales al archivo del 22,
-          incluidos 17 de días anteriores al 22. Los máximos se calculan con
-          valores cuantificados y se comparan con las referencias
-          de los gráficos de la SISS. Los registros con «&lt;» conservan ese
-          signo. La serie del río se mantiene aparte.
+          Condes, Lo Barnechea y Vitacura. La última toma de metales fue en Lo
+          Barnechea el 24 de diciembre de 2026 a las 08:58, hora de Chile
+          (Hoja1, filas 234, 236 y 238). La SISS publicó el 25 de diciembre
+          21 resultados de metales del día 24 y agregó dos de manganeso del 22
+          y tres del 23. La serie del río se mantiene aparte.
         </p>
-        <Source href={waterReport}>SISS · Comunicado del 24 dic 2026</Source>
+        <p>
+          Los máximos se calculan con valores cuantificados y se comparan con
+          las referencias para agua potable de los gráficos de la SISS
+          (páginas 1 a 3). Los registros con «&lt;» conservan ese signo.
+        </p>
+        <Source href={waterReport}>SISS · Comunicado del 25 dic 2026</Source>
         <br />
         <Source href={waterSheet}>SISS · Planilla original XLSX</Source>
         <br />

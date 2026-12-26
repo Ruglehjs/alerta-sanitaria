@@ -7,12 +7,20 @@ import {
   type Station,
   type Metal,
 } from '@/data'
+import { chartPath } from '@/aportes/informe'
 import { riverPath } from '@/navigation'
+import {
+  agencyDates,
+  monitoringDates,
+  monitoringSites,
+  unconfirmedFraction,
+} from '@/aportes/monitoreo'
 import { magnitude } from '@/irrigation'
 import { waterReport } from '@/sources'
 import potable from '../../public/data/resumen-potable.json' with { type: 'json' }
 import maipo from './data/maipo-2026-12-20.json'
-import previousRows from './data/red-filas-2026-12-22.json'
+import rows22 from './data/red-filas-2026-12-22.json'
+import rows24 from './data/red-filas-2026-12-24.json'
 import report from '../../public/data/reporte-mapocho.json'
 import type { Area, Display, Reading, Reference, Series, Study } from './types'
 
@@ -78,7 +86,7 @@ const locations: Record<string, string> = {
   'RM-LA': 'Los Almendros',
   'SF-AYL': 'San Francisco antes de Yerba Loca',
   'SF-VTO': 'San Francisco · SF-VTO',
-  'SF-PMS': 'San Francisco · SF-PMS',
+  'SF-PMS': 'Paso Marchant · SF-PMS',
   'YL-ASF': 'Yerba Loca · YL-ASF',
   'DGA-SF': 'San Francisco antes de Yerba Loca',
   'DGA-YL': 'Yerba Loca antes de San Francisco',
@@ -242,17 +250,27 @@ export function readSelection(
   const q = new URLSearchParams(search)
   const study = q.get('estudio') || 'sma'
   let sample = q.get('muestra') ?? undefined
-  if (study === 'red' && sample) {
-    // La edición del 24 cambió todas las filas. El número anterior por sí
-    // solo ya no identifica la toma que se compartió.
-    const oldRow = /^Fila (\d+)$/.exec(sample)?.[1]
-    const current = oldRow && previousRows[oldRow as keyof typeof previousRows]
-    if (current) sample = 'Hoja1 · Fila ' + current
+  let row = q.has('fila') ? Number(q.get('fila')) : undefined
+  if (study === 'red' && !q.has('planilla')) {
+    // Los enlaces del 22 decían «Fila» y los del 24, «Hoja1 · Fila».
+    // Ambas ediciones numeraron de otra manera las mismas tomas.
+    const old = /^Fila (\d+)$/.exec(sample ?? '')?.[1]
+    const prior = old
+      ? rows22[old as keyof typeof rows22]
+      : /^Hoja1 · Fila (\d+)$/.exec(sample ?? '')?.[1] ?? row
+    const current = rows24[String(prior) as keyof typeof rows24]
+    if (current) {
+      sample = 'Hoja1 · Fila ' + current
+      if (row) row = current
+    }
   }
   return {
     study,
     site: study === 'sma' ? station : (q.get('punto') ?? undefined),
-    metal: study === 'sma' ? metal : (q.get('parametro') ?? 'mn'),
+    metal:
+      study === 'sma'
+        ? metal
+        : (q.get('parametro') ?? (study === 'monitoreo' ? 'cu' : 'mn')),
     view:
       q.get('vista') === 'comparar'
         ? 'comparar'
@@ -272,7 +290,7 @@ export function readSelection(
     day: q.get('fecha') ?? undefined,
     time: q.get('hora') ?? undefined,
     sample,
-    row: q.has('fila') ? Number(q.get('fila')) : undefined,
+    row,
   }
 }
 export function studyURL(study: string, site?: string, key?: string) {
@@ -285,7 +303,11 @@ export function studyURL(study: string, site?: string, key?: string) {
   const q = new URLSearchParams({ estudio: study })
   if (site) q.set('punto', site)
   if (key) q.set('parametro', key)
-  return '/mediciones?' + q
+  return (
+    (study === 'monitoreo' || study === 'colina' ? chartPath : '/mediciones') +
+    '?' +
+    q
+  )
 }
 export function link(sel: Selection) {
   const url = new URL(
@@ -310,6 +332,8 @@ export function link(sel: Selection) {
     if (sel.time) q.set('hora', sel.time)
     if (sel.sample) q.set('muestra', sel.sample)
     if (sel.row) q.set('fila', String(sel.row))
+    if (sel.study === 'red' && (sel.sample || sel.row))
+      q.set('planilla', potable.publicacion)
   }
   return url.pathname + url.search
 }
@@ -366,8 +390,15 @@ function matches(
 }
 
 export function resolveQuery(catalog: Study[], input: Partial<Selection>) {
-  const study = catalog.find((s) => s.id === input.study) ?? catalog[0]
-  const sites = sitesOf(study)
+  const source = input.study === 'monitoreo' ? 'sma' : input.study
+  const study = catalog.find((s) => s.id === source) ?? catalog[0]
+  const monitoring =
+    input.study === 'monitoreo' &&
+    study.id === 'sma' &&
+    studyDays(study).some(monitoringDates)
+  const sites = sitesOf(study).filter(
+    (site) => !monitoring || monitoringSites.includes(site),
+  )
   const site = sites.find((s) => s === input.site) ?? sites[0]
   const present = new Set(
     (study.index?.series ?? study.points)
@@ -385,10 +416,15 @@ export function resolveQuery(catalog: Study[], input: Partial<Selection>) {
     keys.find((k) => k.replace(/x$/, '') === input.metal?.replace(/x$/, '')) ??
     keys[0]
   const dates = calendar(study, site, metal)
-  const days = unique(dates).reverse()
+  // Los índices de "dates" siguen siendo los de la serie completa. Filtrar
+  // esa lista desplazaría las filas al llegar una nueva edición de la SMA.
+  const days = unique(dates)
+    .reverse()
+    .filter((day) => !monitoring || monitoringDates(day))
   const last = days.at(-1)!
   const daysLong = dayNumber(last) - dayNumber(days[0]) + 1
-  let period = input.period ?? defaultPeriod(study.id)
+  const studyId = monitoring ? 'monitoreo' : study.id
+  let period = input.period ?? defaultPeriod(studyId)
   // Un enlace antiguo con una toma identificada sigue abriéndola después
   // de que lleguen nuevos informes y se desplace la semana de portada.
   if (
@@ -410,7 +446,22 @@ export function resolveQuery(catalog: Study[], input: Partial<Selection>) {
     input.to >= from
       ? input.to
       : last
-  const pairs = matches(catalog, study, site, metal, new Set(days))
+  const pairs = matches(catalog, study, site, metal, new Set(days)).filter(
+    (pair) =>
+      !monitoring ||
+      (pair.site === 'RM-LA' &&
+        site === pair.site &&
+        (pair.study.id === 'nsca' || metal === 'mnd') &&
+        agencyDates.some(
+          ({ day, peer }) => peer === pair.study.id && pair.days.has(day),
+        )) ||
+      (pair.study.id === 'sma' && monitoringSites.includes(pair.site)),
+  )
+  // En el plan, comparar sin elegir otra fuente mantiene la serie de 15 días.
+  if (monitoring)
+    pairs.sort(
+      (a, b) => Number(a.study.id !== 'sma') - Number(b.study.id !== 'sma'),
+    )
   const pair =
     input.view === 'comparar'
       ? pairs.find(
@@ -468,7 +519,7 @@ export function resolveQuery(catalog: Study[], input: Partial<Selection>) {
       ? positions.filter((i) => Math.floor(i / pageSize) === buckets[page - 1])
       : positions
   const state: Selection = {
-    study: study.id,
+    study: studyId,
     site,
     metal,
     period,
@@ -547,14 +598,28 @@ export function selectData(catalog: Study[], input: Partial<Selection>) {
       }
     : undefined
   const display: Display = {
+    ...(query.state.study === 'monitoreo' && { monitoring: true }),
     primary,
     secondary,
     selected,
-    parameter: parameter(metal),
+    parameter: unconfirmedFraction(selected)
+      ? parameter(metal).replace(/ total$/, '')
+      : parameter(metal),
     unit: unit(metal),
-    reference: reference(study, metal),
+    reference:
+      unconfirmedFraction(selected) && !secondary
+        ? undefined
+        : reference(study, metal),
   }
   const state = { ...query.state, ...keyAt(chosen) }
-  return { ...query, state, display, entries, data }
+  return {
+    ...query,
+    state,
+    display,
+    entries,
+    data: display.monitoring
+      ? data.filter((p) => monitoringDates(p.day))
+      : data,
+  }
 }
 export type Model = ReturnType<typeof selectData>

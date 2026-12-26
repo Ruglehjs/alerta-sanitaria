@@ -105,15 +105,21 @@ def candidate(sha, *, confirmed=False):
     check_files(app, data)
     catalog = sandbox(app, "/node/node", "scripts/export-database.mjs", "--editorial",
                       "/data/snapshot.json").decode("utf-8").strip()
+    files = source_files(app, data, dist if confirmed else None)
+    return dict(commit=sha, revision=revision, catalog=catalog, files=files, history={}, receipt=receipt)
+
+
+def source_files(app, data, dist=None):
+    """Same public inputs in the Linux capture and the offline publisher."""
     files = {"data/" + name: read(data / name) for name in TRIO[:2]}
     sources = app / "public"
     for path in sorted((sources / "data").rglob("*.json")):
         name = path.relative_to(sources).as_posix()
         if name not in ("data/revision.json", "data/snapshot.json"):
             files[name] = read(path)
-            if confirmed:
+            if dist is not None:
                 require(files[name] == read(dist / name), "Stale auxiliary source")
-    if confirmed:
+    if dist is not None:
         published = {p.relative_to(dist).as_posix() for p in (dist / "data").rglob("*.json")}
         require(published == {k for k in files if k.endswith(".json")} | {"data/revision.json"},
                 "Unexpected published source")
@@ -123,7 +129,7 @@ def candidate(sha, *, confirmed=False):
     for name in ("FoodStudy.tsx", "StudyNotes.tsx", "MapochoReport.tsx"):
         key = "src/components/" + name
         files[key] = read(app / key)
-    return dict(commit=sha, revision=revision, catalog=catalog, files=files, history={}, receipt=receipt)
+    return files
 
 
 if __name__ == "__main__":

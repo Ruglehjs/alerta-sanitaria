@@ -106,6 +106,10 @@
   position: absolute;
   inset: 0;
 }
+/* Al pulsar un cauce, el contorno nativo encierra todo el trazado SVG. */
+.atlasMap a:focus:not(:focus-visible) {
+  outline: none;
+}
 /* Antes de hidratar, los enlaces siguen el mismo viewBox que el SVG. */
 main[data-ready='false'] .atlasLabels {
   position: absolute;
@@ -190,12 +194,6 @@ main[data-ready='false'] .atlasTag span {
 .atlasArrow {
   pointer-events: none;
 }
-.atlasGlow {
-  stroke: currentColor;
-  pointer-events: none;
-  stroke-width: 14px;
-  opacity: 0;
-}
 .atlasBed {
   pointer-events: none;
   stroke: var(--panel);
@@ -219,9 +217,6 @@ main[data-ready='false'] .atlasTag span {
   opacity: 0.55;
   stroke-width: 1.5px;
   stroke-dasharray: 3 10;
-}
-.atlasStreams [data-active='true'] .atlasGlow {
-  opacity: 0.36;
 }
 .atlasStreams [data-active='true'] .atlasBed {
   stroke-width: 6.5px;
@@ -254,6 +249,13 @@ main[data-ready='false'] .atlasTag span {
   text-transform: uppercase;
   letter-spacing: 0.15em;
   font-weight: 600;
+}
+/* La lupa ayuda a explorar. Al pulsar un punto o centrar desde la lista
+   el mapa ya se acerca, incluso antes del primer cuadro del zoom. */
+.atlasViewport:active .atlasDetail,
+.atlasViewport:focus:not(:hover) .atlasDetail,
+body[aria-busy='true'] .atlasDetail {
+  visibility: hidden;
 }
 .atlasDetail svg {
   display: block;
@@ -809,9 +811,6 @@ main[data-ready='false'] .atlasTag span {
   }
   .atlasRelief image + image {
     animation: atlasDetail var(--quick) linear both;
-  }
-  .atlasLight {
-    animation: atlasDetail 175ms ease-out;
   }
   @keyframes atlasDetail {
     from {

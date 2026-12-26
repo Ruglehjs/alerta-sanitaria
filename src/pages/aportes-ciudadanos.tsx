@@ -6,13 +6,28 @@ import { scopedPath } from '@/navigation'
 import type { RiverOption } from '@/rios/model'
 import { Source } from '@/components/Source'
 import { Button } from '@/components/ui/button'
+import { Investigation, InvestigationPreview } from '@/aportes/Investigacion'
+import type { Comparisons } from '@/aportes/cotejo'
+import { isInvestigation } from '@/aportes/informe'
 
 const article =
   'https://revistas.academia.cl/index.php/esp/article/view/1116/1234'
 const agreement =
   'https://www.codelco.com/prontus_codelco/site/docs/20111110/20111110104055/01comunicado_aac_230812.pdf'
 
-export default function Contributions({ river }: { river?: RiverOption }) {
+export default function Contributions({
+  river,
+  path = '',
+  search,
+  findings,
+}: {
+  findings?: Comparisons
+  river?: RiverOption
+  path?: string
+  search?: string
+}) {
+  if (isInvestigation(path))
+    return <Investigation search={search} facts={findings} />
   if (river && river.id !== 'mapocho')
     return (
       <section className="station sectionIntro">
@@ -45,6 +60,7 @@ export default function Contributions({ river }: { river?: RiverOption }) {
           </a>
         </Button>
       </div>
+      <InvestigationPreview />
       <article className="contribution" aria-labelledby="conflicto">
         <div>
           <div className="eyebrow">

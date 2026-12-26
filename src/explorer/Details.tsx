@@ -8,6 +8,7 @@ import {
 import { date, num, type Metal, type Station } from '@/data'
 import { governmentUpdate25, healthUpdate } from '@/sources'
 import { riverPath } from '@/navigation'
+import { agencyColumn, unconfirmedFraction } from '@/aportes/monitoreo'
 import { Dga } from '@/components/Dga'
 import { Regional } from '@/History'
 import { SampleDetail } from '@/components/SampleDetail'
@@ -60,7 +61,9 @@ function SourceNote({ study, row: r }: { study: Study; row: Reading }) {
         {r.sample && ' · ' + r.sample}
       </p>
       <p>
-        {parameter(r.parameter)}
+        {unconfirmedFraction(r)
+          ? agencyColumn(r.parameter) + ' · Fracción sin confirmar'
+          : parameter(r.parameter)}
         {r.parameter.endsWith('x') ? ' · Fracción sin informar' : ''} · Método{' '}
         {r.method === 'Sin informar' ? 'sin informar' : r.method}
         {r.row && ' · Fila ' + r.row}
@@ -312,8 +315,8 @@ export function Sources({
               (study.id === 'pre' || study.id === 'anam') && (
                 <p>
                   La toma del 22 de diciembre a las 17:40 aparece en ambas
-                  fuentes. Gob.cl difundió cifras preliminares. La minuta 14
-                  de ACHIPIA identifica la fracción y da más decimales.
+                  fuentes. Gob.cl difundió cifras preliminares. La minuta 14 de
+                  ACHIPIA identifica la fracción y da más decimales.
                 </p>
               )}
             {otherIrrigation && study.id !== 'dagua' && (

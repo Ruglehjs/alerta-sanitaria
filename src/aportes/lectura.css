@@ -1,0 +1,390 @@
+/* Ocultar solo el HTML base. La ficha del enlace ya puede recibir el foco
+   aunque el resto de la página aún esté terminando de cargar. */
+html[data-filtros]
+  main[data-ready='false']
+  .broncesStudy[data-base]
+  :is(.broncesReading, .broncesTopics, .broncesShare) {
+  visibility: hidden;
+}
+.researchReadings table {
+  font-size: 14px;
+  text-align: left;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  table-layout: fixed;
+}
+.researchReadings caption {
+  color: var(--quiet);
+  padding-bottom: 6px;
+  text-align: left;
+}
+.researchReadings th:first-child {
+  width: 43%;
+}
+.researchReadings tr {
+  border-top: 1px solid var(--rule);
+}
+.researchReadings th {
+  padding: 6px 6px 6px 0;
+  font-weight: 600;
+}
+.researchReadings td a {
+  display: block;
+  padding-block: 6px;
+  color: var(--highlight);
+  font-weight: 650;
+  min-height: 46px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.researchReadings small {
+  display: block;
+  color: var(--quiet);
+  font-size: 13px;
+  font-weight: 500;
+}
+.contribution.broncesIntro {
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 5%;
+}
+.broncesIntro .eyebrow,
+.broncesHead .eyebrow {
+  color: var(--highlight);
+  font-size: 13px;
+  line-height: 1.35;
+  letter-spacing: 0.045em;
+}
+.broncesIntro p {
+  max-width: 66ch;
+}
+.broncesIntro .contributor {
+  margin-bottom: 0;
+}
+.broncesIntro .broncesRead,
+.broncesStudy .broncesShare {
+  min-height: 44px;
+  background: var(--highlight);
+  color: var(--on-highlight);
+  font-weight: 650;
+}
+.broncesIntro .broncesRead:hover,
+.broncesStudy .broncesShare:hover {
+  filter: brightness(0.93);
+}
+.broncesStudy {
+  line-height: 1.55;
+  padding-bottom: clamp(32px, 5vw, 64px);
+}
+.broncesStudy p {
+  text-wrap: pretty;
+}
+.broncesStudy a:not([data-slot]):hover,
+.broncesBack:hover,
+.broncesStudy summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.broncesTop,
+.broncesBack,
+.broncesTopics,
+.broncesTopics a,
+.broncesStudy summary,
+.broncesGraph,
+.broncesPair > span:last-child,
+.documentComparison figcaption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.broncesTop {
+  justify-content: space-between;
+  margin: 16px 0 22px;
+}
+.broncesBack {
+  color: var(--ink);
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.broncesBack svg,
+.broncesStudy svg {
+  width: 19px;
+  flex-shrink: 0;
+}
+.broncesHead h1 {
+  font: 700 clamp(40px, 4.4vw, 56px)/1.05 var(--font-display);
+  letter-spacing: -0.025em;
+  margin: 4px 0;
+}
+.broncesHead p {
+  font-size: 14px;
+  color: var(--quiet);
+}
+.broncesTopics {
+  gap: clamp(24px, 4vw, 50px);
+  border-bottom: 1px solid var(--rule);
+  margin-top: 12px;
+}
+.broncesTopics a {
+  position: relative;
+  min-height: 48px;
+  color: var(--quiet);
+  font-weight: 560;
+  font-size: 15px;
+}
+.broncesTopics [aria-current] {
+  color: var(--ink);
+  font-weight: 670;
+}
+.broncesTopics [aria-current]::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  background: var(--highlight);
+}
+.broncesLead {
+  padding-block: clamp(22px, 3vw, 34px);
+}
+.broncesLead p {
+  font-size: clamp(16px, 1.55vw, 18px);
+  max-width: 66ch;
+}
+.broncesLead p + p {
+  margin-top: 10px;
+  color: var(--quiet);
+}
+.broncesLead .broncesLocation {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--highlight);
+}
+.broncesLead h2 {
+  font: 700 clamp(28px, 3.35vw, 40px)/1.1 var(--serif);
+  letter-spacing: -0.035em;
+  margin: 6px 0 14px;
+  text-wrap: balance;
+}
+.broncesFold {
+  border-block: 1px solid var(--rule);
+}
+.broncesStudy summary {
+  min-height: 48px;
+  cursor: pointer;
+  font-weight: 630;
+  color: var(--highlight);
+  list-style: none;
+}
+.broncesStudy summary::-webkit-details-marker {
+  display: none;
+}
+.broncesFold > summary,
+.broncesPart > summary {
+  justify-content: space-between;
+  font-size: 17px;
+  padding-block: 10px;
+}
+.broncesStudy details[open] > summary svg {
+  transform: rotate(180deg);
+}
+.broncesEvidence {
+  display: grid;
+  padding-top: 8px;
+}
+.broncesEvidence h3 {
+  font: 700 clamp(24px, 2.4vw, 30px)/1.12 var(--font-display);
+  margin: 0 0 9px;
+}
+.broncesEvidence p {
+  max-width: 72ch;
+  margin: 6px 0;
+}
+.broncesPart,
+.broncesQuestion {
+  border-top: 1px solid var(--rule);
+}
+.broncesStudy summary {
+  scroll-margin-top: 12px;
+  outline-offset: 1px;
+}
+.broncesStudy .broncesPart > summary {
+  font-size: 16px;
+  color: var(--ink);
+}
+.broncesPart > summary svg {
+  color: var(--highlight);
+}
+.broncesPart[open] > summary {
+  margin-bottom: 9px;
+}
+.broncesPart[open],
+.broncesQuestion,
+.broncesEvidence > .broncesContext {
+  padding-bottom: 16px;
+}
+.broncesQuestion {
+  padding-top: 18px;
+}
+.broncesChecks > div {
+  margin: 14px 0 8px;
+}
+.broncesCheck h4,
+.broncesEvidence .broncesSources h3 {
+  font-size: 18px;
+  line-height: 1.3;
+  font-weight: 650;
+  max-width: 62ch;
+  margin: 0 0 8px;
+}
+.broncesCheck p {
+  color: var(--quiet);
+}
+.broncesCheck p strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.broncesGraph,
+.broncesPair > span:last-child,
+.broncesSourcesList a {
+  min-height: 44px;
+  color: var(--highlight);
+  font-weight: 620;
+  width: fit-content;
+}
+.broncesPair {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  column-gap: 1em;
+  align-items: center;
+  margin: 12px 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.broncesPair > strong {
+  grid-column: 1/-1;
+}
+.broncesPair > span:last-child {
+  font-size: 15px;
+}
+.broncesContext {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1.44fr) minmax(0, 1fr);
+  gap: 24px 5%;
+}
+.documentComparison figcaption {
+  font-weight: 650;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--ink);
+}
+.documentComparison dl div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--rule);
+  padding-block: 10px;
+}
+.documentComparison dt {
+  font-size: 15px;
+  color: var(--quiet);
+}
+.documentComparison dd {
+  font-weight: 650;
+  white-space: nowrap;
+}
+.documentRef {
+  display: block;
+  color: var(--quiet);
+  font-size: 14px;
+  margin-top: 8px;
+}
+.broncesSources {
+  padding-top: 0;
+}
+.broncesSources ul {
+  margin-block: 18px;
+}
+.broncesSources li {
+  margin: 14px 0;
+}
+.broncesSources p {
+  font-size: 15px;
+  color: var(--quiet);
+}
+.broncesSourcesList {
+  display: grid;
+  margin-block: 10px;
+}
+.broncesSourcesList a {
+  display: flex;
+  align-items: center;
+  padding-block: 7px;
+}
+.researchReadings summary {
+  font-size: 15px;
+}
+.researchReadings summary::after {
+  content: '+';
+  font-size: 20px;
+}
+.researchReadings[open] summary::after {
+  content: '−';
+}
+.researchReadings {
+  max-width: 630px;
+}
+@media (max-width: 790px) {
+  .contribution.broncesIntro,
+  .broncesContext,
+  .broncesPair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .broncesIntro .broncesRead {
+    justify-self: start;
+    margin-top: 5px;
+  }
+  .broncesTopics {
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .broncesTop {
+    margin: 10px 0 18px;
+  }
+  .broncesPair {
+    row-gap: 3px;
+  }
+}
+@media (max-width: 380px) {
+  .broncesTop .broncesBack,
+  .broncesTop .broncesShare {
+    font-size: 14px;
+    gap: 5px;
+  }
+  .broncesTop .broncesShare {
+    padding-inline: 9px;
+  }
+  .broncesTopics a {
+    font-size: 14px;
+  }
+  .broncesIntro .eyebrow,
+  .broncesHead .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.015em;
+  }
+  .documentComparison dt {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .broncesReading,
+  .broncesEvidence {
+    animation: revealData var(--move) var(--ease);
+  }
+  .broncesStudy summary svg {
+    transition: transform var(--quick) var(--ease);
+  }
+}

@@ -230,7 +230,7 @@ class PublicReader:
             return body, response.headers
 
 
-def fetch_one(url, kind, ids, old, read, folder):
+def fetch_one(url, kind, ids, old, read, folder, *, links=None):
     row = {**old, 'attemptedAt': stamp(), 'rivers': ids, 'changed': False, 'detail': ''}
     try:
         if kind == 'ssa':
@@ -239,6 +239,8 @@ def fetch_one(url, kind, ids, old, read, folder):
             limit = {'zip': 64, 'documento': 64, 'laboratorio': 12, 'pdf': 32}.get(kind, 4) * MB
             body, headers = read(url, limit, old)
         fmt, children = validate(body, kind, url)
+        if links:
+            children = links(body)
         digest = hashlib.sha256(body).hexdigest()
         if digest != old.get('sha256'):
             retain(folder, url, body, fmt, rivers=ids, origin='consulta')
@@ -311,7 +313,7 @@ def backlog(ed, old, root, refs, tasks):
     return files
 
 
-def monitor(ed, root, state, registry, old, *, seconds=105, factory=PublicReader):
+def monitor(ed, root, state, registry, old, *, seconds=105, factory=PublicReader, exclude=(), extra=None):
     """Los índices y archivos son independientes. Un fallo no invalida otra estación."""
     until = time.monotonic() + seconds
     refs = registry['references']
@@ -347,8 +349,9 @@ def monitor(ed, root, state, registry, old, *, seconds=105, factory=PublicReader
             for results in pool.map(collect, groups.items()):
                 checks.update(results)
 
-    tasks = {url: (kind, refs.get(url, [])) for url, kind in CONFIG['monitors'].items()}
+    tasks = {url: (kind, refs.get(url, [])) for url, kind in CONFIG['monitors'].items() if url not in exclude}
     tasks.update({url: ('rss', []) for url in CONFIG['feeds']})
+    tasks.update(extra or {})
     tasks.update({url: ('documento', ids) for url, ids in CONFIG['pending'].items()})
     # Los archivos de SSA son históricos. Se revisa un par planilla/informe por turno.
     cycle = old.get('cycle', 0)

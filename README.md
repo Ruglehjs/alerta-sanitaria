@@ -26,6 +26,26 @@ Una concentración puede tener significados distintos según dónde se tomó la 
 
 Usa las flechas junto a la fecha para recorrer las muestras. **Estudio** cambia la fuente cuando hay más de una disponible. En **Opciones avanzadas** puedes elegir fechas, comparar series compatibles, consultar la tabla y descargar los datos. Un espacio en la línea indica que faltan observaciones comparables. El signo `<` conserva el límite informado y el valor exacto sigue siendo desconocido.
 
+## Datos importantes
+
+En **Más → Datos importantes** puedes recorrer 20 hallazgos de diez ríos. Cada ficha muestra qué ocurrió, cuándo y dónde. Abre **Cómo lo verificamos y fuentes** para revisar los documentos, los cálculos y las filas disponibles. **Compartir** conserva la ficha elegida y su contexto.
+
+![Plazo para avisar a la SMA y hora de ingreso del reporte de Los Bronces](docs/imagenes/datos-importantes.png)
+
+El [registro de la investigación](docs/datos-importantes.md) detalla el corte de datos y cómo se contrastaron las cifras.
+
+## Aportes ciudadanos · Los Bronces
+
+En **Más → Aportes ciudadanos → Ver hallazgos** se puede elegir Mapocho, Quilapilún o Colina. La primera vista ofrece una conclusión breve y sus límites. **Análisis y fuentes** abre el detalle del tema elegido.
+
+![Lectura del plan de monitoreo en Aportes ciudadanos](docs/imagenes/los-bronces.png)
+
+En **Mapocho**, la planilla identifica tres puntos de control. Los gráficos usan las mismas mediciones públicas que el explorador del sitio. El 17 de diciembre, el acta y el certificado del CEA indican una hora de toma distinta de la que figura en su planilla. El cruce con la DGA permite comparar dos muestras independientes del 10 y dos del 17.
+
+![Manganeso disuelto en Los Almendros, con la hora de cada toma](docs/imagenes/contraste-los-almendros.png)
+
+El [registro de fuentes y cotejos](docs/los-bronces.md) detalla el cálculo del rebalse en Colina y los plazos de las medidas en Quilapilún.
+
 ## Explorar otros ríos
 
 Cada río tiene su foto, última toma disponible, noticias y cronología por gobierno. Si estás leyendo el historial del Mapocho y eliges el Loa en la cabecera, sigues en Cronología. También puedes buscar por región en [Ríos de Chile](https://alertasanitaria.cl/rios).

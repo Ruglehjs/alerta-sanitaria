@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.request import Request, build_opener
 
-from worker import edition
+from worker import edition, refresh
 from worker.originals import snifa_reader
 from worker.refresh import (
     BASE, FILES, PUBLIC, LocalOnly, atomic, check, encode, event, failure, fetch, run, save, to_csv, validate,
@@ -23,6 +23,7 @@ from worker.refresh import (
 
 PROJECT = 'alerta-sanitaria'
 SITE = 'https://alerta-sanitaria.pages.dev'
+DOMAIN = 'https://alertasanitaria.cl'
 ORIGIN = build_opener(LocalOnly)
 
 
@@ -45,7 +46,68 @@ def probe_file(receipt):
     return probe
 
 
-def verify(dist):
+def public_file(site, name, limit):
+    request = Request(site + '/' + name, headers={
+        'User-Agent': 'AlertaSanitaria/1.0 (+https://alertasanitaria.cl/)',
+        'Accept-Encoding': 'identity', 'Cache-Control': 'no-cache',
+    })
+    with ORIGIN.open(request, timeout=30) as response:
+        body = response.read(limit + 1)
+        check(response.status == 200 and 0 < len(body) <= limit, name)
+        return body
+
+
+def live_cut(directory, site=SITE):
+    """A code release must start from the verified public cut, never the Git fixture."""
+    receipt = json.loads(public_file(site, 'series/edicion.json', 16384))
+    for name in FILES:
+        (directory / name).write_bytes(public_file(site, 'data/' + name, 12 * 1024 * 1024))
+    snapshot, revision = checked(directory)
+    deployed = json.loads(public_file(site, 'despliegue.json', 1024))
+    check(receipt['engine'] == 'postgresql' and re.fullmatch('[0-9a-f]{64}', receipt['edition'])
+          and re.fullmatch('[0-9a-f]{40}', receipt['commit']) and deployed == {'sha': receipt['commit']}
+          and all(receipt[k] == revision[k] for k in ('version', 'checkedAt')), 'mixed live release')
+    check(receipt == json.loads(public_file(site, 'series/edicion.json', 16384)),
+          'La edición cambió durante la descarga')
+    return receipt, snapshot
+
+
+def check_promotion(live, old, sha, snapshot, revision, expected=None):
+    if expected is not None:
+        check(live == expected, 'La publicación cambió durante la preparación')
+    before = datetime.fromisoformat(live['checkedAt'])
+    after = datetime.fromisoformat(revision['checkedAt'])
+    check(after >= before and (after != before or live['version'] == revision['version']),
+          'La edición pública tiene una revisión posterior o distinta')
+    # A later clock alone cannot prove that a recovered server has caught up.
+    previous = {b['day']: (b['document'], b.get('letter')) for b in old['batches']}
+    candidate = {b['day']: (b['document'], b.get('letter')) for b in snapshot['batches']}
+    check(previous.items() <= candidate.items(), 'Faltan anexos publicados o cambiaron de identificador')
+    if expected is not None or live['commit'] != sha:
+        from deploy import autodeploy
+        check(autodeploy.heads()[autodeploy.MAIN] == sha, 'Otro commit está activo en main')
+
+
+def resume(data, state):
+    """Linux can recover an existing review without dating it as a new poll."""
+    local, revision = checked(data)
+    with tempfile.TemporaryDirectory() as tmp:
+        live, public = live_cut(Path(tmp))
+    if datetime.fromisoformat(live['checkedAt']) <= datetime.fromisoformat(revision['checkedAt']):
+        return
+    if live['version'] != revision['version']:
+        # Never import measurements from a website into the primary archive.
+        # Rebuild them from the original annexes and require an exact match.
+        get = snifa_reader(state / 'originales', fetch)
+        restored = refresh.update(local, refresh.discover(get()), get, full=True)
+        check(restored == public, 'La SMA no reproduce la edición publicada durante la contingencia')
+        save(local, data, state, revision['checkedAt'])
+        local = restored
+    save(local, data, state, live['checkedAt'])
+    event('review_restored', commit=live['commit'], version=live['version'], checkedAt=live['checkedAt'])
+
+
+def verify(dist, site=SITE):
     files = ['data/revision.json', 'data/snapshot.json', 'data/mediciones.csv', 'api/revisar', 'index.html']
     if (dist / 'despliegue.json').exists():
         files.append('despliegue.json')
@@ -54,18 +116,13 @@ def verify(dist):
         files.append(probe_file(json.loads((dist / 'series/edicion.json').read_bytes())))
     for name in files:
         expected = (dist / (name + '.html' if name in ('mediciones', 'rios') else name)).read_bytes()
-        url = SITE + '/' + ('' if name == 'index.html' else name)
-        request = Request(url, headers={
-            'User-Agent': 'AlertaSanitaria/1.0 (+https://alertasanitaria.cl/)',
-            'Accept-Encoding': 'identity', 'Cache-Control': 'no-cache',
-        })
-        with ORIGIN.open(request, timeout=30) as response:
-            check(response.status == 200 and response.read(len(expected) + 1) == expected, name)
+        path = '' if name == 'index.html' else name
+        check(public_file(site, path, len(expected)) == expected, name)
 
 
-def render(data, stage, sha, revision):
+def render(data, stage, sha, revision, *, prepare=None):
     path = stage / 'edition.json'
-    candidate = edition.prepare(sha, revision, path)
+    candidate = (prepare or edition.prepare)(sha, revision, path)
     # Only Wrangler inherits the publisher's credentials. Keep the database
     # response outside dist and remove it before preparing the upload.
     env = {key: os.environ[key] for key in ('PATH', 'LANG', 'LC_ALL', 'TZ') if key in os.environ}
@@ -89,9 +146,12 @@ def render(data, stage, sha, revision):
     return candidate
 
 
-def upload(stage, sha):
+def upload(stage, sha, *, expected=None, wrangler=('wrangler',)):
     dist = stage / 'dist'
-    command = ['wrangler', 'pages', 'deploy', 'dist', '--project-name', PROJECT,
+    with tempfile.TemporaryDirectory() as tmp:
+        live, old = live_cut(Path(tmp))
+        check_promotion(live, old, sha, *checked(dist / 'data'), expected)
+    command = [*wrangler, 'pages', 'deploy', 'dist', '--project-name', PROJECT,
                '--branch', 'main', '--commit-hash', sha]
     subprocess.run(command, cwd=stage, check=True, timeout=300)
     # A POP may still return the preceding deployment briefly after upload.
@@ -99,6 +159,8 @@ def upload(stage, sha):
         time.sleep(delay)
         try:
             verify(dist)
+            if expected is not None:
+                verify(dist, DOMAIN)
             break
         except (OSError, ValueError):
             if delay == 60:
@@ -169,7 +231,9 @@ def cycle(home, *, existing=False):
             check(not existing, 'refusing to replace live data with a repository snapshot')
             snap, revision = checked(PUBLIC)
             save(snap, data, state, revision['checkedAt'])
-        if not existing:
+        if existing:
+            resume(data, state)
+        else:
             run(data, state, get=snifa_reader(state / "originales", fetch))
         publish(data, home / 'site', state)
 

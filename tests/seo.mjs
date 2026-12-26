@@ -118,6 +118,7 @@ test('El menú incluye todos sus destinos antes de cargar JavaScript', () => {
     '/cronologia',
     '/noticias',
     '/zona',
+    '/datos-importantes',
     '/fuentes',
     '/aportes-ciudadanos',
     '/contacto',
@@ -227,4 +228,13 @@ test('El respaldo separa regiones y sirve la página de mediciones solicitada', 
     readFileSync('dist/series/rios/loa.csv', 'utf8').trim().split('\n').length,
     riverSamples.filter((row) => row.caso === 'loa').length + 1,
   )
+})
+
+test('Un enlace a los documentos de un hallazgo conserva el caso en el servidor', () => {
+  const url = '/datos-importantes?hallazgo=derrame-rio-cruces'
+  const text = html(url + '&vista=fuentes')
+  assert(text.includes('rel="canonical" href="' + origin + url + '"'))
+  assert.match(text, /<title data-seo>Celco registró un derrame/)
+  assert.match(text, /<details class="insightSources" open/)
+  assert.match(text, /No se probó que la descarga causara la muerte de peces/)
 })

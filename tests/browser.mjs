@@ -1,6 +1,8 @@
 import { checkRivers } from './rivers-browser.mjs'
 import { checkAtlas } from './atlas-browser.mjs'
 import { checkSeries } from './series-browser.mjs'
+import { checkInsights } from './datos-importantes-browser.mjs'
+import { checkBronces } from './los-bronces-browser.mjs'
 import { chromium } from 'playwright'
 import AxeBuilder from '@axe-core/playwright'
 import { strict as assert } from 'node:assert'
@@ -80,9 +82,13 @@ try {
       const menu = sections.getByRole('button', { name: 'Menú' })
       if (await menu.isVisible()) await menu.click()
       if (
-        ['Mi comuna', 'Fuentes', 'Aportes ciudadanos', 'Contacto'].includes(
-          name,
-        )
+        [
+          'Mi comuna',
+          'Datos importantes',
+          'Fuentes',
+          'Aportes ciudadanos',
+          'Contacto',
+        ].includes(name)
       )
         await sections.getByRole('button', { name: 'Más' }).click()
       await sections.getByRole('link', { name, exact: true }).click()
@@ -139,7 +145,13 @@ try {
     )
     assert.deepEqual(
       await sections.locator('.sectionMenu a').allTextContents(),
-      ['Mi comuna', 'Fuentes', 'Aportes ciudadanos', 'Contacto'],
+      [
+        'Mi comuna',
+        'Datos importantes',
+        'Fuentes',
+        'Aportes ciudadanos',
+        'Contacto',
+      ],
     )
     assert(
       await p
@@ -177,7 +189,7 @@ try {
       )
       assert(
         !scripts.some((path) =>
-          /\/(mediciones|cronologia|fuentes|noticias|aportes-ciudadanos|potable|zona|contacto|alimentos)-.*\.js$/.test(
+          /\/(mediciones|cronologia|fuentes|noticias|aportes-ciudadanos|potable|zona|datos-importantes|contacto|alimentos)-.*\.js$/.test(
             path,
           ),
         ),
@@ -491,7 +503,12 @@ try {
           innerHeight,
       )
       await study.waitFor()
-      if (width === 390) await audit('opciones de mediciones')
+      if (width === 390) {
+        await audit('opciones de mediciones')
+        const header = await p.locator('header.siteHeader').boundingBox()
+        const arrow = await btn('Medición anterior').boundingBox()
+        assert(arrow.y >= header.y + header.height, 'La cabecera tapa la fecha')
+      }
       await mode('Tabla')
       await p.locator('.ex-table').waitFor()
       assert.equal(await p.locator('.ex-table tbody tr').count(), 7)
@@ -525,7 +542,7 @@ try {
       )
       assert.deepEqual(
         await pair.locator('.ex-pair-status').allTextContents(),
-        ['Sobre el límite de riego', 'Sobre el límite de riego'],
+        ['Sobre el límite de riego', 'Fracción sin confirmar'],
       )
       assert.match(
         await pair.locator('.ex-caution').innerText(),
@@ -886,7 +903,7 @@ try {
       if (name === 'Agua potable' && [390, 1440].includes(width)) {
         assert.match(
           await p.locator('.waterCutoff').innerText(),
-          /Metales hasta el 23 de diciembre/,
+          /Metales hasta el 24 de diciembre/,
         )
         assert.match(
           await p.locator('.waterCutoff').innerText(),
@@ -894,17 +911,17 @@ try {
         )
         assert.match(
           await p.locator('.waterScope').innerText(),
-          /2\.563 resultados de 584 muestras/,
+          /2\.638 resultados de 591 muestras/,
         )
         assert.deepEqual(
           await p.locator('.tapMetals strong').allTextContents(),
           ['0,078 mg/L', '0,00752 mg/L', '0,147 mg/L'],
         )
-        assert.match(await btn(/Manganeso total/).innerText(), /263 con «<»/)
+        assert.match(await btn(/Manganeso total/).innerText(), /275 con «<»/)
         assert.match(await p.locator('.tapTable tbody').innerText(), /< 0,016/)
         assert.match(
           await p.locator('.tapTable tbody tr').first().innerText(),
-          /23 dic/,
+          /24 dic/,
         )
         const download = p.waitForEvent('download')
         await p
@@ -1451,6 +1468,8 @@ try {
     await checkAtlas(base, browser)
     await checkRivers(base, browser)
     await checkSeries(base, browser)
+    await checkBronces(base, browser)
+    await checkInsights(base, browser)
   }
 } finally {
   await browser.close()

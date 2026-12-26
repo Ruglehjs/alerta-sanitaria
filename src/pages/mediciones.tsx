@@ -8,6 +8,7 @@ import {
 } from 'react'
 import {
   RiArrowLeftRightLine,
+  RiArrowLeftLine,
   RiCalendarLine,
   RiLineChartLine,
   RiTableView,
@@ -24,6 +25,22 @@ import {
   RiMistLine,
 } from '@remixicon/react'
 import { visit, type PageComponent } from '@/navigation'
+import { findingPath } from '@/aportes/informe'
+import { MonitoringLinks, MonitoringSwitch } from '@/aportes/PlanMonitoreo'
+import {
+  agencyPair,
+  agencyDates,
+  earlierDay,
+  agencyLabel,
+  agencyColumn,
+  measurementDifference,
+  archiveLabel,
+  monitoringPath,
+  monitoringTitle,
+  monitoringLabel,
+} from '@/aportes/monitoreo'
+import { ColinaStudy, ShareColina, useColina } from '@/aportes/RegistroColina'
+import { colinaPath, readMoment } from '@/aportes/colina'
 import { date, num, ficha, hour } from '@/data'
 import { assemble, selectionFor } from '@/explorer/series'
 import { Pages } from '@/Pages'
@@ -120,9 +137,15 @@ function Values({ display }: { display: Display }) {
         <div>
           <strong>
             <i />
-            {primary.study === secondary.study
-              ? series.label
-              : series.study.short}
+            {agencyPair(display)
+              ? series.study.id === 'sma'
+                ? r.parameter === 'mnd'
+                  ? 'CEA · Anglo'
+                  : 'CEA · ' + parameter(r.parameter)
+                : 'DGA · ' + agencyColumn(r.parameter)
+              : primary.site !== secondary.site
+                ? series.label.replace(/(SF|YL)-/g, '$1‑')
+                : series.study.short}
           </strong>
           <div>
             {readings.length === 1 ? (
@@ -163,19 +186,20 @@ function Values({ display }: { display: Display }) {
       <div className="ex-pair">
         {col(primary)}
         {col(secondary)}
-        {unique(
-          [primary, secondary].flatMap((series) =>
-            series.study.id === 'sma'
-              ? series.points
-                  .filter((p) => p.day === r.day && p.note)
-                  .map((p) => series.label + ' · ' + p.note)
-              : [],
-          ),
-        ).map((note) => (
-          <p className="ex-caution" key={note}>
-            {note}
-          </p>
-        ))}
+        {!(display.monitoring && agencyPair(display)) &&
+          unique(
+            [primary, secondary].flatMap((series) =>
+              series.study.id === 'sma'
+                ? series.points
+                    .filter((p) => p.day === r.day && p.note)
+                    .map((p) => series.label + ' · ' + p.note)
+                : [],
+            ),
+          ).map((note) => (
+            <p className="ex-caution" key={note}>
+              {note}
+            </p>
+          ))}
       </div>
     )
   }
@@ -223,7 +247,7 @@ function Insight({ display }: { display: Display }) {
     message =
       study.mode === 'labs'
         ? 'Cada símbolo identifica un punto del río. El eje inferior muestra qué laboratorio analizó el agua.'
-        : study === secondary.study
+        : primary.site !== secondary.site
           ? 'Cada símbolo identifica un lugar. Las horas pueden variar entre puntos del mismo día.'
           : 'Son tomas independientes en ' +
             primary.label +
@@ -422,7 +446,17 @@ function Graph({
   const labs = study.mode === 'labs'
   const entries =
     !secondary && state.period === '7' ? model.data : model.entries
-  const index = entries.indexOf(selected)
+  // Los dos controles de manganeso disuelto pertenecen a campañas
+  // distintas de la DGA. Cambiar de fecha cambia también el estudio.
+  const campaigns =
+    display.monitoring && agencyPair(display) && state.metal === 'mnd'
+      ? agencyDates.filter(({ day, peer }) =>
+          model.pairs.some((p) => p.study.id === peer && p.days.has(day)),
+        )
+      : undefined
+  const index = campaigns
+    ? campaigns.findIndex((p) => p.day === selected.day)
+    : entries.indexOf(selected)
   // El calendario incluye los días anteriores al primer bloque descargado.
   // Cargar esos resultados solo si la persona deja la semana de portada.
   const earlier =
@@ -430,7 +464,8 @@ function Graph({
       ? model.days.filter((d) => d < entries[0].day).reverse()
       : []
   const chooseDay = (day: string) => change({ ...keyAt(), period: 'todo', day })
-  const canStep = entries.length > 1 || earlier.length > 0
+  const stepCount = campaigns?.length ?? entries.length
+  const canStep = stepCount > 1 || earlier.length > 0
   // La serie cambia con los filtros. Recorrerla solo renueva la lectura
   // y el marcador, sin desmontar el control que tiene el foco.
   const seriesKey = link({ ...state, ...keyAt() })
@@ -442,6 +477,11 @@ function Graph({
         state.period === '7' &&
         !model.entries.includes(r) && { period: 'todo' as const }),
     })
+  const step = (i: number) => {
+    if (i < 0) return chooseDay(earlier[-i - 1])
+    if (campaigns) return change({ ...keyAt(), ...campaigns[i] })
+    pick(entries[i])
+  }
   // Dentro de una misma hora puede haber varias muestras. El identificador
   // de laboratorio se conserva en la ficha y en el enlace compartido.
   const positions = new Map<Reading, string>()
@@ -494,7 +534,12 @@ function Graph({
             <InlineChoice
               label="Parámetro"
               value={state.metal}
-              choices={keys.map((key) => [key, parameter(key)])}
+              choices={keys.map((key) => [
+                key,
+                agencyPair(display) || study.id === 'nsca'
+                  ? parameter(key).replace(/ total$/, '')
+                  : parameter(key),
+              ])}
               onPick={(metal) =>
                 change({
                   metal,
@@ -514,9 +559,7 @@ function Graph({
             <button
               aria-label="Medición anterior"
               disabled={!index && !earlier.length}
-              onClick={() =>
-                index ? pick(entries[index - 1]) : chooseDay(earlier[0])
-              }
+              onClick={() => step(index - 1)}
             >
               <RiArrowLeftSLine />
             </button>
@@ -524,7 +567,7 @@ function Graph({
           {canStep ? (
             <label>
               <span key={readingKey}>
-                {secondary ? short(selected.day) : stamp(selected)}
+                {secondary ? date(selected.day) : stamp(selected)}
                 {labs
                   ? ' · ' + labName(selected)
                   : positions.has(selected) && (
@@ -538,23 +581,28 @@ function Graph({
               <select
                 aria-label={labs ? 'Laboratorio' : 'Fecha de muestra'}
                 value={index}
-                onChange={(e) => {
-                  const i = Number(e.target.value)
-                  if (i < 0) chooseDay(earlier[-i - 1])
-                  else pick(entries[i])
-                }}
+                onChange={(e) => step(Number(e.target.value))}
               >
-                {entries
-                  .map((p, i) => (
-                    <option key={i} value={i}>
-                      {date(p.day)}
-                      {!secondary && p.time && ' · ' + p.time}
-                      {labs
-                        ? ' · ' + p.sample
-                        : positions.has(p) && ' · Muestra ' + positions.get(p)}
-                    </option>
-                  ))
-                  .reverse()}
+                {campaigns
+                  ? campaigns
+                      .map(({ day }, i) => (
+                        <option key={day} value={i}>
+                          {date(day)}
+                        </option>
+                      ))
+                      .reverse()
+                  : entries
+                      .map((p, i) => (
+                        <option key={i} value={i}>
+                          {date(p.day)}
+                          {!secondary && p.time && ' · ' + p.time}
+                          {labs
+                            ? ' · ' + p.sample
+                            : positions.has(p) &&
+                              ' · Muestra ' + positions.get(p)}
+                        </option>
+                      ))
+                      .reverse()}
                 {earlier.map((d, i) => (
                   <option key={d} value={-i - 1}>
                     {date(d)}
@@ -570,8 +618,8 @@ function Graph({
           {canStep && (
             <button
               aria-label="Medición siguiente"
-              disabled={index === entries.length - 1}
-              onClick={() => pick(entries[index + 1])}
+              disabled={index === stepCount - 1}
+              onClick={() => step(index + 1)}
             >
               <RiArrowRightSLine />
             </button>
@@ -597,10 +645,12 @@ function StudyChoice({
   model,
   studies,
   change,
+  colina,
 }: {
   model: Model
   studies: Study[]
   change: Change
+  colina: boolean
 }) {
   const { study, display } = model
   const choices = useMemo(
@@ -616,16 +666,25 @@ function StudyChoice({
         }),
     [studies, study.area],
   )
-  if (choices.length < 2) return null
+  const archive = colina || display.monitoring
+  if (!archive && choices.length < 2) return null
+  const title = colina
+    ? 'Colina · Archivo de 2019'
+    : display.monitoring
+      ? monitoringTitle
+      : study.title
   return (
     <label className="ex-study">
-      Estudio<span key={study.id}> · {study.title}</span>
+      Estudio<span key={title}> · {title}</span>
       <RiArrowDropDownLine aria-hidden />
       <select
         aria-label="Estudio y fuente"
-        title={study.title}
-        value={study.id}
-        onChange={(e) =>
+        title={title}
+        value={colina ? 'colina' : model.state.study}
+        onChange={(e) => {
+          if (e.target.value === 'colina') return visit(colinaPath())
+          if (e.target.value === 'monitoreo') return visit(monitoringPath())
+          if (colina) return visit(studyURL(e.target.value))
           change({
             study: e.target.value,
             view: 'grafico',
@@ -636,13 +695,21 @@ function StudyChoice({
             day: display.selected.day,
             time: display.selected.time,
           })
-        }
+        }}
       >
         {choices.map(({ id, name }) => (
           <option value={id} key={id}>
             {name}
           </option>
         ))}
+        {archive && (
+          <optgroup label={archiveLabel}>
+            <option value="monitoreo">
+              Plan de monitoreo · 9 al 23 dic 2026
+            </option>
+            <option value="colina">Rebalse en Colina · 1 y 2 ene 2019</option>
+          </optgroup>
+        )}
       </select>
     </label>
   )
@@ -753,7 +820,7 @@ function Controls({ model, change }: { model: Model; change: Change }) {
             {pair.days.size === 1
               ? 'Una fecha en común'
               : pair.days.size + ' fechas en común'}{' '}
-            · {model.display.parameter}
+            · {agencyLabel(model.display)}
             {model.display.unit && ' en ' + model.display.unit}.{' '}
             {study.mode === 'labs'
               ? 'Resultados preliminares sin hora informada.'
@@ -814,6 +881,7 @@ function routeFor(section: Page, state: Selection) {
 
 export default function Measurements({
   data,
+  path,
   search = '',
   explorer,
   clock,
@@ -822,36 +890,50 @@ export default function Measurements({
   const studies = useMemo(() => assemble(explorer!), [explorer])
   const query = new URLSearchParams(search)
   const tab = query.get('tab')
+  const colina = section === 'mediciones' && query.get('estudio') === 'colina'
+  const archive = useColina(colina)
+  const moment = readMoment(query)
   const food =
     section === 'alimentos'
       ? !['muestreos', 'captaciones'].includes(tab ?? '')
       : section === 'mediciones' && query.get('estudio') === 'alimentos'
   const gates = section === 'alimentos' && tab === 'captaciones'
   const model = useMemo(
-    () => selectData(studies, selectionFor('/' + section, search, studies)),
-    [studies, search, section],
+    () =>
+      selectData(studies, selectionFor(path ?? '/' + section, search, studies)),
+    [studies, path, search, section],
   )
   const { display, state, study } = model
   const { selected } = display
   const topic: Topic = food ? 'alimentos' : study.area
   const root = useRef<HTMLElement>(null)
   const [expanded, setExpanded] = useState(false)
-  const [notice, setNotice] = useState('')
+  const [notice, setNotice] = useState<{ href: string; text: string }>()
   const explicit = state.view !== 'grafico'
   const advanced = explicit || expanded || gates
   const change: Change = (next) => {
-    const target = resolveQuery(studies, { ...state, page: undefined, ...next })
+    const target = resolveQuery(studies, {
+      ...state,
+      page: undefined,
+      ...next,
+    })
     const targetDay = target.state.day ?? target.dates[target.visible[0]]
     const dest = routeFor(section, target.state)
-    setNotice(
-      next.site && next.site !== state.site && targetDay !== selected.day
-        ? 'Sin datos del ' +
+    const message =
+      selected.day === earlierDay &&
+      display.monitoring &&
+      agencyPair(display) &&
+      next.metal &&
+      next.metal !== 'mnd'
+        ? 'El 10 de diciembre solo contrastamos el manganeso disuelto. Para este metal se muestra la toma del CEA.'
+        : next.site && next.site !== state.site && targetDay !== selected.day
+          ? 'Sin datos del ' +
             short(selected.day) +
             ' en este lugar. Se muestra el ' +
             short(targetDay) +
             '.'
-        : '',
-    )
+          : ''
+    setNotice(message ? { href: dest, text: message } : undefined)
     if (dest !== location.pathname + location.search) visit(dest)
   }
   useEffect(() => {
@@ -875,67 +957,114 @@ export default function Measurements({
       ? 'https://alertasanitaria.cl'
       : window.location.origin,
   ).href
-  const explanation =
-    study.mode !== 'labs'
-      ? topics[topic].text
-      : study.area === 'captacion'
-        ? 'Agua del pozo antes de tratarla. La muestra no evalúa el agua de la red.'
-        : state.site === 'M3' && state.metal === 'cux'
-          ? 'En M3, el cobre superó el límite de riego según la PUCV. La UPLA midió menos que el límite.'
-          : 'La PUCV y la UPLA midieron metales en el río Maipo, provincia de San Antonio.'
+  const internal = colina || display.monitoring
+  const paired = agencyPair(display)
+  const difference = measurementDifference(display)
+  const explanation = paired
+    ? selected.day === earlierDay
+      ? 'Los Almendros · 10 dic 2026. Dos muestras del río, con 52 minutos de diferencia y métodos distintos.'
+      : 'Los Almendros · 17 dic 2026. Dos muestras del río, con 17 minutos de diferencia y métodos distintos.'
+    : display.monitoring
+      ? 'El CEA tomó una muestra diaria por punto del 9 al 23 de diciembre de 2026.'
+      : study.mode !== 'labs'
+        ? topics[topic].text
+        : study.area === 'captacion'
+          ? 'Agua del pozo antes de tratarla. La muestra no evalúa el agua de la red.'
+          : state.site === 'M3' && state.metal === 'cux'
+            ? 'En M3, el cobre superó el límite de riego según la PUCV. La UPLA midió menos que el límite.'
+            : 'La PUCV y la UPLA midieron metales en el río Maipo, provincia de San Antonio.'
   return (
     <section className="explorer" id="mediciones" ref={root}>
       <div className="ex-split ex-intro">
-        <h1>Mediciones</h1>
-        {!food && <Share display={display} url={url} />}
-      </div>
-      <nav className="ex-nav" aria-label="Tipo de medición">
-        {(Object.keys(topics) as Topic[]).map((id) => {
-          const Icon = topics[id].icon
-          return (
+        {internal ? (
+          <>
+            <h1 className="sr-only">
+              {colina ? 'Rebalse en Colina' : 'Monitoreo del Mapocho'} · Los
+              Bronces
+            </h1>
             <a
-              key={id}
-              aria-current={topic === id ? 'page' : undefined}
-              onClick={() => {
-                setExpanded(false)
-                setNotice('')
-              }}
-              href={topicURL(id, section)}
+              className="broncesBack"
+              href={findingPath(
+                colina ? 'colina' : 'monitoreo',
+                colina
+                  ? 'analisis'
+                  : paired
+                    ? 'manganeso'
+                    : state.metal === 'cu'
+                      ? 'cobre'
+                      : 'analisis',
+              )}
             >
-              <Icon aria-hidden />
-              {id === 'alimentos' ? 'Alimentos' : areas[id]}
+              <RiArrowLeftLine aria-hidden /> Los Bronces
             </a>
-          )
-        })}
-      </nav>
-      <div className="ex-explain">
-        <p key={study.id}>
-          {explanation}{' '}
-          {!food && study.id === 'sma' && (
-            <a className="ex-link" href={studyURL('maipo')}>
-              Ver Maipo · PUCV y UPLA
-            </a>
-          )}
-          {!food && study.id === 'peak' && (
-            <a className="ex-link" href={studyURL('cuncumen')}>
-              Ver pozo de Cuncumén
-            </a>
-          )}
-          {topic === 'rio' && (
-            <>
-              {' '}
-              ·{' '}
-              <a className="ex-link" href="/rios">
-                Otros ríos de Chile
+          </>
+        ) : (
+          <h1>Mediciones</h1>
+        )}
+        {colina
+          ? archive.data && <ShareColina at={moment} data={archive.data} />
+          : !food && <Share display={display} url={url} />}
+      </div>
+      {!internal && (
+        <nav className="ex-nav" aria-label="Tipo de medición">
+          {(Object.keys(topics) as Topic[]).map((id) => {
+            const Icon = topics[id].icon
+            return (
+              <a
+                key={id}
+                aria-current={topic === id ? 'page' : undefined}
+                onClick={() => {
+                  setExpanded(false)
+                  setNotice(undefined)
+                }}
+                href={topicURL(id, section)}
+              >
+                <Icon aria-hidden />
+                {id === 'alimentos' ? 'Alimentos' : areas[id]}
               </a>
-            </>
-          )}
-        </p>
+            )
+          })}
+        </nav>
+      )}
+      <div className="ex-explain">
+        {colina ? (
+          <p>Estación SAR 2 · 1 y 2 ene 2019</p>
+        ) : (
+          <p key={study.id}>
+            {explanation}{' '}
+            {!food && !display.monitoring && study.id === 'sma' && (
+              <a className="ex-link" href={studyURL('maipo')}>
+                Ver Maipo · PUCV y UPLA
+              </a>
+            )}
+            {!food && study.id === 'peak' && (
+              <a className="ex-link" href={studyURL('cuncumen')}>
+                Ver pozo de Cuncumén
+              </a>
+            )}
+            {topic === 'rio' && !display.monitoring && (
+              <>
+                {' '}
+                ·{' '}
+                <a className="ex-link" href="/rios">
+                  Otros ríos de Chile
+                </a>
+              </>
+            )}
+          </p>
+        )}
         {!food && (
-          <StudyChoice model={model} studies={studies} change={change} />
+          <StudyChoice
+            model={model}
+            studies={studies}
+            change={change}
+            colina={colina}
+          />
         )}
       </div>
-      {food ? (
+      {colina ? (
+        <ColinaStudy at={moment} state={archive} />
+      ) : food ? (
         <>
           <FoodStudy />
           {section === 'alimentos' && (
@@ -951,6 +1080,24 @@ export default function Measurements({
         </>
       ) : (
         <>
+          {display.monitoring && (
+            <div className="ex-investigation">
+              <span className="researchTag">
+                {paired ? 'Punto del plan filtrado de Anglo' : monitoringLabel}
+              </span>
+              {!paired && (
+                <span>
+                  El plan indica los lugares. El CEA aporta los valores.
+                </span>
+              )}
+              <MonitoringSwitch model={model} />
+            </div>
+          )}
+          {difference && (
+            <p className="agencyDifference">
+              Diferencia entre tomas · <strong>{difference}</strong>
+            </p>
+          )}
           {state.view === 'tabla' ? (
             <Readings
               model={model}
@@ -958,7 +1105,16 @@ export default function Measurements({
               onPick={(r) => change({ view: 'grafico', ...keyAt(r) })}
             />
           ) : (
-            <Graph model={model} change={change} notice={notice} />
+            <Graph
+              model={model}
+              change={change}
+              notice={
+                notice?.href ===
+                (path ?? '/' + section) + (query.size ? '?' + query : '')
+                  ? notice.text
+                  : ''
+              }
+            />
           )}
           {study.mode === 'labs' && (
             <div className="ex-split ex-labs">
@@ -979,7 +1135,7 @@ export default function Measurements({
           )}
           <details
             className="ex-advanced"
-            key={topic}
+            key={display.monitoring ? 'monitoreo' : topic}
             open={advanced}
             onToggle={(e) => {
               const open = e.currentTarget.open
@@ -992,10 +1148,30 @@ export default function Measurements({
                   const bounds = panel
                     .querySelector('.ex-insight')
                     ?.getBoundingClientRect()
-                  if (!panel.open || !bounds || bounds.bottom <= innerHeight)
-                    return
+                  if (!panel.open || !bounds) return
+                  const step = root.current
+                    ?.querySelector('.ex-graph .ex-step')
+                    ?.getBoundingClientRect()
+                  const tools = panel
+                    .querySelector('.ex-tools')
+                    ?.getBoundingClientRect()
+                  const header =
+                    document
+                      .querySelector('.siteHeader')
+                      ?.getBoundingClientRect().bottom ?? 0
+                  let top = Math.max(0, bounds.bottom - innerHeight + 16)
+                  if (step && tools) {
+                    // Mantener a la vista las flechas de fecha cuando caben
+                    // junto a los botones de vista, incluso con cabecera fija.
+                    const room = step.top - header - 8
+                    if (room >= tools.bottom - innerHeight + 8)
+                      top = Math.min(top, room)
+                    else if (room < top)
+                      top = Math.max(top, step.bottom - header + 8)
+                  }
+                  if (!top) return
                   window.scrollBy({
-                    top: bounds.bottom - innerHeight + 16,
+                    top,
                     behavior: matchMedia('(prefers-reduced-motion: reduce)')
                       .matches
                       ? 'instant'
@@ -1013,6 +1189,7 @@ export default function Measurements({
             </summary>
             <Controls model={model} change={change} />
             <Insight key={link(state)} display={display} />
+            {display.monitoring && <MonitoringLinks model={model} />}
             <StudyDetails model={model} explorer={explorer!} change={change} />
             {topic === 'potable' && (
               <details className="ex-network ex-fold">
