@@ -98,6 +98,7 @@ async function pinch(page) {
       map.removeEventListener('touchend', end)
       map.removeEventListener('touchcancel', end)
       map.dataset.gestureEnd = e.type
+      map.dataset.releasedAt = String(e.timeStamp)
     }
     map.addEventListener('touchend', end)
     map.addEventListener('touchcancel', end)
@@ -125,6 +126,19 @@ async function pinch(page) {
       )
       .waitFor()
     assert.equal(await viewport.getAttribute('data-gesture-end'), 'touchend')
+    // Simular dos gestos independientes. Chromium puede interpretar el toque
+    // inmediato como el fin de la inercia del anterior y omitir su clic.
+    // Medir desde que se levantó el último dedo, fuera de la ventana de 400 ms
+    // de GestureConfiguration, sin reintentar el toque si falla.
+    await page.waitForFunction(() => {
+      const map = globalThis.document.querySelector(
+        '.atlasViewport[data-dragging=false][data-zoomed=true]',
+      )
+      return (
+        map &&
+        globalThis.performance.now() - Number(map.dataset.releasedAt) >= 450
+      )
+    })
   } finally {
     await session.detach()
   }
@@ -184,16 +198,23 @@ export async function checkAtlas(base, browser) {
         const reset = button('Restablecer mapa')
         await reset.evaluate((button) => {
           button.addEventListener(
-            'click',
-            () => {
-              button.dataset.clicked = 'true'
+            'pointerdown',
+            (event) => {
+              button.dataset.pointer = event.pointerType
             },
             { once: true },
           )
+          button.addEventListener('click', () => {
+            button.dataset.clicked = String(
+              Number(button.dataset.clicked ?? 0) + 1,
+            )
+          })
         })
         await reset.tap()
-        await map.locator('button[data-clicked=true]').waitFor()
+        await map.locator('button[data-pointer=touch]').waitFor()
+        await map.locator('button[data-clicked="1"]').waitFor()
         await waitForOverview()
+        assert.equal(await reset.getAttribute('data-clicked'), '1')
         await button('Centrar el mapa en el Río Mapocho').tap()
         await map.locator('[data-label=mapocho][data-active=true]').waitFor()
         await map.locator('[data-stream=mapocho] .atlasArrow').waitFor()
