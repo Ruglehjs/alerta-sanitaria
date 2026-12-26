@@ -18,6 +18,10 @@ async function audit(page) {
   await page.evaluate(() =>
     globalThis.scrollTo({ top: 0, behavior: 'instant' }),
   )
+  await page.locator('.bibStudy').evaluate(async (article) => {
+    const animations = article.getAnimations({ subtree: true })
+    await Promise.allSettled(animations.map((animation) => animation.finished))
+  })
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
     .analyze()
@@ -132,6 +136,15 @@ export async function checkBibliography(base, browser) {
       assert.equal(await current.count(), 0)
       await summary('Fuente y autoría').press('Space')
       await current.getByText(/cuatro autores/).waitFor()
+      // Comprueba el contraste durante la apertura, antes de la auditoría en reposo.
+      if (width === 390) {
+        const opacity = await current.locator('.bibSources').evaluate((panel) => [
+          globalThis.getComputedStyle(panel).opacity,
+          globalThis.getComputedStyle(panel.parentElement, '::details-content')
+            .opacity,
+        ])
+        assert.deepEqual(opacity, ['1', '1'])
+      }
       assert.equal(await current.count(), 1)
       assert.equal(
         await current
