@@ -85,7 +85,7 @@ test('Últimos informes del corte revisado. La comparación pertenece al indicad
     ['la-ligua', '2024-11-05', 'Sulfato', '438,7 mg/L', 'high', '1,75'],
     ['aconcagua', '2025-11-26', 'Cobre total', '<0,007 mg/L', 'ok'],
     ['choapa', '2025-11-06', 'Cobre total', '<0,007 mg/L', 'ok'],
-    ['maipo', '2026-12-20', 'Manganeso', '0,509 mg/L', 'high', '2,55'],
+    ['maipo', '2026-12-20', 'Manganeso total', '0,509 mg/L', 'high', '2,55'],
   ]
   for (const [id, day, param, amount, color, multiple] of opening) {
     const { current, cover } = riverRecord(
@@ -128,6 +128,27 @@ test('Últimos informes del corte revisado. La comparación pertenece al indicad
   assert.equal(result.tone, 'high')
   assert.equal(result.week.length, 7)
   assert.equal(riverReport('RM-LA', atCut, 'mnd').result.tone, 'unknown')
+})
+
+test('Los enlaces anteriores del Maipo conservan la muestra al completar la fracción', () => {
+  const { cover } = get('maipo')
+  const links = cover.map(({ sample }) => sampleId(sample))
+  const rows = samples.filter(
+    (r) => r.caso === 'maipo' && r.fecha === '2026-12-20',
+  )
+  assert.equal(rows.length, 12)
+  for (const r of rows) {
+    const before = {
+      ...r,
+      parametro: r.parametro.replace(' total', ''),
+      fraccion: null,
+    }
+    assert.equal(sampleId(r), sampleId(before))
+    assert(links.includes(sampleId(before)))
+    assert.equal(reference(before).tone, 'unknown')
+    assert.deepEqual(reference(r).levels, [0.2])
+  }
+  assert(links.includes('2026-12-20-rio-maipo-m3-cobre-po3-m3-lsa-pucv'))
 })
 
 test('Sostiene los signos y reconoce cuándo no se puede decidir de qué lado queda un resultado', () => {

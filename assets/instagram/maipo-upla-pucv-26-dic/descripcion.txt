@@ -1,0 +1,25 @@
+En el río Maipo, los 6 resultados de manganeso y 5 de los 6 de cobre superaron el límite para riego de 0,20 mg/L.
+
+Son resultados preliminares de muestras tomadas el 20 de diciembre de 2026 en la provincia de San Antonio. Los laboratorios midieron manganeso total y cobre total.
+
+¿Por qué seis resultados por metal? La Universidad de Playa Ancha (UPLA) y la Pontificia Universidad Católica de Valparaíso (PUCV) analizaron por separado agua de los mismos tres puntos del río, M1, M3 y M4.
+
+En M3, la PUCV midió 0,764 mg/L de cobre, sobre el límite. La UPLA midió 0,098 mg/L, por debajo. Según la PUCV, podrían influir los métodos de análisis o las diferencias entre muestras. Falta confirmarlo.
+
+¿Y el agua de la llave? M2 corresponde al pozo de Cuncumén antes del tratamiento. Lo dejamos fuera del recuento del río. Para la red de agua potable, el 26 de diciembre la Superintendencia de Servicios Sanitarios (SISS) informó más de mil análisis desde noviembre entre San Antonio y Algarrobo Norte, sin incumplimientos.
+
+La Dirección General de Aguas advirtió que las muestras de un día no permiten determinar el origen de los metales ni demostrar daños en los cultivos. El 26 de diciembre, el gobernador de Valparaíso informó que el Gobierno Regional presentó una denuncia ante la Fiscalía para investigar un posible daño ambiental.
+
+El Centro de Acción Climática de la PUCV elaboró el informe y el gobernador lo difundió el 24 de diciembre.
+
+Usamos IA para la minería de datos y el cruce de informes. Comparamos fechas, puntos de muestreo y resultados por laboratorio. Dos lecturas de la figura 2 coincidieron en las 16 cifras. Mostramos las 12 del río, sin promediarlas.
+
+Informe preliminar · Figura 2, página 3
+https://www.biobiochile.cl/static/documentos/2026/12/rio-maipo.pdf#page=3
+
+Cobre en M3 y fuentes
+https://alertasanitaria.cl/datos-importantes?hallazgo=cobre-maipo
+
+Foto de referencia de la desembocadura del Maipo en Llolleo, 2019. WeHaKa · CC BY-SA 4.0 · Wikimedia Commons. Portada con texto y fundido.
+https://commons.wikimedia.org/wiki/File:Llolleo_Desembocadura_R%C3%ADo_Maipo.jpg
+https://creativecommons.org/licenses/by-sa/4.0/

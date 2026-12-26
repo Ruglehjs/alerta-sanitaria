@@ -1,5 +1,4 @@
 import { irrigationMaxima, limitLabel } from '../data'
-import maipo from '../explorer/data/maipo-2026-12-20.json'
 import { laboratory, sampleId, type Result } from './model'
 
 export { study, comparable, atSite, laboratory, timeSeries } from './model'
@@ -110,23 +109,6 @@ export function reference(r: Result): Reference {
       'de 1.000 NMP/100 mL para regar frutas y verduras que crecen a ras de suelo y suelen comerse crudas',
     )
   if (r.unidad !== 'mg/L') return unknown
-
-  // La figura 2 hace esta comparación sin identificar la fracción. Se
-  // reproduce solo para la campaña y los laboratorios de la propia figura.
-  if (
-    r.fraccion === null &&
-    r.fecha === maipo.day &&
-    r.url === maipo.figure &&
-    laboratory(r) &&
-    ['Cobre', 'Manganeso'].includes(r.parametro)
-  )
-    return maximum(
-      r,
-      Number(maipo.irrigation.replace(',', '.')),
-      'para riego de ' +
-        maipo.irrigation +
-        '\u00a0mg/L según la comparación preliminar de la PUCV',
-    )
 
   const max =
     r.fraccion === 'total'

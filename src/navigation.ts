@@ -17,6 +17,7 @@ import {
 import type { Event } from './events'
 import type { NewsPage } from './reports'
 import { isArchiveChart, isInvestigation } from './aportes/informe'
+import { isLaw, lawPath } from './aportes/ley'
 import { selectInsight, type Insight } from './datos/model'
 import type { Comparisons } from './aportes/cotejo'
 
@@ -175,6 +176,15 @@ export function scopedPath(id: string, section: Section) {
   return '/' + section + (id === 'mapocho' ? '' : '?rio=' + id)
 }
 
-export function switchRiver(id: string, section: Section) {
+export function switchRiver(
+  id: string,
+  section: Section,
+  current?: Pick<Location, 'pathname' | 'search'>,
+) {
+  if (current && isLaw(current.pathname, current.search))
+    return lawPath(
+      id,
+      new URLSearchParams(current.search).get('vista') ?? undefined,
+    )
   return scopedPath(id, section === 'rios' ? 'rio' : section)
 }

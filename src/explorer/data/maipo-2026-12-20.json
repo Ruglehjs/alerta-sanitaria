@@ -1,8 +1,15 @@
 {
   "day": "2026-12-20",
   "published": "2026-12-24",
-  "consulted": "2026-12-25",
+  "consulted": "2026-12-26",
   "publisher": "Centro de Acción Climática PUCV",
+  "report": "https://www.biobiochile.cl/static/documentos/2026/12/rio-maipo.pdf",
+  "clarification": "https://www.infogate.cl/assets/img/2026/12/ucv-1798228661102-20261225-195738-051895.jpg",
+  "dga": "https://www.biobiochile.cl/static/documentos/2026/12/comunicado-dga-informes-upla-pucv-25-de-diciembre-de-2026.pdf",
+  "methods": {
+    "LSA-PUCV": "EPA 3015A/7000B",
+    "CEAM-UPLA": "EPA 3051a/200.7 · ICP-OES"
+  },
   "post": "https://x.com/rmunda/status/2136272875367604578",
   "map": "https://pbs.twimg.com/media/HaWQ0YDWEAAeKr9.jpg?name=orig",
   "figure": "https://pbs.twimg.com/media/HaWQ1XTWMAEy6Ta.jpg?name=orig",

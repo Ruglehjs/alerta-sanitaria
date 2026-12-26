@@ -125,18 +125,20 @@ export async function checkBronces(base, browser) {
       assert.equal(await page.locator('.weekPlan, .researchTag').count(), 0)
       assert.doesNotMatch(
         await page.locator('main').innerText(),
-        /archivos filtrados|plan filtrado|544889/i,
+        /archivos filtrados|plan filtrado|544889|191092|E-IAT1406/i,
       )
       await page
         .locator('main a[href="/aportes-ciudadanos"]')
         .first()
         .press('Enter')
       await page.locator('.broncesRead').waitFor()
-      assert.equal(
-        await page
-          .locator('.broncesIntro :is(table,details,dl,figure)')
-          .count(),
-        0,
+      const intro = page.getByRole('article', {
+        name: /archivos de Los Bronces/i,
+      })
+      assert.equal(await intro.locator('table, details, dl, figure').count(), 0)
+      assert.match(
+        await intro.innerText(),
+        /anexos públicos.*dos valores de pH para una misma toma/s,
       )
       await page.locator('.broncesRead').press('Enter')
       await page.locator('.broncesReading').waitFor()
@@ -148,6 +150,14 @@ export async function checkBronces(base, browser) {
       )
       assert.equal(await page.locator('.broncesStudy details[open]').count(), 0)
       assert.equal(await page.locator('.broncesEvidence').isVisible(), false)
+      assert.match(
+        await toggle.innerText(),
+        /Mediciones, diferencias y fuentes/,
+      )
+      assert.doesNotMatch(
+        await page.locator('.broncesStudy').innerText(),
+        /10,153|6,153|E-IAT1406/,
+      )
       assert.match(
         await page.locator('.broncesLead').innerText(),
         /tres puntos/i,
@@ -164,6 +174,68 @@ export async function checkBronces(base, browser) {
       await toggle.press('Enter')
       await query('vista', 'analisis')
       assert.equal(await page.locator('.broncesPart[open]').count(), 0)
+      const openCheck = page.locator('.broncesPart[open]')
+      await reveal('Tres diferencias con las actas', 'terreno')
+      assert.match(
+        await openCheck.innerText(),
+        /F60.*10,153.*6,153.*F31855.*6,153.*pH de laboratorio fue 6,437/s,
+      )
+      assert.equal(await openCheck.locator('details[open]').count(), 0)
+      await openCheck.locator('details > summary').press('Enter')
+      assert.match(
+        await openCheck.innerText(),
+        /10:49 a 10:54.*10:52.*70138-1\/2026\.0/s,
+      )
+      const attachments = openCheck.locator('.broncesSourcesList a')
+      assert.deepEqual(
+        await attachments.evaluateAll((links) =>
+          links.map((a) => a.pathname.split('/').at(-1)),
+        ),
+        ['2072100009386', '2071200009393'],
+      )
+      assert.match(
+        await attachments.first().innerText(),
+        /13 dic.*publicados el 14/,
+      )
+      await share(
+        page,
+        { ficha: 'monitoreo', vista: 'terreno' },
+        /Anexos públicos.*10,153.*6,153.*6,437.*E-IAT1406/s,
+      )
+      const fieldChoice = page.getByRole('combobox', {
+        name: 'Toma',
+        exact: true,
+      })
+      await fieldChoice.selectOption('redox-yl')
+      await query('vista', 'redox-yl')
+      assert.match(
+        await openCheck.innerText(),
+        /coinciden en 306,4 mV.*304,6 mV.*306,4 mV/s,
+      )
+      assert.equal(await openCheck.locator('details[open]').count(), 0)
+      await fieldChoice.selectOption('redox-sf')
+      await query('vista', 'redox-sf')
+      await share(
+        page,
+        { ficha: 'monitoreo', vista: 'redox-sf' },
+        /293,3 mV.*293,5 mV.*293,5 mV.*E-IAT1488/s,
+      )
+      await page.goBack()
+      await query('vista', 'redox-yl')
+      assert.equal(await fieldChoice.inputValue(), 'redox-yl')
+      await audit(page)
+      await reveal('Controles diarios y una mención', 'plan')
+      await openCheck.locator('details > summary').press('Enter')
+      assert.match(
+        await openCheck.innerText(),
+        /45 tomas.*4 horas.*12 resultados.*otros identificadores/s,
+      )
+      await share(
+        page,
+        { ficha: 'monitoreo', vista: 'plan' },
+        /descarga excepcional.*191092/s,
+      )
+      await audit(page)
       await reveal('Manganeso disuelto', 'manganeso')
       assert.match(
         await cases.first().innerText(),
@@ -176,6 +248,71 @@ export async function checkBronces(base, browser) {
       )
       const checks = page.locator('.broncesChecks')
       assert.match(await checks.innerText(), /10:26.*10:48.*22 minutos/s)
+      const sector = page.getByRole('combobox', { name: 'Sector', exact: true })
+      await sector.selectOption('san-francisco')
+      await query('vista', 'san-francisco')
+      const active = page.locator('.broncesPart[open]')
+      assert.match(
+        await active.innerText(),
+        /5,79.*10:58.*5,450.*14:04.*8,09.*10:21.*5,430.*10:30/s,
+      )
+      assert.match(await active.innerText(), /níquel/)
+      assert.equal(
+        await active.locator('table a[href^="/mediciones?"]').count(),
+        4,
+      )
+      await sector.selectOption('yerba-loca')
+      await query('vista', 'yerba-loca')
+      assert.match(
+        await active.innerText(),
+        /0,655.*11:05.*0,508.*14:26.*0,721.*10:26.*0,493.*10:50/s,
+      )
+      await share(
+        page,
+        { ficha: 'monitoreo', vista: 'yerba-loca' },
+        /Yerba Loca antes de San Francisco.*CEA 0,655 11:05.*DGA 0,508 14:26.*níquel/s,
+      )
+      await active.getByText('Ver qué dicen los dos informes').press('Enter')
+      await query('vista', 'rotulos')
+      await active.locator('.broncesLabels:not([open])').waitFor()
+      await active.locator('.broncesLabels > summary').press('Enter')
+      assert.equal(await active.locator('table').count(), 3)
+      assert.match(
+        await active.locator('table').last().innerText(),
+        /Mn.*0,113.*Ni.*<0,007.*0,113.*0,011/s,
+      )
+      assert.deepEqual(
+        await active
+          .locator('a[href*="sniaqa."]')
+          .evaluateAll((links) => links.map((a) => a.hash)),
+        ['#page=3', '#page=2', '#page=4'],
+      )
+      await audit(page)
+      const rotulos = await share(
+        page,
+        { ficha: 'monitoreo', vista: 'rotulos' },
+        /Informes públicos · DGA.*Manganeso 5,430 mg\/L.*Níquel 5,430 mg\/L.*Níquel 0,058 mg\/L/s,
+      )
+      await page.goBack()
+      await query('vista', 'yerba-loca')
+      assert.equal(await sector.inputValue(), 'yerba-loca')
+      await page.goto(rotulos)
+      await page
+        .locator('main[data-ready=true] .broncesPart[open] > summary:focus')
+        .waitFor()
+      assert(
+        await page.evaluate(() => {
+          const bounds = (selector) =>
+            globalThis.document.querySelector(selector).getBoundingClientRect()
+          return (
+            bounds('.broncesShare').top >=
+              bounds('header.siteHeader').bottom - 1 &&
+            bounds('.broncesShare').bottom <
+              bounds('.broncesPart[open] > summary').top
+          )
+        }),
+      )
+      assert.equal(await page.locator('.broncesLabels[open]').count(), 0)
       await reveal('Cobre en los tres', 'cobre')
       assert.match(
         await checks.innerText(),
@@ -187,6 +324,32 @@ export async function checkBronces(base, browser) {
       assert.equal(await sources.getAttribute('open'), null)
       await reveal('Fuentes y método', 'fuentes')
       assert.equal(await sources.locator('a[href$="#page=154"]').count(), 1)
+      assert.equal(await sources.locator('details[open]').count(), 0)
+      await sources
+        .locator('summary')
+        .filter({ hasText: 'Los 15 anexos' })
+        .press('Enter')
+      const allFiles = sources.locator('details[open] a')
+      assert.equal(await allFiles.count(), 15)
+      assert.equal(
+        await allFiles.filter({ hasText: 'publicados el' }).count(),
+        3,
+      )
+      assert.equal(
+        await allFiles.evaluateAll(
+          (links) => new Set(links.map((a) => a.href)).size,
+        ),
+        15,
+      )
+      await sources
+        .locator('summary')
+        .filter({ hasText: 'Los 15 anexos' })
+        .press('Enter')
+      await sources
+        .locator('summary')
+        .filter({ hasText: '450 lecturas' })
+        .press('Enter')
+      assert.match(await sources.innerText(), /E-IAT1580.*E-IAT1711/s)
       await audit(page)
       await reveal('Manganeso disuelto', 'manganeso')
       const shared = await share(
@@ -372,7 +535,7 @@ export async function checkBronces(base, browser) {
         .waitFor()
       await page.goBack()
       await reveal('Cobre en los tres', 'cobre')
-      const readings = page.locator('.researchReadings')
+      const readings = active.locator('.researchReadings')
       assert.equal(await readings.getAttribute('open'), null)
       await readings.locator('summary').press('Enter')
       const links = readings.locator('td a')
@@ -411,11 +574,11 @@ export async function checkBronces(base, browser) {
       assert.match(await pair.innerText(), /489[\s\S]*180/)
       const third = page.locator('.monitoringPeer')
       assert.match(await third.innerText(), /408 mg\/L/)
-      await page.locator('.monitoringMethod summary').press('Enter')
+      await page.locator('.monitoringMethod > summary').press('Enter')
       const method = page.locator('.monitoringMethod')
       assert.match(await method.innerText(), /planilla filtrada/)
       assert.match(await method.innerText(), /544889/)
-      await method.locator('summary').press('Enter')
+      await method.locator(':scope > summary').press('Enter')
       await audit(page)
       const planLink = await share(
         page,
@@ -428,7 +591,11 @@ export async function checkBronces(base, browser) {
         /Planilla interna 544889.*489[\s\S]*180/,
       )
       await page.goto(planLink)
-      await page.locator('main[data-ready=true] .monitoringPeer').waitFor()
+      const loadedPeer = page.locator('main[data-ready=true] .monitoringPeer')
+      await loadedPeer.waitFor()
+      assert.equal(await loadedPeer.count(), 1)
+      assert.match(await loadedPeer.innerText(), /408 mg\/L/)
+      await dayLabel.filter({ hasText: /^19 dic$/ }).waitFor()
       await page
         .getByLabel('Cambiar los dos puntos')
         .selectOption('SF-AYL/SF-PMS')
@@ -520,8 +687,21 @@ export async function checkBronces(base, browser) {
       await share(
         page,
         { ficha: 'colina', vista: 'plazos' },
-        /Comunicación 199 días.*Otras dos medidas 92 días/s,
+        /Comunicación 199 días.*Contención de tuberías 92 días.*Detección de fallas 92 días/s,
       )
+      await reveal('Qué medidas figuran', 'cierres')
+      assert.doesNotMatch(
+        await page.locator('.broncesEvidence').innerText(),
+        /las 14 medidas coinciden/,
+      )
+      await share(
+        page,
+        { ficha: 'colina', vista: 'cierres' },
+        /Planilla 46 14 de 14.*2019 12 de 14.*16112 14 de 14.*S19 y S20/s,
+      )
+      await audit(page)
+      await page.goBack()
+      await query('vista', 'plazos')
       await page.locator('.broncesContext .broncesGraph').click()
       await page.locator('.archiveDraw.ex-plot').waitFor()
       assert.equal(await page.locator('.archiveDraw .ex-series').count(), 1)
@@ -606,6 +786,8 @@ export async function checkBronces(base, browser) {
       assert.equal(await slider.inputValue(), position)
       await page.goBack()
       await query('segundo', '1349')
+      // Atrás puede actualizar la URL un cuadro antes que el control.
+      await slider.and(page.locator('[value="1349"]')).waitFor({ timeout: 2000 })
       assert.equal(await slider.inputValue(), '1349')
       await study.selectOption('monitoreo')
       await page.locator('.ex-reading').waitFor()
@@ -648,7 +830,16 @@ export async function checkBronces(base, browser) {
     if (process.env.PAGES_TEST) {
       const entry = /\/assets\/index-[\w-]+\.js$/
       for (const [suffix, selector, finalText] of [
+        ['?ficha=monitoreo&vista=terreno', '.broncesReading', /10,153.*6,153/s],
+        ['?ficha=monitoreo&vista=redox-yl', '.broncesReading', /304,6 mV/],
+        ['?ficha=monitoreo&vista=rotulos', '.broncesReading', /Seis cifras/],
+        ['?ficha=monitoreo&vista=san-francisco', '.broncesReading', /5,450/],
         ['?ficha=colina', '.broncesReading', /260 m³/],
+        [
+          '?ficha=quilapilun&vista=cierres',
+          '.broncesReading',
+          /4 de 5.*3 de 5.*5 de 5.*S73 y S76/s,
+        ],
         ['?ficha=quilapilun&vista=plazos', '.broncesReading', /136 días/i],
         ['/graficos?estudio=colina', '.explorer', /Rebalse en Colina/i],
       ]) {
@@ -677,7 +868,7 @@ export async function checkBronces(base, browser) {
         }
         await page.locator('main[data-ready=true] ' + selector).waitFor()
         assert.match(await page.locator(selector).innerText(), finalText)
-        if (suffix.includes('vista=plazos')) {
+        if (/vista=(plazos|cierres|terreno|redox-yl)/.test(suffix)) {
           await page.locator('.broncesPart[open] > summary:focus').waitFor()
         }
         await page.unroute(entry)

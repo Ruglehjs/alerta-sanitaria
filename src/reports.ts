@@ -2,7 +2,7 @@ import { waterReport, dgaCampaigns, gates, miningMeasures, cdeComplaint, cdeEnvi
 import { siss, order, charges, criticism, response, review } from './sources'
 import { alertDecree, courtOrder, emergencyCommittee, universitySurvey } from './sources'
 import { environmentalAdvisers, environmentalCooperation, governmentUpdate25, healthUpdate } from './sources'
-import { governmentUpdate26, healthUpdate26 } from './sources'
+import { governmentUpdate26, healthUpdate26, renewalRequest } from './sources'
 import { gore, health, ficha } from './data'
 import { categories, newsPageSize, paginate } from './newsPages'
 import type { Article } from './rios/model'
@@ -29,8 +29,32 @@ const reports = [
     'Oficial',
     'Ministerio de Salud',
     'Salud mantiene la restricción de venta de lechugas solo en un predio',
-    'El Minsal suspendió la medida para los demás predios. La restricción sigue donde se detectó la lechuga con más cobre de lo esperado en la campaña del 11 de diciembre.',
+    'El Minsal suspendió la medida para los demás predios. Una lechuga de la campaña del 11 de diciembre presentó más cobre de lo esperado. Al 26, seguía pendiente el resultado de la contramuestra.',
     healthUpdate26,
+  ],
+  [
+    '2026-12-26',
+    'Oficial',
+    'Superintendencia del Medio Ambiente',
+    'La SMA pidió extender hasta 30 días la paralización de Los Bronces',
+    'La SMA presentó la solicitud al Segundo Tribunal Ambiental el 26 de diciembre. La medida vigente llega hasta el lunes 28. Para extenderla se necesita la autorización del tribunal.',
+    renewalRequest,
+  ],
+  [
+    '2026-12-26',
+    'Empresa',
+    'Anglo American',
+    'Anglo American sostuvo que el tranque Pérez Caldera se mantiene estable',
+    'La minera citó análisis de Arcadis actualizados al 22 de diciembre sobre la estabilidad física del tranque. El comunicado de la empresa no evalúa la calidad del agua del río ni autoriza la reapertura de Los Bronces.',
+    'https://chile.angloamerican.com/es-es/medios/noticias/pr-2026/2026-12-26',
+  ],
+  [
+    '2026-12-25',
+    'Prensa',
+    'Diario y Radio Universidad de Chile',
+    'La U. de Chile y la UC ofrecieron sus laboratorios para estudiar el Mapocho',
+    'Ambas universidades ofrecieron especialistas y equipos para obtener datos independientes y proponer medidas frente a las descargas. El anuncio describe el trabajo previsto, sin entregar nuevos resultados de laboratorio.',
+    'https://radio.uchile.cl/2026/12/25/rectores-de-la-uch-y-la-uc-se-reunen-con-el-ministro-mas-y-ofrecen-ayuda-ante-crisis-ambiental/',
   ],
   [
     '2026-12-25',

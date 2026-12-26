@@ -181,7 +181,9 @@ export function Header(props: NavigationProps) {
             <select
               aria-label="Cambiar río"
               value={props.river}
-              onChange={(e) => visit(switchRiver(e.target.value, props.page))}
+              onChange={(e) =>
+                visit(switchRiver(e.target.value, props.page, location))
+              }
             >
               {props.options.map(({ id, nombre }) => (
                 <option key={id} value={id}>

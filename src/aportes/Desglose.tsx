@@ -23,9 +23,37 @@ export function Section({
   const { id, view } = selection
   const root = name === 'analisis'
   const open = root ? !!view : view === name
+  return (
+    <Disclosure
+      label={label}
+      open={open}
+      selected={view === name}
+      href={findingPath(id, open ? (root ? undefined : 'analisis') : name)}
+      className={root ? 'broncesFold' : ('broncesPart ' + className).trim()}
+    >
+      {children}
+    </Disclosure>
+  )
+}
+
+export function Disclosure({
+  label,
+  open,
+  selected = open,
+  href,
+  className = 'broncesFold',
+  children,
+}: {
+  label: string
+  open: boolean
+  selected?: boolean
+  href: string
+  className?: string
+  children: ReactNode
+}) {
   const anchor = useRef<HTMLElement>(null)
   useEffect(() => {
-    if (view !== name) return
+    if (!selected) return
     const frame = requestAnimationFrame(() => {
       const title = anchor.current
       if (!title || !title.closest('details')?.open) return
@@ -36,17 +64,14 @@ export function Section({
       title.scrollIntoView({ block: 'start', behavior: 'instant' })
     })
     return () => cancelAnimationFrame(frame)
-  }, [id, view, name])
+  }, [href, selected])
   return (
-    <details
-      className={root ? 'broncesFold' : ('broncesPart ' + className).trim()}
-      open={open}
-    >
+    <details className={className} open={open}>
       <summary
         ref={anchor}
         onClick={(event) => {
           event.preventDefault()
-          visit(findingPath(id, open ? (root ? undefined : 'analisis') : name))
+          visit(href)
         }}
       >
         {label} <RiArrowDownSLine aria-hidden />

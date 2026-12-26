@@ -271,17 +271,33 @@ export function Sources({
         {study.mode === 'labs' && (
           <>
             <p>
-              El {maipo.publisher} reunió las cifras en la figura 2. El
-              gobernador regional las difundió el {date(maipo.published)}. La
-              fecha de la toma proviene de la cobertura de la campaña.
-              Consultamos las fuentes el {date(maipo.consulted)}.
+              El {maipo.publisher} informó ocho muestras de agua del{' '}
+              {date(maipo.day)}. M1, M3 y M4 son puntos del río. M2 corresponde
+              al pozo de Cuncumén antes del tratamiento. El informe del{' '}
+              {date(maipo.published)} identifica el manganeso y el cobre como
+              totales. Falta la hora de la toma.
+            </p>
+            <p>
+              {study.area === 'captacion'
+                ? 'La PUCV aclaró que estos resultados por sí solos no permiten concluir que el agua subterránea esté contaminada.'
+                : 'Para el cobre de M3, la PUCV planteó dos posibles explicaciones de la diferencia entre laboratorios. Pueden influir el método o las diferencias entre las muestras. Falta confirmarlo.'}{' '}
+              Consulta del {date(maipo.consulted)}.
             </p>
             <div className="ex-links">
+              <Original
+                url={maipo.report}
+                label="Informe preliminar · 5 páginas"
+              />
+              <Original
+                url={maipo.clarification}
+                label="Aclaración de la PUCV · 25 dic"
+              />
+              <Original url={maipo.dga} label="Respuesta de la DGA · 25 dic" />
               <Original url={maipo.map} label="Mapa de puntos" />
               <Original url={maipo.figure} label="Figura 2 · pág. 3" />
               <Original url={maipo.conclusion} label="Conclusión técnica" />
               <Original url={maipo.post} label="Publicación original" />
-              <Original url={maipo.sampling} label="Fecha de muestreo" />
+              <Original url={maipo.sampling} label="Cobertura de la campaña" />
             </div>
           </>
         )}

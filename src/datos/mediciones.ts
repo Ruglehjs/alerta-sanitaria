@@ -119,7 +119,8 @@ export function copper(snapshot?: Snapshot): Insight | undefined {
     metric: increases + ' de ' + b.length,
     caption: 'puntos con alza de cobre total',
     chart: {
-      kind: 'contrast',
+      kind: 'changes',
+      up: increases,
       rows: b.map((entry, i) => [
         entry.station + ' · ' + (i < 3 ? 'subió' : 'bajó'),
         a[i].result + ' → ' + entry.result + ' mg/L',
@@ -422,7 +423,8 @@ export function arsenic(samples: Result[]): Insight | undefined {
 }
 
 export function labs(): Insight | undefined {
-  const point = maipo.points.find((p) => p.site === 'M3' && p.matrix === 'rio')
+  const river = maipo.points.filter((p) => p.matrix === 'rio')
+  const point = river.find((p) => p.site === 'M3')
   if (!point) return
   const a = point.results['LSA-PUCV'].cux,
     b = point.results['CEAM-UPLA'].cux
@@ -433,15 +435,15 @@ export function labs(): Insight | undefined {
     place: 'Río Maipo · Punto M3, San Antonio',
     date: '20 dic 2026',
     status: 'Resultados preliminares',
-    title: 'Dos laboratorios quedaron a lados distintos del límite de riego',
+    title: 'En M3, solo un laboratorio midió cobre sobre el límite de riego',
     summary:
-      'Para el mismo punto del Maipo, la PUCV informó ' +
+      'La PUCV midió ' +
       a +
-      ' mg/L de cobre y la UPLA, ' +
+      ' mg/L de cobre total, sobre el límite de riego de 0,20 mg/L. La UPLA midió ' +
       b +
-      ' mg/L. La primera cifra supera los 0,20 mg/L que usó la PUCV como referencia para riego. La segunda queda por debajo.',
+      ' mg/L, bajo el límite. En M1 y M4, ambos laboratorios lo superaron.',
     scope:
-      'La PUCV pidió confirmar los resultados y unificar los procedimientos. La figura no permite decidir cuál valor es correcto ni si se analizó la misma fracción del cobre.',
+      'Según la PUCV, la diferencia podría deberse a los métodos o a las propias muestras. Falta confirmarlo. La DGA advirtió que una jornada no permite establecer el origen de los metales.',
     metric: num(Math.round((number(a) / number(b)) * 10) / 10) + ' veces',
     caption: 'al dividir la cifra de la PUCV por la de la UPLA',
     chart: {
@@ -456,8 +458,19 @@ export function labs(): Insight | undefined {
       ],
     },
     method:
-      'Dividimos el resultado de LSA-PUCV por el de CEAM-UPLA en PO3/M3. La figura no identifica la hora, la técnica ni si ambos laboratorios analizaron una misma muestra. Se excluye el pozo de Cuncumén, identificado como M2.',
+      'Dividimos el resultado de la PUCV por el de la UPLA en PO3/M3. No promediamos las cifras. La tabla reúne 12 resultados en seis filas, una por punto del río y laboratorio. Los seis de manganeso total y cinco de cobre total superaron la referencia de riego de 0,20 mg/L. Se excluye el pozo de Cuncumén (M2).',
     sources: [
+      {
+        title: 'PUCV · Informe preliminar completo',
+        url: maipo.report,
+        locator:
+          '24 dic 2026 · Página 1, fecha y fracción total. Páginas 2 y 3, métodos y diferencias entre laboratorios. Página 5, recomendaciones.',
+      },
+      {
+        title: 'DGA · Qué se puede concluir sobre el riego',
+        url: maipo.dga,
+        locator: '25 dic 2026 · Página 1, viñetas 1, 2 y 6 a 9.',
+      },
       {
         title: 'PUCV · Resultados preliminares',
         url: maipo.figure,
@@ -476,6 +489,28 @@ export function labs(): Insight | undefined {
           '24 dic 2026 · Apartado 4, recomendaciones para confirmar los resultados.',
       },
     ],
+    records: {
+      columns: [
+        'Punto del río Maipo',
+        'Laboratorio',
+        'Cobre total (mg/L)',
+        'Manganeso total (mg/L)',
+        'Fecha de toma',
+        'Método',
+        'Fuente preliminar',
+      ],
+      rows: river.flatMap((p) =>
+        Object.entries(p.results).map(([lab, values]) => [
+          p.code,
+          lab,
+          values.cux,
+          values.mnx,
+          maipo.day,
+          maipo.methods[lab as keyof typeof maipo.methods],
+          'PUCV · Figura 2, p. 3 · ' + maipo.report + '#page=3',
+        ]),
+      ),
+    },
     more: {
       label: 'Ver los dos laboratorios en el Maipo',
       href: '/rios/maipo/mediciones?dato=2026-12-20-rio-maipo-m3-cobre-po3-m3-lsa-pucv',

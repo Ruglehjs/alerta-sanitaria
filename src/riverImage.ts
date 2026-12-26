@@ -1,3 +1,5 @@
+import { shareFrame } from '@/share/frame'
+import { monitoringSource, photoCredit } from './share/identity'
 import { coverPhotos, type CoverReport } from './hero'
 import { date } from './data'
 
@@ -12,11 +14,10 @@ async function loadImage(src: string) {
 export async function riverImage(report: CoverReport, url: string) {
   const { river, title, place, result } = report
   if (!result) throw Error('No hay muestra')
-  const canvas = document.createElement('canvas')
-  canvas.width = 1080
-  canvas.height = 1350
-  const ctx = canvas.getContext('2d')
-  if (!ctx) throw Error('Sin lienzo para la portada')
+  const [{ canvas, ctx, header, finish }, photo] = await Promise.all([
+    shareFrame(),
+    loadImage('/photos/' + river + '.jpg'),
+  ])
 
   const root = document.documentElement
   const dark = root.classList.contains('dark')
@@ -31,11 +32,6 @@ export async function riverImage(report: CoverReport, url: string) {
 
   // Esperar la foto real de la estación antes de habilitar la descarga.
   // Conservar las proporciones y cubrir todo el fondo sin bandas vacías.
-  const [logo, photo] = await Promise.all([
-    loadImage('/gota.svg?v=3').catch(() => null),
-    loadImage('/photos/' + river + '.jpg'),
-    document.fonts.ready,
-  ])
   const scale = Math.max(
     canvas.width / photo.naturalWidth,
     canvas.height / photo.naturalHeight,
@@ -85,27 +81,7 @@ export async function riverImage(report: CoverReport, url: string) {
     ctx.fillRect(63, y, 954, 2)
   }
 
-  if (logo) ctx.drawImage(logo, 63, 50, 54, 54)
-  text(
-    'ALERTA SANITARIA',
-    logo ? 131 : 63,
-    94,
-    '720 54px "Barlow Condensed", sans-serif',
-    ink,
-    500,
-    -2,
-  )
-  ctx.textAlign = 'right'
-  text(
-    new URL(url).hostname,
-    1017,
-    91,
-    '600 32px "IBM Plex Sans", sans-serif',
-    muted,
-    400,
-  )
-  ctx.textAlign = 'left'
-  rule(145)
+  header('Ríos y esteros')
   text(
     (place + '   /   ' + result.date).toUpperCase(),
     63,
@@ -168,7 +144,7 @@ export async function riverImage(report: CoverReport, url: string) {
   )
   if (hasDetail)
     text(report.note!, 63, 862, '520 29px "IBM Plex Sans", sans-serif', muted)
-  rule(901)
+  rule(890)
   const parameter = [report.name, result.unit].filter(Boolean).join('  ·  ')
   const subtitle =
     hasDetail || parameter.length > 28
@@ -177,7 +153,7 @@ export async function riverImage(report: CoverReport, url: string) {
   text(
     parameter,
     63,
-    968,
+    950,
     '700 39px "IBM Plex Sans", sans-serif',
     ink,
     subtitle ? 575 : 954,
@@ -187,7 +163,7 @@ export async function riverImage(report: CoverReport, url: string) {
     text(
       subtitle,
       1017,
-      965,
+      947,
       '510 32px "IBM Plex Sans", sans-serif',
       muted,
       365,
@@ -195,20 +171,21 @@ export async function riverImage(report: CoverReport, url: string) {
   ctx.textAlign = 'center'
   ctx.lineWidth = 6
   const last = result.week.length - 1
+  const graphY = (top: number) => 998 + top * 1.18
   for (const top of result.limits ?? []) {
     ctx.beginPath()
     ctx.strokeStyle = muted
     ctx.lineWidth = 3
     ctx.setLineDash([14, 10])
-    ctx.moveTo(70, 1026 + top * 1.25)
-    ctx.lineTo(1010, 1026 + top * 1.25)
+    ctx.moveTo(70, graphY(top))
+    ctx.lineTo(1010, graphY(top))
     ctx.stroke()
     ctx.setLineDash([])
     ctx.lineWidth = 6
   }
   const graph = result.week.map(({ top }, i) => ({
     x: last ? 117 + (i * 846) / last : 540,
-    y: top === null ? null : 1026 + top * 1.25,
+    y: top === null ? null : graphY(top),
   }))
   graph.forEach(({ x, y }, i) => {
     const prev = graph[i - 1]
@@ -225,7 +202,7 @@ export async function riverImage(report: CoverReport, url: string) {
     const bound = result.week[i].boundary
     if (bound !== undefined) {
       ctx.beginPath()
-      ctx.arc(x, 1026 + bound * 1.25, 10, 0, Math.PI * 2)
+      ctx.arc(x, graphY(bound), 10, 0, Math.PI * 2)
       ctx.fillStyle = background
       ctx.fill()
       ctx.strokeStyle = highlight
@@ -242,7 +219,7 @@ export async function riverImage(report: CoverReport, url: string) {
     text(
       label,
       x,
-      1214,
+      1163,
       '700 35px "IBM Plex Sans", sans-serif',
       active ? highlight : ink,
       129,
@@ -250,31 +227,34 @@ export async function riverImage(report: CoverReport, url: string) {
     text(
       [tick ?? date(day, false), secondLine].filter(Boolean).join(' '),
       x,
-      1256,
+      1203,
       '540 29px "IBM Plex Sans", sans-serif',
       muted,
       last < 4 ? 204 : 124,
     )
   })
-  const credit =
-    '  ·  Foto adaptada de ' +
-    coverPhotos[river as keyof typeof coverPhotos].credit
-  text(
-    (report.source ?? 'SMA MP-016-2026') +
-      (result.limit ? '  ·  Riego NCh 1333' : '') +
-      credit,
-    540,
-    1320,
-    '500 23px "IBM Plex Sans", sans-serif',
-    muted,
-    972,
-  )
-
-  const png = await new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(Error('PNG no disponible'))),
-      'image/png',
-    )
+  const source = [
+    result.independent
+      ? result.week.map((point) => point.tick).join(' y ')
+      : (report.source ?? monitoringSource),
+    result.limit && 'Riego NCh 1333',
+  ]
+    .filter(Boolean)
+    .join(' · ')
+  const attribution = coverPhotos[river as keyof typeof coverPhotos]
+  const copyright = photoCredit(attribution)
+  const png = await finish(source, {
+    description: [
+      title,
+      place,
+      result.date,
+      report.name,
+      result.measured,
+      source,
+      url,
+      copyright,
+    ].join(' · '),
+    copyright,
   })
   return new File(
     [png],

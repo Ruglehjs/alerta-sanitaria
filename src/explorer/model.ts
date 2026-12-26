@@ -138,13 +138,13 @@ export function reference(study: Study, key: string): Reference | undefined {
   // La figura 2 aplica la misma referencia de riego al río y al pozo.
   // La captación de San Enrique tiene otra referencia y otro uso.
   if (study.mode === 'labs') {
-    if (key === 'mnx' || key === 'cux')
+    if (key === 'mn' || key === 'cu')
       return {
         preliminary: true,
         value: magnitude(maipo.irrigation)!,
         use: 'riego',
         source: 'NCh 1333 según PUCV',
-        url: maipo.figure,
+        url: maipo.report + '#page=3',
       }
     return
   }

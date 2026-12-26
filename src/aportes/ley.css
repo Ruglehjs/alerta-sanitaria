@@ -1,0 +1,31 @@
+.lawGuide .broncesTop {
+  margin-bottom: 0;
+}
+.lawGuide .broncesLead .contributor {
+  font-size: 14px;
+}
+.lawGuide .broncesFold + .broncesFold {
+  border-top: 0;
+}
+.lawGuide .authorNote p {
+  font: inherit;
+}
+.lawGuide .authorNote h3 {
+  font-size: 21px;
+}
+.lawGuide .publication a {
+  min-height: 44px;
+}
+@media (min-height: 500px) {
+  .lawGuide .broncesTop {
+    position: sticky;
+    top: var(--header);
+    z-index: 4;
+    padding-block: 5px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+  }
+  .lawGuide .broncesReading :is(summary, a, button) {
+    scroll-margin-top: 66px;
+  }
+}

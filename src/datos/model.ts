@@ -3,6 +3,7 @@ export type Source = { title: string; url: string; locator: string }
 export type Row = [label: string, value: string]
 export type EvidenceChart =
   | { kind: 'deadline'; rows: Row[]; elapsed: number; limit: number }
+  | { kind: 'changes'; rows: Row[]; up: number }
   | { kind: 'sequence' | 'contrast'; rows: Row[] }
   | {
       kind: 'bars'

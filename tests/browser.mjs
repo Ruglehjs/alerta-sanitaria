@@ -1,12 +1,16 @@
+import { checkBibliography } from './bibliografia-browser.mjs'
 import { checkRivers } from './rivers-browser.mjs'
 import { checkAtlas } from './atlas-browser.mjs'
 import { checkSeries } from './series-browser.mjs'
 import { checkInsights } from './datos-importantes-browser.mjs'
 import { checkBronces } from './los-bronces-browser.mjs'
+import { checkLawGuide } from './ley-19300-browser.mjs'
 import { chromium } from 'playwright'
 import AxeBuilder from '@axe-core/playwright'
 import { strict as assert } from 'node:assert'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { crc32 } from 'node:zlib'
+import photos from '../src/riverPhotos.json' with { type: 'json' }
 
 const base = process.env.PREVIEW_URL || 'http://localhost:4298/'
 const browser = await chromium.launch({
@@ -307,6 +311,28 @@ try {
       assert.equal(
         (await imageDownload).suggestedFilename(),
         `alertasanitaria-RM-LA-${sampleDay}.png`,
+      )
+      const png = await readFile(await (await imageDownload).path())
+      const photo = photos.mapocho
+      const metadata = {}
+      for (let i = 8; i < png.length;) {
+        const end = i + 8 + png.readUInt32BE(i)
+        if (png.toString('ascii', i + 4, i + 8) === 'iTXt') {
+          assert.equal(crc32(png.subarray(i + 4, end)), png.readUInt32BE(end))
+          const [key, value] = png
+            .toString('utf8', i + 8, end)
+            .split('\0'.repeat(5))
+          metadata[key] = value
+        }
+        i = end + 4
+      }
+      for (const field of ['Foto adaptada', photo.by, photo.url, photo.license])
+        assert(metadata.Copyright.includes(field))
+      assert(metadata.Description.includes('MP-016-2026'))
+      assert(
+        metadata.Description.includes(
+          await p.locator('.shareSheet input').inputValue(),
+        ),
       )
       await p.keyboard.press('Escape')
       await p.locator('.share:focus').waitFor()
@@ -671,8 +697,8 @@ try {
       await p.waitForURL((url) => url.searchParams.get('estudio') === 'maipo')
       await station.selectOption('M3')
       await p.waitForURL((url) => url.searchParams.get('punto') === 'M3')
-      await combo('Parámetro').selectOption('cux')
-      await p.waitForURL((url) => url.searchParams.get('parametro') === 'cux')
+      await combo('Parámetro').selectOption('cu')
+      await p.waitForURL((url) => url.searchParams.get('parametro') === 'cu')
       await result.filter({ hasText: '0,764 mg/L' }).waitFor()
       assert.equal(await result.innerText(), '0,764 mg/L')
       const labs = p.getByRole('slider', {
@@ -690,6 +716,7 @@ try {
       )
       assert.equal(labURL.searchParams.get('muestra'), 'CEAM-UPLA')
       assert.equal(labURL.searchParams.get('punto'), 'M3')
+      assert.equal(labURL.searchParams.get('parametro'), 'cu')
       await p.locator('img.sharePreview').waitFor()
       await p.keyboard.press('Escape')
       await p.locator('.ex-labs a').click()
@@ -948,7 +975,25 @@ try {
       if (name === 'Riego y alimentos') {
         await p.getByText('12 muestras de suelo y hortalizas').waitFor()
         assert.equal(await p.locator('.foodMarks span').count(), 12)
+        const foodBalance = p.locator('.foodBalance')
+        assert.match(
+          await foodBalance.innerText(),
+          /qué parte de la cosecha se analizó ni cuánta resultó afectada.*5\.063 hectáreas de hortalizas/s,
+        )
         await shot('alimentos')
+        const scope = p.getByText('Alcance del muestreo', { exact: true })
+        await scope.focus()
+        await p.keyboard.press('Enter')
+        const counts = p.locator('.foodStudy details[open]')
+        await counts
+          .getByText('Tres eran de lechuga.', { exact: true })
+          .waitFor()
+        assert.match(
+          await counts.innerText(),
+          /8 predios.*Tres eran de lechuga/s,
+        )
+        await p.keyboard.press('Space')
+        assert.equal(await counts.count(), 0)
         await topic('Riego')
         await p.locator('.ex-graph').waitFor()
         assert.equal(await p.locator('.ex-canals').isVisible(), false)
@@ -1474,7 +1519,9 @@ try {
     await checkRivers(base, browser)
     await checkSeries(base, browser)
     await checkBronces(base, browser)
+    await checkLawGuide(base, browser)
     await checkInsights(base, browser)
+    await checkBibliography(base, browser)
   }
 } finally {
   await browser.close()

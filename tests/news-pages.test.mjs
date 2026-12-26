@@ -1,5 +1,8 @@
 import { strict as assert } from 'node:assert'
 import test from 'node:test'
+import maipo from '../src/explorer/data/maipo-2026-12-20.json' with { type: 'json' }
+import news from '../src/rios/noticias.json' with { type: 'json' }
+import cases from '../src/rios/casos.json' with { type: 'json' }
 import { testVite } from './vite.mjs'
 
 const vite = await testVite()
@@ -8,6 +11,84 @@ const { categories, newsPageAsset, newsPageSize } =
   await vite.ssrLoadModule('/src/newsPages.ts')
 const { newsPageCounts, newsRows, selectNews, taggedArticles } =
   await vite.ssrLoadModule('/src/reports.ts')
+
+test('Maipo distingue muestreo, informe, aclaraciones, red y denuncia', () => {
+  const stories = news.filter((r) => r.caso === 'maipo')
+  const story = (url, day, kind) => {
+    const rows = stories.filter((r) => r.url === url)
+    assert.equal(rows.length, 1, url)
+    assert.equal(rows[0].tipo, kind)
+    assert.equal(rows[0].fecha, day)
+    assert.equal(rows[0].publicacion, day)
+    return rows[0].titulo + ' ' + rows[0].texto
+  }
+  assert.match(
+    story(maipo.report + '#page=3', '2026-12-24', 'Universidad'),
+    /seis resultados de manganeso.*20 de diciembre.*Cinco de los seis.*0,20 mg\/L.*pozo/,
+  )
+  assert.match(
+    story(maipo.clarification, '2026-12-25', 'Universidad'),
+    /no se puede concluir/,
+  )
+  assert.match(
+    story(maipo.dga, '2026-12-25', 'Oficial'),
+    /no bastan.*descargas mineras/,
+  )
+  const water = stories.find((r) => r.url.includes('w3-article-24075'))
+  assert.match(water.texto, /red de agua potable/)
+  const coast = stories.find((r) => r.url.includes('directemar-realiza-cuarto'))
+  assert.match(
+    story(coast.url, '2026-12-26', 'Oficial'),
+    /cuarto muestreo.*no entrega concentraciones/,
+  )
+  const events = cases.find((c) => c.id === 'maipo').hitos
+  assert.equal(events.filter((e) => e.url === coast.url).length, 1)
+  assert(
+    events.some(
+      (h) =>
+        h.fecha === '2026-12-25' && /pidió evaluar una alerta/.test(h.titulo),
+    ),
+  )
+  assert(
+    events.some((h) => h.fecha === '2026-12-26' && /denuncia/.test(h.titulo)),
+  )
+})
+
+test('El anuncio de la SMA y el ingreso de la solicitud son hitos distintos', async () => {
+  const { events } = await vite.ssrLoadModule('/src/events.ts')
+  const { renewalRequest } = await vite.ssrLoadModule('/src/sources.ts')
+  const rows = newsRows('Oficial').filter((row) => row[5] === renewalRequest)
+  assert.equal(rows.length, 1)
+  assert.equal(rows[0][0], '2026-12-26')
+  assert.match(rows[0][4], /28.*autorización/)
+  assert(
+    events.some(
+      (e) => e.date === '25 dic 2026' && /anuncia que pedirá/.test(e.title),
+    ),
+  )
+  const request = events.find((e) =>
+    e.refs.some(([, url]) => url === renewalRequest),
+  )
+  assert.equal(request.date, '26 dic 2026')
+  assert.match(request.text, /hasta 30 días corridos/)
+  assert.match(request.scope, /Sernageomin/)
+})
+
+test('La evaluación del tranque es una declaración de la empresa, con fecha de análisis propia', () => {
+  const statement = newsRows('Todas').filter((row) =>
+    row[5].endsWith('/pr-2026/2026-12-26'),
+  )
+  assert.equal(statement.length, 1)
+  assert.deepEqual(statement[0].slice(0, 3), [
+    '2026-12-26',
+    'Empresa',
+    'Anglo American',
+  ])
+  assert.match(
+    statement[0][4],
+    /Arcadis.*22 de diciembre.*no evalúa.*ni autoriza/,
+  )
+})
 
 test('Las notas universitarias usan la fecha de difusión y conservan su fuente', async () => {
   const { default: articles } = await vite.ssrLoadModule(

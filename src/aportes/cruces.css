@@ -108,10 +108,10 @@
   color: var(--quiet);
   line-height: 1.58;
 }
-.monitoringMethod summary::after {
+.monitoringMethod > summary::after {
   content: '+';
 }
-.monitoringMethod[open] summary::after {
+.monitoringMethod[open] > summary::after {
   content: '−';
 }
 @media (max-width: 580px) {

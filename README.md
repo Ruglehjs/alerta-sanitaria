@@ -34,7 +34,17 @@ En **Más → Datos importantes** puedes recorrer 20 hallazgos de diez ríos. Ca
 
 El [registro de la investigación](docs/datos-importantes.md) detalla el corte de datos y cómo se contrastaron las cifras.
 
-## Aportes ciudadanos · Los Bronces
+## Aportes ciudadanos
+
+En **Más → Aportes ciudadanos → Leer la guía** puedes consultar la [Ley 19.300 y sus fuentes](docs/ley-19300.md). La guía explica qué se puede concluir de una muestra del río y cómo pedir análisis o denunciar una posible infracción.
+
+### Bibliografía del Mapocho y el Maipo
+
+En **Más → Aportes ciudadanos → Ver bibliografía** puedes recorrer 35 referencias sobre agua, sedimentos, suelos y cultivos. Cada lectura distingue el material consultado, su fecha y lo que permite concluir. El [registro del aporte](docs/bibliografia.md) explica cómo se trataron los enlaces repetidos y los trabajos de acceso parcial.
+
+![Lectura de un estudio del Mapocho con sus límites de interpretación](docs/imagenes/bibliografia.png)
+
+### Los Bronces
 
 En **Más → Aportes ciudadanos → Ver hallazgos** se puede elegir Mapocho, Quilapilún o Colina. La primera vista ofrece una conclusión breve y sus límites. **Análisis y fuentes** abre el detalle del tema elegido.
 

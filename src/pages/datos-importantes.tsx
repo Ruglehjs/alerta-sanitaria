@@ -16,6 +16,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog'
 import { visit, type PageComponent } from '@/navigation'
+import { posterText } from '@/datos/lamina'
 import {
   insightPath,
   selectInsight,
@@ -24,6 +25,7 @@ import {
 } from '@/datos/model'
 
 function Share({ item, path }: { item: Insight; path: string }) {
+  const { text, imageAlt } = posterText(item)
   const makeImage = useCallback(async () => {
     const { insightImage } = await import('../datos/imagen')
     return insightImage(item, path)
@@ -35,19 +37,12 @@ function Share({ item, path }: { item: Insight; path: string }) {
           <RiShareFill aria-hidden /> Compartir
         </Button>
       </DialogTrigger>
-      <DialogContent className="shareSheet">
+      <DialogContent className="shareSheet insightSheet">
         <DialogTitle>Compartir hallazgo</DialogTitle>
         <ImageActions
           label={item.title}
-          text={[
-            item.place,
-            item.date,
-            item.status,
-            item.title,
-            item.metric + ' ' + item.caption,
-            item.summary,
-            item.scope,
-          ].join(' · ')}
+          text={text}
+          imageAlt={imageAlt}
           url={
             typeof window === 'undefined'
               ? path

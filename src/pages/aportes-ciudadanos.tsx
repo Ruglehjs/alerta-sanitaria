@@ -6,9 +6,12 @@ import { scopedPath } from '@/navigation'
 import type { RiverOption } from '@/rios/model'
 import { Source } from '@/components/Source'
 import { Button } from '@/components/ui/button'
+import { LawGuide, LawPreview } from '@/aportes/LeyAmbiental'
+import { isLaw } from '@/aportes/ley'
 import { Investigation, InvestigationPreview } from '@/aportes/Investigacion'
 import type { Comparisons } from '@/aportes/cotejo'
 import { isInvestigation } from '@/aportes/informe'
+import { Bibliography, BibliographyPreview } from '@/aportes/Bibliografia'
 
 const article =
   'https://revistas.academia.cl/index.php/esp/article/view/1116/1234'
@@ -16,8 +19,8 @@ const agreement =
   'https://www.codelco.com/prontus_codelco/site/docs/20111110/20111110104055/01comunicado_aac_230812.pdf'
 
 export default function Contributions({
-  river,
-  path = '',
+  river = { id: 'mapocho', nombre: 'Río Mapocho' },
+  path = '/aportes-ciudadanos',
   search,
   findings,
 }: {
@@ -26,24 +29,37 @@ export default function Contributions({
   path?: string
   search?: string
 }) {
+  if (isLaw(path, search)) return <LawGuide river={river} search={search} />
   if (isInvestigation(path))
     return <Investigation search={search} facts={findings} />
-  if (river && river.id !== 'mapocho')
+  const { id } = river
+  if (
+    (id === 'mapocho' || id === 'maipo') &&
+    search &&
+    new URLSearchParams(search).get('aporte') === 'bibliografia'
+  )
+    return <Bibliography river={id} search={search} />
+  if (id !== 'mapocho')
     return (
-      <section className="station sectionIntro">
-        <div>
-          <h2>Aportes ciudadanos · {river.nombre}</h2>
-          <p>
-            Aún no hay aportes revisados para este río. Puedes enviar una
-            lectura con su autor, lugar, fecha y fuente.
-          </p>
+      <>
+        <div className="station sectionIntro">
+          <div>
+            <h2>Aportes ciudadanos · {river.nombre}</h2>
+            <p>
+              {id === 'maipo'
+                ? 'Consulta la bibliografía de la cuenca del Maipo y la guía sobre la ley ambiental.'
+                : 'Esta guía se aplica en todo Chile. Puedes enviar un aporte sobre este río con su autor, lugar, fecha y fuente.'}
+            </p>
+          </div>
+          <Button asChild variant="outline">
+            <a href={scopedPath(river.id, 'contacto')}>
+              Compartir una fuente <ArrowRight />
+            </a>
+          </Button>
         </div>
-        <Button asChild variant="outline">
-          <a href={scopedPath(river.id, 'contacto')}>
-            Compartir una fuente <ArrowRight />
-          </a>
-        </Button>
-      </section>
+        {id === 'maipo' && <BibliographyPreview river={id} />}
+        <LawPreview river={river} />
+      </>
     )
   return (
     <>
@@ -51,7 +67,8 @@ export default function Contributions({
         <div>
           <h2>Aportes ciudadanos</h2>
           <p>
-            Lecturas de la comunidad sobre Los Bronces y la cuenca del Mapocho.
+            Lecturas de la comunidad sobre Los Bronces, el Mapocho, el Maipo y
+            la ley ambiental en Chile.
           </p>
         </div>
         <Button asChild variant="outline">
@@ -61,6 +78,8 @@ export default function Contributions({
         </Button>
       </div>
       <InvestigationPreview />
+      <BibliographyPreview river={id} />
+      <LawPreview river={river} />
       <article className="contribution" aria-labelledby="conflicto">
         <div>
           <div className="eyebrow">

@@ -97,6 +97,48 @@ test('Las horas distinguen el inicio de la descarga, el plazo, el aviso y las re
   )
 })
 
+test('La tabla del Maipo reproduce los 12 resultados del río sin contar el pozo', () => {
+  const item = get('cobre-maipo')
+  const { rows } = item.records
+  assert.equal(rows.length, 6)
+  assert.deepEqual(
+    rows.map((r) => r.slice(0, 4)),
+    [
+      ['PO1/M1', 'LSA-PUCV', '0,205', '0,509'],
+      ['PO1/M1', 'CEAM-UPLA', '0,541', '0,970'],
+      ['PO3/M3', 'LSA-PUCV', '0,764', '0,741'],
+      ['PO3/M3', 'CEAM-UPLA', '0,098', '1,080'],
+      ['PO4/M4', 'LSA-PUCV', '0,378', '0,662'],
+      ['PO4/M4', 'CEAM-UPLA', '0,282', '0,628'],
+    ],
+  )
+  const over = (i) =>
+    rows.filter((r) => Number(r[i].replace(',', '.')) > item.chart.limit.value)
+  assert.equal(item.chart.limit.value, 0.2)
+  assert.equal(over(2).length, 5)
+  assert.equal(over(3).length, 6)
+  const river = samples.filter(
+    (r) => r.caso === 'maipo' && r.fecha === '2026-12-20',
+  )
+  assert.equal(river.length, 12)
+  for (const [point, lab, cu, mn, date, method, source] of rows) {
+    for (const [parametro, value] of [
+      ['Cobre total', cu],
+      ['Manganeso total', mn],
+    ]) {
+      const sample = river.find(
+        (r) => r.muestra === point + ' · ' + lab && r.parametro === parametro,
+      )
+      assert.equal(sample.original, value)
+      assert.equal(sample.fraccion, 'total')
+      assert.equal(sample.metodo, method)
+      assert.equal(sample.fecha, date)
+      assert.equal(sample.hora, null)
+      assert(source.endsWith(sample.url))
+    }
+  }
+})
+
 test('Cada par del Mapocho conserva hora, anexo, signo, celda y certificado', () => {
   const rows = get('molibdeno-17-puntos').records.rows
   assert.equal(rows.length, 34)

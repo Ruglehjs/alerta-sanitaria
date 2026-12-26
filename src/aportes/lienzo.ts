@@ -1,12 +1,7 @@
+import { shareFrame } from '@/share/frame'
 // Gráficos compartidos en formato vertical. Los colores se leen al abrir Compartir.
 export async function chartCanvas() {
-  const canvas = document.createElement('canvas')
-  canvas.width = 1080
-  canvas.height = 1350
-  const context = canvas.getContext('2d')
-  if (!context) throw Error('No se pudo preparar el gráfico')
-  const ctx = context
-  await document.fonts.ready
+  const { ctx, header, finish } = await shareFrame()
   const style = getComputedStyle(document.documentElement)
   const color = (key: string) => style.getPropertyValue('--' + key).trim()
   const first = color('highlight'),
@@ -51,12 +46,17 @@ export async function chartCanvas() {
     ctx.stroke()
     ctx.setLineDash([])
   }
-  const png = () =>
-    new Promise<Blob>((resolve, reject) =>
-      canvas.toBlob(
-        (blob) => (blob ? resolve(blob) : reject(Error('Sin imagen'))),
-        'image/png',
-      ),
-    )
-  return { ctx, color, first, second, ink, muted, grid, text, line, png }
+  return {
+    ctx,
+    color,
+    first,
+    second,
+    ink,
+    muted,
+    grid,
+    text,
+    line,
+    header,
+    finish,
+  }
 }

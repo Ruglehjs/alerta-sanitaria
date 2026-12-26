@@ -7,10 +7,12 @@ import {
   type Station,
 } from './data'
 import { gauges } from './geo'
+import { monitoringSource, shareDomain } from './share/identity'
 import cards from './cards.json'
 import potable from '../public/data/resumen-potable.json' with { type: 'json' }
 import { links, route, type Initial } from './navigation'
 import { insightPath } from './datos/model'
+import { isLaw, lawPath, lawSummary, lawTitle } from './aportes/ley'
 import { sectionPath } from './rios/model'
 import { newsPath, stationPath, riverContext } from './navigation'
 import {
@@ -78,8 +80,8 @@ const sections = {
     'Sigue las novedades sobre Los Bronces y la cuenca del Mapocho. Encuentra comunicados oficiales, cobertura de prensa y declaraciones de la empresa.',
   ],
   'aportes-ciudadanos': [
-    'Aportes ciudadanos sobre Los Bronces y el Mapocho',
-    'Consulta los archivos filtrados de Los Bronces y el artículo de Javier Zúñiga Tapia sobre la disputa entre Codelco y Anglo American.',
+    'Aportes ciudadanos sobre el Mapocho y el Maipo',
+    'Revisa la bibliografía del Mapocho y el Maipo, la guía sobre la Ley 19.300, los archivos de Los Bronces y el artículo de Javier Zúñiga Tapia.',
   ],
 }
 export const sectionPaths = Object.keys(sections).map((key) => '/' + key)
@@ -169,6 +171,7 @@ export function head(initial: Initial) {
   const section = page as keyof typeof sections
   const selectedCase = rivers?.current
   const investigation = isInvestigation(path)
+  const law = isLaw(path, initial.search)
   const chart = isArchiveChart(path)
   const key = selectedCase
     ? 'rios-' +
@@ -231,6 +234,23 @@ export function head(initial: Initial) {
             '. Los aportes se revisan antes de publicarse.'
     }
   }
+  if (page === 'aportes-ciudadanos' && chosen?.id === 'maipo' && !investigation)
+    description =
+      'Revisa la bibliografía ciudadana sobre la cuenca del Maipo, sus estaciones y sedimentos, y la guía sobre la Ley 19.300.'
+  const bibliography =
+    page === 'aportes-ciudadanos' &&
+    !investigation &&
+    (!chosen || chosen.id === 'mapocho' || chosen.id === 'maipo') &&
+    new URLSearchParams(initial.search).get('aporte') === 'bibliografia'
+  if (bibliography) {
+    title = 'Bibliografía del Mapocho y el Maipo · Aportes ciudadanos'
+    description =
+      'Estudios, informes y notas sobre el agua, los sedimentos y los cultivos. Consulta el alcance y la fuente de cada lectura.'
+  }
+  if (law) {
+    title = lawTitle
+    description = lawSummary
+  }
   const filtered = news && news.filter !== 'Todas'
   if (news) {
     if (filtered) title += ' · ' + news.filter
@@ -242,27 +262,36 @@ export function head(initial: Initial) {
   }
   const url =
     origin +
-    (insight
-      ? insightPath(insight.id)
-      : selectedCase
-        ? sectionPath(selectedCase.id, rivers.section)
-        : news
-          ? newsPath(news.filter, news.current)
-          : page === 'rio'
-            ? stationPath(station)
-            : investigation
-              ? chart
-                ? chartPath
-                : investigationPath
-              : '/' + page)
+    (law
+      ? lawPath()
+      : insight
+        ? insightPath(insight.id)
+        : selectedCase
+          ? sectionPath(selectedCase.id, rivers.section)
+          : news
+            ? newsPath(news.filter, news.current)
+            : page === 'rio'
+              ? stationPath(station)
+              : investigation
+                ? chart
+                  ? chartPath
+                  : investigationPath
+                : bibliography
+                  ? '/aportes-ciudadanos?aporte=bibliografia'
+                  : '/' + page)
   const cover = key === 'RM-LA'
   const image =
     origin +
-    (page === 'rio' ? '/social/v3/' : '/social/v2/') +
+    (page === 'rio' || page === 'datos-importantes'
+      ? '/social/v3/'
+      : '/social/v2/') +
     key.toLowerCase()
   const photo = page === 'rio' ? photos[riverForStation(station)] : null
   const alt =
     (selectedCase ? title : cards[key as keyof typeof cards].join(' · ')) +
+    (photo ? ' · ' + station + ' · ' + monitoringSource : '') +
+    ' · ' +
+    shareDomain +
     (cover
       ? '. Fotografía del río Mapocho en Santiago por Deensel (CC BY 2.0).'
       : photo
@@ -273,7 +302,9 @@ export function head(initial: Initial) {
           '.'
         : page === 'rios'
           ? '. Mapa de referencia de Chile continental.'
-          : '. Ilustración del Mapocho en Santiago.')
+          : page === 'datos-importantes'
+            ? '. Un cronómetro, un informe bajo la lupa y dos tubos de ensayo.'
+            : '. Ilustración del Mapocho en Santiago.')
   const graph = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -289,13 +320,14 @@ export function head(initial: Initial) {
           'Proyecto ciudadano independiente de seguimiento de la calidad del agua en ríos de Chile.',
       },
       {
-        '@type': investigation
-          ? 'Article'
-          : news || page === 'aportes-ciudadanos'
-            ? 'CollectionPage'
-            : page === 'contacto'
-              ? 'ContactPage'
-              : 'WebPage',
+        '@type':
+          investigation || law
+            ? 'Article'
+            : news || page === 'aportes-ciudadanos'
+              ? 'CollectionPage'
+              : page === 'contacto'
+                ? 'ContactPage'
+                : 'WebPage',
         '@id': url + '#pagina',
         url,
         name: title,

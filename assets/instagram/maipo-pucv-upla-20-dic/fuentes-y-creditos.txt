@@ -1,0 +1,38 @@
+RESULTADOS PRELIMINARES · CUENCA BAJA DEL MAIPO
+
+Muestreo del 20 de diciembre de 2026. Difusión el 24 de diciembre de 2026, hora de Chile. Consulta del 25 de diciembre de 2026. El informe del Centro de Acción Climática de la PUCV incluye resultados de los laboratorios LSA-PUCV y CEAM-UPLA.
+
+Puntos de muestreo · Figura 1
+https://pbs.twimg.com/media/HaWQ0YDWEAAeKr9.jpg?name=orig
+
+Concentraciones de manganeso y cobre, límite de riego y cota de cobre en el pozo · Figura 2, página 3
+https://pbs.twimg.com/media/HaWQ1XTWMAEy6Ta.jpg?name=orig
+
+Conclusión técnica · Apartado 4
+https://pbs.twimg.com/media/HaWQ2OeWgAAqZne.jpg?name=orig
+
+Difusión del informe por el gobernador regional de Valparaíso
+https://x.com/rmunda/status/2136272875367604578
+
+Fecha y lugar de la toma de muestras
+https://g5noticias.cl/2026/12/20/gobernador-mundaca-y-expertos-de-la-pucv-toman-muestras-del-rio-maipo-en-la-provincia-de-san-antonio/
+
+Fotografías ilustrativas de metales con encuadre circular. Las fotos no corresponden a las muestras de agua.
+Hi-Res Images of Chemical Elements · CC BY 3.0
+https://images-of-elements.com/manganese.php
+https://images-of-elements.com/copper.php
+https://commons.wikimedia.org/wiki/File:Copper_crystals.jpg
+https://creativecommons.org/licenses/by/3.0/
+
+03 · Mapa de referencia
+Se trazaron el río y los puntos a partir de la figura 1, usando las graduaciones de la imagen como referencia. Las ubicaciones son aproximadas. El mapa no representa el trayecto de una descarga.
+Relieve calculado con Terrain Tiles de Mapzen · Consultado el 25 de diciembre de 2026. SRTM data courtesy of the U.S. Geological Survey.
+https://registry.opendata.aws/terrain-tiles/
+https://elevation-tiles-prod.s3.amazonaws.com/skadi/S34/S34W072.hgt.gz
+
+04 · Fuente y método
+La imagen central reproduce un detalle del gráfico de cobre de la figura 2, página 3. Las líneas amarillas relacionan los rótulos originales de M3 con las transcripciones ampliadas. Los colores azul y verde del recorte identifican laboratorios según la leyenda original. La línea roja discontinua señala el límite de riego.
+
+El Centro de Acción Climática de la PUCV reunió las mediciones de LSA-PUCV y CEAM-UPLA. Se transcribieron los valores con asistencia de IA. Luego se contrastaron con una segunda lectura automática de la misma imagen mediante reconocimiento óptico de caracteres. Coincidieron los 16 valores por punto, metal y laboratorio, incluido el signo de menor que en M2. La comparación comprueba la transcripción. No reemplaza un nuevo análisis de las muestras.
+
+Las imágenes disponibles no incluyen la hora de toma, la fracción, los métodos ni los certificados. La conclusión técnica pide confirmar los resultados. Se mantienen ambas mediciones de cobre de M3 sin promediarlas.

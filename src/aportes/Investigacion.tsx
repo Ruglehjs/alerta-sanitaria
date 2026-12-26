@@ -1,23 +1,20 @@
-import { useCallback, useMemo } from 'react'
+import { useMemo } from 'react'
 import {
   RiArrowLeftLine,
   RiArrowRightLine,
-  RiFilePaper2Line,
   RiFileList3Line,
-  RiShareFill,
 } from '@remixicon/react'
 import { Button } from '@/components/ui/button'
-import { ImageActions } from '@/components/ImageActions'
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { Comparison, ShareSummary } from './Ficha'
 import { Section, type Selection } from './Desglose'
-import { findingPath, investigationPath, type View } from './informe'
-import { summaryFor } from './resumen'
-import { archiveLabel } from './monitoreo'
+import {
+  fieldViews,
+  findingPath,
+  investigationPath,
+  type View,
+} from './informe'
+import { frequencySummary, summaryFor } from './resumen'
+import { archiveLabel, monitoringPath } from './monitoreo'
 import type { Comparisons } from './cotejo'
 import { MonitoringReport } from './Cruces'
 import { PublicSources } from './FuentesMonitoreo'
@@ -25,30 +22,6 @@ import findings from '../explorer/data/los-bronces.json'
 import { colinaPath, crossing } from './colina'
 
 export type Finding = (typeof findings)[number]
-
-function Comparison({
-  item,
-}: {
-  item: Pick<Finding, 'rotulo' | 'filas' | 'referencia'>
-}) {
-  return (
-    <figure className="documentComparison">
-      <figcaption>
-        <RiFilePaper2Line aria-hidden="true" />
-        {item.rotulo}
-      </figcaption>
-      <dl>
-        {item.filas.map(({ etiqueta, valor }) => (
-          <div key={etiqueta}>
-            <dt>{etiqueta}</dt>
-            <dd>{valor}</dd>
-          </div>
-        ))}
-      </dl>
-      <span className="documentRef">{item.referencia}</span>
-    </figure>
-  )
-}
 
 export function InvestigationPreview() {
   return (
@@ -62,12 +35,12 @@ export function InvestigationPreview() {
         </div>
         <h3 id="bronces-heading">¿Qué dicen los archivos de Los Bronces?</h3>
         <p>
-          Revisamos el plan de monitoreo del Mapocho y las diferencias entre los
-          registros de dos incidentes de 2019.
+          Revisamos el plan del Mapocho y dos incidentes de 2019. En los anexos
+          públicos encontramos dos valores de pH para una misma toma.
         </p>
         <p className="contributor">
           <strong>Alerta Sanitaria</strong> ·{' '}
-          <time dateTime="2026-12-25">25 dic 2026</time>
+          <time dateTime="2026-12-26">26 dic 2026</time>
         </p>
       </div>
       <Button asChild className="broncesRead">
@@ -93,54 +66,79 @@ function ShareFinding({
     () => summaryFor(finding, view, facts),
     [finding, view, facts],
   )
-  const makeImage = useCallback(async () => {
-    const { findingImage } = await import('./imagen')
-    return findingImage(item, path)
-  }, [item, path])
   return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button className="broncesShare" aria-label="Compartir esta ficha">
-          <RiShareFill aria-hidden="true" /> Compartir
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="shareSheet">
-        <DialogTitle>Compartir esta ficha</DialogTitle>
-        <ImageActions
-          label={item.titulo}
-          name={['los-bronces', finding.id, view].filter(Boolean).join('-')}
-          text={[
-            item.origen,
-            item.lugar,
-            item.fecha,
-            item.titulo,
-            item.resumen,
-            item.rotulo,
-            ...item.filas.map(({ etiqueta, valor, hora, otro, otraHora }) =>
-              [
-                etiqueta,
-                item.columnas?.[0],
-                valor,
-                hora,
-                item.columnas?.[1],
-                otro,
-                otraHora,
-              ]
-                .filter(Boolean)
-                .join(' '),
-            ),
-            item.alcance,
-            item.referencia,
-          ].join(' · ')}
-          url={
-            typeof window === 'undefined'
-              ? path
-              : new URL(path, location.origin).href
-          }
-          makeImage={makeImage}
-        />
-      </DialogContent>
-    </Dialog>
+    <ShareSummary
+      item={item}
+      path={path}
+      name={['los-bronces', finding.id, view].filter(Boolean).join('-')}
+    />
+  )
+}
+
+function Frequency({ coverage }: { coverage: Comparisons['coverage'] }) {
+  return (
+    <>
+      <div className="broncesContext">
+        <div>
+          <h3>{frequencySummary.titulo}</h3>
+          <p>
+            <strong>
+              Falta confirmar si se declaró la emergencia y qué frecuencia
+              correspondía.
+            </strong>
+          </p>
+          <p>
+            La planilla 544889 pide controles diarios ante una descarga
+            excepcional de drenajes. El procedimiento 191092 para emergencias
+            menciona dos frecuencias en anexos distintos.
+          </p>
+        </div>
+        <Comparison item={frequencySummary} />
+      </div>
+      {coverage && (
+        <>
+          <h4>Qué se puede contar en los anexos públicos</h4>
+          <p>
+            Del 9 al 23 de diciembre de 2026 encontramos{' '}
+            <strong>{coverage.samples} tomas</strong> en los {coverage.sites}{' '}
+            puntos del plan. Hay una por día en cada lugar. Los anexos no
+            permiten saber si hubo más visitas ni si se activó el procedimiento.
+          </p>
+          <a className="broncesGraph" href={monitoringPath()}>
+            Ver las tomas en el gráfico <RiArrowRightLine aria-hidden />
+          </a>
+        </>
+      )}
+      <details className="researchReadings">
+        <summary>Qué dice el procedimiento y qué falta aclarar</summary>
+        <p>
+          La planilla pide controles durante la descarga y uno o dos días más.
+          Solo el caudal vertido se registra en forma continua. El anexo de
+          mitigación del procedimiento pide controles diarios durante la
+          descarga y hasta observar una tendencia a la baja.
+        </p>
+        <p>
+          En la página 26 se lee «Frecuencia diaria mínima de toma de muestra es
+          de 4 horas». La persona a cargo de Medio Ambiente en la operación
+          define las frecuencias posteriores. El texto permite detener las
+          mediciones dos días después de detectar que los parámetros se
+          normalizaron.
+        </p>
+        <p>
+          Una baja no implica que los valores se hayan normalizado. Falta
+          confirmar qué versión se aplicó y qué instrucciones se dieron.
+        </p>
+        {coverage && (
+          <p>
+            El anexo menciona pH, conductividad, sulfatos, hierro y cobre. Los
+            sulfatos faltan en las planillas diarias de estos tres puntos. La
+            complementaria del 17 contiene {coverage.sulfates} resultados del 9
+            al 12. Coinciden los lugares y las horas, pero llevan otros
+            identificadores de muestra. Por eso no sumamos visitas.
+          </p>
+        )}
+      </details>
+    </>
   )
 }
 
@@ -158,11 +156,9 @@ function Evidence({
     <div className="broncesContext">
       <div>
         <h3>
-          {plan
-            ? 'Frecuencia de los controles'
-            : item.id === 'colina'
-              ? 'Cómo se estimó el rebalse'
-              : 'Qué plazos cambiaron'}
+          {item.id === 'colina'
+            ? 'Cómo se estimó el rebalse'
+            : 'Qué plazos cambiaron'}
         </h3>
         <p>{item.metodo}</p>
         {item.id === 'colina' && (
@@ -178,41 +174,52 @@ function Evidence({
     </div>
   )
   return (
-    <Section name="analisis" label="Análisis y fuentes" selection={selection}>
+    <Section
+      name="analisis"
+      label={
+        plan && facts?.field
+          ? 'Mediciones, diferencias y fuentes'
+          : 'Análisis y fuentes'
+      }
+      selection={selection}
+    >
       <div className="broncesEvidence">
         {plan ? (
           <>
             <MonitoringReport facts={facts} selection={selection} />
             <Section
               name="plan"
-              label="Qué exigía el plan de monitoreo"
+              label="Controles diarios y una mención de cuatro horas"
+              className="broncesCheck"
               selection={selection}
             >
-              {context}
+              <Frequency coverage={facts?.coverage} />
             </Section>
           </>
         ) : (
           context
         )}
-        {item.plazos && (
-          <Section
-            name="plazos"
-            label={
-              item.id === 'colina'
+        {(['plazos', 'cierres'] as const).map((name) => {
+          const detail = item[name]
+          if (!detail) return null
+          const label =
+            name === 'cierres'
+              ? 'Qué medidas figuran como cerradas'
+              : item.id === 'colina'
                 ? 'Tres plazos distintos entre las 14 medidas'
                 : 'Plazos de las otras medidas'
-            }
-            selection={selection}
-          >
-            <div className="broncesContext">
-              <div>
-                <p>{item.plazos.resumen}</p>
-                <p>{item.plazos.alcance}</p>
+          return (
+            <Section key={name} name={name} label={label} selection={selection}>
+              <div className="broncesContext">
+                <div>
+                  <p>{detail.resumen}</p>
+                  <p>{detail.alcance}</p>
+                </div>
+                <Comparison item={detail} />
               </div>
-              <Comparison item={item.plazos} />
-            </div>
-          </Section>
-        )}
+            </Section>
+          )
+        })}
         <div className="broncesQuestion">
           <h3>Qué falta aclarar</h3>
           <p>{item.pendiente}</p>
@@ -224,9 +231,9 @@ function Evidence({
           className="broncesSources"
         >
           <p>
-            Alerta Sanitaria comparó las copias del ZIP el 25 de diciembre de
-            2026. No contamos con una certificación independiente de su origen
-            ni de sus versiones. Omitimos los datos personales.
+            Alerta Sanitaria revisó las copias del ZIP el 25 y el 26 de
+            diciembre de 2026. Su origen y sus versiones carecen de
+            certificación independiente. Omitimos los datos personales.
           </p>
           <ul>
             {item.fuentes.map(({ nombre, lugar }) => (
@@ -236,7 +243,7 @@ function Evidence({
               </li>
             ))}
           </ul>
-          {plan && <PublicSources />}
+          {plan && <PublicSources fieldReviewed={!!facts?.field} />}
         </Section>
       </div>
     </Section>
@@ -257,10 +264,15 @@ export function Investigation({
   const available: View[] = ['analisis', 'fuentes']
   if (item.id === 'monitoreo') {
     available.push('plan', 'unidad')
+    if (facts?.field) available.push(...fieldViews)
     if (facts?.earlier || facts?.comparison) available.push('manganeso')
+    if (facts?.['san-francisco']) available.push('san-francisco')
+    if (facts?.['yerba-loca']) available.push('yerba-loca')
+    if (facts?.labels) available.push('rotulos')
     if (facts?.copper) available.push('cobre')
   }
   if (item.plazos) available.push('plazos')
+  if (item.cierres) available.push('cierres')
   const view = available.find((mode) => mode === params.get('vista'))
   return (
     <article
@@ -278,8 +290,8 @@ export function Investigation({
         <div className="eyebrow">{archiveLabel}</div>
         <h1 id="study-title">Los Bronces</h1>
         <p>
-          Revisión de Alerta Sanitaria ·{' '}
-          <time dateTime="2026-12-25">25 dic 2026</time>
+          Alerta Sanitaria · Actualizado el{' '}
+          <time dateTime="2026-12-26">26 dic 2026</time>
         </p>
       </header>
       <nav className="broncesTopics" aria-label="Temas de Los Bronces">

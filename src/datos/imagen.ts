@@ -1,157 +1,83 @@
+import { shareFrame } from '@/share/frame'
+import { drawFigure } from './graficos'
+import { posterFor, type Poster } from './lamina'
+import { left, width, right, type Painter } from './lienzo'
 import type { Insight } from './model'
+import { drawSymbol } from './simbolos'
 
-const sans = '"IBM Plex Sans", sans-serif'
-const display = '"Barlow Condensed", sans-serif'
+// Curvas del marco editorial de las publicaciones, fuera del área de datos.
+function background({ ctx, colors, box }: Painter) {
+  box(0, 0, 1080, 1350, colors.bg)
+  ctx.save()
+  ctx.scale(1, 0.62)
+  const shade = ctx.createRadialGradient(1020, -50, 0, 1020, -50, 620)
+  shade.addColorStop(0, colors.accent)
+  shade.addColorStop(1, colors.bg)
+  ctx.globalAlpha = 0.065
+  ctx.fillStyle = shade
+  ctx.fillRect(0, 0, 1080, 640)
+  ctx.globalAlpha = 0.13
+  ctx.strokeStyle = shade
+  ctx.lineWidth = 1.8
+  for (let i = 0; i < 34; i++) {
+    ctx.beginPath()
+    ctx.moveTo(488 + 11 * i, -10)
+    ctx.bezierCurveTo(790 + 7 * i, 158, 400 + 14 * i, 234, 738 + 7 * i, 400)
+    ctx.bezierCurveTo(1076, 566, 814 + 10 * i, 600, 1055 + 7 * i, 774)
+    ctx.stroke()
+  }
+  ctx.restore()
+}
+
+function mainNumber(p: Painter, poster: Poster, metric: string) {
+  const { ctx, text, paragraph, colors: c } = p
+  const { motif, caption } = poster
+  if (!caption) return
+  const value = poster.metric ?? metric
+  if (!motif) {
+    // Las barras de cuatro canales y los relojes necesitan más altura.
+    const span = poster.figure.kind === 'clocks' ? 390 : 342
+    text(value, left - 2, 500, 148, span, { heading: true, color: c.accent })
+    paragraph(caption, left + span + 34, 502, 51, width - span - 34, {
+      weight: 620,
+    })
+    return
+  }
+  text(value, left - 2, 495, 156, 690, { heading: true, color: c.accent })
+  paragraph(caption, left, 627, 48, 703, { weight: 600 })
+  ctx.save()
+  ctx.translate(right - 236, 431)
+  ctx.scale(236 / 240, 236 / 240)
+  drawSymbol(ctx, motif, c)
+  ctx.restore()
+}
 
 export async function insightImage(item: Insight, path: string) {
-  const canvas = document.createElement('canvas')
-  canvas.width = 1080
-  canvas.height = 1350
-  const context = canvas.getContext('2d')
-  if (!context) throw Error('Lienzo no disponible')
-  const ctx = context
-  const style = getComputedStyle(document.documentElement)
-  const color = (token: string) => style.getPropertyValue('--' + token).trim()
-  const ink = color('share-ink')
-  const accent = color('highlight')
-  const muted = color('share-muted')
-  const bg = color('share-bg')
-  const rule = color('share-rule')
-  const left = 60,
-    width = 960
-  await Promise.all([
-    document.fonts.load('700 72px ' + display),
-    document.fonts.load('500 36px ' + sans),
-  ])
-  ctx.textBaseline = 'top'
-  function rect(x: number, y: number, w: number, h: number, fill: string) {
-    ctx.fillStyle = fill
-    ctx.fillRect(x, y, w, h)
-  }
-  function text(
-    value: string,
-    y: number,
-    font: string,
-    fill = ink,
-    w = width,
-    right = false,
-  ) {
-    ctx.fillStyle = fill
-    ctx.font = font
-    ctx.textAlign = right ? 'right' : 'left'
-    ctx.fillText(value, right ? left + width : left, y, w)
-  }
-  function block(
-    value: string,
-    top: number,
-    height: number,
-    maxSize: number,
-    heading = false,
-    fill = ink,
-  ) {
-    for (let size = maxSize; size >= 22; size--) {
-      const font =
-        (heading ? '700 ' : '500 ') + size + 'px ' + (heading ? display : sans)
-      ctx.font = font
-      const lines = ['']
-      for (const word of value.split(' ')) {
-        const i = lines.length - 1
-        const line = lines[i] ? lines[i] + ' ' + word : word
-        if (ctx.measureText(line).width <= width) lines[i] = line
-        else lines.push(word)
-      }
-      const step = size * (heading ? 1.03 : 1.24)
-      if (lines.length * step > height) continue
-      lines.forEach((line, i) => text(line, top + i * step, font, fill))
-      return
-    }
-    throw Error('Texto demasiado largo para la imagen')
-  }
-  function marker(x: number, y: number, h: number) {
-    ctx.beginPath()
-    ctx.moveTo(x, y)
-    ctx.lineTo(x, y + h)
-    ctx.strokeStyle = ink
-    ctx.lineWidth = 4
-    ctx.setLineDash([6, 5])
-    ctx.stroke()
-    ctx.setLineDash([])
-  }
-  rect(0, 0, 1080, 1350, bg)
-  text('ALERTA SANITARIA', 43, '700 46px ' + display)
-  text('DATOS IMPORTANTES', 52, '650 29px ' + sans, accent, 520, true)
-  rect(left, 109, width, 2, rule)
-  text(item.place + '   ·   ' + item.date, 134, '600 31px ' + sans, muted)
-  block(item.title, 194, 161, 72, true)
-  block(item.summary, 368, 188, 35)
-  rect(left, 576, width, 2, rule)
-  text(item.metric, 598, '700 100px ' + display, accent)
-  text(item.caption, 710, '600 35px ' + sans)
-  const { chart } = item
-  const chartY = 780
-  let start = chartY
-  if (chart.kind === 'count') {
-    const cols = chart.total === 75 ? 15 : chart.total
-    const rows = Math.ceil(chart.total / cols)
-    for (let i = 0; i < chart.total; i++) {
-      rect(
-        left + ((i % cols) * width) / cols,
-        chartY + (Math.floor(i / cols) * 48) / rows,
-        width / cols - 6,
-        48 / rows - 3,
-        i < chart.marked ? accent : rule,
-      )
-    }
-    start += 65
-  }
-  if (chart.kind === 'deadline') {
-    const cutoff = (width * chart.limit) / chart.elapsed
-    rect(left, chartY, width, 18, accent)
-    rect(left, chartY, cutoff, 18, muted)
-    rect(left + cutoff - 5, chartY - 6, 10, 34, bg)
-    marker(left + cutoff, chartY - 8, 34)
-    start += 36
-  }
-  if (chart.kind === 'bars' && chart.limit) {
-    text(chart.limit.label, start, '600 27px ' + sans, muted)
-    start += 38
-  }
-  const step = (1045 - start) / chart.rows.length
-  chart.rows.forEach(([label, value], i) => {
-    const y = start + i * step
-    const narrative = chart.kind === 'sequence'
-    const bars = chart.kind === 'bars'
-    const rowY = y + (step - (bars ? 45 : 36)) / 2
-    text(label, rowY, '500 30px ' + sans, muted, narrative ? 188 : 478)
-    text(value, rowY, '650 31px ' + sans, ink, narrative ? 747 : 462, true)
-    if (bars) {
-      const max = Math.max(
-        ...chart.rows.map((row) => row[2]),
-        chart.limit?.value ?? 0,
-      )
-      const barY = y + step - 12
-      rect(left, barY, width, 8, rule)
-      rect(left, barY, (width * chart.rows[i][2]) / max, 8, accent)
-      if (chart.limit)
-        marker(left + (width * chart.limit.value) / max, barY - 7, 23)
-    } else if (i < chart.rows.length - 1)
-      rect(left, y + step - 2, width, 2, rule)
-  })
-  text(item.status, 1065, '650 30px ' + sans, accent)
-  block(item.scope, 1112, 126, 32)
-  rect(left, 1250, width, 2, rule)
+  const poster = posterFor(item)
+  if (!poster) throw Error('La ficha no tiene una lámina disponible')
+  const { p, header, finish } = await shareFrame()
+  const { text, lines, paragraph, colors: c, box } = p
+  background(p)
+  header(poster.tag)
+  lines(poster.title, left - 2, 235, 103, width, { heading: true })
   text(
-    item.sources[0].title + '  ·  Revisión del 26 dic 2026',
-    1268,
-    '550 25px ' + sans,
-    muted,
+    poster.locationLine ?? item.place + ' · ' + item.date,
+    left,
+    374,
+    42,
+    width,
+    { weight: 550 },
   )
-  text('alertasanitaria.cl' + path, 1305, '500 23px ' + sans, muted)
-  return new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob(
-      (blob) =>
-        blob ? resolve(blob) : reject(Error('No se pudo crear la imagen')),
-      'image/png',
-    ),
-  )
+
+  mainNumber(p, poster, item.metric)
+  drawFigure(p, poster.figure)
+
+  box(left, 1071, width, 2, c.rule)
+  paragraph(poster.note, left, 1150, 45, width, { weight: 530 })
+  // El enlace conserva la URL completa. La lámina identifica el hallazgo
+  // por su título, lugar, fecha y, si se abrió, la vista de respaldo.
+  const view = new URL(path, location.origin).searchParams.get('vista')
+  const label =
+    view === 'tabla' ? 'Tabla de datos' : view === 'fuentes' ? 'Fuentes' : ''
+  return finish(poster.source, { label })
 }

@@ -101,6 +101,23 @@ html[data-filtros]
   justify-content: space-between;
   margin: 16px 0 22px;
 }
+/* Conservar la navegación y la acción de compartir al llegar desde
+   un enlace al análisis. El foco debe quedar bajo ambas barras. */
+@media (min-height: 500px) {
+  .broncesStudy:has(.broncesFold[open]) .broncesTop {
+    position: sticky;
+    top: var(--header);
+    z-index: 4;
+    background: var(--paper);
+    padding-block: 5px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .broncesStudy:has(.broncesFold[open])
+    :is(.broncesTopics, .broncesReading)
+    :is(a, summary, select) {
+    scroll-margin-top: 66px;
+  }
+}
 .broncesBack {
   color: var(--ink);
   min-height: 44px;
@@ -229,6 +246,45 @@ html[data-filtros]
 .broncesChecks > div {
   margin: 14px 0 8px;
 }
+.broncesSector {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 14px;
+  color: var(--quiet);
+  font-weight: 550;
+}
+.broncesSector select {
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 16px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  color: var(--ink);
+  background: var(--paper);
+  cursor: pointer;
+}
+.broncesSector select:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 3px;
+}
+.broncesField select {
+  min-width: 0;
+  max-width: 100%;
+}
+.broncesContext + .researchReadings {
+  margin-top: 16px;
+}
+.broncesLabels table {
+  margin: 14px 0 22px;
+}
+.broncesLabels caption {
+  font-weight: 600;
+  color: var(--ink);
+}
+.broncesLabels td strong {
+  font-weight: 650;
+}
 .broncesCheck h4,
 .broncesEvidence .broncesSources h3 {
   font-size: 18px;
@@ -274,6 +330,30 @@ html[data-filtros]
   align-items: start;
   grid-template-columns: minmax(0, 1.44fr) minmax(0, 1fr);
   gap: 24px 5%;
+}
+.broncesFieldValues {
+  row-gap: 10px;
+}
+.broncesFieldValues time {
+  white-space: nowrap;
+}
+.broncesSources > .researchReadings {
+  border-top: 1px solid var(--rule);
+}
+.broncesSources > .researchReadings > summary {
+  justify-content: space-between;
+}
+@media (min-width: 791px) {
+  .broncesFieldValues {
+    grid-template-rows: auto 1fr;
+  }
+  .broncesFieldValues .documentComparison {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+.broncesCheck .broncesContext + h4 {
+  margin-top: 24px;
 }
 .documentComparison figcaption {
   font-weight: 650;
@@ -380,6 +460,7 @@ html[data-filtros]
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .broncesSector + div,
   .broncesReading,
   .broncesEvidence {
     animation: revealData var(--move) var(--ease);

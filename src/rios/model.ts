@@ -15,7 +15,7 @@ export interface RiverCase {
   region: string
   resumen: string
   pendiente: string
-  hitos: (Evidence & { titulo: string; texto: string })[]
+  hitos: (Evidence & { titulo: string; tituloAnterior?: string; texto: string })[]
 }
 
 export interface Article extends Evidence {
@@ -252,7 +252,12 @@ export const slug = (text: string) =>
 export function sampleId(r: Result) {
   // Never use array offsets. A correction to the value or a new report
   // must not change the address of another measurement.
-  return [r.fecha, r.hora, r.lugar, r.parametro, r.muestra]
+  // Los enlaces del Maipo se compartieron antes de conocer la fracción.
+  const parameter =
+    laboratory(r) && r.fecha === '2026-12-20'
+      ? r.parametro.replace(/ total$/, '')
+      : r.parametro
+  return [r.fecha, r.hora, r.lugar, parameter, r.muestra]
     .filter(Boolean)
     .map((s) => slug(s!))
     .join('-')

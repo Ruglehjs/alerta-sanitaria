@@ -1,6 +1,6 @@
-# Ríos de Chile · revisión del 25 de diciembre de 2026
+# Ríos de Chile · revisión del 26 de diciembre de 2026
 
-La edición para revisión conserva el Mapocho como inicio. El selector de la cabecera cambia de río sin perder la sección. Los otros nueve ríos reúnen [3.024 resultados](mediciones-rios.md), [145 hitos y 69 noticias](investigacion-rios.md), además de 40 estaciones de referencia. El Blanco y el Aconcagua tienen fichas distintas. Los enlaces de la ficha conjunta se mantienen.
+La edición para revisión conserva el Mapocho como inicio. El selector de la cabecera cambia de río sin perder la sección. Los otros nueve ríos reúnen [3.024 resultados](mediciones-rios.md), [151 hitos y 76 noticias](investigacion-rios.md), además de 40 estaciones de referencia. El Blanco y el Aconcagua tienen fichas distintas. Los enlaces de la ficha conjunta se mantienen.
 
 Las portadas usan [fotos de cada río o su entorno](../src/rios/paisajes.json) y la última toma de la serie elegida. La [guía del color](referencias-riego.md) explica los parámetros comparables. Las mediciones con hora desconocida conservan la fecha sin asignarles medianoche. La procedencia de las fotografías de los gobiernos está en [Retratos](retratos.md).
 

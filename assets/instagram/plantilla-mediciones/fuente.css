@@ -1,0 +1,122 @@
+.story.provenance h1 {
+  font-size: 80px;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+}
+.provenance .source-name {
+  font: 520 33px/1.2 Plex;
+  color: #e5e6e3;
+  letter-spacing: -0.024em;
+  margin-top: 20px;
+}
+.example-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #5c605d;
+  padding-top: 21px;
+  margin-top: 28px;
+}
+.example-line h2 {
+  font: 700 43px/1.12 Barlow;
+  text-transform: uppercase;
+  letter-spacing: 0.005em;
+}
+.example-line time {
+  font: 560 31px/1 Plex;
+  color: #e4e6e1;
+}
+.proof {
+  position: relative;
+  height: 488px;
+  margin-top: 27px;
+}
+.document {
+  overflow: hidden;
+  display: block;
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: 4px;
+  box-shadow: 0 5px 30px #0005;
+}
+.pointer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.transcript {
+  position: absolute;
+  line-height: 1;
+  width: 299px;
+}
+.transcript h3 {
+  font: 670 32px/1.15 Plex;
+  letter-spacing: 0.025em;
+  color: var(--highlight);
+  margin-bottom: 5px;
+}
+.transcript div {
+  font: 700 90px/1 Barlow;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  letter-spacing: -0.018em;
+}
+.transcript small {
+  font: 540 32px/1 Plex;
+  color: #dddfdc;
+  letter-spacing: 0;
+}
+.side0 {
+  left: 0;
+  text-align: right;
+  transform: translateY(-30%);
+}
+.side1 {
+  right: 0;
+  transform: translateY(-48%);
+}
+.method {
+  border-top: 1px solid #535553;
+  padding-top: 35px;
+  margin-top: 38px;
+  font: 480 37px/1.22 Plex;
+  letter-spacing: -0.022em;
+}
+.method b {
+  color: var(--highlight);
+  font-weight: 690;
+}
+.method p + p {
+  margin-top: 20px;
+}
+
+.original-limit {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  transform: translateY(-50%);
+}
+.original-limit div {
+  width: 299px;
+  text-align: right;
+}
+.original-limit span {
+  display: block;
+  font: 520 32px/1.2 Plex;
+  color: #e4e5e1;
+}
+.original-limit b {
+  display: block;
+  font: 700 60px/1.1 Barlow;
+  letter-spacing: 0;
+}
+.original-limit small {
+  font: 530 31px/1 Plex;
+  color: #ddd;
+}
+.original-limit i {
+  flex: 1;
+  margin-left: 12px;
+  border-top: 4px dashed #eb7771;
+}

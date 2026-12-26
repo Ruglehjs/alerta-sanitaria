@@ -1,7 +1,13 @@
 import { num } from '../data'
 import type { Comparisons } from './cotejo'
 import type { Finding } from './Investigacion'
-import type { View } from './informe'
+import {
+  fieldCases,
+  fieldViews,
+  tributaries,
+  type FieldView,
+  type View,
+} from './informe'
 import {
   archiveLabel,
   copperReference,
@@ -26,6 +32,79 @@ export type Summary = Pick<
 
 const publicLabel = 'Informes públicos · Los Bronces'
 
+export const frequencySummary: Summary = {
+  origen: archiveLabel,
+  lugar: 'Cuenca del Mapocho',
+  fecha: 'Revisión del 26 dic 2026',
+  titulo: 'Dos documentos para situaciones distintas',
+  resumen:
+    'La planilla de compromisos trata una descarga excepcional. El procedimiento para una emergencia declarada menciona dos frecuencias.',
+  rotulo: 'Calidad del agua',
+  filas: [
+    { etiqueta: 'Descarga excepcional · F70', valor: 'Diaria' },
+    { etiqueta: 'Emergencia declarada · Pág. 25', valor: 'Diaria' },
+    { etiqueta: 'Emergencia declarada · Pág. 26', valor: '«4 horas»' },
+  ],
+  alcance:
+    'Falta confirmar si se declaró la emergencia y qué frecuencia se indicó después. Las copias no bastan para evaluar el cumplimiento.',
+  referencia:
+    'Planilla 544889 y procedimiento 191092, versión 3.1, págs. 25 a 27',
+}
+
+export function fieldSummary(
+  view: FieldView,
+  rows: NonNullable<Comparisons['field']>,
+): Summary {
+  const entry = rows[view]
+  const ph = entry.parametro === 'pH'
+  const value = (reading: string) =>
+    reading.replace('.', ',') + (ph ? '' : ' mV')
+  const matches = entry.terreno === entry.complementaria
+  return {
+    origen: 'Anexos públicos · CEA',
+    lugar: fieldCases[view].place,
+    fecha: entry.fecha.slice(-2) + ' dic 2026',
+    titulo: ph
+      ? 'Dos valores de pH para una misma toma'
+      : 'La planilla y el acta difieren en el potencial redox',
+    resumen: matches
+      ? 'La planilla diaria indica ' +
+        value(entry.diaria) +
+        '. El acta de terreno y la planilla complementaria del 17 de diciembre coinciden en ' +
+        value(entry.terreno) +
+        '.'
+      : 'Las dos planillas coinciden en ' +
+        value(entry.diaria) +
+        '. El acta de terreno registra ' +
+        value(entry.terreno) +
+        '.',
+    rotulo:
+      (ph ? 'pH de terreno' : 'Potencial redox') + ' · ' + entry.lectura + ' h',
+    filas: [
+      {
+        etiqueta: 'Planilla diaria · F' + entry.fila,
+        valor: value(entry.diaria),
+      },
+      { etiqueta: 'Acta · Pág. 4', valor: value(entry.terreno) },
+      {
+        etiqueta: 'Complementaria · F' + entry.filaComplementaria,
+        valor: value(entry.complementaria),
+      },
+    ],
+    alcance: ph
+      ? 'El pH de laboratorio fue ' +
+        value(entry.phLaboratorio) +
+        '. Es otra medición. Los documentos no explican por qué difieren los valores de terreno.'
+      : 'La diferencia queda pendiente de aclaración. Los documentos no establecen la causa ni permiten concluir que cambió la calidad del agua.',
+    referencia:
+      'Anexos públicos · CEA · ' +
+      entry.muestra +
+      ' · Acta ' +
+      entry.acta +
+      ', págs. 3 y 4',
+  }
+}
+
 // La planilla interna ubica los puntos, pero no contiene valores de laboratorio.
 export function summaryFor(
   item: Finding,
@@ -34,6 +113,9 @@ export function summaryFor(
 ): Summary {
   const { comparison, earlier, copper } = facts ?? {}
   if (item.id === 'monitoreo') {
+    if (view === 'plan') return frequencySummary
+    const field = fieldViews.find((step) => step === view)
+    if (field && facts?.field) return fieldSummary(field, facts.field)
     if (view === 'analisis' && comparison)
       return {
         origen: publicLabel,
@@ -82,6 +164,59 @@ export function summaryFor(
           'Anexos del CEA · DGA ' + pairs.map((p) => p.report).join(' y '),
       }
     }
+    if (view === 'san-francisco' || view === 'yerba-loca') {
+      const rows = facts?.[view]
+      if (rows)
+        return {
+          origen: publicLabel,
+          lugar: tributaries[view].place,
+          fecha: '10 y 15 dic 2026',
+          titulo:
+            'El CEA tomó las muestras antes y registró más manganeso disuelto',
+          resumen:
+            'En los dos días, las muestras del CEA y la DGA corresponden al mismo sector. Las horas y los métodos son distintos.',
+          rotulo: 'Manganeso disuelto en mg/L',
+          columnas: ['CEA', 'DGA'],
+          filas: rows.map((r) => ({
+            etiqueta: r.day.slice(-2) + ' dic',
+            valor: r.cea,
+            hora: r.time,
+            otro: r.dga,
+            otraHora: r.dgaTime,
+          })),
+          alcance:
+            'No se confirmó la misma coordenada. El valor de la DGA del 10 también aparece bajo níquel en otro informe. Falta aclarar por qué.',
+          referencia:
+            'CEA · Anexos SMA del 10 y 15 de diciembre · DGA 418/26, 412-A/26 y 412/26',
+        }
+    }
+    if (view === 'rotulos' && facts?.labels) {
+      const first = facts.labels.filas[0]
+      return {
+        origen: 'Informes públicos · DGA',
+        lugar: 'San Francisco antes de Yerba Loca',
+        fecha: '10 dic 2026 · ' + first.hora,
+        titulo: 'Dos informes de la DGA repiten cifras bajo metales distintos',
+        resumen:
+          'En tres lugares, seis cifras de manganeso del informe 412-A/26 aparecen bajo níquel en el 412/26. Este es uno de los casos.',
+        rotulo: 'Fracción disuelta · Registro 1',
+        filas: [
+          {
+            etiqueta: '412-A/26 · Manganeso',
+            valor: first.mnDisuelto + ' mg/L',
+          },
+          {
+            etiqueta: '412/26 · Níquel',
+            valor: first.niDisueltoObservacion + ' mg/L',
+          },
+          { etiqueta: '412-A/26 · Níquel', valor: first.niDisuelto + ' mg/L' },
+        ],
+        alcance:
+          'Coinciden el número, el lugar y la hora. No sabemos si se analizó la misma muestra. La causa sigue pendiente de aclaración.',
+        referencia:
+          'Laboratorio Ambiental DGA · 412-A/26, págs. 3 y 4 · 412/26, pág. 2',
+      }
+    }
     if (view === 'cobre' && copper)
       return {
         origen: publicLabel,
@@ -121,6 +256,8 @@ export function summaryFor(
           'Planilla 544889 · F962 y resolución del SEA, págs. 154 y 155',
       }
   }
+  if (view === 'cierres' && item.cierres)
+    return { ...item, ...item.cierres, origen: archiveLabel }
   if (view === 'plazos' && item.plazos)
     return { ...item, ...item.plazos, origen: archiveLabel }
   return { ...item, origen: archiveLabel }

@@ -21,6 +21,8 @@ import {
   criticism,
   response,
   caseTwo,
+  renewalRequest,
+  renewalScope,
   miningMeasures,
   cdeComplaint,
   cdeEnvironmentalAction,
@@ -45,6 +47,7 @@ export type Event = {
   president: number
   date: string
   title: string
+  previousTitle?: string
   text: string
   scope: string
   place: 0 | 1 | 2 | 3 | string
@@ -371,7 +374,7 @@ export const events: Event[] = [
     title: 'Salud toma muestras de suelo y hortalizas',
     text: 'El Minsal informó el 24 de diciembre que una de las 12 muestras de esta campaña, una lechuga, tenía más cobre de lo esperado.',
     scope:
-      'El hallazgo corresponde a una muestra de alimento. Sigue pendiente determinar el origen del cobre.',
+      'El Minsal no precisó cuántas muestras eran de lechuga. Se desconoce el origen del cobre y qué parte de la cosecha resultó afectada.',
     place: 'Cuenca del Mapocho',
     refs: [
       ['Minsal · Consumo de hortalizas', healthUpdate],
@@ -771,9 +774,9 @@ export const events: Event[] = [
     president: 4,
     date: '24 dic 2026',
     title: 'El Gobierno informa un hallazgo de cobre en una lechuga',
-    text: 'Una de las 12 muestras de la campaña del 11 de diciembre, una lechuga, presentó más cobre de lo esperado. El Minsal pidió suspender la venta de lechugas regadas por surcos con agua del Mapocho.',
+    text: 'De las 12 muestras de suelo y hortalizas del 11 de diciembre, una de lechuga presentó más cobre de lo esperado. El Minsal pidió suspender la venta de lechugas regadas por surcos con agua del Mapocho.',
     scope:
-      'El 24 se comunicó el resultado. El Minsal aclaró que aún no se sabe si se relaciona con el agua de riego o con el suelo.',
+      'El resultado no permite estimar qué porcentaje de las verduras resultó afectado. El Minsal aclaró que aún no se sabe si el cobre proviene del agua de riego o del suelo.',
     place: 'Cuenca del Mapocho',
     refs: [
       ['Balance oficial', mapocho.balance],
@@ -863,10 +866,24 @@ export const events: Event[] = [
   {
     president: 4,
     date: '26 dic 2026',
+    title: 'La SMA presenta la solicitud para extender la paralización de Los Bronces',
+    text: 'La Superintendencia del Medio Ambiente pidió al Segundo Tribunal Ambiental autorización para renovar la paralización por hasta 30 días corridos. La medida vigente llega hasta el 28 de diciembre.',
+    scope:
+      'El ingreso de la solicitud se confirmó el 26. La prórroga requiere una decisión del tribunal. La clausura de Sernageomin responde a motivos de seguridad minera y se tramita por separado.',
+    place: 'Los Bronces',
+    refs: [
+      ['SMA · Ingreso y plazo solicitado', renewalRequest],
+      ['SMA · Diferencia con la medida de Sernageomin', renewalScope],
+      ['Clausura temporal · Sernageomin', miningClosure],
+    ],
+  },
+  {
+    president: 4,
+    date: '26 dic 2026',
     title: 'El Minsal acota la restricción de venta de lechugas a un predio',
     text: 'La medida sigue solo en el predio de María Pinto donde se detectó una lechuga con más cobre de lo esperado. Salud suspendió la restricción para los demás predios.',
     scope:
-      'La muestra se tomó el 11 de diciembre y el resultado se informó el 24. Se desconoce si el cobre provenía del agua de riego o del suelo.',
+      'La muestra se tomó el 11 de diciembre y el resultado se informó el 24. Al 26 se esperaba el resultado de la contramuestra. Se desconoce si el cobre provenía del agua de riego o del suelo.',
     place: 'María Pinto',
     refs: [
       ['Minsal · Alcance de la restricción', healthUpdate26],

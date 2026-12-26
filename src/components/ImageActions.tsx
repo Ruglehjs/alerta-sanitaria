@@ -11,12 +11,14 @@ import { DialogDescription } from '@/components/ui/dialog'
 export function ImageActions({
   label,
   text,
+  imageAlt = text,
   url,
   name,
   makeImage,
 }: {
   label: string
   text: string
+  imageAlt?: string
   url: string
   name: string
   makeImage: () => Promise<Blob>
@@ -72,7 +74,7 @@ export function ImageActions({
     <>
       <DialogDescription>{label}</DialogDescription>
       {image ? (
-        <img className="sharePreview" src={image.src} alt={text} />
+        <img className="sharePreview" src={image.src} alt={imageAlt} />
       ) : image === null ? (
         <p role="status">
           No se pudo preparar la imagen. Puedes compartir el enlace.

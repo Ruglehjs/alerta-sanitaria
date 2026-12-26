@@ -252,7 +252,7 @@ main[data-ready='false'] .atlasTag span {
 }
 /* La lupa ayuda a explorar. Al pulsar un punto o centrar desde la lista
    el mapa ya se acerca, incluso antes del primer cuadro del zoom. */
-.atlasViewport:active .atlasDetail,
+.atlasBody:active .atlasDetail,
 .atlasViewport:focus:not(:hover) .atlasDetail,
 body[aria-busy='true'] .atlasDetail {
   visibility: hidden;

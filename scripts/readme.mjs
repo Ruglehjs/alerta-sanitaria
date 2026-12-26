@@ -47,6 +47,24 @@ try {
       )
     })
   }
+  async function savePoster(id) {
+    const url = new URL('/datos-importantes', base)
+    url.searchParams.set('hallazgo', id)
+    await page.goto(url.href)
+    await page
+      .locator('main[data-ready="true"] [data-insight="' + id + '"]')
+      .waitFor()
+    await saveShare('Compartir')
+  }
+  async function saveShare(button, filename) {
+    await page.getByRole('button', { name: button, exact: true }).click()
+    const [png] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('link', { name: 'Guardar imagen' }).click(),
+    ])
+    await png.saveAs(dir + '/' + (filename ?? png.suggestedFilename()))
+    await page.keyboard.press('Escape')
+  }
   await page.goto(base.href)
   await page.locator('.heroNumber').waitFor()
   await page.locator('.picture img').evaluate((img) => img.decode())
@@ -54,19 +72,23 @@ try {
   await page.locator('.topicArt').first().waitFor()
   await page.waitForLoadState('load')
   await shot('accesos', '.topics')
+  await saveShare('Compartir medición', 'compartir-inicio.png')
   await page.goto(new URL('/datos-importantes', base).href)
   await page.locator('.insightArticle').waitFor()
   await shot('datos-importantes', 'header.siteHeader', '.insightFoot')
+  await savePoster('aviso-los-bronces')
   await page.goto(new URL('/rios/loa', base).href)
   await page.locator('.heroNumber').waitFor()
   await page.locator('.picture img').evaluate((img) => img.decode())
   await shot('loa', 'header.siteHeader', '.hero')
   // Las capturas documentan ambos temas con la misma edición local.
   await page.getByRole('switch').click()
+  await savePoster('cobre-maipo')
   await page.goto(new URL('/mediciones', base).href)
   await page.locator('.ex-reading').waitFor()
   await waitForPlot()
   await shot('mediciones', '.ex-intro', '.ex-advanced')
+  await saveShare('Compartir', 'compartir-mediciones.png')
   await page.goto(
     new URL(
       '/aportes-ciudadanos/los-bronces/graficos?estudio=monitoreo&punto=RM-LA&parametro=mnd&vista=comparar&con=nsca&otro=RM-LA&fecha=2026-12-17',
@@ -86,7 +108,8 @@ try {
       base,
     ).href,
   )
-  await page.locator('.monitoringPeer').waitFor()
+  // La versión estática muestra dos puntos hasta aplicar la comparación del enlace.
+  await page.locator('main[data-ready=true] .monitoringPeer').waitFor()
   await waitForPlot()
   await shot('monitoreo-anglo', '.ex-intro', '.monitoringChecks')
   await page.goto(
@@ -104,6 +127,22 @@ try {
   await page.locator('.broncesFold > summary').click()
   await page.locator('.broncesChecks').waitFor()
   await shot('cruces-archivo', '.broncesChecks')
+  await page.goto(new URL('/aportes-ciudadanos?aporte=ley-19300', base).href)
+  await page.locator('.lawGuide').waitFor()
+  await shot('ley-19300', '.lawGuide .broncesTop', '.lawGuide .publication')
+  await page.goto(
+    new URL('/aportes-ciudadanos?aporte=bibliografia&referencia=5', base).href,
+  )
+  await page.locator('main[data-ready=true] .bibReading').waitFor()
+  const theme = page.getByRole('switch')
+  if ((await theme.getAttribute('aria-checked')) === 'true') await theme.click()
+  await page.locator('html:not(.dark)').waitFor()
+  await shot('bibliografia', '.bibStudy')
+  await page.setViewportSize({ width: 390, height: 1700 })
+  await theme.click()
+  await page.locator('html.dark').waitFor()
+  await shot('bibliografia-movil', '.bibStudy')
+  await page.setViewportSize({ width: 1200, height: 2800 })
   await page.goto(new URL('/rios/loa/mediciones', base).href)
   await page.locator('.ex-reading').waitFor()
   await waitForPlot()

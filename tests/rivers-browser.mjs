@@ -663,6 +663,22 @@ export async function checkRivers(base, browser) {
       for (const term of await twins.all())
         assert(await term.locator('small').isVisible())
       await checkPage(true)
+      await open(
+        '/rios/maipo/cronologia?hito=la-pucv-difundio-los-primeros-resultados-del-rio-y-del-pozo',
+        'maipo',
+      )
+      const university = main.locator('#hito .historyTitle')
+      assert.match(await university.textContent(), /El gobernador difundió/)
+      assert.match(
+        await main.locator('#hito article').innerText(),
+        /0,764.*0,098/,
+      )
+      await main.getByRole('button', { name: 'Hito anterior' }).click()
+      await main.getByRole('button', { name: 'Siguiente', exact: true }).click()
+      await page.waitForURL(
+        location('/rios/maipo/cronologia?hito=el-gobernador-difundio-el-informe-de-la-pucv-sobre-el-rio-y-el-pozo'),
+      )
+      assert.match(await university.textContent(), /El gobernador difundió/)
       await change('loa', '/cronologia')
 
       await navigate('loa', '/noticias')

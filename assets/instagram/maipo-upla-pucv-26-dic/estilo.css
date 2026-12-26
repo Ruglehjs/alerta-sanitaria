@@ -1,0 +1,262 @@
+@import url('../plantilla/marco.css');
+
+.measure h1 {
+  font-size: 98px;
+}
+.result {
+  display: flex;
+  align-items: center;
+  gap: 45px;
+  margin: 8px 0 0 -5px;
+}
+.result strong {
+  font: 700 196px/1 Barlow;
+  white-space: nowrap;
+  color: var(--highlight);
+  letter-spacing: -0.05em;
+}
+.result strong small {
+  font-size: 0.49em;
+  letter-spacing: -0.03em;
+}
+.result p {
+  font-size: 49px;
+  font-weight: 560;
+  line-height: 1.14;
+  margin-top: 19px;
+}
+.labels {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--quiet);
+  font-size: 36px;
+  margin-top: 24px;
+}
+.labels b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.plot {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: 42px;
+  height: 365px;
+  margin: 37px 0 0;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  position: relative;
+  box-shadow: 0 3px 0 var(--line2);
+}
+.pair h2 {
+  position: absolute;
+  top: calc(100% + 66px);
+  width: 100%;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  font: 700 46px/1.1 Plex;
+}
+.pair h2::before,
+.pair h2::after {
+  content: '';
+  height: 2px;
+  background: var(--line2);
+  flex: 1;
+}
+.bar {
+  position: relative;
+  text-align: center;
+}
+.over {
+  --status: var(--high);
+}
+.under {
+  --status: var(--reading-ok);
+}
+.bar b {
+  position: absolute;
+  bottom: calc(max(var(--height), var(--limit)) + 14px);
+  left: 0;
+  right: 0;
+  font: 670 49px/1 Plex;
+  letter-spacing: -0.038em;
+  font-variant-numeric: tabular-nums;
+}
+.under b {
+  color: var(--status);
+}
+.column {
+  background: var(--status);
+  position: absolute;
+  bottom: 0;
+  left: 12px;
+  right: 12px;
+  height: var(--height);
+  border-radius: 8px 8px 0 0;
+}
+.bar span {
+  position: absolute;
+  top: calc(100% + 13px);
+  left: 0;
+  right: 0;
+  font-size: 39px;
+  font-weight: 580;
+  letter-spacing: -0.015em;
+}
+.threshold {
+  position: absolute;
+  bottom: var(--limit);
+  transform: translateY(50%);
+  left: 0;
+  right: 0;
+  border-top: 5px dashed var(--ink);
+  filter: drop-shadow(0 1px 2px #141515bd);
+}
+.key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 17px;
+  font-size: 44px;
+  margin-top: 144px;
+}
+.key b {
+  font-weight: 660;
+}
+.key::before {
+  content: '';
+  width: 92px;
+  border-top: 5px dashed var(--ink);
+  margin-right: 6px;
+}
+.river {
+  width: 1080px;
+  margin: 17px 0 0 -62px;
+  display: block;
+}
+.duo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 0;
+  text-align: center;
+}
+.duo section + section {
+  border-left: 3px solid var(--line2);
+}
+.duo h2 {
+  font: 650 46px/1.1 Plex;
+  letter-spacing: 0.01em;
+}
+.duo strong {
+  font: 700 121px/1.14 Barlow;
+  color: var(--status);
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.duo strong small {
+  font: 620 44px/1 Plex;
+  letter-spacing: -0.025em;
+}
+.duo p {
+  font-size: 43px;
+  font-weight: 590;
+  margin-top: 4px;
+}
+.compare .key {
+  margin-top: 31px;
+}
+.note {
+  border-top: 2px solid #ffffff38;
+  margin-top: 29px;
+  padding-top: 26px;
+  font-size: 45px;
+  line-height: 1.2;
+}
+.note b {
+  color: var(--highlight);
+  font-weight: 630;
+}
+.rows {
+  margin-top: 44px;
+}
+.rows section {
+  display: grid;
+  grid-template-columns: 127px 1fr;
+  gap: 39px;
+}
+.rows section + section {
+  margin-top: 32px;
+  border-top: 2px solid #ffffff38;
+  padding-top: 32px;
+}
+.rows svg {
+  width: 100%;
+  margin-top: 14px;
+  stroke: var(--highlight);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 7;
+}
+.rows svg .water {
+  stroke: #82daf1;
+}
+.rows h2 {
+  font: 700 65px/1 Barlow;
+  letter-spacing: -0.01em;
+  color: var(--highlight);
+  margin-bottom: 15px;
+}
+.rows p {
+  font-size: 44px;
+  line-height: 1.2;
+}
+.timeline h1 {
+  font-size: 105px;
+  line-height: 1.015;
+}
+.timeline .place {
+  font-size: 41px;
+}
+ol {
+  list-style: none;
+  padding: 0;
+  margin-top: 65px;
+}
+li {
+  display: grid;
+  grid-template-columns: 171px 1fr;
+  gap: 34px;
+  position: relative;
+}
+li + li {
+  margin-top: 47px;
+}
+li p {
+  font-size: 44px;
+  line-height: 1.21;
+}
+time {
+  display: flex;
+  align-items: baseline;
+  color: var(--highlight);
+  font: 700 75px/0.9 Barlow;
+  letter-spacing: -0.02em;
+  gap: 12px;
+}
+time small {
+  font-size: 46px;
+}
+li:not(:last-child)::after {
+  position: absolute;
+  content: '';
+  top: 92px;
+  bottom: -22px;
+  left: 33px;
+  width: 3px;
+  background: linear-gradient(var(--highlight), var(--line2));
+}

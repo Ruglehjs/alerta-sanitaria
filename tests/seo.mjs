@@ -79,7 +79,10 @@ test('El enlace filtrado conserva la estación, el parámetro y la referencia co
   const copper = html('/rio/SF-PMS?metal=cu')
   assert.match(copper, /Cobre total/)
   assert.match(copper, /href="\/mediciones\?estacion=SF-PMS&amp;metal=cu"/)
-  assert.match(copper, /class="heroCaption">Cobre (sobre|bajo|en) el límite de riego/)
+  assert.match(
+    copper,
+    /class="heroCaption">Cobre (sobre|bajo|en) el límite de riego/,
+  )
   assert.match(copper, /class="heroNumber" data-tone="(high|ok)"/)
   const dissolved = html('/?metal=mnd').match(/class="hero"[^]*?<\/figure>/)[0]
   assert.match(dissolved, /Manganeso disuelto sin referencia verificada/)
@@ -256,4 +259,36 @@ test('Un enlace a los documentos de un hallazgo conserva el caso en el servidor'
   assert.match(text, /<title data-seo>Celco registró un derrame/)
   assert.match(text, /<details class="insightSources" open/)
   assert.match(text, /No se probó que la descarga causara la muerte de peces/)
+})
+
+test('El respaldo distingue el índice, la guía y cada lectura en su caché', async () => {
+  const contributions = origin + '/aportes-ciudadanos'
+  async function openContribution(search) {
+    const response = await page(new Request(contributions + search))
+    assert.equal(response.status, 200)
+    const vary = response.headers.get('Netlify-Vary').split('=')[1].split('|')
+    for (const parameter of ['aporte', 'rio', 'referencia', 'vista'])
+      assert(vary.includes(parameter), parameter)
+    // React separa los nodos de texto adyacentes al preparar la hidratación.
+    return (await response.text())
+      .split('<script id="initial"')[0]
+      .replaceAll('<!-- -->', '')
+  }
+  const index = await openContribution('')
+  assert.match(index, /Ver bibliografía/)
+  assert.match(index, /Leer la guía/)
+  assert.doesNotMatch(index, /class="bibSources"/)
+  const guide = await openContribution('?aporte=ley-19300&rio=maipo')
+  assert.match(guide, /id="ley-titulo"/)
+  assert.doesNotMatch(guide, /class="bibSources"/)
+  const sources = await openContribution(
+    '?aporte=bibliografia&referencia=32&vista=fuentes',
+  )
+  assert.match(sources, /class="bibSources"/)
+  assert.match(sources, /pág\. 3, n\.º 32/)
+  const other = await openContribution(
+    '?aporte=bibliografia&referencia=35&vista=fuentes',
+  )
+  assert.match(other, /class="bibSources"/)
+  assert.match(other, /pág\. 3, n\.º 35/)
 })

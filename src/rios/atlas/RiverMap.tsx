@@ -3,6 +3,7 @@ import {
   useImperativeHandle,
   useState,
   type MouseEvent,
+  type PointerEvent,
   type Ref,
   type RefObject,
 } from 'react'
@@ -266,8 +267,9 @@ export function RiverMap({
     return {
       href: sectionPath(id),
       onClick: (e: MouseEvent) => enter(e, id),
-      onPointerEnter: () => {
-        if (!dragging) highlight(id)
+      onPointerEnter: (event: PointerEvent) => {
+        // Un toque también dispara pointerenter antes de activar el enlace.
+        if (!dragging && event.pointerType !== 'touch') highlight(id)
       },
       onPointerLeave: () => highlight(''),
     }

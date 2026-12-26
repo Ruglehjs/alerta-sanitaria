@@ -88,7 +88,15 @@ Para cada resultado se cotejaron código BNA, día y hora en la primera página 
 
 Se cotejaron la [ubicación de los puntos](https://pbs.twimg.com/media/HaWQ0YDWEAAeKr9.jpg?name=orig), la [figura 2, página 3](https://pbs.twimg.com/media/HaWQ1XTWMAEy6Ta.jpg?name=orig), la [conclusión preliminar](https://pbs.twimg.com/media/HaWQ2OeWgAAqZne.jpg?name=orig), la [fecha de muestreo](https://www.meganoticias.cl/nacional/539459-informe-pucv-agua-riego-rio-maipo-manganeso-cobre-aluminio-hierro-valparaiso-25-12-2026.html), el [registro existente](../src/explorer/data/maipo-2026-12-20.json) y los seis bloques públicos del estudio en el explorador. La difusión fue el 24 de diciembre.
 
-Las mediciones de cobre y manganeso de M1, M3 y M4 permanecen separadas por laboratorio. M2 es el pozo de Cuncumén. Se conserva en captaciones. La figura usa 0,20 mg/L como referencia de riego de la NCh 1333 para ambos metales. En M3 los laboratorios informaron 0,764 y 0,098 mg/L de cobre. Se conserva la discrepancia. Faltan la hora, la fracción y el protocolo de cada análisis.
+Las mediciones de cobre y manganeso de M1, M3 y M4 permanecen separadas por laboratorio. M2 es el pozo de Cuncumén. Se conserva en captaciones. La figura usa 0,20 mg/L como referencia de riego de la NCh 1333 para ambos metales. En M3 los laboratorios informaron 0,764 y 0,098 mg/L de cobre. Se conserva la discrepancia. La revisión del 26 de diciembre incorporó el [informe preliminar de cinco páginas](https://www.biobiochile.cl/static/documentos/2026/12/rio-maipo.pdf). La página 1 identifica ambos metales como totales. Las páginas 2 y 3 describen los métodos. Siguen pendientes la hora y los certificados. El [registro del cotejo](fuentes.md#cuenca-baja-del-maipo--pucv-y-upla) distingue la campaña y los datos que faltan.
+
+| Punto del río | Cobre total PUCV | Cobre total UPLA | Manganeso total PUCV | Manganeso total UPLA |
+| --- | ---: | ---: | ---: | ---: |
+| PO1/M1 | 0,205 | 0,541 | 0,509 | 0,970 |
+| PO3/M3 | 0,764 | 0,098 | 0,741 | 1,080 |
+| PO4/M4 | 0,378 | 0,282 | 0,662 | 0,628 |
+
+Todos los valores están en mg/L. El [detalle de M3](https://alertasanitaria.cl/datos-importantes?hallazgo=cobre-maipo) compara los dos resultados de cobre. Los doce resultados del río corresponden a tres puntos, dos laboratorios y dos metales. Se mantienen las doce filas que ya existían. Los cuatro valores del pozo no entran en el recuento.
 
 ## Río Cruces
 
