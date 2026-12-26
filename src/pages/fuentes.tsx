@@ -377,9 +377,22 @@ export default function Sources({
         <p>
           El {date(mapocho.day)} a las {mapocho.time} h, la captación registró{' '}
           {mapocho.reading} mg/L de manganeso en agua cruda. Gob.cl atribuye la
-          lectura a la SISS. El balance del 26 consigna la hora. El día anterior
-          a las {mapocho.yesterday.time} h la lectura fue de{' '}
-          {mapocho.yesterday.value} mg/L.
+          lectura a la SISS. El balance del 26 consigna la hora.
+        </p>
+        <p>
+          La edición del {date(mapocho.evening.day, false)} del Reporte Mapocho
+          también registró {mapocho.evening.value} mg/L a las{' '}
+          <a
+            className="link"
+            href="/mediciones?estudio=siss&fecha=2026-12-25&hora=19:00"
+          >
+            {mapocho.evening.time} h
+          </a>
+          . Es la hora informada para el dato. El reporte no precisa la hora de
+          toma. A las {mapocho.yesterday.time} h de ese día la lectura fue de{' '}
+          {mapocho.yesterday.value} mg/L. Consultamos esa edición el{' '}
+          {date(mapocho.evening.checkedAt, false)} a las{' '}
+          {hour(mapocho.evening.checkedAt)} h de Chile.
         </p>
         <p>
           El gráfico de Aguas Andinas del 25 identifica la lectura de{' '}

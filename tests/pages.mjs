@@ -668,7 +668,11 @@ test('San Enrique mantiene su fuente y sus horas fuera de las series de laborato
   )
   assert.match(
     details,
-    /25 dic.*07:00.*0,693 mg\/L.*24 dic.*Aguas Andinas.*0,83 mg\/L.*07:00.*SISS.*0,795 mg\/L.*12:00.*23 dic.*09:00.*0,90 mg\/L/,
+    /25 dic.*0,601 mg\/L.*19:00.*07:00.*0,693 mg\/L.*24 dic.*Aguas Andinas.*0,83 mg\/L.*07:00.*SISS.*0,795 mg\/L.*12:00.*23 dic.*09:00.*0,90 mg\/L/,
+  )
+  assert.match(
+    intakeCard,
+    /<details><summary>Lecturas anteriores y fuentes<\/summary>.*2026-12-25T19:00/s,
   )
   assert.match(
     details,

@@ -132,9 +132,9 @@ function MeasurementPlot({
     selected.value !== null &&
     selected.value > reference.value &&
     Math.abs(selectedY - y(reference.value)) < 10
-  const annotation = compressed
-    ? exceedance(selected.value!, reference.value) + '×'
-    : selected.raw
+  const factor = compressed ? exceedance(selected.value!, reference.value) : null
+  // Si el múltiplo redondea a uno, conservar la cifra que marca la diferencia.
+  const annotation = factor && factor !== '> 1' ? factor + '×' : selected.raw
   const w = Math.max(48, annotation.length * 7 + 18)
   // Las campañas con años de separación pueden quedar casi en la misma
   // vertical. Si la etiqueta cubre otra muestra, buscar un espacio libre.

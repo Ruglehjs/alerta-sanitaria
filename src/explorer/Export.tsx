@@ -63,7 +63,7 @@ export function downloadCsv(display: Display): void {
       'Estudio',
       'Matriz',
       'Punto',
-      'Fecha de toma',
+      display.primary.study.id === 'siss' ? 'Fecha del dato' : 'Fecha de toma',
       'Hora Chile',
       'Parámetro',
       'Fracción',

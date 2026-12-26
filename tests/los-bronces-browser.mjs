@@ -206,12 +206,12 @@ export async function checkBronces(base, browser) {
         name: 'Toma',
         exact: true,
       })
+      const redoxYL = openCheck
+        .locator('.broncesFieldValues')
+        .filter({ hasText: /coinciden en 306,4 mV.*304,6 mV.*306,4 mV/s })
       await fieldChoice.selectOption('redox-yl')
       await query('vista', 'redox-yl')
-      assert.match(
-        await openCheck.innerText(),
-        /coinciden en 306,4 mV.*304,6 mV.*306,4 mV/s,
-      )
+      await redoxYL.waitFor()
       assert.equal(await openCheck.locator('details[open]').count(), 0)
       await fieldChoice.selectOption('redox-sf')
       await query('vista', 'redox-sf')
@@ -222,6 +222,8 @@ export async function checkBronces(base, browser) {
       )
       await page.goBack()
       await query('vista', 'redox-yl')
+      // Atrás cambia la URL antes de que la ficha muestre la toma anterior.
+      await redoxYL.waitFor()
       assert.equal(await fieldChoice.inputValue(), 'redox-yl')
       await audit(page)
       await reveal('Controles diarios y una mención', 'plan')

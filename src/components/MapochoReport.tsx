@@ -14,6 +14,7 @@ export const mapocho = {
   time: current.intake.time,
   checkedAt: current.checkedAt,
   reading: current.intake.value,
+  evening: december25.evening,
   yesterday: december25.intake,
   morning: december25.previous,
   noon: december24.intake,
@@ -102,12 +103,15 @@ export function IntakeReport() {
         <details>
           <summary>Lecturas anteriores y fuentes</summary>
           <p>
-            El {date(mapocho.yesterday.day, false)} a las{' '}
+            El {date(mapocho.evening.day, false)}, la SISS informó{' '}
+            {mapocho.evening.value} {unit} a las{' '}
+            <ReportTime on={mapocho.evening.day} at={mapocho.evening.time} /> h.
+            A las{' '}
             <ReportTime
               on={mapocho.yesterday.day}
               at={mapocho.yesterday.time}
             />{' '}
-            h, la SISS informó {mapocho.yesterday.value} {unit}.
+            h había informado {mapocho.yesterday.value} {unit}.
           </p>
           <p>
             El {date(mapocho.noon.day, false)}, Aguas Andinas registró{' '}

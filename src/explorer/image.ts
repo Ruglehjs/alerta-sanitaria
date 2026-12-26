@@ -511,7 +511,9 @@ export async function measurementImage(display: Display, labels: Labels) {
       ? 'Resultados por laboratorio · Sin hora informada'
       : secondary
         ? 'Muestras independientes'
-        : 'Muestras puntuales'
+        : primary.study.id === 'siss'
+          ? 'Lecturas puntuales'
+          : 'Muestras puntuales'
     const local = selected.time && (!secondary || differentSites)
     text(local ? note + ' · Hora de Chile' : note, 64, 1150, 28, muted)
   }

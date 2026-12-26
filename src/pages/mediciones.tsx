@@ -548,7 +548,7 @@ function Graph({
             {primary.study.mode === 'max' && (
               <span> · {selected.sample || 'Máximo diario'}</span>
             )}
-            {study.id === 'siss' && <span> · Toma puntual</span>}
+            {study.id === 'siss' && <span> · Lectura puntual</span>}
           </div>
         </div>
         <div className="ex-step">

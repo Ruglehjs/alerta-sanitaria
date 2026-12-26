@@ -442,7 +442,9 @@ function intakeStudies() {
     'San Enrique',
     'Agua cruda de la captación. Cada registro corresponde a una hora concreta comunicada por el Gobierno. La fracción y el método no están publicados.',
   )
-  const readings = [
+  const readings: (Pick<Reading, 'day' | 'time' | 'url' | 'note'> & {
+    value: string
+  })[] = [
     { day: report.day, ...earlier },
     {
       day: report.day,
@@ -453,9 +455,10 @@ function intakeStudies() {
     { ...update.previous, url: update.figure },
     { ...government.intake, url: government.url },
     { ...update.intake, url: update.url },
+    { ...update.evening, url: update.url },
     { ...update26.intake, url: update26.bulletin },
   ]
-  for (const { day, time, value, url } of readings) {
+  for (const { day, time, value, url, note } of readings) {
     add(
       siss,
       {
@@ -469,6 +472,7 @@ function intakeStudies() {
         url,
         published: url === update.figure ? update.consulted : day,
         dateLabel: url === update.figure ? 'Consultado' : 'Reporte',
+        note,
       },
       'mnx',
       value,

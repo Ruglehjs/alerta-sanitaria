@@ -7,6 +7,19 @@
     "time": "07:00",
     "value": "0,693"
   },
+  "evening": {
+    "day": "2026-12-25",
+    "time": "19:00",
+    "value": "0,601",
+    "unit": "mg/L",
+    "fraction": null,
+    "method": null,
+    "sampleId": null,
+    "checkedAt": "2026-12-26T00:38:19-03:00",
+    "section": "Estado del día, apartado 3. Manganeso en el río. Líneas 575–583 de la edición archivada.",
+    "sha256": "4abd16f43edb490eaaa6ec05cd18820bd03928a562a0079996be5b9ff849b702",
+    "note": "El Reporte Mapocho del 25 indica las 19:00 como hora del dato. No precisa la hora de toma. A las 17:00 y 18:00 informó valores bajo 0,6 mg/L sin dar cifras exactas. El balance del 26 repite la cifra de 0,601 mg/L a las 07:00. Sin identificadores, no se sabe si fueron muestras distintas."
+  },
   "figure": "https://d3902enfq7h2m2.cloudfront.net/public_files/Campa%C3%B1as/Contingencia-Mapocho/Grafico_25dic.png",
   "sha256": "c2b939508b77b10869b5a6dccad5c6052edcdf4fa87827a343d486dad4c42bd9",
   "previous": {
