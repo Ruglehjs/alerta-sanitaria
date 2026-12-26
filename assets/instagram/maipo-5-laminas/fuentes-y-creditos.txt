@@ -1,0 +1,54 @@
+RESULTADOS PRELIMINARES · CUENCA BAJA DEL MAIPO
+
+Muestreo del 20 de diciembre de 2026. Difusión el 24 de diciembre de 2026, hora de Chile. Consulta del 25 de diciembre de 2026. Revisión del gráfico original y de la edición pública el 26 de diciembre de 2026. El informe del Centro de Acción Climática de la PUCV incluye resultados de los laboratorios LSA-PUCV y CEAM-UPLA.
+
+Puntos de muestreo · Figura 1
+https://pbs.twimg.com/media/HaWQ0YDWEAAeKr9.jpg?name=orig
+
+Concentraciones de manganeso y cobre, límite de riego y cota de cobre en el pozo · Figura 2, página 3
+https://pbs.twimg.com/media/HaWQ1XTWMAEy6Ta.jpg?name=orig
+
+Conclusión técnica · Apartado 4
+https://pbs.twimg.com/media/HaWQ2OeWgAAqZne.jpg?name=orig
+
+Difusión del informe por el gobernador regional de Valparaíso
+https://x.com/rmunda/status/2136272875367604578
+
+Fecha y lugar de la toma de muestras
+https://g5noticias.cl/2026/12/20/gobernador-mundaca-y-expertos-de-la-pucv-toman-muestras-del-rio-maipo-en-la-provincia-de-san-antonio/
+
+Fecha de muestreo y laboratorios · Meganoticias, párrafo que comienza con «Las muestras se tomaron»
+https://www.meganoticias.cl/nacional/539459-informe-pucv-agua-riego-rio-maipo-manganeso-cobre-aluminio-hierro-valparaiso-25-12-2026.html
+
+01 y 02 · Mediciones
+Cada barra muestra una medición en mg/L. La línea discontinua marca el límite de riego de 0,20 mg/L que usa el informe para cada metal según la NCh 1333. Ambos gráficos parten de cero y usan la misma escala. Las barras rojas superan el límite y la verde queda por debajo.
+
+En las láminas, las tres barras de cada laboratorio corresponden a M1, M3 y M4, de izquierda a derecha. En la tabla siguiente se indica primero LSA-PUCV y luego CEAM-UPLA para cada metal, en mg/L.
+
+Punto del río      Manganeso          Cobre
+M1                 0,509 y 0,970      0,205 y 0,541
+M3                 0,741 y 1,080      0,764 y 0,098
+M4                 0,662 y 0,628      0,378 y 0,282
+
+Los máximos corresponden a M3 en ambos casos. La UPLA informó el mayor valor de manganeso y la PUCV, el mayor de cobre.
+
+M2 es el pozo de Cuncumén antes del tratamiento. Queda fuera del recuento y de los máximos del río. La figura 1 escribe «Concumén». Usamos «Cuncumén» según la conclusión técnica. En el mismo orden de laboratorios, los valores del pozo fueron 1,004 y 0,403 mg/L de manganeso y <0,050 y 0,038 mg/L de cobre.
+
+03 · Fuente de los datos
+Ilustración propia. Los marcadores representan tres puntos de toma de muestras y no indican ubicaciones geográficas. La figura 1 identifica los puntos del río y la figura 2, página 3, reúne los resultados de LSA-PUCV (Pontificia Universidad Católica de Valparaíso) y CEAM-UPLA (Universidad de Playa Ancha).
+
+04 · Ficha de la medición
+Captura de la edición pública de Alerta Sanitaria del 26 de diciembre de 2026. Se muestra el recorte de la ficha de cobre en M3, con el resultado de LSA-PUCV seleccionado. Enlace directo a la ficha incluida en la descripción.
+https://alertasanitaria.cl/mediciones?estudio=maipo&punto=M3&parametro=cux&fecha=2026-12-20&muestra=LSA-PUCV
+
+Enlace «PUCV y UPLA» bajo el gráfico · Figura 2, página 3
+https://pbs.twimg.com/media/HaWQ1XTWMAEy6Ta.jpg?name=orig
+
+05 · Cómo procesamos los datos
+Un agente de IA ayuda a detectar cifras nuevas en publicaciones e informes para revisión. El seguimiento incluye publicaciones de la PUCV y la UPLA.
+https://accionclimaticapucv.com/noticias/
+https://upla.cl/noticias/
+
+Se transcribieron los rótulos con asistencia de IA. El cotejo con una segunda lectura automática por reconocimiento óptico de caracteres coincidió en los 16 resultados por punto, metal y laboratorio, incluido el signo «<». Se conservan los dos resultados de cobre en M3. El cotejo verifica la transcripción. Los análisis de laboratorio siguen siendo preliminares.
+
+Las imágenes consultadas no indican la hora de muestreo, la fracción de los metales, los métodos ni los identificadores de laboratorio. Tampoco incluyen los certificados.

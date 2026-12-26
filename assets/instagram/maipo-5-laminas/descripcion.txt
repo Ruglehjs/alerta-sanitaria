@@ -1,0 +1,24 @@
+¿Qué encontraron en el río Maipo?
+
+Las 6 mediciones de manganeso y 5 de las 6 de cobre superaron el límite para riego de 0,20 mg/L.
+
+La PUCV y la UPLA analizaron agua de los mismos tres puntos del río en la provincia de San Antonio. Las muestras se tomaron el 20 de diciembre de 2026.
+
+En cada gráfico, las tres barras de cada universidad corresponden a los puntos M1, M3 y M4, en ese orden. La única medición bajo el límite fue la de cobre de la UPLA en M3.
+
+En M3, la PUCV midió 0,764 mg/L de cobre y la UPLA, 0,098 mg/L. Mostramos ambos valores sin promediarlos.
+
+Revisa la medición en alertasanitaria.cl. Entra a Mediciones, elige el estudio «Maipo · PUCV y UPLA» y selecciona M3 y Cobre. Bajo el gráfico, toca «PUCV y UPLA» para ver el original.
+
+Ficha de cobre en M3
+https://alertasanitaria.cl/mediciones?estudio=maipo&punto=M3&parametro=cux&fecha=2026-12-20&muestra=LSA-PUCV
+
+Un agente de IA nos ayuda a detectar cifras nuevas en las publicaciones que seguimos. Para este informe, revisamos la transcripción con una segunda lectura automática. Coincidieron los 16 valores. Separamos las 4 mediciones del pozo de Cuncumén y usamos las 12 del río para el recuento.
+
+Los resultados son preliminares. Estas muestras no permiten saber si el agua de la llave es segura.
+
+Informe preliminar del Centro de Acción Climática de la PUCV · Figura 2, página 3
+https://pbs.twimg.com/media/HaWQ1XTWMAEy6Ta.jpg?name=orig
+
+Publicación del gobernador de Valparaíso · 24 de diciembre de 2026
+https://x.com/rmunda/status/2136272875367604578
