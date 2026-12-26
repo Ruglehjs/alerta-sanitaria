@@ -11,6 +11,7 @@ import { isLaw } from '@/aportes/ley'
 import { Investigation, InvestigationPreview } from '@/aportes/Investigacion'
 import type { Comparisons } from '@/aportes/cotejo'
 import { isInvestigation } from '@/aportes/informe'
+import { Bibliography, BibliographyPreview } from '@/aportes/Bibliografia'
 
 const article =
   'https://revistas.academia.cl/index.php/esp/article/view/1116/1234'
@@ -31,15 +32,23 @@ export default function Contributions({
   if (isLaw(path, search)) return <LawGuide river={river} search={search} />
   if (isInvestigation(path))
     return <Investigation search={search} facts={findings} />
-  if (river.id !== 'mapocho')
+  const { id } = river
+  if (
+    (id === 'mapocho' || id === 'maipo') &&
+    search &&
+    new URLSearchParams(search).get('aporte') === 'bibliografia'
+  )
+    return <Bibliography river={id} search={search} />
+  if (id !== 'mapocho')
     return (
       <>
         <div className="station sectionIntro">
           <div>
             <h2>Aportes ciudadanos · {river.nombre}</h2>
             <p>
-              Esta guía se aplica en todo Chile. Puedes enviar un aporte sobre
-              este río con su autor, lugar, fecha y fuente.
+              {id === 'maipo'
+                ? 'Consulta la bibliografía de la cuenca del Maipo y la guía sobre la ley ambiental.'
+                : 'Esta guía se aplica en todo Chile. Puedes enviar un aporte sobre este río con su autor, lugar, fecha y fuente.'}
             </p>
           </div>
           <Button asChild variant="outline">
@@ -48,6 +57,7 @@ export default function Contributions({
             </a>
           </Button>
         </div>
+        {id === 'maipo' && <BibliographyPreview river={id} />}
         <LawPreview river={river} />
       </>
     )
@@ -57,7 +67,7 @@ export default function Contributions({
         <div>
           <h2>Aportes ciudadanos</h2>
           <p>
-            Lecturas de la comunidad sobre Los Bronces, la cuenca del Mapocho y
+            Lecturas de la comunidad sobre Los Bronces, el Mapocho, el Maipo y
             la ley ambiental en Chile.
           </p>
         </div>
@@ -68,6 +78,7 @@ export default function Contributions({
         </Button>
       </div>
       <InvestigationPreview />
+      <BibliographyPreview river={id} />
       <LawPreview river={river} />
       <article className="contribution" aria-labelledby="conflicto">
         <div>

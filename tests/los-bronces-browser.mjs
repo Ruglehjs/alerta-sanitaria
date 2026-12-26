@@ -786,6 +786,8 @@ export async function checkBronces(base, browser) {
       assert.equal(await slider.inputValue(), position)
       await page.goBack()
       await query('segundo', '1349')
+      // Atrás puede actualizar la URL un cuadro antes que el control.
+      await slider.and(page.locator('[value="1349"]')).waitFor({ timeout: 2000 })
       assert.equal(await slider.inputValue(), '1349')
       await study.selectOption('monitoreo')
       await page.locator('.ex-reading').waitFor()

@@ -1,0 +1,765 @@
+{
+  "origen": "https://drive.google.com/file/d/1tscd-vfIpuCBSw4kQHxpJp216G_JJ5wS/view",
+  "fechaDocumento": "2026-12-23",
+  "consulta": "2026-12-26",
+  "referencias": [
+    {
+      "numero": 1,
+      "pagina": 1,
+      "tema": "Historia del Mapocho",
+      "lugar": "Río Mapocho",
+      "titulo": "Metales en el Mapocho en los años ochenta",
+      "resumen": "Un trabajo publicado en 1983 describe cómo se tomó y analizó agua del Mapocho. Permite ubicar los puntos y el método de ese estudio.",
+      "alcance": "Las condiciones del río y los métodos pueden cambiar. Estas muestras antiguas no describen el agua de hoy.",
+      "acceso": "Texto consultado",
+      "autor": "Giorgio Gaslaschi P. y equipo",
+      "documento": "Metales pesados en el río Mapocho",
+      "fecha": "1983",
+      "ubicacion": "PDF, pp. 1–3, muestreo y análisis",
+      "enlaces": [
+        "https://biblioteca.inia.cl/server/api/core/bitstreams/0f2ef4ca-1790-4fda-b6d0-ceefaf4b961c/content"
+      ],
+      "nota": "La portada lleva cuatro firmas. La ficha del INIA enumera tres. Se cita la primera firma y se conserva la discrepancia."
+    },
+    {
+      "numero": 2,
+      "pagina": 1,
+      "tema": "Historia del Mapocho",
+      "lugar": "Río Mapocho",
+      "titulo": "Metales en el fondo del río",
+      "resumen": "Un artículo de 1985 estudió metales en los sedimentos del Mapocho. Son las partículas que se depositan en el fondo.",
+      "alcance": "El agua y el sedimento se analizan por separado. Una concentración en el fondo no indica cuánto metal llega a la llave.",
+      "acceso": "Resumen",
+      "autor": "G. Garlaschiys y equipo",
+      "documento": "Trace metals in sediments of the mapocho river, Chile",
+      "fecha": "1985",
+      "ubicacion": "Título y resumen indexado en OpenAlex",
+      "enlaces": [
+        "https://www.tandfonline.com/doi/abs/10.1080/09593338509384358"
+      ],
+      "doi": "10.1080/09593338509384358",
+      "nota": "La revista corresponde a 1985. Crossref también registra una publicación en línea en 2008.",
+      "consulta": [
+        "Ficha en OpenAlex",
+        "https://openalex.org/W2081461105"
+      ],
+      "accesoDirecto": "El servidor de la editorial o institución no entregó la página durante la revisión."
+    },
+    {
+      "numero": 3,
+      "pagina": 1,
+      "tema": "Historia del Mapocho",
+      "lugar": "Río Mapocho",
+      "titulo": "Qué se midió en agua y sedimentos",
+      "resumen": "La tesis describe muestras de 2001 y 2002. Distingue los metales en el agua de las distintas formas en que se encuentran en el sedimento.",
+      "alcance": "La ficha permite identificar el período y el método. Queda pendiente revisar las tablas de la tesis completa.",
+      "acceso": "Resumen",
+      "autor": "Rodrigo Andrés Segura-Segura",
+      "documento": "Distribución y especiación de cu, zn, pb y cd en el río mapocho.",
+      "fecha": "2008",
+      "ubicacion": "Registro de la tesis, fecha y descripción del repositorio",
+      "enlaces": [
+        "https://repositorioslatinoamericanos.uchile.cl/handle/2250/8354797"
+      ],
+      "nota": "El repositorio consigna 2008 para la tesis. Las fechas de incorporación al catálogo son posteriores. La lectura 6 también describe sedimentos de 2001 y 2002. El posible uso de muestras comunes sigue sin confirmar.",
+      "relacionada": 6,
+      "consulta": [
+        "Registro del repositorio (JSON)",
+        "https://repositorioslatinoamericanos.uchile.cl/server/api/core/items/874cc45b-31f6-4dc9-b176-767d3b879004"
+      ]
+    },
+    {
+      "numero": 4,
+      "pagina": 1,
+      "tema": "Historia del Mapocho",
+      "lugar": "Cuenca alta del Mapocho",
+      "titulo": "Cómo distinguir las fuentes de metales",
+      "resumen": "El estudio examina la composición de los sedimentos en la parte alta del río. Considera tanto el aporte natural de las rocas como el drenaje de áreas mineras.",
+      "alcance": "Para atribuir un episodio concreto se necesitan muestras del lugar y la fecha del evento.",
+      "acceso": "Resumen",
+      "autor": "José P. Correa-Burrows y equipo",
+      "documento": "The role of local geochemical and mineralogical backgrounds as essential information to build efficient sediment quality guidelines at high-mountainous hydrothermally-altered basins (Mapocho basin, Chile)",
+      "fecha": "2021",
+      "ubicacion": "Resumen de los autores en PubMed",
+      "enlaces": [
+        "https://pubmed.ncbi.nlm.nih.gov/33932681/"
+      ],
+      "doi": "10.1016/j.scitotenv.2021.147266",
+      "consulta": [
+        "Registro de Europe PMC (JSON)",
+        "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID%3A33932681+AND+SRC%3AMED&resultType=core&format=json&pageSize=10"
+      ],
+      "accesoDirecto": "Se cotejó el registro de PubMed con Europe PMC a través de sus catálogos."
+    },
+    {
+      "numero": 5,
+      "pagina": 1,
+      "tema": "Historia del Mapocho",
+      "lugar": "Río Mapocho",
+      "titulo": "Por qué cambia el cobre en el río",
+      "resumen": "Los autores estudian cómo se reparte el cobre entre el agua y las partículas a lo largo del río y en distintas temporadas.",
+      "alcance": "El cobre disuelto y el cobre total representan fracciones distintas. Hay que comparar resultados de la misma fracción.",
+      "acceso": "Resumen",
+      "autor": "Mauricio Montecinos y equipo",
+      "documento": "Partitioning of copper at the confluences of Andean rivers",
+      "fecha": "2020",
+      "ubicacion": "Resumen de los autores en PubMed",
+      "enlaces": [
+        "https://pubmed.ncbi.nlm.nih.gov/32593812/"
+      ],
+      "doi": "10.1016/j.chemosphere.2020.127318",
+      "consulta": [
+        "Registro de Europe PMC (JSON)",
+        "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID%3A32593812+AND+SRC%3AMED&resultType=core&format=json&pageSize=10"
+      ],
+      "accesoDirecto": "Se cotejó el registro de PubMed con Europe PMC a través de sus catálogos."
+    },
+    {
+      "numero": 6,
+      "pagina": 1,
+      "tema": "Historia del Mapocho",
+      "lugar": "Río Mapocho · Santiago",
+      "titulo": "Cuatro metales en los sedimentos",
+      "resumen": "El equipo analizó cobre, zinc, plomo y cadmio en sedimentos del Mapocho en Santiago. El resumen describe recolecciones en distintas temporadas de 2001 y 2002.",
+      "alcance": "El período coincide con el de la tesis de la lectura 3. Con los resúmenes no se puede establecer si usaron las mismas muestras.",
+      "acceso": "Resumen",
+      "autor": "R. Segura y equipo",
+      "documento": "Distribution of copper, zinc, lead and cadmium concentrations in stream sediments from the Mapocho River in Santiago, Chile",
+      "fecha": "2006",
+      "ubicacion": "Resumen en OpenAIRE y registro del artículo en Crossref",
+      "enlaces": [
+        "https://www.sciencedirect.com/science/article/abs/pii/S0375674206001610"
+      ],
+      "doi": "10.1016/j.gexplo.2006.03.003",
+      "relacionada": 3,
+      "consulta": [
+        "Resumen en OpenAIRE (JSON)",
+        "https://api.openaire.eu/search/publications?doi=10.1016%2Fj.gexplo.2006.03.003&format=json"
+      ],
+      "accesoDirecto": "El servidor de la editorial o institución no entregó la página durante la revisión."
+    },
+    {
+      "numero": 7,
+      "pagina": 1,
+      "tema": "Cuenca del Maipo",
+      "lugar": "Cuenca del Maipo",
+      "titulo": "Cómo se estudian los metales en el fondo",
+      "resumen": "La ficha describe un trabajo sobre sedimentos del Maipo. El método separa los metales por etapas para estudiar cómo se unen al material del fondo.",
+      "alcance": "El año de la revista no fecha las muestras. El registro no permite vincularlas al episodio de diciembre de 2026.",
+      "acceso": "Ficha bibliográfica",
+      "autor": "Sylvia V. Copaja y equipo",
+      "documento": "Sequential extraction of heavy metals from sediments of the Maipo River basin, Chile",
+      "fecha": "2026",
+      "ubicacion": "Título e identificador del artículo en Crossref",
+      "enlaces": [
+        "https://www.sciencedirect.com/science/article/pii/S0341816225009889"
+      ],
+      "doi": "10.1016/j.catena.2025.109686",
+      "nota": "La revista corresponde a enero de 2026. OpenAlex registra el trabajo en noviembre de 2025.",
+      "consulta": [
+        "Registro de Crossref (JSON)",
+        "https://api.crossref.org/works/10.1016/j.catena.2025.109686"
+      ],
+      "accesoDirecto": "El servidor de la editorial o institución no entregó la página durante la revisión."
+    },
+    {
+      "numero": 8,
+      "pagina": 1,
+      "tema": "Cuenca del Maipo",
+      "lugar": "Cuenca del Maipo",
+      "titulo": "Dónde se vigilaba el agua en 2004",
+      "resumen": "El diagnóstico de la Dirección General de Aguas identifica estaciones de la cuenca del Maipo e incluye puntos del Mapocho.",
+      "alcance": "Una estación histórica puede tener otro nombre, ubicación o método. Hay que comprobarlos antes de unir series.",
+      "acceso": "Texto consultado",
+      "autor": "Dirección General de Aguas de Chile",
+      "documento": "Diagnostico y clasificacion de los cursos y cuerpos de agua segun objetivos de calidad cuenca del rio Maipo",
+      "fecha": "jul 2004",
+      "ubicacion": "PDF, portada y pp. 53–55, estaciones de monitoreo",
+      "enlaces": [
+        "https://mma.gob.cl/wp-content/uploads/2017/12/Maipo.pdf"
+      ]
+    },
+    {
+      "numero": 9,
+      "pagina": 1,
+      "tema": "Cuenca del Maipo",
+      "lugar": "Cuenca del Maipo",
+      "titulo": "Qué sectores abarca la vigilancia ambiental",
+      "resumen": "El Ministerio del Medio Ambiente explica cómo se divide la cuenca para vigilar la calidad del agua. Incluye un mapa de los puntos de monitoreo.",
+      "alcance": "El mapa ubica los controles. Para conocer un resultado hace falta el registro de una muestra con fecha.",
+      "acceso": "Página institucional",
+      "autor": "Ministerio del Medio Ambiente de Chile",
+      "documento": "NSCA del Río Maipo",
+      "fecha": "Sin fecha indicada",
+      "ubicacion": "Página de la cuenca y mapa de monitoreo enlazado",
+      "enlaces": [
+        "https://biodiversidadrm.mma.gob.cl/ecosistemas-acuaticos/nsca-rio-maipo/"
+      ],
+      "nota": "La página describe distintas etapas de elaboración de las normas. Falta una fecha inequívoca de publicación de la página.",
+      "consulta": [
+        "Mapa de monitoreo",
+        "https://biodiversidadrm.mma.gob.cl/wp-content/uploads/2023/09/NSCA-RMS-1536x1145-1.pdf"
+      ],
+      "anexo": {
+        "nombre": "Cartografía del ministerio (ZIP)",
+        "url": "https://biodiversidadrm.mma.gob.cl/wp-content/uploads/2023/11/Areas-vigilancia-Estaciones-monitoreo.zip",
+        "detalle": "La cartografía incluye 30 estaciones y 40 tramos. No indica cuándo se tomó una muestra ni si las estaciones siguen activas."
+      },
+      "enSitio": "/fuentes"
+    },
+    {
+      "numero": 10,
+      "pagina": 1,
+      "tema": "Diciembre de 2026",
+      "lugar": "Río Mapocho",
+      "titulo": "Qué se buscó en hortalizas y suelo",
+      "resumen": "El INTA de la Universidad de Chile informó sobre la toma de muestras de hortalizas y suelo para investigar posibles efectos de la descarga al Mapocho.",
+      "alcance": "La nota describe el muestreo. Para evaluar un alimento se necesita el resultado de esa muestra y la referencia que le corresponde.",
+      "acceso": "Nota universitaria",
+      "autor": "INTA, Universidad de Chile",
+      "documento": "U. de Chile y Seremi de Salud RM inician evaluación de hortalizas y suelo ante contaminación del río Mapocho con residuos mineros",
+      "fecha": "22 dic 2026",
+      "ubicacion": "Nota del INTA, párrafos sobre toma de muestras y laboratorio",
+      "enlaces": [
+        "https://inta.uchile.cl/noticias/248792/emergencia-ambiental-inta-y-seremi-de-salud-toman-muestras-de-verduras"
+      ],
+      "nota": "Esta nota también figura en Alimentos. La fecha de la nota corresponde a la publicación, no al resultado de un análisis.",
+      "enSitio": "/alimentos"
+    },
+    {
+      "numero": 11,
+      "pagina": 1,
+      "tema": "Diciembre de 2026",
+      "lugar": "Mapocho y río San Francisco",
+      "titulo": "Por qué importa dónde se toma el agua",
+      "resumen": "Especialistas de la Universidad de Chile explican por qué conviene observar el agua y los sedimentos en distintos puntos del río, aguas arriba y aguas abajo de una descarga.",
+      "alcance": "La entrevista aporta contexto sobre el monitoreo. Las medidas sanitarias se comprueban en los actos de la autoridad.",
+      "acceso": "Nota universitaria",
+      "autor": "Facultad de Ciencias Forestales y de la Conservación de la Naturaleza, Universidad de Chile",
+      "documento": "Declaración Pública de la Facultad de Ciencias Forestales y de la Conservación de la Naturaleza",
+      "fecha": "22 dic 2026",
+      "ubicacion": "Nota de Ciencias Forestales, apartados sobre el río San Francisco y el monitoreo",
+      "enlaces": [
+        "https://forestal.uchile.cl/noticias/248785/declaracion-publica-de-la-fcfcn-ante-contaminacion-del-rio-mapocho"
+      ]
+    },
+    {
+      "numero": 12,
+      "pagina": 2,
+      "tema": "Minería y manganeso",
+      "lugar": "China",
+      "titulo": "Residuos de manganeso en un río",
+      "resumen": "Los autores estudiaron el agua superficial y el sedimento de un río expuesto a residuos de manganeso. El resumen describe campañas en años distintos.",
+      "alcance": "La fuente de los residuos y el caudal corresponden a ese río. Las concentraciones no pueden trasladarse al Mapocho.",
+      "acceso": "Resumen",
+      "autor": "Nan Hu y equipo",
+      "documento": "Metal Pollution in Huayuan River in Hunan Province in China by Manganese Sulphate Waste Residue",
+      "fecha": "2009",
+      "ubicacion": "Resumen de los autores en PubMed",
+      "enlaces": [
+        "https://pubmed.ncbi.nlm.nih.gov/19568683/"
+      ],
+      "doi": "10.1007/s00128-009-9802-9",
+      "consulta": [
+        "Registro de Europe PMC (JSON)",
+        "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID%3A19568683+AND+SRC%3AMED&resultType=core&format=json&pageSize=10"
+      ],
+      "accesoDirecto": "Se cotejó el registro de PubMed con Europe PMC a través de sus catálogos."
+    },
+    {
+      "numero": 13,
+      "pagina": 2,
+      "tema": "Minería y manganeso",
+      "lugar": "China",
+      "titulo": "Cómo varían los metales en el agua",
+      "resumen": "La ficha identifica un estudio sobre cambios en los metales del agua en una región con minería de manganeso.",
+      "alcance": "Sin el texto del estudio no se puede establecer qué factor tuvo mayor influencia ni estimar efectos en Chile.",
+      "acceso": "Ficha bibliográfica",
+      "autor": "Jie Zhang y equipo",
+      "documento": "Anthropogenic controls on heavy-metal dynamics in river water within the ‘Mn Triangle’, China’s largest manganese-mining region",
+      "fecha": "2026",
+      "ubicacion": "Título e identificador del artículo en Crossref",
+      "enlaces": [
+        "https://www.sciencedirect.com/science/article/abs/pii/S2213305426000561"
+      ],
+      "doi": "10.1016/j.ancene.2026.100580",
+      "consulta": [
+        "Registro de Crossref (JSON)",
+        "https://api.crossref.org/works/10.1016/j.ancene.2026.100580"
+      ],
+      "accesoDirecto": "El servidor de la editorial o institución no entregó la página durante la revisión."
+    },
+    {
+      "numero": 14,
+      "pagina": 2,
+      "tema": "Minería y manganeso",
+      "lugar": "China",
+      "titulo": "Agua y sedimentos en una zona minera",
+      "resumen": "El resumen describe el análisis de metales en un curso de agua y sus sedimentos cerca de una explotación de manganeso.",
+      "alcance": "Es un caso de otro país. Que figure en el catálogo de la EPA no significa que la agencia haya hecho el estudio.",
+      "acceso": "Resumen",
+      "autor": "Zhining Huang y equipo",
+      "documento": "Environmental risk assessment of manganese and its associated heavy metals in a stream impacted by manganese mining in South China",
+      "fecha": "2016",
+      "ubicacion": "Resumen del artículo en el catálogo HERO de la EPA",
+      "enlaces": [
+        "https://hero.epa.gov/reference/3704790/"
+      ],
+      "doi": "10.1080/10807039.2016.1169915"
+    },
+    {
+      "numero": 15,
+      "pagina": 2,
+      "tema": "Minería y manganeso",
+      "lugar": "China",
+      "titulo": "Metales en agua y sedimentos de un río",
+      "resumen": "Los autores compararon la distribución de metales en agua y sedimentos de un río afectado por minería de manganeso.",
+      "alcance": "La evaluación corresponde a los sitios estudiados en China. Para aplicarla aquí habría que comprobar si las condiciones son comparables.",
+      "acceso": "Texto consultado",
+      "autor": "Zhao Liu y equipo",
+      "documento": "Pollution Distribution of Potentially Toxic Elements in a Karstic River Affected by Manganese Mining in Changyang, Western Hubei, Central China",
+      "fecha": "2021",
+      "ubicacion": "Texto del artículo, resumen y métodos",
+      "enlaces": [
+        "https://www.mdpi.com/1660-4601/18/4/1870"
+      ],
+      "doi": "10.3390/ijerph18041870"
+    },
+    {
+      "numero": 16,
+      "pagina": 2,
+      "tema": "Minería y manganeso",
+      "lugar": "Brasil",
+      "titulo": "Qué pasa con el manganeso después de un derrame",
+      "resumen": "El trabajo estudia cómo cambia el manganeso en suelos afectados por relaves tras la falla de una presa en Brasil.",
+      "alcance": "La composición del relave y el ambiente del suelo influyen en los resultados. Este caso no predice el comportamiento del Mapocho.",
+      "acceso": "Texto consultado",
+      "autor": "Hermano M. Queiroz y equipo",
+      "documento": "Manganese: The overlooked contaminant in the world largest mine tailings dam collapse",
+      "fecha": "2021",
+      "ubicacion": "Texto en PubMed Central, resumen y métodos",
+      "enlaces": [
+        "https://www.sciencedirect.com/science/article/pii/S016041202032239X"
+      ],
+      "doi": "10.1016/j.envint.2020.106284",
+      "nota": "La revista corresponde a 2021. OpenAlex registra el artículo desde noviembre de 2020.",
+      "consulta": [
+        "Texto en PubMed Central",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC8382573/"
+      ],
+      "accesoDirecto": "El servidor de la editorial o institución no entregó la página durante la revisión.",
+      "anexo": {
+        "nombre": "Anexo en Word (4,8 MB)",
+        "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC8382573.1/NIHMS1732944-supplement-Supplementary.docx",
+        "detalle": "El anexo de los autores contiene dos tablas y tres figuras. Se consultó en el archivo abierto de PubMed Central."
+      }
+    },
+    {
+      "numero": 17,
+      "pagina": 2,
+      "tema": "Minería y manganeso",
+      "lugar": "China",
+      "titulo": "Del suelo a los cultivos en una zona minera",
+      "resumen": "El equipo investigó metales en suelos y cultivos cerca de minas de manganeso. Diferenció las partes de la planta que se analizaron.",
+      "alcance": "Un resultado en raíces u hojas no describe por sí solo la parte que se come. Cada cultivo requiere sus propios análisis.",
+      "acceso": "Texto consultado",
+      "autor": "Yongjiang Zhang y equipo",
+      "documento": "Trace metal pollution and ecological effects on five crops around a typical manganese mining area in Chongqing, China",
+      "fecha": "2026",
+      "ubicacion": "Texto en PubMed Central, resumen y métodos",
+      "enlaces": [
+        "https://www.nature.com/articles/s41598-026-37535-6"
+      ],
+      "doi": "10.1038/s41598-026-37535-6",
+      "consulta": [
+        "Texto en PubMed Central",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC12913949/"
+      ],
+      "accesoDirecto": "El servidor de la editorial o institución no entregó la página durante la revisión."
+    },
+    {
+      "numero": 18,
+      "pagina": 2,
+      "tema": "Minería y manganeso",
+      "lugar": "Zona de minería de manganeso",
+      "titulo": "Riego con aguas residuales y metales en plantas",
+      "resumen": "El resumen describe suelos y plantas de un sector regado con aguas residuales de la minería de manganeso. Incluye el estudio de raíces y partes comestibles.",
+      "alcance": "El tipo de agua de riego de ese estudio importa. La ficha no permite equipararlo al agua de un canal chileno.",
+      "acceso": "Resumen",
+      "autor": "Tao Zhu y equipo",
+      "documento": "Investigation of Contaminated Soils and Plants by Mn in Manganese Mining Area in Xiushan Autonomous County of Chongqing",
+      "fecha": "2011 / 2012",
+      "ubicacion": "Resumen del artículo en el catálogo HERO de la EPA",
+      "enlaces": [
+        "https://hero.epa.gov/reference/3699719/"
+      ],
+      "doi": "10.4028/www.scientific.net/amr.414.244",
+      "nota": "Crossref registra diciembre de 2011. La ficha de la EPA indica 2012. Se conservan ambas fechas."
+    },
+    {
+      "numero": 19,
+      "pagina": 2,
+      "tema": "Cultivos y agua de riego",
+      "lugar": "Cultivo de tomates",
+      "titulo": "Manganeso en el cultivo de tomates",
+      "resumen": "El ensayo examina la respuesta de las plantas de tomate a distintas cantidades de manganeso en la solución que las alimenta.",
+      "alcance": "Las condiciones controladas del ensayo difieren de las de una parcela regada desde un canal.",
+      "acceso": "Texto consultado",
+      "autor": "T. KLEIBER y and M. GRAJEK",
+      "documento": "Tomato reaction on excessive manganese nutrition",
+      "fecha": "2015",
+      "ubicacion": "PDF, p. 1, resumen y descripción del cultivo",
+      "enlaces": [
+        "https://agrojournal.org/21/01-14.html"
+      ],
+      "consulta": [
+        "Ver copia en PDF",
+        "https://agrojournal.org/21/01-14.pdf"
+      ]
+    },
+    {
+      "numero": 20,
+      "pagina": 2,
+      "tema": "Cultivos y agua de riego",
+      "lugar": "Cultivo de lechugas",
+      "titulo": "Lechugas cultivadas sin suelo",
+      "resumen": "El estudio cambió la cantidad de manganeso en la solución de cultivo y observó la respuesta de lechugas en hidroponía.",
+      "alcance": "La hidroponía permite controlar la solución que reciben las raíces. El resultado no fija un límite sanitario para consumir lechugas.",
+      "acceso": "Texto consultado",
+      "autor": "Tomasz Kleiber",
+      "documento": "Effect of Manganese Nutrition on Content of Nutrient and Yield of Lettuce (Lactuca Sativa L.) in Hydroponic/Wpływ Żywienia Manganem Na Zawartość Składników I Plonowanie Sałaty (Lactuca Sativa L.) W Hydroponice",
+      "fecha": "2014",
+      "ubicacion": "PDF, p. 1, resumen del ensayo",
+      "enlaces": [
+        "https://reference-global.com/article/10.2478/eces-2014-0039?tab=abstract"
+      ],
+      "doi": "10.2478/eces-2014-0039",
+      "consulta": [
+        "Ver copia en PDF",
+        "https://reference-global.com/download/article/10.2478/eces-2014-0039.pdf"
+      ]
+    },
+    {
+      "numero": 21,
+      "pagina": 2,
+      "tema": "Cultivos y agua de riego",
+      "lugar": "Ensayo con plantas",
+      "titulo": "Por qué dos variedades pueden responder distinto",
+      "resumen": "El resumen compara la tolerancia de distintas variedades de una planta al manganeso y describe diferencias de crecimiento.",
+      "alcance": "La respuesta de una planta es distinta de la exposición de una persona al consumir un alimento.",
+      "acceso": "Resumen",
+      "autor": "Dongling Mou y equipo",
+      "documento": "Plant high tolerance to excess manganese related with root growth, manganese distribution and antioxidative enzyme activity in three grape cultivars",
+      "fecha": "2011",
+      "ubicacion": "Resumen de los autores en PubMed",
+      "enlaces": [
+        "https://pubmed.ncbi.nlm.nih.gov/21075449/"
+      ],
+      "doi": "10.1016/j.ecoenv.2010.10.040",
+      "nota": "La revista corresponde a 2011. Europe PMC registra una primera publicación en noviembre de 2010.",
+      "consulta": [
+        "Registro de Europe PMC (JSON)",
+        "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID%3A21075449+AND+SRC%3AMED&resultType=core&format=json&pageSize=10"
+      ],
+      "accesoDirecto": "Se cotejó el registro de PubMed con Europe PMC a través de sus catálogos."
+    },
+    {
+      "numero": 22,
+      "pagina": 2,
+      "tema": "Cultivos y agua de riego",
+      "lugar": "Guía internacional de la FAO",
+      "titulo": "Para qué sirven las referencias de riego",
+      "resumen": "La FAO presenta concentraciones recomendadas para el uso continuo del agua de riego. La tabla incluye manganeso y otros elementos.",
+      "alcance": "Esta guía orienta el uso agrícola. No establece la norma chilena ni permite decidir si el agua es potable.",
+      "acceso": "Guía de riego",
+      "autor": "R. S. Ayers y D. W. Westcot · FAO",
+      "documento": "Water quality for agriculture",
+      "fecha": "1994",
+      "ubicacion": "Sección sobre elementos traza, tabla 21",
+      "enlaces": [
+        "https://www.fao.org/4/t0234e/T0234E06.htm"
+      ],
+      "nota": "La fecha corresponde a la edición catalogada por la FAO. La tabla contiene recomendaciones para riego."
+    },
+    {
+      "numero": 23,
+      "pagina": 3,
+      "tema": "Derrames en otros países",
+      "lugar": "Río Sonora · México",
+      "titulo": "Cómo se investigó un derrame en México",
+      "resumen": "El diagnóstico de la autoridad ambiental mexicana reúne antecedentes sobre agua, sedimentos, suelos y agricultura en la cuenca del río Sonora.",
+      "alcance": "El documento describe esa cuenca y su propio historial. Sus conclusiones no determinan el alcance de una descarga en Chile.",
+      "acceso": "Texto consultado",
+      "autor": "Secretaría de Medio Ambiente y Recursos Naturales de México",
+      "documento": "Dictamen diagnóstico ambiental del río Sonora",
+      "fecha": "may 2023",
+      "ubicacion": "PDF, pp. 3–8 y 97–100, diagnóstico y agricultura",
+      "enlaces": [
+        "https://www.agua.org.mx/wp-content/uploads/2023/09/Diagnostico-ambiental-rio-Sonora-SEMARNAT.pdf"
+      ],
+      "nota": "El diagnóstico es de 2023. El derrame ocurrió en 2014. Se consultaron las páginas impresas y se usó reconocimiento de texto como apoyo para la búsqueda."
+    },
+    {
+      "numero": 24,
+      "pagina": 3,
+      "tema": "Derrames en otros países",
+      "lugar": "Río Sonora · México",
+      "titulo": "Cómo cambió la actividad agrícola",
+      "resumen": "El informe sobre el derrame de 2014 considera los cultivos y la superficie sembrada en la cuenca del río Sonora.",
+      "alcance": "Un cambio de superficie sembrada no mide la presencia de metales en un alimento ni explica por sí solo su causa.",
+      "acceso": "Texto consultado",
+      "autor": "Diana Luque Agraz y equipo",
+      "documento": "“El derrame de tóxicos sobre el Río Sonora de la Mina Buenavista del Cobre en 2014”",
+      "fecha": "Sin fecha en la portada",
+      "ubicacion": "PDF, portada y pp. 37 y 156, superficie sembrada",
+      "enlaces": [
+        "https://patrimoniobiocultural.com/archivos/publicaciones/articulos/El_Derrame_de_Toxicos_Sonora.pdf#page=106"
+      ],
+      "nota": "El año 2014 del título corresponde al derrame. No se asignó al informe una fecha tomada del nombre del archivo."
+    },
+    {
+      "numero": 25,
+      "pagina": 3,
+      "tema": "Derrames en otros países",
+      "lugar": "México",
+      "titulo": "Cultivos cerca de relaves abandonados",
+      "resumen": "Los autores estudiaron la acumulación de elementos en cultivos cercanos a depósitos de relaves y estimaron la exposición por consumo.",
+      "alcance": "El cálculo depende del alimento, de la parte analizada y de cuánto se consume. No estima la exposición en Chile.",
+      "acceso": "Texto consultado",
+      "autor": "Martha Camacho-Alcantar y equipo",
+      "documento": "Evaluating potentially toxic element accumulation in crops near abandoned mine tailings in northwestern Mexico: a One Health perspective",
+      "fecha": "2025",
+      "ubicacion": "Texto en PubMed Central, resumen y métodos",
+      "enlaces": [
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC12449420/"
+      ],
+      "doi": "10.1007/s10661-025-14587-1",
+      "anexo": {
+        "nombre": "Anexo en PDF (12 páginas)",
+        "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12449420.1/10661_2025_14587_MOESM1_ESM.pdf",
+        "detalle": "El material adicional de los autores se consultó en el archivo abierto de PubMed Central."
+      }
+    },
+    {
+      "numero": 26,
+      "pagina": 3,
+      "tema": "Derrames en otros países",
+      "lugar": "Río Sonora · México",
+      "titulo": "Qué pueden mostrar los peces y las plantas",
+      "resumen": "El equipo analizó metales en peces y plantas como parte del seguimiento del derrame en el río Sonora.",
+      "alcance": "Los hallazgos dependen de la especie y el tejido analizado. Para conocer el agua se necesita una muestra de agua.",
+      "acceso": "Texto consultado",
+      "autor": "Martín Enrique Jara-Marini y equipo",
+      "documento": "Biomonitoring of metals using plants and fish species after a mining spill: the case of the Sonora river, Northwestern Mexico",
+      "fecha": "2026",
+      "ubicacion": "Artículo de la UNAM, encabezado, resumen y métodos",
+      "enlaces": [
+        "https://www.revistascca.unam.mx/rica/index.php/rica/article/download/55688/47705/188970?inline=1"
+      ],
+      "doi": "10.20937/rica.55688",
+      "nota": "Se cotejó el identificador del encabezado con el título de la revista. Se excluyeron los identificadores de los trabajos citados."
+    },
+    {
+      "numero": 27,
+      "pagina": 3,
+      "tema": "Derrames en otros países",
+      "lugar": "Río Guadiamar · España",
+      "titulo": "Metales en plantas después de un derrame",
+      "resumen": "El estudio siguió la acumulación de metales en plantas de la zona afectada por el derrame del Guadiamar.",
+      "alcance": "La respuesta de las especies observadas en España no permite juzgar un cultivo de la Región Metropolitana.",
+      "acceso": "Resumen",
+      "autor": "J.M Murillo y equipo",
+      "documento": "Accumulation of heavy metals in sunflower and sorghum plants affected by the Guadiamar spill",
+      "fecha": "1999",
+      "ubicacion": "Resumen de los autores en PubMed",
+      "enlaces": [
+        "https://pubmed.ncbi.nlm.nih.gov/10635586/"
+      ],
+      "doi": "10.1016/s0048-9697(99)00396-4",
+      "consulta": [
+        "Registro de Europe PMC (JSON)",
+        "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID%3A10635586+AND+SRC%3AMED&resultType=core&format=json&pageSize=10"
+      ],
+      "accesoDirecto": "Se cotejó el registro de PubMed con Europe PMC a través de sus catálogos."
+    },
+    {
+      "numero": 28,
+      "pagina": 3,
+      "tema": "Derrames en otros países",
+      "lugar": "Aznalcóllar · España",
+      "titulo": "Cómo se hizo el seguimiento de las plantas",
+      "resumen": "El trabajo examina nutrientes y metales en plantas de la zona afectada por el derrame minero de 1998 en España.",
+      "alcance": "Para comparar dos temporadas hacen falta especies, tejidos y fechas compatibles. Es un antecedente sobre el método de seguimiento.",
+      "acceso": "Texto consultado",
+      "autor": "P MADEJON y equipo",
+      "documento": "Trace element and nutrient accumulation in sunflower plants two years after the Aznalcóllar mine spill",
+      "fecha": "2003",
+      "ubicacion": "Copia del CSIC, PDF, pp. 1–2, título y resumen",
+      "enlaces": [
+        "https://pubmed.ncbi.nlm.nih.gov/12711438/"
+      ],
+      "doi": "10.1016/s0048-9697(02)00609-5",
+      "consulta": [
+        "Ver copia en PDF",
+        "https://digital.csic.es/bitstream/10261/46256/3/Trace%20element.pdf"
+      ],
+      "accesoDirecto": "Se cotejó el registro de PubMed con Europe PMC a través de sus catálogos."
+    },
+    {
+      "numero": 29,
+      "pagina": 3,
+      "tema": "Suelos y alimentos en Chile",
+      "lugar": "Chile central",
+      "titulo": "Cómo se evalúa el efecto del cobre en plantas",
+      "resumen": "El estudio aborda la toxicidad del cobre para las plantas en suelos agrícolas de Chile central mediante ensayos de crecimiento.",
+      "alcance": "La respuesta de la planta no equivale a una medición de cobre en el agua o en la parte comestible.",
+      "acceso": "Resumen",
+      "autor": "Pedro Mondaca y equipo",
+      "documento": "Advances on the determination of thresholds of Cu phytotoxicity in field-contaminated soils in central Chile",
+      "fecha": "2017",
+      "ubicacion": "Resumen del artículo en Europe PMC",
+      "enlaces": [
+        "https://www.sciencedirect.com/science/article/abs/pii/S0269749116328925"
+      ],
+      "doi": "10.1016/j.envpol.2016.12.076",
+      "consulta": [
+        "Registro de Europe PMC (JSON)",
+        "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI%3A%2210.1016%2Fj.envpol.2016.12.076%22&resultType=core&format=json&pageSize=10"
+      ],
+      "accesoDirecto": "El servidor de la editorial o institución no entregó la página durante la revisión."
+    },
+    {
+      "numero": 30,
+      "pagina": 3,
+      "tema": "Suelos y alimentos en Chile",
+      "lugar": "Norte de Chile",
+      "titulo": "Por qué importa la forma del arsénico",
+      "resumen": "El estudio distingue formas de arsénico y analiza la exposición a través de alimentos en el norte de Chile.",
+      "alcance": "El arsénico total y cada una de sus formas requieren interpretaciones distintas. No se puede trasladar esta estimación a otra población.",
+      "acceso": "Resumen",
+      "autor": "Isabel Pizarro y equipo",
+      "documento": "Bioaccessibility and arsenic speciation in carrots, beets and quinoa from a contaminated area of Chile",
+      "fecha": "2016",
+      "ubicacion": "Resumen de los autores en PubMed",
+      "enlaces": [
+        "https://pubmed.ncbi.nlm.nih.gov/27196992/"
+      ],
+      "doi": "10.1016/j.scitotenv.2016.04.199",
+      "consulta": [
+        "Registro de Europe PMC (JSON)",
+        "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID%3A27196992+AND+SRC%3AMED&resultType=core&format=json&pageSize=10"
+      ],
+      "accesoDirecto": "Se cotejó el registro de PubMed con Europe PMC a través de sus catálogos."
+    },
+    {
+      "numero": 31,
+      "pagina": 3,
+      "tema": "Suelos y alimentos en Chile",
+      "lugar": "Chile central",
+      "titulo": "Qué se necesita para estimar la exposición",
+      "resumen": "El trabajo estudia la ingesta de elementos a través del consumo de hortalizas en una zona minera de Chile central. Considera verduras como lechugas y tomates.",
+      "alcance": "La estimación combina lo medido en los alimentos con hábitos de consumo. No certifica productos de otra cosecha.",
+      "acceso": "Resumen",
+      "autor": "Marcelo Aguilar y equipo",
+      "documento": "Comparison of exposure to trace elements through vegetable consumption between a mining area and an agricultural area in central Chile",
+      "fecha": "2018",
+      "ubicacion": "Resumen de los autores en PubMed",
+      "enlaces": [
+        "https://pubmed.ncbi.nlm.nih.gov/29725921/"
+      ],
+      "doi": "10.1007/s11356-018-2116-x",
+      "consulta": [
+        "Registro de Europe PMC (JSON)",
+        "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID%3A29725921+AND+SRC%3AMED&resultType=core&format=json&pageSize=10"
+      ],
+      "accesoDirecto": "Se cotejó el registro de PubMed con Europe PMC a través de sus catálogos."
+    },
+    {
+      "numero": 32,
+      "pagina": 3,
+      "tema": "Minería, agricultura y tratamiento",
+      "lugar": "África",
+      "titulo": "Minería y agricultura aguas abajo",
+      "resumen": "El trabajo examina cómo cambia la productividad agrícola aguas abajo de explotaciones mineras. El aporte incluye la ficha académica y otra versión en PDF.",
+      "alcance": "Las dos direcciones corresponden al mismo trabajo. El estudio de productividad no entrega resultados de laboratorio del Mapocho.",
+      "acceso": "Texto consultado",
+      "autor": "Lukas Vashold y equipo",
+      "documento": "Downstream impacts of mines on agriculture in Africa",
+      "fecha": "2026",
+      "ubicacion": "PDF, pp. 1–4 y ficha bibliográfica de la publicación",
+      "enlaces": [
+        "https://research.monash.edu/en/publications/downstream-impacts-of-mines-on-agriculture-in-africa/",
+        "https://www.vashold.eu/files/wp_mines-rivers-yields_VPHK_v3.pdf"
+      ],
+      "doi": "10.1016/j.jdeveco.2025.103671",
+      "nota": "La ficha y el PDF coinciden en título y cuatro autores. La revista corresponde a 2026 y OpenAlex registra el trabajo en 2025. No se presume que las versiones sean idénticas.",
+      "consulta": [
+        "Registro de Crossref (JSON)",
+        "https://api.crossref.org/works/10.1016/j.jdeveco.2025.103671"
+      ],
+      "accesoDirecto": "El servidor de la editorial o institución no entregó la página durante la revisión."
+    },
+    {
+      "numero": 33,
+      "pagina": 3,
+      "tema": "Minería, agricultura y tratamiento",
+      "lugar": "Aguas de origen minero",
+      "titulo": "Bacterias para retirar manganeso del agua",
+      "resumen": "Los autores investigaron el uso de bacterias para retirar manganeso de aguas de origen minero bajo condiciones controladas.",
+      "alcance": "El desempeño del ensayo depende de las condiciones del agua. No demuestra que ese tratamiento funcione en una planta local.",
+      "acceso": "Texto consultado",
+      "autor": "Yongchao Li y equipo",
+      "documento": "Removal of Manganese(II) from Acid Mine Wastewater: A Review of the Challenges and Opportunities with Special Emphasis on Mn-Oxidizing Bacteria and Microalgae",
+      "fecha": "2019",
+      "ubicacion": "Artículo, resumen y métodos experimentales",
+      "enlaces": [
+        "https://www.mdpi.com/2073-4441/11/12/2493"
+      ],
+      "doi": "10.3390/w11122493"
+    },
+    {
+      "numero": 34,
+      "pagina": 3,
+      "tema": "Minería, agricultura y tratamiento",
+      "lugar": "Humedales de tratamiento",
+      "titulo": "Cómo se retira manganeso en humedales",
+      "resumen": "El estudio examina la remoción de manganeso en humedales que reciben aguas ácidas procedentes de minas.",
+      "alcance": "El proceso depende del diseño y la química del agua. La ficha no permite evaluar un humedal específico de Chile.",
+      "acceso": "Resumen",
+      "autor": "Kevin B. Hallberg y equipo",
+      "documento": "Biological manganese removal from acid mine drainage in constructed wetlands and prototype bioreactors",
+      "fecha": "2005",
+      "ubicacion": "Resumen de los autores en PubMed",
+      "enlaces": [
+        "https://pubmed.ncbi.nlm.nih.gov/15680632/"
+      ],
+      "doi": "10.1016/j.scitotenv.2004.09.011",
+      "nota": "La revista corresponde a 2005. OpenAlex registra el trabajo desde octubre de 2004.",
+      "consulta": [
+        "Registro de Europe PMC (JSON)",
+        "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID%3A15680632+AND+SRC%3AMED&resultType=core&format=json&pageSize=10"
+      ],
+      "accesoDirecto": "Se cotejó el registro de PubMed con Europe PMC a través de sus catálogos."
+    },
+    {
+      "numero": 35,
+      "pagina": 3,
+      "tema": "Minería, agricultura y tratamiento",
+      "lugar": "Ensayo piloto",
+      "titulo": "Un sistema piloto para tratar manganeso",
+      "resumen": "El trabajo describe pruebas de tratamiento pasivo para reducir manganeso en aguas de mina. Se realizaron a escala piloto.",
+      "alcance": "Los resultados del sistema experimental no garantizan el desempeño de una instalación a escala real.",
+      "acceso": "Texto consultado",
+      "autor": "T. Wildeman y equipo",
+      "documento": "PASSIVE TREATMENT METHODS FOR MANGANESE: PRELIMINARY RESULTS FROM TWO PILOT SITES",
+      "fecha": "1993",
+      "ubicacion": "PDF, p. 1, resumen y referencias editoriales",
+      "enlaces": [
+        "https://www.asrs.us/wp-content/uploads/2021/09/0665-Wildeman.pdf"
+      ],
+      "doi": "10.21000/jasmr93010665",
+      "otroDoi": "10.21000/jasmr93020665",
+      "nota": "La primera página incluye dos identificadores para el mismo título y las mismas páginas. Los registros difieren en la autoría. Se usó la firma del documento y se conservan ambos identificadores."
+    }
+  ]
+}

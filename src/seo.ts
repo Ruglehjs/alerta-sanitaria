@@ -80,8 +80,8 @@ const sections = {
     'Sigue las novedades sobre Los Bronces y la cuenca del Mapocho. Encuentra comunicados oficiales, cobertura de prensa y declaraciones de la empresa.',
   ],
   'aportes-ciudadanos': [
-    'Aportes ciudadanos sobre Los Bronces y el Mapocho',
-    'Revisa los archivos de Los Bronces, la guía sobre la Ley 19.300 y el artículo de Javier Zúñiga Tapia sobre la disputa entre Codelco y Anglo American.',
+    'Aportes ciudadanos sobre el Mapocho y el Maipo',
+    'Revisa la bibliografía del Mapocho y el Maipo, la guía sobre la Ley 19.300, los archivos de Los Bronces y el artículo de Javier Zúñiga Tapia.',
   ],
 }
 export const sectionPaths = Object.keys(sections).map((key) => '/' + key)
@@ -234,6 +234,19 @@ export function head(initial: Initial) {
             '. Los aportes se revisan antes de publicarse.'
     }
   }
+  if (page === 'aportes-ciudadanos' && chosen?.id === 'maipo' && !investigation)
+    description =
+      'Revisa la bibliografía ciudadana sobre la cuenca del Maipo, sus estaciones y sedimentos, y la guía sobre la Ley 19.300.'
+  const bibliography =
+    page === 'aportes-ciudadanos' &&
+    !investigation &&
+    (!chosen || chosen.id === 'mapocho' || chosen.id === 'maipo') &&
+    new URLSearchParams(initial.search).get('aporte') === 'bibliografia'
+  if (bibliography) {
+    title = 'Bibliografía del Mapocho y el Maipo · Aportes ciudadanos'
+    description =
+      'Estudios, informes y notas sobre el agua, los sedimentos y los cultivos. Consulta el alcance y la fuente de cada lectura.'
+  }
   if (law) {
     title = lawTitle
     description = lawSummary
@@ -263,7 +276,9 @@ export function head(initial: Initial) {
                 ? chart
                   ? chartPath
                   : investigationPath
-                : '/' + page)
+                : bibliography
+                  ? '/aportes-ciudadanos?aporte=bibliografia'
+                  : '/' + page)
   const cover = key === 'RM-LA'
   const image =
     origin +

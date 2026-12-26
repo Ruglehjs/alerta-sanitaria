@@ -1,3 +1,4 @@
+import { checkBibliography } from './bibliografia-browser.mjs'
 import { checkRivers } from './rivers-browser.mjs'
 import { checkAtlas } from './atlas-browser.mjs'
 import { checkSeries } from './series-browser.mjs'
@@ -1520,6 +1521,7 @@ try {
     await checkBronces(base, browser)
     await checkLawGuide(base, browser)
     await checkInsights(base, browser)
+    await checkBibliography(base, browser)
   }
 } finally {
   await browser.close()

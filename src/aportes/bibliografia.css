@@ -1,0 +1,213 @@
+.broncesIntro .bibRead {
+  min-height: 44px;
+  justify-self: start;
+  background: var(--highlight);
+  color: var(--on-highlight);
+  font-weight: 650;
+}
+.bibStudy {
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 0;
+  margin-bottom: clamp(32px, 5vw, 64px);
+}
+.bibStudy .broncesHead h2 {
+  margin-block: 6px 8px;
+  font-size: clamp(32px, 4.3vw, 52px);
+}
+.bibStudy .broncesHead p {
+  font-size: 16px;
+  max-width: 70ch;
+}
+.bibControls,
+.bibReading,
+.bibSources {
+  display: grid;
+  min-width: 0;
+  gap: 18px clamp(18px, 4vw, 56px);
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+}
+.bibControls {
+  margin-top: 18px;
+  padding-block: 16px;
+  border-block: 1px solid var(--rule);
+  grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) auto;
+  align-items: end;
+  gap: 12px 20px;
+  scroll-margin-top: 10px;
+}
+.bibStudy label {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  min-width: 0;
+}
+.bibStudy :is(select, input[type='search']) {
+  width: 100%;
+  min-width: 0;
+  background: var(--panel);
+  color: var(--ink);
+  font: 500 16px/1.35 var(--font-sans);
+  text-overflow: ellipsis;
+  border: 1px solid var(--input-border);
+  border-radius: 3px;
+  padding: 8px;
+  min-height: 46px;
+}
+.bibStudy :is(select, input, a, summary, button):focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 2px;
+}
+.bibControls nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.bibControls nav button {
+  min-height: 46px;
+  min-width: 46px;
+  color: var(--highlight);
+}
+.bibControls nav button:disabled {
+  color: var(--quiet);
+  border-color: var(--rule);
+  background: var(--lift);
+  opacity: 1;
+}
+.bibReading {
+  padding-block: clamp(20px, 3vw, 32px);
+  align-items: start;
+  font-size: clamp(16px, 1.55vw, 18px);
+}
+.bibPlace {
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--highlight);
+}
+.bibReading h3 {
+  font: 700 clamp(28px, 3.3vw, 40px)/1.14 var(--serif);
+  text-transform: none;
+  text-wrap: balance;
+  letter-spacing: -0.031em;
+  margin: 6px 0 12px;
+}
+.bibCredit {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--quiet);
+}
+.bibLimit {
+  background: var(--lift);
+  padding: clamp(15px, 2vw, 24px);
+  border-left: 3px solid var(--highlight);
+  font-size: 16px;
+}
+.bibLimit h4 {
+  font-weight: 650;
+  margin-bottom: 4px;
+}
+.bibStudy details > summary {
+  min-height: 52px;
+}
+.bibSources cite {
+  font: 600 20px/1.35 var(--serif);
+}
+.bibSources p,
+.bibMethod p {
+  max-width: 74ch;
+  margin: 8px 0;
+}
+.bibSources > :last-child {
+  display: grid;
+  align-content: start;
+}
+.bibSources a,
+.bibMethod a {
+  color: var(--highlight);
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+  font-weight: 600;
+}
+.bibSources a {
+  padding-block: 9px;
+  min-height: 44px;
+}
+.bibMethod button {
+  min-height: 46px;
+  margin-block: 8px;
+  white-space: normal;
+  height: auto;
+}
+.bibIndex input {
+  max-width: 40rem;
+}
+.bibIndex > p {
+  color: var(--quiet);
+  font-size: 14px;
+  margin: 10px 0;
+}
+.bibIndex ol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 32px;
+}
+.bibIndex li {
+  border-top: 1px solid var(--rule);
+}
+.bibIndex a {
+  display: flex;
+  gap: 16px;
+  padding: 14px 4px;
+  font-weight: 620;
+  min-height: 52px;
+  line-height: 1.4;
+}
+.bibIndex a > span:first-child {
+  color: var(--highlight);
+  font-variant-numeric: tabular-nums;
+}
+.bibIndex a[aria-current] {
+  background: var(--dim);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bibIndex small {
+  display: block;
+  color: var(--quiet);
+  font-size: 14px;
+  font-weight: 450;
+  margin-top: 4px;
+}
+@media (max-width: 850px) {
+  .bibControls,
+  .bibReading,
+  .bibSources,
+  .bibIndex ol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bibControls {
+    gap: 9px;
+    padding-block: 12px;
+  }
+  .bibControls nav {
+    margin-top: 3px;
+  }
+  .bibStudy .broncesTop {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .bibStudy .broncesHead p {
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bibStudy,
+  .bibStudy details[open] > div {
+    animation: revealData var(--move) var(--ease);
+  }
+}
