@@ -151,6 +151,30 @@ export async function checkSeries(base, browser) {
       )
       assert.equal(blocks.length, 3)
       assert.equal(new Set(blocks.map((r) => r.url())).size, 3)
+
+      // La lectura del 25 a las 19:00 y la del 26 a las 07:00 tienen la
+      // misma cifra. La fecha y la hora deben cambiar incluso si el valor no cambia.
+      await page.goto(new URL('/mediciones?estudio=siss', base).href)
+      const current = page.locator(
+        'main[data-ready=true] .ex-step label > span',
+      )
+      const earlier = page.getByRole('button', { name: 'Medición anterior' })
+      await current.filter({ hasText: '26 dic · 07:00' }).waitFor()
+      await earlier.press('Enter')
+      await current.filter({ hasText: '25 dic · 19:00' }).waitFor()
+      const selection = new URL(page.url()).searchParams
+      assert.equal(selection.get('fecha'), '2026-12-25')
+      assert.equal(selection.get('hora'), '19:00')
+      assert.equal(await page.locator('.ex-advanced[open]').count(), 0)
+      await page
+        .locator('.ex-annotation text')
+        .filter({ hasText: '0,601' })
+        .waitFor()
+      await earlier.press('Enter')
+      await current.filter({ hasText: '25 dic · 07:00' }).waitFor()
+      await page.locator('.ex-reading').filter({ hasText: '0,693' }).waitFor()
+      await page.goBack()
+      await current.filter({ hasText: '25 dic · 19:00' }).waitFor()
       assert.deepEqual(errors, [])
     } finally {
       await page.close()

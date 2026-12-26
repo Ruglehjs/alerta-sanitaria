@@ -222,6 +222,10 @@ Se revisaron las publicaciones del 26 a las 12:37 y 12:38, hora de Chile. Se com
 
 La [ficha de la lectura](../src/explorer/data/gob-2026-12-26.json) conserva la hora local, la ubicación documental y la huella SHA-256 de la figura. El [informe histórico del 23](../public/data/reporte-mapocho.json) y el [gráfico de máximos del 24](../src/explorer/data/gob-2026-12-24.json) se conservan. La lectura de San Enrique no cambia la serie diaria de Los Almendros ni los resultados de agua potable.
 
+**San Enrique, tarde del 25.** El [Reporte Mapocho](https://www.gob.cl/reportemapocho/) reemplaza su contenido. En la [edición del 25](../src/explorer/data/gob-2026-12-25.json), apartado 3, la SISS informó 0,601 mg/L de manganeso en agua cruda a las 19:00. Esa es la hora del dato. Falta la hora de toma. La copia se guardó el 26 a las 00:38 de Chile. La ficha conserva la huella SHA-256 del HTML y las líneas del original. Dos revisiones del apartado confirmaron el lugar, la cifra, la unidad y la hora. Faltan fracción, método e identificador.
+
+La serie conserva los 0,693 mg/L del 25 a las 07:00 y los 0,601 mg/L del 26 a las 07:00. Las dos menciones de 0,601 mg/L tienen horas distintas. Se desconoce si corresponden a muestras independientes. Para las 17:00 y 18:00 del 25 el portal solo señaló valores bajo 0,6 mg/L. Se dejan como contexto, sin asignarles cifras ni inferir una reapertura de la captación.
+
 La [Resolución exenta DGA RMS N.º 2425](https://dga.mop.gob.cl/uploads/sites/13/2026/12/Res-ex-2425-1.pdf) es del 19 de diciembre de 2026. La DGA [publicó el comunicado el 20 de diciembre](https://dga.mop.gob.cl/dga-ordena-el-cierre-de-bocatomas-del-rio-san-francisco-y-de-cauces-canales-o-sistemas-que-reciben-sus-aportes/). La orden de cierre rige desde la notificación y abarca las bocatomas del San Francisco y los sistemas conectados que reciben sus aportes. Esa medida no identifica cultivos regados ni acredita resultados de alimentos o de la red potable.
 
 ### Agua de riego del 22 y 23 de diciembre de 2026

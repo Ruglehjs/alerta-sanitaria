@@ -237,6 +237,34 @@ test('El 11 de diciembre se distinguen el cauce, la captación y los datos pendi
   assert.equal(open('?estudio=red').display.reference.use, 'agua potable')
 })
 
+test('San Enrique conserva las dos horas del 25 sin inventar lecturas ni fusionar cifras iguales', () => {
+  const evening = open('?estudio=siss&fecha=2026-12-25&hora=19:00')
+  const { selected, primary, reference } = evening.display
+  assert.deepEqual(
+    primary.points
+      .filter((p) => ['2026-12-25', '2026-12-26'].includes(p.day))
+      .map((p) => [p.day, p.time, p.raw]),
+    [
+      ['2026-12-25', '07:00', '0,693'],
+      ['2026-12-25', '19:00', '0,601'],
+      ['2026-12-26', '07:00', '0,601'],
+    ],
+  )
+  assert.equal(selected.time, '19:00')
+  assert.equal(selected.published, '2026-12-25')
+  assert.equal(selected.site, 'Bocatoma San Enrique')
+  assert.equal(selected.source, 'SISS vía Gob.cl')
+  assert.equal(selected.url, 'https://www.gob.cl/reportemapocho/')
+  assert.equal(selected.parameter, 'mnx')
+  assert.equal(selected.method, 'Sin informar')
+  assert.equal(selected.sample, undefined)
+  assert.equal(reference.use, 'captación')
+  assert.equal(reference.value, 0.6)
+  assert.match(selected.note, /hora del dato.*17:00 y 18:00.*sin dar cifras/)
+  assert.equal(open(link(evening.state)).display.selected.time, '19:00')
+  assert.equal(open('?estudio=siss').display.selected.day, '2026-12-26')
+})
+
 test('Los Almendros conserva las tomas y los métodos de ambos estudios', () => {
   for (const [peer, day, first, second] of [
     ['dga', '2026-12-10', '3,47', '1,460'],

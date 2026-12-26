@@ -182,6 +182,31 @@ test('La imagen de San Enrique identifica la toma y un exceso menor a medio punt
   )
 })
 
+test('La imagen y el texto de San Enrique distinguen dos lecturas de igual valor', async () => {
+  for (const [day, time] of [
+    ['2026-12-25', '19:00'],
+    ['2026-12-26', '07:00'],
+  ]) {
+    const d = selectData(studies, {
+      study: 'siss',
+      day,
+      time,
+      period: 'todo',
+    }).display
+    const labels = await draw(d)
+    check('0,601 mg/L', 'high')
+    assert(labels.text.includes(day.slice(-2) + ' dic 2026'))
+    assert(labels.text.includes(time + ' h'))
+    assert(
+      calls.some(
+        (c) =>
+          c.text.includes(day.slice(-2) + ' DIC 2026') && c.text.includes(time),
+      ),
+    )
+    assert(calls.some((c) => c.text === 'Lecturas puntuales · Hora de Chile'))
+  }
+})
+
 test('El pH se comparte con ambos extremos, sin mg/L ni múltiplos', async () => {
   const d = display('anam', 'ph', 'Mallarauco')
   for (const [value, tone] of [
