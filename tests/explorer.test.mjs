@@ -53,7 +53,7 @@ test('Cada resultado se recupera por su enlace, incluso si la hora se repite', (
   }
 })
 
-test('La planilla del 25 conserva los enlaces a las 669 filas de la edición del 22', async () => {
+test('La planilla del 26 conserva los enlaces a las 669 filas de la edición del 22', async () => {
   const before = (
     await import('../src/explorer/data/red-filas-2026-12-22.json', {
       with: { type: 'json' },
@@ -65,12 +65,12 @@ test('La planilla del 25 conserva los enlaces a las 669 filas de la edición del
     '?estudio=red&punto=Lo+Barnechea&parametro=as&fecha=2026-12-21&hora=08:23&muestra=Fila+47',
   )
   const chosen = old.display.selected
-  assert.equal(chosen.sample, 'Hoja1 · Fila 116')
+  assert.equal(chosen.sample, 'Hoja1 · Fila 149')
   assert.equal(chosen.time, '08:23')
   assert.equal(chosen.raw, '0,0057')
   for (const [prev, row] of [
-    [735, 900],
-    [1478, 1688],
+    [735, 971],
+    [1478, 1778],
   ]) {
     const duplicate = open(
       '?estudio=red&punto=Las+Condes&fecha=2026-12-08&hora=10:30&muestra=Fila+' +
@@ -85,33 +85,50 @@ test('La planilla del 25 conserva los enlaces a las 669 filas de la edición del
   }
 })
 
-test('La red mantiene los 728 enlaces del 24 y distingue la nueva numeración', async () => {
-  const { default: rows } = await import(
-    '../src/explorer/data/red-filas-2026-12-24.json',
-    { with: { type: 'json' } }
-  )
-  assert.equal(Object.keys(rows).length, 728)
-  assert.equal(new Set(Object.values(rows)).size, 728)
+test('Los enlaces de las tres planillas anteriores conservan la toma y la fila al compartir', async () => {
+  const load = async (day) =>
+    (
+      await import('../src/explorer/data/red-filas-2026-12-' + day + '.json', {
+        with: { type: 'json' },
+      })
+    ).default
+  const [rows22, rows24, rows25] = await Promise.all([22, 24, 25].map(load))
   const red = studies.find((s) => s.id === 'red')
   const current = new Map(red.points.map((p) => [p.sample, p]))
-  for (const [old, row] of Object.entries(rows)) {
-    const p = current.get('Hoja1 · Fila ' + row)
-    const query = new URLSearchParams({
-      estudio: 'red',
-      punto: p.site,
-      parametro: p.parameter,
-      fecha: p.day,
-      hora: p.time,
-      muestra: 'Hoja1 · Fila ' + old,
-      periodo: 'todo',
-    })
-    const result = open('?' + query)
-    assert.equal(result.display.selected, p)
-    const shared = link({ ...result.state, ...keyAt(p) })
-    assert.match(shared, /planilla=2026-12-25/)
-    assert.equal(open(shared).display.selected, p)
-    query.set('fila', old)
-    assert.equal(readSelection('?' + query).row, row)
+  assert.equal(current.size, 775)
+  for (const [day, rows, count, next] of [
+    [22, rows22, 669, (n) => rows25[rows24[n]]],
+    [24, rows24, 728, (n) => rows25[n]],
+    [25, rows25, 754, (n) => n],
+  ]) {
+    assert.equal(Object.keys(rows).length, count)
+    assert.equal(new Set(Object.values(rows)).size, count)
+    for (const [old, mapped] of Object.entries(rows)) {
+      const row = next(mapped)
+      const p = current.get('Hoja1 · Fila ' + row)
+      assert(p)
+      const query = new URLSearchParams({
+        estudio: 'red',
+        punto: p.site,
+        parametro: p.parameter,
+        fecha: p.day,
+        hora: p.time,
+        muestra: (day === 22 ? 'Fila ' : 'Hoja1 · Fila ') + old,
+        periodo: 'todo',
+      })
+      if (day === 25) query.set('planilla', '2026-12-25')
+      const result = open('?' + query)
+      assert.equal(result.display.selected, p)
+      const shared = link({ ...result.state, ...keyAt(p) })
+      assert.match(shared, /planilla=2026-12-26/)
+      assert.equal(open(shared).display.selected, p)
+      query.set('fila', old)
+      assert.equal(readSelection('?' + query).row, row)
+      if (day !== 22) {
+        query.delete('muestra')
+        assert.equal(open('?' + query).display.selected, p)
+      }
+    }
   }
 })
 

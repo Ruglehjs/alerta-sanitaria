@@ -184,6 +184,35 @@ Se consultaron los originales el 25 y el 26 de diciembre de 2026. La hora de las
 
 ### Aguas Cordillera
 
+#### Edición del 26 de diciembre
+
+La [SISS](https://www.siss.gob.cl/589/w3-article-24075.html) publicó el 26 de diciembre de 2026 una nueva [planilla](https://www.siss.gob.cl/589/articles-24075_DatosAA.xlsx?ts=1798297465) para Las Condes, Lo Barnechea y Vitacura. La última toma de los tres metales fue en Lo Barnechea el 25 a las 11:17, hora de Chile continental. La hoja Hoja1 registra arsénico total en la fila 277, manganeso total en la 282 y cobre total en la 283. La planilla no indica el método. La SISS informó que las plantas que tratan agua del Mapocho seguían cerradas.
+
+| Páginas de los [gráficos de la SISS](https://www.siss.gob.cl/589/articles-24075_GraficosAA.pdf?ts=1798298153) | Resultados | Con «<» | Máximo cuantificado (mg/L) | Referencia para agua potable (mg/L) |
+| --- | ---: | ---: | ---: | ---: |
+| 1 · Manganeso total | 284 | 282 | 0,078 | 0,10 |
+| 2 · Arsénico total | 270 | 7 | 0,0083 | 0,01 |
+| 3 · Cobre total | 221 | 2 | 0,147 | 2 |
+
+La nueva planilla se consultó el 26 a las 12:24, hora de Chile. Contiene 2.743 resultados de 612 muestras. Los 2.638 resultados anteriores se conservan. De los 105 adicionales, 21 corresponden a los tres metales del día 25. Los siete resultados de manganeso se informaron como «<0,016 mg/L». El nuevo máximo de arsénico se registró en Las Condes el 25 a las 10:28 (fila 4). Los 611 resultados de cloro de la página 4 se cuentan por separado.
+
+Se cotejó el detalle de la edición anterior en `main`, Cloudflare y Netlify. La lectura independiente del XML confirmó los 775 resultados anónimos y la [correspondencia de las 754 filas anteriores](../src/explorer/data/red-filas-2026-12-25.json) con los identificadores originales. Los enlaces de las ediciones del 22, 24 y 25 se traducen en orden. Los identificadores y domicilios quedan fuera del sitio.
+
+Las direcciones de los adjuntos de la SISS pueden entregar archivos más recientes. Para repetir la comparación se necesitan los originales con estas huellas SHA-256 y las de la sección siguiente.
+
+- Planilla del 26 · `f098209b3401f5b25c5e6dc0ece86024a39554304d6a267b16d512470235f183`
+- Gráficos del 26 · `b86c33440e0386fd143c0314047b80f6bf621f50b72c6481b312cb6873ef9339`
+
+```sh
+mkdir -p .cache/siss
+git show 5860cdef079da195d50ef8a1a4dbaa1e01914329:public/data/potable.json > .cache/siss/detalle-25.json
+export SISS_XLSX="$PWD/.cache/siss/libro-26.xlsx"
+export SISS_PREVIOUS_XLSX="$PWD/.cache/siss/libro-25.xlsx"
+export SISS_24_XLSX="$PWD/.cache/siss/libro-24.xlsx"
+.venv/bin/python scripts/potable.py "$SISS_XLSX" .cache/siss/detalle-25.json
+.venv/bin/python -m unittest discover -s tests -p test_potable_source.py -v
+```
+
 #### Edición del 25 de diciembre
 
 La [SISS](https://www.siss.gob.cl/589/w3-article-24075.html) informó el 25 que las plantas que tratan agua del Mapocho seguían cerradas. La [planilla de Aguas Cordillera](https://www.siss.gob.cl/589/articles-24075_DatosAA.xlsx?ts=1798220376) registra controles de agua potable en Las Condes, Lo Barnechea y Vitacura del 1 de noviembre al 24 de diciembre. En Hoja1 se cuentan 2.638 resultados de 591 muestras. El último muestreo de los tres metales fue el 24 de diciembre a las 08:58 en Lo Barnechea. Las filas 234, 236 y 238 registran arsénico, cobre y manganeso totales. No se informa el método en la planilla.
@@ -204,16 +233,7 @@ Huellas SHA-256 de los originales consultados el 26 de diciembre de 2026
 - Gráficos del 25 · `8076ca6a952447eb4c75f2b9ded04c0caf1e828bc4f42bc700baa395047be6bd`
 - Planilla del 24 · `46df8dd2a529c5c2c889c9e0dfee1a2bcef64da01be63159e36c8b9a8f628d73`
 
-Para reproducir el cotejo, guarda los dos originales verificados en la carpeta privada del ejemplo. El generador usa `openpyxl`. La segunda lectura usa directamente el XML del archivo comprimido.
-
-```sh
-mkdir -p .cache/siss
-git show 0f8573464dd19f4530b3421297c98a976e400e16:public/data/potable.json > .cache/siss/detalle-24.json
-export SISS_XLSX="$PWD/.cache/siss/libro-25.xlsx"
-export SISS_PREVIOUS_XLSX="$PWD/.cache/siss/libro-24.xlsx"
-.venv/bin/python scripts/potable.py "$SISS_XLSX" .cache/siss/detalle-24.json
-.venv/bin/python -m unittest discover -s tests -p test_potable_source.py -v
-```
+El generador de esta edición y los pasos para reproducirla se conservan en el commit `5860cde`. El cotejo vigente también comprueba el paso del 24 al 25 cuando se proporciona el libro del 24.
 
 #### Edición del 24 de diciembre
 

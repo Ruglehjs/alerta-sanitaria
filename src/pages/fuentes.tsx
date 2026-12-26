@@ -410,17 +410,23 @@ export default function Sources({
         <p>
           La planilla de Aguas Cordillera contiene análisis de la red de Las
           Condes, Lo Barnechea y Vitacura. La última toma de metales fue en Lo
-          Barnechea el 24 de diciembre de 2026 a las 08:58, hora de Chile
-          (Hoja1, filas 234, 236 y 238). La SISS publicó el 25 de diciembre
-          21 resultados de metales del día 24 y agregó dos de manganeso del 22
-          y tres del 23. La serie del río se mantiene aparte.
+          Barnechea el 25 de diciembre de 2026 a las 11:17, hora de Chile
+          (Hoja1, filas 277, 282 y 283). El 26 de diciembre la SISS publicó
+          21 resultados de metales de muestras del día anterior. La serie del
+          río se mantiene aparte.
+        </p>
+        <p>
+          La edición anterior agregó 21 resultados del 24 y cinco de manganeso
+          de días previos, dos del 22 y tres del 23. La SISS cambió el orden
+          de las filas. Los enlaces anteriores llevan a la misma toma en la
+          planilla vigente.
         </p>
         <p>
           Los máximos se calculan con valores cuantificados y se comparan con
           las referencias para agua potable de los gráficos de la SISS
           (páginas 1 a 3). Los registros con «&lt;» conservan ese signo.
         </p>
-        <Source href={waterReport}>SISS · Comunicado del 25 dic 2026</Source>
+        <Source href={waterReport}>SISS · Comunicado del 26 dic 2026</Source>
         <br />
         <Source href={waterSheet}>SISS · Planilla original XLSX</Source>
         <br />

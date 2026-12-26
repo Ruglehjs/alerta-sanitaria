@@ -21,7 +21,7 @@ export const review =
 export const waterReport = 'https://www.siss.gob.cl/589/w3-article-24075.html'
 export const waterSheet = potable.fuente
 export const waterCharts =
-  'https://www.siss.gob.cl/589/articles-24075_GraficosAA.pdf?ts=1798220400'
+  'https://www.siss.gob.cl/589/articles-24075_GraficosAA.pdf?ts=1798298153'
 export const dgaCampaigns =
   'https://dga.mop.gob.cl/direccion-general-de-aguas-del-mop-ha-estado-desplegada-en-terreno-por-contingencia-de-los-bronces/'
 export const dgaLab = 'https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/'
