@@ -13,9 +13,12 @@ import {
 import dgaReports from '@/explorer/data/dga-2026-12-22.json'
 import government from '@/explorer/data/gob-2026-12-24.json'
 import irrigation from '../../public/data/riego.json'
+import morning22 from '../../public/data/riego-2026-12-22-c24.json'
 import './food-study.css'
 
 const minute = irrigation.source.pdf
+const agriculture =
+  'https://www.camara.cl/verDoc.aspx?prmID=38112&prmTipo=DOCUMENTO_COMISIONDOCUMENTO'
 export const studyDocuments = {
   briefing: 'https://www.youtube.com/watch?v=zm6C4p6Rgs4',
   furrows:
@@ -23,8 +26,9 @@ export const studyDocuments = {
   inta: 'https://inta.uchile.cl/noticias/248792/emergencia-ambiental-inta-y-seremi-de-salud-toman-muestras-de-verduras',
   video: 'https://www.youtube.com/watch?v=zf6Q7lrK7Y4',
   clip: 'https://x.com/hernan_sr/status/2136090511165341971',
-  chamber:
-    'https://www.camara.cl/verDoc.aspx?prmID=38112&prmTipo=DOCUMENTO_COMISIONDOCUMENTO#page=5',
+  chamber: agriculture + '#page=5',
+  crops: agriculture + '#page=2',
+  vegetables: morning22.source.pdf + '#page=18',
   campaign: minute + '#page=8',
   channels: minute + '#page=9',
   model: minute + '#page=3',
@@ -217,8 +221,9 @@ export function StudyNotes() {
               <p>
                 El 26 de diciembre el Minsal limitó la restricción de venta de
                 lechugas a un predio de María Pinto. La muestra se tomó el 11 y
-                el resultado se informó el 24. Faltan el informe individual, la
-                concentración de cobre y el detalle de las 12 muestras.
+                el resultado se informó el 24. El Minsal no detalló cuántas de
+                las 12 muestras eran de lechuga. Se desconoce qué parte de la
+                cosecha se analizó y cuánta resultó afectada.
               </p>
               <div className="studyLinks">
                 <Source href={healthUpdate26}>Minsal · 26 dic</Source>
@@ -229,6 +234,12 @@ export function StudyNotes() {
                   Seguimiento del 25 dic
                 </Source>
                 <Source href={studyDocuments.briefing}>Vocería</Source>
+                <Source href={studyDocuments.crops}>
+                  Agricultura · Superficie, lámina 2
+                </Source>
+                <Source href={studyDocuments.vegetables}>
+                  ACHIPIA · Hortalizas, pp. 18 a 21
+                </Source>
                 <Source href={studyDocuments.model}>Modelo de cadmio</Source>
                 <Source href={studyDocuments.inta}>Estudio del INTA</Source>
                 <a className="link" href="/alimentos?tab=alimentos">

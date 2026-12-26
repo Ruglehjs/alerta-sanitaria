@@ -1,0 +1,74 @@
+.map {
+  background:
+    linear-gradient(
+      180deg,
+      #111414fa 0%,
+      #121516e0 14%,
+      #11151511 34%,
+      #11151500 60%,
+      #141515ac 72%,
+      #141515 80%
+    ),
+    url(relieve-maipo.png) center/cover;
+}
+.geography {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  z-index: -1;
+}
+.mark text,
+.geography .place {
+  font:
+    700 62px Barlow,
+    sans-serif;
+  paint-order: stroke;
+  stroke: #14181a;
+  stroke-width: 7px;
+  stroke-linejoin: round;
+}
+.mark {
+  filter: drop-shadow(0 2px 6px #111);
+}
+.geography .place {
+  font-size: 48px;
+  letter-spacing: 0;
+}
+.geography .wellLabel {
+  font-size: 43px;
+}
+.geography .sample {
+  font: 550 30px Plex;
+  fill: #e4e6e5;
+}
+.sea {
+  text-anchor: middle;
+  fill: #91c5dd;
+  font: 600 26px Plex;
+  letter-spacing: 3px;
+}
+.north {
+  font: 700 27px Plex;
+}
+.mapConclusion {
+  display: flex;
+  gap: 35px;
+  align-items: center;
+  position: absolute;
+  top: 1050px;
+  left: var(--mx);
+  right: var(--mx);
+  height: 164px;
+  border-top: 1px solid #657172;
+  padding-top: 11px;
+}
+.mapConclusion em {
+  font: 700 111px/1 Barlow;
+  color: var(--highlight);
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.mapConclusion div {
+  font: 700 52px/1.02 Barlow;
+  text-transform: uppercase;
+}

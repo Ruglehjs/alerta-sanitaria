@@ -333,7 +333,7 @@ function universityStudies() {
     'rio',
     'Maipo · PUCV y UPLA',
     'PUCV y UPLA',
-    'Tres puntos del río Maipo en la provincia de San Antonio. Cada laboratorio informó su propio resultado preliminar.',
+    'M1, M3 y M4 son puntos del río Maipo en la provincia de San Antonio. La PUCV y la UPLA analizaron muestras de cada punto por separado.',
     'labs',
   )
   const well = study(
@@ -354,13 +354,16 @@ function universityStudies() {
         day: maipo.day,
         sample: lab,
         source: maipo.source,
-        url: maipo.figure,
+        url: maipo.report + '#page=3',
         published: maipo.published,
         dateLabel: 'Difundido',
-        note: 'Resultado preliminar. La figura usa la referencia de riego. No informa la fracción del metal ni el protocolo de análisis.',
+        method: maipo.methods[lab as keyof typeof maipo.methods],
+        note: 'Resultado preliminar. El informe identifica la fracción total en la página 1 y los métodos en las páginas 2 y 3. La referencia es para riego.',
       }
-      for (const [key, value] of Object.entries(results))
-        add(target, sample, key, value)
+      // El extracto conserva las claves originales de la figura. La página 1
+      // del informe completo precisa que los dos metales son totales.
+      add(target, sample, 'mn', results.mnx)
+      add(target, sample, 'cu', results.cux)
     }
   }
   return [river, well]

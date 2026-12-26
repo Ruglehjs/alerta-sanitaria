@@ -1,0 +1,83 @@
+{
+  "desde": "2026-12-09",
+  "hasta": "2026-12-23",
+  "tomas": 75,
+  "lecturas": 450,
+  "plan": 45,
+  "sulfatosPlan": 12,
+  "diferencias": [
+    {
+      "acta": "E-IAT1406",
+      "inicio": "10:49",
+      "fin": "10:54",
+      "lectura": "10:52",
+      "horaPlanilla": "10:49",
+      "muestra": "70138-1/2026.0",
+      "punto": "RM-LA",
+      "fecha": "2026-12-13",
+      "parametro": "pH",
+      "fila": 60,
+      "diaria": "10.153",
+      "terreno": "6.153",
+      "phLaboratorio": "6.437",
+      "complementaria": "6.153",
+      "filaComplementaria": 31855
+    },
+    {
+      "acta": "E-IAT1405",
+      "inicio": "10:31",
+      "fin": "10:34",
+      "lectura": "10:33",
+      "horaPlanilla": "10:31",
+      "muestra": "70139-1/2026.0",
+      "punto": "YL-ASF",
+      "fecha": "2026-12-13",
+      "parametro": "redox",
+      "fila": 47,
+      "diaria": "306.4",
+      "terreno": "304.6",
+      "phLaboratorio": "5.494",
+      "complementaria": "306.4",
+      "filaComplementaria": 31870
+    },
+    {
+      "acta": "E-IAT1488",
+      "inicio": "10:58",
+      "fin": "11:03",
+      "lectura": "11:01",
+      "horaPlanilla": "10:58",
+      "muestra": "70808-1/2026.0",
+      "punto": "SF-AYL",
+      "fecha": "2026-12-15",
+      "parametro": "redox",
+      "fila": 33,
+      "diaria": "293.3",
+      "terreno": "293.5",
+      "phLaboratorio": "5.659",
+      "complementaria": "293.5",
+      "filaComplementaria": 32066
+    }
+  ],
+  "horas": [
+    {
+      "acta": "E-IAT1580",
+      "inicio": "10:48",
+      "fin": "10:58",
+      "lectura": "10:52",
+      "horaPlanilla": "10:26",
+      "muestra": "71674-1/2026.0",
+      "punto": "RM-LA",
+      "fecha": "2026-12-17"
+    },
+    {
+      "acta": "E-IAT1711",
+      "inicio": "08:08",
+      "fin": "08:14",
+      "lectura": "08:14",
+      "horaPlanilla": "08:25",
+      "muestra": "72365-1/2026.0",
+      "punto": "SF-VTO",
+      "fecha": "2026-12-19"
+    }
+  ]
+}

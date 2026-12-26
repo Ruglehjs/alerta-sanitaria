@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { after, test } from 'node:test'
+import colina from '../src/explorer/data/colina-2019.json' with { type: 'json' }
 import snapshot from '../public/data/snapshot.json' with { type: 'json' }
 import cases from '../src/rios/casos.json' with { type: 'json' }
 import samples from '../src/rios/muestras.json' with { type: 'json' }
@@ -13,6 +14,11 @@ const { measurementSummary } = await vite.ssrLoadModule(
   '/src/explorer/Export.tsx',
 )
 const { caseImage } = await vite.ssrLoadModule('/src/rios/image.ts')
+const { riverImage } = await vite.ssrLoadModule('/src/riverImage.ts')
+const { riverReport } = await vite.ssrLoadModule('/src/riverReport.ts')
+const { findingImage } = await vite.ssrLoadModule('/src/aportes/imagen.ts')
+const { frequencySummary } = await vite.ssrLoadModule('/src/aportes/resumen.ts')
+const { colinaImage } = await vite.ssrLoadModule('/src/aportes/colinaImage.ts')
 const studies = catalog(snapshot)
 const display = (study, metal, site) =>
   selectData(studies, { study, metal, site, period: 'todo' }).display
@@ -20,14 +26,20 @@ const display = (study, metal, site) =>
 // Registrar lo que el generador envía al lienzo sin instalar un navegador
 // ni fijar los colores concretos de los temas en las pruebas de datos.
 const calls = []
+const pictures = []
 const context = {
+  drawImage(img, ...bounds) {
+    pictures.push([img.src, ...bounds])
+  },
   measureText: (s) => ({ width: s.length * 18 }),
   fillText(text, x, y) {
-    calls.push({ text, y, color: this.fillStyle })
+    calls.push({ text, x, y, color: this.fillStyle })
   },
   createLinearGradient: () => ({ addColorStop() {} }),
 }
 for (const operation of [
+  'save',
+  'restore',
   'beginPath',
   'closePath',
   'moveTo',
@@ -40,10 +52,16 @@ for (const operation of [
 ])
   context[operation] = () => {}
 globalThis.getComputedStyle = () => ({ getPropertyValue: (name) => name })
+globalThis.Image = class {
+  naturalWidth = 960
+  naturalHeight = 600
+  async decode() {}
+}
 globalThis.document = {
+  documentElement: { classList: { contains: () => false } },
   fonts: { load: async () => [] },
   createElement() {
-    calls.length = 0
+    calls.length = pictures.length = 0
     return {
       getContext: () => context,
       toBlob: (done, type) => done(new Blob([], { type })),
@@ -51,13 +69,63 @@ globalThis.document = {
   },
 }
 after(() => {
+  delete globalThis.Image
   delete globalThis.document
   delete globalThis.getComputedStyle
 })
 
+function checkFrame(source) {
+  assert(
+    pictures.some(
+      ([src, x, y, w, h]) =>
+        src.startsWith('/gota.svg') &&
+        x === 58 &&
+        y === 44 &&
+        w === 70 &&
+        h === 70,
+    ),
+  )
+  const { text, x, y } = calls[0]
+  assert.deepEqual([text, x, y], ['alertasanitaria.cl', 142, 79])
+  const tag = calls.filter((c) => c.x === 1018 && c.y < 114)
+  assert(tag.length === 1 || tag.length === 2)
+  assert.equal((tag[0].y + tag.at(-1).y) / 2, 79)
+  assert(tag.every((c) => c.color === '--highlight'))
+  const labels = calls.map((c) => c.text).join(' ')
+  assert.equal(labels.match(/alertasanitaria\.cl/gi)?.length, 1)
+  assert.doesNotMatch(
+    labels,
+    /Alerta Sanitaria|Foto adaptada|CC BY|https?:|vista=/i,
+  )
+  const footer = calls.filter((c) => c.y > 1235)
+  assert(footer.length >= 1 && footer.length <= 2)
+  assert(footer.every((c) => c.x === 62 && c.y < 1310))
+  assert(
+    footer
+      .map((c) => c.text)
+      .join(' ')
+      .includes(source),
+    source,
+  )
+}
+
+test('Inicio y aportes reservan el pie para la fuente de la información', async () => {
+  const report = riverReport('RM-LA', snapshot)
+  await riverImage(report, 'https://alertasanitaria.cl/')
+  checkFrame('CEA · SMA · MP-016-2026 · Riego NCh 1333')
+  assert(calls.some((c) => c.text.includes(report.result.measured)))
+  await findingImage(frequencySummary, '/aportes-ciudadanos')
+  checkFrame(frequencySummary.referencia)
+  await colinaImage(colina, { second: 125, flow: false })
+  checkFrame('Presentación 50, lámina 10')
+  await caseImage(cases[0])
+  checkFrame(cases[0].hitos[0].fuente)
+})
+
 async function draw(d) {
   const labels = measurementSummary(d)
-  await measurementImage(d, { ...labels, host: 'alertasanitaria.cl' })
+  await measurementImage(d, labels)
+  checkFrame(d.selected.source)
   assert(calls.some(({ text }) => text === labels.norm))
   return labels
 }
@@ -169,6 +237,7 @@ test('Cada ficha regional conserva indicador, unidad y signo al compartir', asyn
       r,
     )
     check(text, tone)
+    checkFrame('Fila ' + fila)
     if (caso === 'cruces')
       assert.match(calls.map((c) => c.text).join(' '), /ras de suelo.*crudas/)
   }

@@ -4,6 +4,16 @@ Revisión editorial del 26 de diciembre de 2026, hora de Chile continental.
 
 La sección reúne 20 hallazgos de diez ríos. Se puede entrar desde **Más → Datos importantes**, avanzar con las flechas o saltar por titular. El selector de río abre el primer hallazgo de esa cuenca. **Cómo lo verificamos y fuentes** muestra el cálculo, la página de cada documento y, cuando corresponde, las filas descargables.
 
+## Compartir un hallazgo
+
+**Compartir** prepara una lámina de 1080 × 1350 píxeles en el tema elegido. **Guardar imagen** descarga el mismo PNG de la vista previa. **Compartir en otra app** envía la imagen cuando el dispositivo lo permite. En los demás casos se puede enviar el texto breve y el enlace. **Copiar enlace** conserva el hallazgo y, si estaban abiertos, sus documentos o su tabla.
+
+<img src="imagenes/datos-importantes-aviso-los-bronces.png" width="300" alt="Los Bronces. La SMA cuestionó un atraso de 20 h 46 min. La empresa sostiene que cumplió el plazo." /> <img src="imagenes/datos-importantes-cobre-maipo.png" width="300" alt="Cobre total en M3 del Maipo. La PUCV midió 0,764 mg/L y la UPLA 0,098 mg/L. La referencia de riego es 0,20 mg/L. Son datos preliminares." />
+
+Cada [lámina](../src/datos/lamina.ts) muestra una comparación, un recuento o una secuencia de hechos. Las barras parten de cero y la línea discontinua señala el límite. Las flechas indican si la cifra subió o bajó. Cada gota representa una toma. El río dibujado en la comparación del Maipo identifica el punto común de los dos laboratorios y es simbólico.
+
+La imagen lleva **alertasanitaria.cl** una sola vez, junto al logo. Al pie se indica la fuente y, si corresponde, la vista elegida. El enlace conserva la dirección completa. La miniatura horizontal identifica la sección completa. Para renovarla, ejecuta `npm run cards -- datos-importantes`.
+
 ## Qué se revisó
 
 La base de esta revisión es la edición pública de `main` en `0f8573464dd19f4530b3421297c98a976e400e16`. La consulta a la SMA registrada por esa edición fue el 25 de diciembre a las 15:18:37. Esa hora es distinta de las horas de toma y de la fecha de esta revisión.
@@ -21,6 +31,8 @@ El [cotejo de la SISS](mediciones-rios.md#aguas-cordillera) agregó 26 resultado
 
 Los totales de filas no equivalen a muestras únicas. Se buscaron diferencias en ubicación, fecha, unidad, fracción, signo, duración y recuento. Para elegir los casos se dio prioridad a documentos que permiten seguir el hecho desde la primera versión hasta la aclaración o decisión posterior. El orden de las fichas es editorial y no indica qué río es más peligroso.
 
+La [ficha del cobre en M3](https://alertasanitaria.cl/datos-importantes?hallazgo=cobre-maipo) incorpora el [informe preliminar de la PUCV](https://www.biobiochile.cl/static/documentos/2026/12/rio-maipo.pdf) cotejado el 26. La [tabla descargable](https://alertasanitaria.cl/datos-importantes?hallazgo=cobre-maipo&vista=tabla) reúne seis filas con dos resultados por fila. Las [doce mediciones del río](mediciones-rios.md#campaña-universitaria-del-20-de-diciembre) conservan su fecha y laboratorio. Se excluyen los datos del pozo.
+
 ## Cómo interpretar los antecedentes
 
 - **Fallo judicial.** En el Cruces, la [Corte Suprema, considerando 33](https://3ta.cl/wp-content/uploads/2022/12/R-64-2018-Sentencia-casacion-C.Suprema.pdf#page=48) confirmó el ocultamiento de un derrame. En otra causa, el [Tercer Tribunal Ambiental, considerandos 105–106](https://3ta.cl/wp-content/uploads/2024/07/D_41_2018_sentencia.pdf#page=84) rechazó la demanda porque no se acreditó que la descarga causara la muerte de peces. La ficha mantiene ambos resultados juntos.
@@ -37,7 +49,7 @@ El [cotejo de molibdeno](../src/datos/molibdeno.json) conserva solo las doce est
 Con los anexos originales en el directorio indicado por `SNIFA_ARCHIVES`, se puede repetir la verificación sin modificar el histórico.
 
 ```sh
-node --test tests/datos-importantes.test.mjs
+node --test tests/datos-importantes.test.mjs tests/laminas.test.mjs
 SNIFA_INTEGRATION=1 .venv/bin/python -m unittest tests.test_datos_importantes tests.test_worker.Official
 ```
 

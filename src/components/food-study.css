@@ -198,8 +198,11 @@
   font-size: 14px;
   color: var(--chart-muted);
 }
-.foodStudy .foodBalance > p:last-child {
-  text-wrap: balance;
+.foodStudy .foodBalance > figure ~ p {
+  text-wrap: pretty;
+}
+.foodStudy .foodBalance > p + p {
+  margin-top: 8px;
 }
 .foodStudy .foodBalance figure {
   margin-block: 20px 14px;
@@ -243,6 +246,7 @@
 }
 .foodStudy .foodBalance li::before {
   content: '';
+  flex-shrink: 0;
   width: 12px;
   height: 12px;
 }

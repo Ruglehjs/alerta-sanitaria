@@ -282,6 +282,14 @@ test('Maipo y Cuncumén separan puntos, laboratorios y resultados preliminares',
       const r = display.selected
       assert.equal(r.raw, raw)
       assert.equal(r.sample, lab)
+      // Los enlaces originales con mnx y cux siguen llegando al mismo dato.
+      assert.equal(r.parameter, metal.slice(0, -1))
+      assert.equal(display.parameter, metal === 'cux' ? 'Cobre total' : 'Manganeso total')
+      assert.equal(
+        r.method,
+        lab === 'LSA-PUCV' ? 'EPA 3015A/7000B' : 'EPA 3051a/200.7 · ICP-OES',
+      )
+      assert.match(r.url, /rio-maipo\.pdf#page=3$/)
       assert.equal(r.day, '2026-12-20')
       assert.equal(r.time, '')
       assert.equal(r.published, '2026-12-24')

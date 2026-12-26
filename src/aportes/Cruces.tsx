@@ -8,10 +8,11 @@ import {
   copperReference,
   copperTitle,
   agencyDay,
-  earlierDay,
-  agencyPath,
   monitoringPlaces,
 } from './monitoreo'
+import { Manganese } from './Manganeso'
+import { Labels } from './Rotulos'
+import { FieldReadings } from './Terreno'
 import type { Comparisons } from './cotejo'
 
 function CopperLinks({ rows }: { rows: NonNullable<Comparisons['copper']> }) {
@@ -69,7 +70,7 @@ export function MonitoringReport({
   facts?: Comparisons
   selection: Selection
 }) {
-  const { comparison, copper, earlier } = facts ?? {}
+  const { comparison, copper } = facts ?? {}
   return (
     <section className="broncesChecks" aria-labelledby="cross-title">
       <h3 id="cross-title">Qué muestran los informes públicos</h3>
@@ -92,56 +93,11 @@ export function MonitoringReport({
           </a>
         </div>
       )}
-      {(comparison || earlier) && (
-        <Section
-          className="broncesCheck"
-          selection={selection}
-          name="manganeso"
-          label="Manganeso disuelto en Los Almendros"
-        >
-          <h4>
-            {comparison && earlier
-              ? 'El CEA midió más del doble de manganeso disuelto que la DGA en dos fechas'
-              : 'El CEA midió más del doble de manganeso disuelto que la DGA'}
-          </h4>
-          <p>
-            El Centro de Ecología Aplicada (CEA) y la Dirección General de Aguas
-            (DGA) tomaron muestras distintas en Los Almendros y usaron métodos
-            diferentes. No pudimos confirmar la misma coordenada. La diferencia
-            por sí sola no demuestra un error.
-          </p>
-          {[
-            { day: agencyDay, pair: comparison, minutes: 17 },
-            { day: earlierDay, pair: earlier, minutes: 52 },
-          ].map(
-            ({ day, pair, minutes }) =>
-              pair && (
-                <a
-                  className="broncesPair"
-                  key={day}
-                  href={agencyPath('mnd', day)}
-                >
-                  <strong>
-                    {day.slice(-2)} dic 2026 · {minutes} minutos entre tomas
-                  </strong>
-                  <span>
-                    CEA <b>{pair.cea} mg/L</b> a las {pair.time}
-                  </span>
-                  <span>
-                    DGA <b>{pair.dga} mg/L</b> a las {pair.dgaTime}
-                  </span>
-                  <span>
-                    Comparar en el gráfico <RiArrowRightLine aria-hidden />
-                  </span>
-                </a>
-              ),
-          )}
-          <p>
-            El límite de riego para el manganeso total no se aplica al manganeso
-            disuelto.
-          </p>
-        </Section>
+      {facts?.field && (
+        <FieldReadings rows={facts.field} selection={selection} />
       )}
+      {facts && <Manganese facts={facts} selection={selection} />}
+      {facts?.labels && <Labels data={facts.labels} selection={selection} />}
       {copper && (
         <Section
           className="broncesCheck"

@@ -38,4 +38,11 @@ export default defineConfig(
     files: ['tests/browser.mjs', 'scripts/cards.mjs', 'scripts/readme.mjs'],
     languageOptions: { globals: globals.browser },
   },
+  {
+    // Playwright evalúa la carga de fotos y la composición dentro de Chrome.
+    files: ['assets/instagram/*/exportar.mjs'],
+    languageOptions: {
+      globals: { document: 'readonly', getComputedStyle: 'readonly' },
+    },
+  },
 )

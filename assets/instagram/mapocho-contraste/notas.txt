@@ -1,0 +1,106 @@
+CASO MAPOCHO   /   LA ROTURA QUE FALTÓ EN EL INFORME
+Alerta Sanitaria   ·   Cotejo documental al 26 de diciembre de 2026
+
+DÓNDE OCURRIÓ
+
+Las descargas de Los Bronces ingresaron al estero San Francisco, afluente del Mapocho. La SMA describe la afectación del río y la interrupción de la captación. Las fotos muestran el sector de la faena. Las muestras citadas en la lámina 6 corresponden al agua del río en Los Almendros, antes de cualquier tratamiento. No se infiere la calidad del agua distribuida en la red.
+
+SMA, resolución 1 del procedimiento D-310-2026, 17 de diciembre, págs. 35–37.
+https://snifa.sma.gob.cl/General/Descargar/2060100101657#page=35
+
+LÁMINA 1   /   EL ORIGEN DE LOS ARCHIVOS
+
+La portada conecta el reporte de la descarga con la rotura que, según la SMA, faltaba en la actualización del 1 de diciembre. Los antecedentes están en los considerandos 134–146 de la resolución que se detalla a continuación. Las fotografías de fiscalización aparecen en la lámina 3. La versión alternativa de portada usa la fotografía 15 de ese mismo informe.
+
+La portada usa la misma vista aérea que la imagen aportada de 900 × 469 píxeles. La versión de 1200 × 802 aparece en Chile País Minero, 19 de diciembre de 2026. La fecha corresponde al artículo. La fotografía muestra el rajo de Los Bronces y sus instalaciones bajo la nieve. No documenta el momento de la descarga ni la falla de la planta. La fecha de captura y la autoría de la toma no se indican en la imagen.
+https://chilepaisminero.com/los-bronces-deja-de-producir-cobre-por-10-dias-tras-derrames/
+https://chilepaisminero.com/wp-content/uploads/2026/12/los-bronces-rajo-nieve.jpeg
+
+Meganoticias, 23 de diciembre. La Fiscalía confirmó diligencias por un presunto ciberataque.
+https://www.meganoticias.cl/nacional/539348-fiscalia-revela-nuevos-detalles-tras-declaracion-de-ceo-de-anglo-american-duncan-wanblad-derrames-los-bronces-23-12-2026.html
+
+NIVEL4, 24 de diciembre. Reportó la circulación de archivos atribuidos a Anglo American.
+https://blog.nivel4.com/ciberamenazas/publican-documentos-atribuidos-anglo-american
+
+En el material revisado encontramos un plan de emergencia y una planilla de compromisos. La coincidencia de algunos pasajes con la resolución ambiental permite contrastar sus contenidos. Quedan sin verificar de manera independiente la autoría y la integridad del conjunto, la vigencia efectiva del plan durante la emergencia y la fecha real en que se actualizó cada fila. Las referencias 191092 y 544889 identifican los ejemplares en el catálogo revisado.
+
+LÁMINA 2   /   LA FALLA QUE NO FIGURÓ EN EL COMPLEMENTO
+
+En el archivo 191092, plan de emergencia por derrames de Los Bronces, código PNP.DLBSHPLA.1072, versión 3.1, la portada indica inicio de vigencia el 1 de octubre de 2024. El anexo 2, pág. 26, pide al equipo en terreno registrar dónde se produjo la falla, la sustancia, su cantidad, sus características y la duración del derrame. Se trata de un registro de inspección interno. El documento prevé qué registrar, sin describir lo ocurrido en noviembre de 2026.
+
+El antecedente de la omisión está en el expediente público. Según la SMA, Anglo explicó el reporte del 29 de noviembre por trabajos de estabilización del sistema de bombeo en un contexto de deshielos. Durante la inspección del 1 de diciembre aludió al deshielo. El complemento presentado ese día tampoco identificó la rotura. El 3 de diciembre la gerenta de Medio Ambiente declaró que supo de la rotura el 30 de noviembre y explicó la relación entre la reparación y la fuga.
+
+¿Por qué importaba? El 2 de diciembre, antes de esa declaración, la SMA ordenó priorizar alternativas para desviar el flujo. La SMA sostiene que la falla y otras roturas impedían ejecutar esa medida en los términos dispuestos. La SMA formuló cargos y calificó preliminarmente el relativo al reporte como gravísimo.
+
+SMA, resolución 1, considerandos 134–147, págs. 39–43. Declaración en la pág. 41 y conclusión sobre el complemento en la pág. 42.
+https://snifa.sma.gob.cl/General/Descargar/2060100101657#page=41
+https://snifa.sma.gob.cl/General/Descargar/2060100101657#page=42
+https://snifa.sma.gob.cl/General/Descargar/2060100101657#page=43
+
+Las fechas de las roturas están en discusión. El acta citada por la SMA ubica la falla de la alimentación del clarificador el 27. En su respuesta posterior, Anglo separa la rotura de una tubería de salida el 27 de la detección de otra en la entrada el 29 a las 23:00, después de su reporte de las 18:46. Por eso destacamos la información que faltó en el complemento del 1 de diciembre. Queda por establecer quién preparó ese documento y qué antecedentes recibió. Se omiten datos personales.
+
+Anglo American, respuesta a requerimientos 2–5 del acta de inspección del 3 de diciembre, tabla 1, pág. 2. Copia publicada por CIPER.
+https://www.ciperchile.cl/wp-content/uploads/Respuesta_SMA_Acta-de-inspeccio%CC%81n-03-dic-2026_.pdf#page=2
+
+CIPER, investigación del 22 de diciembre. Explica el funcionamiento de la planta y enlaza la respuesta de Anglo.
+https://www.ciperchile.cl/2026/12/22/descargas-al-rio-mapocho-anglo-american-no-reporto-a-la-sma-falla-en-su-planta-de-tratamiento-de-aguas-que-agudizo-la-crisis/
+
+El Consejo de Defensa del Estado anunció el 22 de diciembre que presentó una querella contra dos gerentes. Alega la entrega maliciosa de información incompleta a la SMA sobre la descarga iniciada el 27 de noviembre. La querella penal y el procedimiento administrativo son procesos distintos. La intención sigue en investigación. No encontramos en los archivos revisados una instrucción de esconder la falla.
+https://www.cde.cl/cde-presenta-querella-criminal-contra-gerentes-de-anglo-american-sur-por-el-delito-de-afectacion-grave-del-medio-ambiente/
+
+LÁMINA 3   /   LAS BARRERAS CONTRA REBALSES
+
+Planilla 544889, Hoja1, 15 de octubre de 2026, celdas A2 y B2. En la fila 57, compromiso LB-0014-0309, la planilla identifica la RCA 3159/2007, considerando 7.2 a. B57 y F57 describen las contenciones secundarias en todos los sectores expuestos a rebalses durante el proyecto. U57 propone verificar con planos de las obras. Z57 dice «Cumple», AG57 registra 88 % y AY57 consigna una verificación vencida. El porcentaje corresponde al compromiso completo. No cuantifica las barreras instaladas. La planilla no permite concluir si se inspeccionaron ambos lugares o si el estado se actualizó en noviembre.
+
+Contrastamos el texto con la RCA 3159/2007, págs. 128 y siguientes, y con la propia resolución de cargos. El 17 de diciembre la SMA indicó que cuando ocurrió el rebalse del 25 de noviembre faltaba contención secundaria bajo el muro Cut Off. Para el episodio iniciado el 27 señaló que también faltaba en las líneas de la planta, con una salvedad para los reactores. Las inspecciones corresponden a fechas posteriores al registro de octubre. La diferencia amerita revisar los planos y las verificaciones que respaldaron la calificación.
+https://www.ciperchile.cl/wp-content/uploads/6481_2007_11_26_RE.pdf#page=128
+https://snifa.sma.gob.cl/General/Descargar/2060100101657#page=29
+
+Créditos fotográficos. Superintendencia del Medio Ambiente, informe DFZ-2026-3207-XIII-RCA. Fotografías originales del informe público. Las páginas indicadas son las del archivo PDF.
+• Foto 5, 26 de noviembre, bajo el muro. Observación en pág. 23 e imagen en pág. 45.
+https://snifa.sma.gob.cl/General/Descargar/1104458097#page=45
+• Foto 15, 1 de diciembre, descarga entre la planta y el clarificador. Observación en pág. 26 e imagen en pág. 47.
+https://snifa.sma.gob.cl/General/Descargar/1104458097#page=47
+
+LÁMINA 4   /   DESHIELOS Y ROTURAS
+
+La planilla 544889, B67 y F67, contempla el caso de crecidas extremas durante el deshielo. El supuesto es que se descargue solo lo que exceda la capacidad de recirculación hacia el embalse Los Bronces, de 880 litros por segundo. Es una capacidad del sistema de la faena. No corresponde al caudal del Mapocho ni a una medición de contaminación. Las filas 68 y 69 diferencian un deshielo previsible de una falla súbita. El plan 191092, cuadros 1 y 2, págs. 13 a 15, también distingue estos escenarios e incluye vigilancia del Mapocho en Los Almendros.
+
+La SMA sostuvo que la información de Anglo no demostraba que se hubiera superado esa capacidad en la situación examinada. Identificó tres roturas en las líneas de la planta. En la respuesta al acta del 3 de diciembre, pág. 2, la propia empresa describe que el 25 mantuvo el ingreso de una solución ácida sin cal suficiente para neutralizarla y que los equipos quedaron expuestos a corrosión. No atribuimos todas las roturas a un único mecanismo ni descartamos los deshielos.
+
+SMA, informe de fiscalización, págs. 39–40 del PDF. Resolución 1, considerandos 93 y 101–102, págs. 29 y 31.
+https://snifa.sma.gob.cl/General/Descargar/1104458097#page=39
+https://snifa.sma.gob.cl/General/Descargar/2060100101657#page=31
+https://www.ciperchile.cl/wp-content/uploads/Respuesta_SMA_Acta-de-inspeccio%CC%81n-03-dic-2026_.pdf#page=2
+
+LÁMINA 5   /   EL PLAZO PARA REPORTAR
+
+Planilla 544889, B69 y F69. El compromiso LB-0014-0380 prevé aviso inmediato dentro de 24 horas ante fallas súbitas de equipos o de suministro eléctrico. Además incluye avisar a la Junta de Vigilancia de la Primera Sección del Río Mapocho y a la sanitaria. La comparación del gráfico se refiere únicamente al reporte a la SMA. No se atribuye el mismo atraso a la Junta ni a la sanitaria.
+
+Cálculo con hora local de Chile continental. Inicio de la segunda descarga el 27 de noviembre a las 22:00. El plazo aplicado por la SMA vencía el 28 a las 22:00. El reporte 1105842 ingresó el 29 a las 18:46. Transcurrieron 44 h 46 min. Descontando 24 h, el atraso calculado es de 20 h 46 min. La SMA trata la descarga iniciada el 27 como otro incidente. Anglo sostiene que cumplió los plazos y que complementaba lo ya comunicado el 25 al disponer de nuevos antecedentes.
+
+SMA, resolución 1, considerandos 132–136, 143 y 144. Comunicado del 17 de diciembre y ficha del procedimiento en curso al corte.
+https://snifa.sma.gob.cl/General/Descargar/2060100101657#page=39
+https://portal.sma.gob.cl/index.php/sma-formula-cargos-a-anglo-american-los-bronces-por-descargas-al-estero-san-francisco-que-habrian-causado-dano-ambiental-y-por-el-reporte-tardio-e-incompleto-de-la-contingencia/
+https://snifa.sma.gob.cl/Sancionatorio/Ficha/4797
+
+Anglo American, declaración oficial del 17 de diciembre, párrafos sobre los plazos, la entrega de información y las actualizaciones.
+https://chile.angloamerican.com/es-es/medios/noticias/pr-2026/2026-12-17
+
+LÁMINA 6   /   EL MANGANESO EN EL MAPOCHO
+
+Plan 191092, anexo 2, pág. 26. Los cinco parámetros mínimos son pH, conductividad eléctrica, sulfatos, hierro y cobre. El manganeso no aparece en ese listado. Esto no prueba que se excluyera de otros controles. La planilla 544889, B70 y F70, compromiso LB-0014-0381, contempla monitoreo diario de la calidad del agua durante la descarga excepcional, incluido el río Mapocho en Los Almendros.
+
+En su Resolución 3291/2026, pág. 9, la SMA explicó que la continuidad de las descargas y el manganeso sin controlar impedían operar normalmente a las plantas que captan agua del Mapocho. En la pág. 11 pidió medir manganeso total y disuelto. Los anexos de Anglo American publicados por la SMA muestran ambas fracciones en las 15 muestras del Centro de Ecología Aplicada (CEA) revisadas en Los Almendros. Separamos este punto de las captaciones y de la red de agua potable.
+https://snifa.sma.gob.cl/General/Descargar/2070300009338#page=9
+https://snifa.sma.gob.cl/General/Descargar/2070300009338#page=11
+
+LÁMINA 7   /   MÉTODO Y LÍMITES
+
+Con apoyo de IA buscamos en el catálogo disponible en Linux, leímos la planilla y el plan originales almacenados allí y contrastamos sus filas y páginas con los informes, los actos de la autoridad y las declaraciones de la empresa. Verificamos las fechas de los reportes, los encabezados de las columnas y las horas de los dos episodios. La revisión fue dirigida. No todo el material cuenta con texto buscable.
+
+Comprobamos además la columna AY en las 1.317 filas de compromisos de esa hoja. Las 606 filas marcadas «Cumple» tenían al menos una verificación vencida. La planilla podría ser una selección de registros con vencimientos. Ese patrón no permite contar infracciones, concluir que se falsearon los estados ni inferir que faltaron muestras. Las fotos y el contraste del considerando 7.2 a permiten precisar una diferencia concreta, sin asignar una intención.
+
+DETALLE DE LAS 15 MUESTRAS DEL MAPOCHO
+
+Las fechas corresponden a la toma en Chile. Las referencias apuntan a la columna F de la hoja DatosMonitoreo de cada anexo publicado por la SMA. RM-LA identifica al río Mapocho en Los Almendros.

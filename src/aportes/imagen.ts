@@ -1,3 +1,4 @@
+import { shareFrame } from '@/share/frame'
 import type { Summary } from './resumen'
 
 const sans = '"IBM Plex Sans", sans-serif'
@@ -5,18 +6,12 @@ const display = '"Barlow Condensed", sans-serif'
 
 // El texto, las cifras y los límites de la lectura provienen de la misma ficha.
 export async function findingImage(item: Summary, path: string) {
-  const canvas = document.createElement('canvas')
-  canvas.width = 1080
-  canvas.height = 1350
-  const context = canvas.getContext('2d')
-  if (!context) throw Error('No se pudo preparar el lienzo')
-  const ctx = context
+  const { canvas, ctx, header, finish } = await shareFrame()
   const theme = getComputedStyle(document.documentElement)
   const color = (key: string) => theme.getPropertyValue('--' + key).trim()
   const ink = color('share-ink')
   const accent = color('share-highlight')
   const muted = color('share-muted')
-  await document.fonts.ready
   ctx.fillStyle = color('share-bg')
   ctx.fillRect(0, 0, canvas.width, canvas.height)
   ctx.textBaseline = 'top'
@@ -84,16 +79,7 @@ export async function findingImage(item: Summary, path: string) {
     return top + lines.length * lineHeight
   }
 
-  line('ALERTA SANITARIA', 48, '700 48px ' + display)
-  line(
-    item.origen.toLocaleUpperCase('es-CL'),
-    62,
-    '650 27px ' + sans,
-    accent,
-    596,
-    1016,
-  )
-  rule(127)
+  header(item.origen)
   line(item.lugar + '   ·   ' + item.fecha, 158, '600 34px ' + sans, muted)
   const end = paragraph(item.titulo.toUpperCase(), 223, 86, 2, true)
   paragraph(item.resumen, end + 18, 39, 4)
@@ -137,14 +123,6 @@ export async function findingImage(item: Summary, path: string) {
     }
     rule(y + step)
   })
-  paragraph(item.alcance, 1053, 35, 4)
-  rule(1245)
-  line(item.referencia, 1261, '600 26px ' + sans, muted)
-  line('alertasanitaria.cl' + path, 1300, '500 23px ' + sans, muted)
-  return new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(Error('Sin imagen'))),
-      'image/png',
-    ),
-  )
+  paragraph(item.alcance, 1041, 34, 4)
+  return finish(item.referencia, { description: item.titulo + ' · ' + path })
 }

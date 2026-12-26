@@ -86,6 +86,46 @@ async function checkSelection(map) {
   assert(hit >= 15, 'El área de toque se redujo')
 }
 
+// Un tap completo puede ocultar la lupa antes de que la prueba la detecte.
+// Mantener el dedo sobre el marcador y cancelar sin navegar.
+async function pressMarker(page, map) {
+  const marker = map.locator('.atlasLines a[href="/rios/choapa"] circle')
+  await marker.scrollIntoViewIfNeeded()
+  const { x, y, width, height } = await marker.boundingBox()
+  const session = await page.context().newCDPSession(page)
+  try {
+    await marker.evaluate((point) => {
+      point.addEventListener(
+        'pointerdown',
+        (e) => {
+          point.dataset.pressed = e.pointerType
+        },
+        { once: true },
+      )
+    })
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: x + width / 2, y: y + height / 2 }],
+    })
+    await map.locator('circle[data-pressed=touch]').waitFor()
+    await page.evaluate(
+      () =>
+        new Promise((done) => {
+          globalThis.requestAnimationFrame(() =>
+            globalThis.requestAnimationFrame(() => done()),
+          )
+        }),
+    )
+    assert.equal(await map.locator('.atlasDetail').isVisible(), false)
+  } finally {
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchCancel',
+      touchPoints: [],
+    })
+    await session.detach()
+  }
+}
+
 async function pinch(page) {
   const viewport = page.locator('.atlasViewport')
   const { x, y, width, height } = await viewport.boundingBox()
@@ -193,6 +233,7 @@ export async function checkAtlas(base, browser) {
           await page.locator('.atlasFlow').first().isVisible(),
           false,
         )
+        await pressMarker(page, map)
         await pinch(page)
         assert.notEqual(await transform(), before)
         const reset = button('Restablecer mapa')
@@ -242,6 +283,16 @@ export async function checkAtlas(base, browser) {
         assert.equal(await state(), 'paused')
         await map.locator('[data-stream=loa] .atlasArrow').waitFor()
         await button('Reanudar flujo').click()
+        const locate = button('Centrar el mapa en el Río Choapa')
+        await locate.focus()
+        await locate.hover()
+        await map.locator('.atlasDetail').waitFor()
+        await page.mouse.down()
+        assert.equal(await map.locator('.atlasDetail').isVisible(), false)
+        await page.mouse.up()
+        await page.locator('.atlasViewport[data-zoomed=true]').waitFor()
+        await button('Restablecer mapa').click()
+        await waitForOverview()
         await map.focus()
         await page.keyboard.press('+')
         await page.locator('.atlasViewport[data-zoomed=true]').waitFor()

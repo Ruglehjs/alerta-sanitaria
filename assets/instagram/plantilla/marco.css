@@ -1,0 +1,218 @@
+@font-face {
+  font-family: Barlow;
+  font-weight: 700;
+  src: url(../../../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2);
+}
+@font-face {
+  font-family: Plex;
+  font-weight: 100 700;
+  src: url(../../../node_modules/@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2);
+}
+* {
+  margin: 0;
+  box-sizing: border-box;
+}
+body {
+  font: 500 44px/1.18 Plex;
+  color: var(--ink);
+  background: #464847;
+  letter-spacing: -0.025em;
+}
+article {
+  width: 1080px;
+  height: 1350px;
+  position: relative;
+  isolation: isolate;
+  padding: 52px 62px;
+  background:
+    radial-gradient(ellipse 700px 440px at right top, #ffda6011, transparent),
+    var(--paper);
+  overflow: hidden;
+}
+article + article {
+  margin-top: 18px;
+}
+.contours {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  stroke: var(--highlight);
+  opacity: 0.125;
+  stroke-width: 1.6;
+  mask-image: radial-gradient(
+    ellipse 610px 375px at 94% -8%,
+    black,
+    transparent
+  );
+}
+header,
+footer {
+  display: flex;
+  align-items: center;
+}
+header {
+  height: 53px;
+  white-space: nowrap;
+}
+header img {
+  width: 70px;
+  height: 70px;
+  margin-left: -4px;
+}
+header b {
+  margin-left: 14px;
+  font: 630 38px/1 Plex;
+  letter-spacing: -0.028em;
+}
+header span {
+  margin-left: auto;
+  text-transform: uppercase;
+  font: 600 34px/1 Plex;
+  color: var(--highlight);
+  letter-spacing: 0.02em;
+}
+footer {
+  position: absolute;
+  bottom: 49px;
+  left: 62px;
+  right: 62px;
+  border-top: 2px solid #ffffff38;
+  padding-top: 26px;
+  font-size: 33px;
+  color: var(--quiet);
+}
+
+h1 {
+  font: 700 111px/0.99 Barlow;
+  letter-spacing: -0.022em;
+  margin: 46px 0 0 -2px;
+}
+h1 em {
+  font-style: normal;
+  color: var(--highlight);
+}
+.place {
+  margin-top: 20px;
+  color: #dfdfd9;
+  font-size: 43px;
+}
+@font-face {
+  font-family: Barlow;
+  font-weight: 800;
+  src: url(../../../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff2);
+}
+.cover {
+  background: #101110;
+}
+.cover .contours {
+  opacity: 0.09;
+}
+.cover header {
+  height: 49px;
+}
+.cover header span {
+  font: 700 34px/1 Barlow;
+  letter-spacing: 0.025em;
+}
+.cover h1 {
+  margin: 42px auto 0;
+  font: 700 101px/0.98 Barlow;
+  text-align: center;
+  letter-spacing: -0.022em;
+}
+.cover h1 em {
+  display: block;
+  font: 800 169px/0.99 Barlow;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+}
+
+.cover .landscape {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  top: 366px;
+  width: 100%;
+  display: block;
+  mask-image: linear-gradient(
+    transparent,
+    #0003 8%,
+    black 23%,
+    black 82%,
+    transparent 100%
+  );
+}
+.cover .intro {
+  position: absolute;
+  bottom: 157px;
+  left: 62px;
+  right: 62px;
+  line-height: 1.2;
+  font-size: 44px;
+  letter-spacing: -0.032em;
+}
+.cover .intro b {
+  color: var(--highlight);
+  font-weight: 640;
+}
+.cover footer span {
+  color: var(--highlight);
+  font: 700 42px/1 Barlow;
+  text-transform: uppercase;
+  letter-spacing: 0.012em;
+}
+.cover footer {
+  font-size: 35px;
+}
+
+.sources h1 {
+  margin-top: 53px;
+  font-size: 97px;
+}
+.method {
+  margin: 20px 0 30px;
+  font-size: 42px;
+  line-height: 1.2;
+  text-wrap: pretty;
+}
+.refs section {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 64px 1fr;
+  gap: 29px;
+  padding: 19px 0 21px;
+  border-top: 2px solid var(--line2);
+}
+.refs svg {
+  width: 100%;
+  stroke: var(--highlight);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.refs h2 {
+  font: 700 49px/1.1 Barlow;
+  letter-spacing: -0.01em;
+}
+.refs p {
+  color: #d1d3cf;
+  font-size: 37px;
+  margin-top: 8px;
+  line-height: 1.22;
+  letter-spacing: -0.03em;
+}
+.verdict {
+  margin-top: 25px;
+  border-left: 7px solid var(--highlight);
+  padding-left: 22px;
+  font-size: 39px;
+  letter-spacing: -0.029em;
+  line-height: 1.22;
+  text-wrap: pretty;
+}
+.verdict b {
+  white-space: nowrap;
+  color: var(--highlight);
+  font-weight: 630;
+}

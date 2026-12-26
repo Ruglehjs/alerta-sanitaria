@@ -18,8 +18,52 @@ export function archiveRedirect(url: URL) {
     return chartPath + url.search + url.hash
 }
 
+export const tributaries = {
+  'san-francisco': {
+    name: 'San Francisco',
+    place: 'San Francisco antes de Yerba Loca',
+    cea: 'SF-AYL',
+    dga: 'DGA-SF',
+  },
+  'yerba-loca': {
+    name: 'Yerba Loca',
+    place: 'Yerba Loca antes de San Francisco',
+    cea: 'YL-ASF',
+    dga: 'DGA-YL',
+  },
+}
+export type Tributary = keyof typeof tributaries
+export const fieldCases = {
+  terreno: {
+    site: 'RM-LA',
+    place: 'Los Almendros · Río Mapocho',
+    label: 'Los Almendros · pH',
+  },
+  'redox-yl': {
+    site: 'YL-ASF',
+    place: tributaries['yerba-loca'].place,
+    label: 'Yerba Loca · Redox',
+  },
+  'redox-sf': {
+    site: 'SF-AYL',
+    place: tributaries['san-francisco'].place,
+    label: 'San Francisco · Redox',
+  },
+}
+export type FieldView = keyof typeof fieldCases
+export const fieldViews = Object.keys(fieldCases) as FieldView[]
 export type View =
-  'analisis' | 'fuentes' | 'manganeso' | 'cobre' | 'unidad' | 'plan' | 'plazos'
+  | 'analisis'
+  | 'fuentes'
+  | 'manganeso'
+  | Tributary
+  | FieldView
+  | 'rotulos'
+  | 'cobre'
+  | 'unidad'
+  | 'plan'
+  | 'plazos'
+  | 'cierres'
 
 export function findingPath(id: string, view?: View) {
   const query = new URLSearchParams({ ficha: id })

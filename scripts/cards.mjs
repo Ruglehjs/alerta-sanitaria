@@ -1,60 +1,77 @@
 // Solo para regenerar las piezas. El sitio sirve los JPEG sin iniciar Chrome.
 import { chromium } from 'playwright'
-import { mkdirSync, readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import photos from '../src/riverPhotos.json' with { type: 'json' }
 import regions from '../src/rios/regiones.json' with { type: 'json' }
 import rivers from '../src/rios/casos.json' with { type: 'json' }
 import cards from '../src/cards.json' with { type: 'json' }
+import {
+  monitoringSource,
+  photoCredit,
+  shareDomain,
+} from '../src/share/identity.ts'
+import { drawSymbol } from '../src/datos/simbolos.ts'
 
 const base64 = (path) => readFileSync(path).toString('base64')
 const font = (name) =>
   base64(
     `node_modules/@fontsource-variable/${name}/files/${name}-latin-wght-normal.woff2`,
   )
+// COM conserva la referencia en el JPEG sin imprimirla sobre la fotografía.
+function creditPhoto(jpeg, photo) {
+  const text = Buffer.from(photoCredit(photo))
+  const marker = Buffer.from([0xff, 0xfe, 0, 0])
+  marker.writeUInt16BE(text.length + 2, 2)
+  const start = jpeg[3] === 0xe0 ? 4 + jpeg.readUInt16BE(4) : 2
+  return Buffer.concat([
+    jpeg.subarray(0, start),
+    marker,
+    text,
+    jpeg.subarray(start),
+  ])
+}
+
 const browser = await chromium.launch({
   channel: process.env.CHROME_CHANNEL || 'chrome',
 })
 try {
-  const page = await browser.newPage({ viewport: { width: 1200, height: 630 } })
+  const page = await browser.newPage({
+    viewport: { width: 1200, height: 630 },
+  })
   await page.setContent(`<!doctype html><html lang="es-CL"><meta charset="utf-8">
   <style>
-  @font-face { font-family: Sans; font-weight: 100 900; src: url(data:font/woff2;base64,${font('public-sans')}) }
-  @font-face { font-family: Serif; font-weight: 200 900; src: url(data:font/woff2;base64,${font('source-serif-4')}) }
-  body { margin:0; height:100vh; background:no-repeat center bottom / cover url(data:image/jpeg;base64,${base64('assets/cuenca.jpg')});
-    color:#092f36; font-family:Sans; text-align:center; white-space:nowrap; }
-  main { padding-top:10vh; display:grid; justify-items:center; }
-  header { display:flex; align-items:center; gap:12px; font-weight:760; font-size:34px; letter-spacing:-1.3px; }
-  header img { width:39px; }
-  h1 { margin:17px 0 16px; font:740 103px/1.13 Serif; letter-spacing:-.055em; }
-  span { font-size:32px; font-weight:550; letter-spacing:-.03em; }
-  .photo, small, .cover span { display:none; }
-  .cover .photo { display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 59%; }
-  .cover main { position:relative; padding-top:8.6vh; box-sizing:border-box; height:100vh; align-content:start; color:#081f2b;
-    background:linear-gradient(#fffaf4fc, #fffaf4f0 16%, #fffaf4d6 27%, #fffaf494 34%, #fffaf417 48%, transparent 58%); }
-  .cover header { gap:.22em; font:780 43px/1.14 Serif; letter-spacing:-.045em; }
-  .cover header img { width:1.04em; }
-  .cover h1 { margin:12px 0 0; font:745 103px/1.06 Serif; letter-spacing:-.044em; }
-  .cover small { display:block; position:absolute; bottom:15px; right:21px; font:500 14px/1.3 Sans; color:#ffffffdf; text-shadow:0 1px 3px #000, 0 0 9px #000; }
+  ${readFileSync('src/themes.css', 'utf8')}
   @font-face {font-family:Display; font-weight:700; src:url(data:font/woff2;base64,${base64('node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2')})}
   @font-face {font-family:Plex; font-weight:100 700; src:url(data:font/woff2;base64,${font('ibm-plex-sans')})}
-  .station .photo {object-position:center 44%}
-  .station main {color:white;background:linear-gradient(180deg,#0c1014c9,#0c10147d 49%,#0c101427 76%,#0c1014a8);align-content:center;padding:0}
-  .station h1{font:700 96px/1 Display;letter-spacing:-.016em;text-transform:uppercase}
-  .station span{display:block;margin-top:15px;font:600 30px/1.3 Plex;color:#ffdc5c}
-  .station header{font:700 33px Display;letter-spacing:.01em;text-transform:uppercase}
-  .national {background:#141515;color:#f7f6f0}
-  .national header {font-family:Plex;font-weight:500;font-size:29px}
-  .national main {box-sizing:border-box;height:100%;padding:0;align-content:center}
-  .national h1{font:700 100px/1.05 Display;letter-spacing:-.015em;margin-block:22px}
-  .national span {color:#ffdc5c;font:500 34px Plex}
-  .national svg {display:block}
-  .map {display:none;position:absolute;right:72px;top:30px;height:90%}
-  .national .mark {position:absolute;top:0;left:125px;width:7px;height:100%;background:#ffdc5c}
-  </style><i class="mark"></i><svg class="map" viewBox="0 0 150 630"></svg><img class="photo" src="data:image/jpeg;base64,${base64('public/photos/mapocho.jpg')}">
-  <main><header><img src="data:image/svg+xml;base64,${base64('public/gota.svg')}"><div>Alerta Sanitaria</div></header>
-  <small>Deensel · CC BY 2.0</small>
-  <h1>Mapocho</h1><span></span></main></html>`)
-  await page.evaluate(() => document.querySelector('.photo').decode())
+  body {margin:0; height:100vh; background:no-repeat center bottom / cover url(data:image/jpeg;base64,${base64('assets/cuenca.jpg')});
+    color:var(--ink); font-family:Plex; text-align:center; white-space:nowrap}
+  main {height:100%; position:relative; display:grid; justify-items:center; align-content:center;
+    background:linear-gradient(transparent 59%, #071511e0 95%)}
+  header, footer {position:absolute; width:548px; left:calc(50% - 274px); display:flex; align-items:center}
+  header {top:6vh; gap:12px; font:630 37px Plex; letter-spacing:-.028em}
+  header img {width:55px}
+  header b {margin-left:auto; color:var(--highlight); font:600 28px Plex; letter-spacing:.02em}
+  h1 {font:700 104px/1 Display; letter-spacing:-.015em; margin:0}
+  footer {bottom:6vh; height:53px; padding-top:11px; border-top:2px solid #ffffff60;
+    color:#f7f6f0; font:550 34px/1.2 Plex; letter-spacing:-.023em}
+  footer span {flex:none}
+  body:not(.cover,.national,.insights) h1 {margin-bottom:21vh}
+  .photo, .map, .symbols, .place {display:none}
+  .cover .photo {display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 48%}
+  .cover main {background:linear-gradient(#080e12d9, #080e127a 50%, #080e12da); text-shadow:0 2px 18px #0009}
+  .cover h1 {text-transform:uppercase}
+  .cover .place {display:block; font:550 34px Plex; margin-top:10px}
+  .national, .insights {background:var(--paper)}
+  .national main, .insights main {background:none}
+  .national .map {display:block; position:absolute; right:72px; top:30px; height:90%}
+  .national .mark {position:absolute; top:0; left:125px; width:7px; height:100%; background:var(--highlight)}
+  .insights .symbols {display:block; margin-bottom:12px}
+  .insights h1 {font-size:90px}
+  </style><i class="mark"></i><svg class="map" viewBox="0 0 150 630"></svg><img class="photo">
+  <main><header><img src="data:image/svg+xml;base64,${base64('public/gota.svg')}">${shareDomain}<b></b></header>
+  <canvas class="symbols" width="1200" height="266"></canvas>
+  <h1>Mapocho</h1><div class="place"></div><footer><span></span></footer></main></html>`)
+  await page.addScriptTag({ content: drawSymbol.toString() })
   const sections = {
     mediciones: 'Mediciones',
     cronologia: 'Cronología',
@@ -75,13 +92,57 @@ try {
     const photo = river && {
       src:
         'data:image/jpeg;base64,' + base64('public/photos/' + river + '.jpg'),
-      credit: photos[river].credit,
     }
-    const folder = cover ? 'public/social/v3' : 'public/social/v2'
+    const insights = id === 'datos-importantes'
+    const folder = cover || insights ? 'public/social/v3' : 'public/social/v2'
     mkdirSync(folder, { recursive: true })
     // Mantener todas las palabras dentro del recorte cuadrado central.
     await page.evaluate(
-      async ({ map, cover, photo, station, labels: [title, subtitle] }) => {
+      async ({
+        map,
+        cover,
+        photo,
+        station,
+        footer,
+        insights,
+        labels: [title, subtitle],
+      }) => {
+        document.documentElement.classList.toggle(
+          'dark',
+          insights || cover || Boolean(map),
+        )
+        document.body.classList.toggle('insights', insights)
+        // La miniatura de un enlace representa la sección completa. No se
+        // atribuyen cifras de un hallazgo a las demás cuencas.
+        if (insights) {
+          const ctx = document.querySelector('.symbols').getContext('2d')
+          const styles = getComputedStyle(document.documentElement)
+          const token = (name) => styles.getPropertyValue('--' + name).trim()
+          const colors = {
+            bg: token('paper'),
+            ink: token('ink'),
+            accent: token('highlight'),
+            onAccent: token('on-highlight'),
+          }
+          for (const [motif, x, size] of [
+            ['timer', 275, 188],
+            ['file', 600, 250],
+            ['tubes', 925, 188],
+          ]) {
+            ctx.save()
+            ctx.translate(x, 133)
+            ctx.fillStyle = colors.accent
+            ctx.globalAlpha = 0.35
+            for (let j = -120; j < 125; j += 10)
+              for (let k = -120; k < 125; k += 10)
+                if (Math.hypot(j, k) < size / 2) ctx.fillRect(j, k, 3, 3)
+            ctx.globalAlpha = 1
+            ctx.scale(size / 240, size / 240)
+            ctx.translate(-120, -120)
+            globalThis.drawSymbol(ctx, motif, colors)
+            ctx.restore()
+          }
+        }
         document.body.classList.toggle('national', Boolean(map))
         const svg = document.querySelector('.map')
         svg.replaceChildren()
@@ -97,24 +158,20 @@ try {
             svg.append(shape)
           }
         document.body.classList.toggle('cover', cover)
-        document.body.classList.toggle('station', station)
         if (photo) {
           const img = document.querySelector('.photo')
           img.src = photo.src
           await img.decode()
-          document.querySelector('small').textContent =
-            (station ? 'Foto adaptada · ' : '') + photo.credit
         }
-        document.querySelector('header div').textContent =
-          cover && !station ? subtitle : 'Alerta Sanitaria'
+        document.querySelector('header b').textContent = station || 'CHILE'
+        document.querySelector('.place').textContent = station ? subtitle : ''
         await document.fonts.ready
-        if (
-          document.querySelector('header').getBoundingClientRect().width > 552
-        )
+        const header = document.querySelector('header')
+        if (header.scrollWidth > header.clientWidth)
           throw Error('La marca excede el recorte cuadrado')
         for (const [selector, text] of [
           ['h1', title],
-          ['span', cover && !station ? '' : subtitle],
+          ['footer span', footer],
         ]) {
           const el = document.querySelector(selector)
           el.textContent = text
@@ -127,10 +184,12 @@ try {
         }
       },
       {
+        insights,
         cover,
         labels,
         photo,
-        station: cover && id !== 'RM-LA',
+        station: cover && id,
+        footer: cover ? monitoringSource : labels[1],
         map: id.startsWith('rios')
           ? Object.entries(regions).map(([name, d]) => ({
               d,
@@ -152,10 +211,14 @@ try {
     )
     for (const height of [630, 600]) {
       await page.setViewportSize({ width: 1200, height })
-      await page.screenshot({
-        path: `${folder}/${id.toLowerCase()}-${height}.jpg`,
+      const jpeg = await page.screenshot({
+        type: 'jpeg',
         quality: cover ? 88 : 87,
       })
+      writeFileSync(
+        `${folder}/${id.toLowerCase()}-${height}.jpg`,
+        river ? creditPhoto(jpeg, photos[river]) : jpeg,
+      )
     }
   }
 } finally {

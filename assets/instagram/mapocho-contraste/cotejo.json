@@ -1,0 +1,134 @@
+{
+  "contenciones": {
+    "id": "LB-0014-0309",
+    "fila": 57,
+    "estado": "Cumple",
+    "porcentaje": "88%",
+    "vencidas": 1
+  },
+  "caudal": 880,
+  "prevencion": {
+    "fila": 68,
+    "estado": "Cumple",
+    "porcentaje": "67%",
+    "vencidas": 3
+  },
+  "filasCumpleConVencidas": 606,
+  "registro": "544889",
+  "fecha": "15-10-2026",
+  "compromisos": [
+    {
+      "fila": 69,
+      "estado": "Cumple",
+      "porcentaje": "90%",
+      "vencidas": 1
+    },
+    {
+      "fila": 70,
+      "estado": "Cumple",
+      "porcentaje": "93%",
+      "vencidas": 1
+    }
+  ],
+  "plan": "191092",
+  "version": "3.1",
+  "minimos": [
+    "pH",
+    "conductividad eléctrica",
+    "sulfatos",
+    "hierro",
+    "cobre"
+  ],
+  "anexos": [
+    {
+      "dia": "2026-12-09",
+      "anexo": "https://snifa.sma.gob.cl/General/Descargar/2072100009374",
+      "filaTotal": 71,
+      "filaDisuelto": 70
+    },
+    {
+      "dia": "2026-12-10",
+      "anexo": "https://snifa.sma.gob.cl/General/Descargar/2072100009375",
+      "filaTotal": 71,
+      "filaDisuelto": 70
+    },
+    {
+      "dia": "2026-12-11",
+      "anexo": "https://snifa.sma.gob.cl/General/Descargar/2072100009384",
+      "filaTotal": 71,
+      "filaDisuelto": 70
+    },
+    {
+      "dia": "2026-12-12",
+      "anexo": "https://snifa.sma.gob.cl/General/Descargar/2072100009379",
+      "filaTotal": 71,
+      "filaDisuelto": 70
+    },
+    {
+      "dia": "2026-12-13",
+      "anexo": "https://snifa.sma.gob.cl/General/Descargar/2072100009386",
+      "filaTotal": 71,
+      "filaDisuelto": 70
+    },
+    {
+      "dia": "2026-12-14",
+      "anexo": "https://snifa.sma.gob.cl/General/Descargar/2072100009387",
+      "filaTotal": 71,
+      "filaDisuelto": 70
+    },
+    {
+      "dia": "2026-12-15",
+      "anexo": "https://snifa.sma.gob.cl/General/Descargar/2072100009389",
+      "filaTotal": 71,
+      "filaDisuelto": 70
+    },
+    {
+      "dia": "2026-12-16",
+      "anexo": "https://snifa.sma.gob.cl/General/Descargar/2071200009391",
+      "filaTotal": 71,
+      "filaDisuelto": 70
+    },
+    {
+      "dia": "2026-12-17",
+      "anexo": "https://snifa.sma.gob.cl/General/Descargar/2071200009393",
+      "filaTotal": 183,
+      "filaDisuelto": 182
+    },
+    {
+      "dia": "2026-12-18",
+      "anexo": "https://snifa.sma.gob.cl/General/Descargar/2071200009396",
+      "filaTotal": 239,
+      "filaDisuelto": 238
+    },
+    {
+      "dia": "2026-12-19",
+      "anexo": "https://snifa.sma.gob.cl/General/Descargar/2071200009398",
+      "filaTotal": 225,
+      "filaDisuelto": 224
+    },
+    {
+      "dia": "2026-12-20",
+      "anexo": "https://snifa.sma.gob.cl/General/Descargar/2071200009400",
+      "filaTotal": 211,
+      "filaDisuelto": 210
+    },
+    {
+      "dia": "2026-12-21",
+      "anexo": "https://snifa.sma.gob.cl/General/Descargar/2071200009411",
+      "filaTotal": 239,
+      "filaDisuelto": 238
+    },
+    {
+      "dia": "2026-12-22",
+      "anexo": "https://snifa.sma.gob.cl/General/Descargar/2071200009413",
+      "filaTotal": 225,
+      "filaDisuelto": 224
+    },
+    {
+      "dia": "2026-12-23",
+      "anexo": "https://snifa.sma.gob.cl/General/Descargar/2071400009425",
+      "filaTotal": 239,
+      "filaDisuelto": 238
+    }
+  ]
+}

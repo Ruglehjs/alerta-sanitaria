@@ -28,6 +28,7 @@ Abre [el sitio local](http://127.0.0.1:4297/). Puedes explorar la interfaz con l
 - Los hitos y sus documentos están en [la cronología](src/events.ts). Las publicaciones por categoría se reúnen en [noticias](src/reports.ts).
 - Las [páginas](src/pages) utilizan [componentes compartidos](src/components). Para añadir una sección, revisa los enlaces de [navegación](src/navigation.ts) y prueba tanto la entrada directa como el recorrido desde la portada.
 - Para corregir una medición, parte del [registro de fuentes](docs/fuentes.md). Conserva la relación entre la muestra, el documento original y el resultado en la descarga.
+- Para crear un post o una imagen de Compartir, sigue la [guía de publicaciones](assets/instagram/README.md). Incluye la plantilla, ejemplos y los controles de lectura en teléfono.
 
 ## Contacto en producción
 

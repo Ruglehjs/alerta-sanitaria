@@ -16,6 +16,8 @@ import {
 } from '@/components/ui/select'
 import { Source } from '@/components/Source'
 import { ReportDetails } from '@/components/MapochoReport'
+import { insightPath } from '@/datos/model'
+import maipo from '@/explorer/data/maipo-2026-12-20.json'
 import report from '../../public/data/reporte-mapocho.json'
 import { Pages } from '@/Pages'
 import { visit, newsPath } from '@/navigation'
@@ -214,6 +216,24 @@ export default function News({
                         <p>{body}</p>
                       )}
                       <Source href={href}>{source}</Source>
+                      {(href === maipo.dga ||
+                        href === maipo.report + '#page=3') && (
+                        <div>
+                          <a className="link" href={insightPath('cobre-maipo')}>
+                            Comparar el cobre en M3
+                          </a>
+                        </div>
+                      )}
+                      {href === maipo.clarification && (
+                        <div>
+                          <a
+                            className="link"
+                            href="/mediciones?estudio=cuncumen"
+                          >
+                            Ver el pozo antes del tratamiento
+                          </a>
+                        </div>
+                      )}
                     </CardContent>
                   </Card>
                 )

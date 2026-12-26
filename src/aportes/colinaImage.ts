@@ -1,19 +1,11 @@
 import { chartCanvas } from './lienzo'
-import {
-  colinaPath,
-  describe,
-  format,
-  type Moment,
-  type Record2019,
-} from './colina'
+import { describe, format, type Moment, type Record2019 } from './colina'
 
 export async function colinaImage(data: Record2019, at: Moment) {
-  const { ctx, color, first, second, ink, muted, text, line, png } =
+  const { ctx, color, first, second, ink, muted, text, line, header, finish } =
     await chartCanvas()
   const { when, readings, unit, detail } = describe(data, at)
-  text('ALERTA SANITARIA', 64, 92, 48, ink, 520, true)
-  text('ARCHIVO HISTÓRICO', 665, 89, 28, first, 351)
-  line(64, 135, 1016, 135)
+  header('Archivo histórico')
   text('Archivos filtrados de Anglo American', 64, 197, 35, first)
   text('REBALSE EN COLINA', 64, 308, 94, ink, 952, true)
   text(when + ' · Estación SAR 2', 64, 370, 34, muted)
@@ -87,14 +79,5 @@ export async function colinaImage(data: Record2019, at: Moment) {
     34,
   )
   text('Se desconoce cuánto llegó al río Colina.', 64, 1176, 34)
-  line(64, 1220, 1016, 1220)
-  text(
-    'Presentación 50, lámina 10 · Gráfico 1 · Copia sin certificar',
-    64,
-    1270,
-    27,
-    muted,
-  )
-  text('alertasanitaria.cl' + colinaPath(at), 64, 1312, 24, muted)
-  return png()
+  return finish('Presentación 50, lámina 10 · Gráfico 1 · Copia sin certificar')
 }

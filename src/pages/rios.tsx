@@ -352,7 +352,7 @@ function Measurements({
     series.indexOf(sample) < 7
   const visible = limited ? series.slice(0, 7) : series
   // Las flechas y el teclado recorren el gráfico de izquierda a derecha.
-  // Dos análisis de una toma se identifican por laboratorio, nunca por antigüedad.
+  // Los análisis del mismo punto y día se identifican por laboratorio.
   const steps = lab ? visible : visible.toReversed()
   const index = steps.indexOf(sample)
   const matches = series.filter(
@@ -612,7 +612,7 @@ function Measurements({
               </p>
               <p>
                 {lab
-                  ? 'Cada barra corresponde a un laboratorio que analizó la misma toma.'
+                  ? 'Cada barra muestra el resultado de un laboratorio para este punto y fecha.'
                   : visible.length === 1
                     ? 'La fuente informa una sola toma.'
                     : visible.length +

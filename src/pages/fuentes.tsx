@@ -143,12 +143,29 @@ export default function Sources({
           Playa Ancha.
         </p>
         <p>
-          La figura 2 compara el manganeso y el cobre con la referencia de riego
-          de 0,20 mg/L. En M3, los laboratorios difieren sobre si el cobre
-          supera ese límite. Las figuras no indican la hora, la fracción ni el
-          método. Faltan los certificados. Las muestras no permiten determinar
-          la causa ni evaluar el agua de la red.
+          En el río, los seis resultados de manganeso total y cinco de los seis
+          de cobre total superaron la referencia de riego de 0,20 mg/L. En M3,
+          la PUCV informó 0,764 mg/L de cobre y la UPLA, 0,098 mg/L. Solo el
+          segundo valor quedó bajo el límite. La DGA advirtió que una jornada
+          no basta para determinar el origen de los metales ni si hubo daños
+          en cultivos.
         </p>
+        <p>
+          El 26 de diciembre completamos la ficha con el informe de cinco
+          páginas. La página 1 identifica la fracción total y las páginas 2 y 3
+          detallan los métodos. Se mantienen los 16 resultados de la figura 2,
+          incluidos los cuatro del pozo. Faltan la hora y los certificados.
+        </p>
+        <Source href={maipo.report}>
+          PUCV · Informe preliminar del 24 dic, consultado el 26 dic
+        </Source>
+        <br />
+        <Source href={maipo.clarification}>
+          PUCV · Alcance de los resultados del pozo, 25 dic
+        </Source>
+        <br />
+        <Source href={maipo.dga}>DGA · Alcance para riego, 25 dic</Source>
+        <br />
         <Source href={maipo.post}>
           Difusión del 24 dic 2026 · Consulta del 25 dic
         </Source>
@@ -164,8 +181,9 @@ export default function Sources({
         <Source href={maipo.sampling}>Meganoticias · Fecha de muestreo</Source>
         <h3 className="mt-5">Resultados universitarios pendientes</h3>
         <p>
-          La conclusión de la PUCV menciona aluminio y hierro. En las páginas
-          disponibles faltan las cifras por punto. Para El Monte y Peñaflor
+          La página 2 del informe del Maipo da cifras de aluminio y hierro
+          para M3. Para sumarlas a las series falta confirmar la fracción y
+          revisar el anexo de la UPLA. Para El Monte y Peñaflor
           seguimos a la espera de los informes de laboratorio. En el estuario
           del Maipo, la UC informó el 24 de diciembre que aún faltaban los
           análisis de metales.

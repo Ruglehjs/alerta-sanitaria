@@ -23,6 +23,13 @@ Diseña primero para una persona sin formación técnica que consulta desde su t
 - Usa el ancho común de `.wrap` y los colores de `src/themes.css`. Respeta el rojo en claro y el amarillo en oscuro mediante `--highlight`, también en gráficos, botones e imágenes de Compartir. Distingue el límite con una línea discontinua. Acompaña el color con texto. Evita flechas diagonales en enlaces externos.
 - Anima la entrada de las secciones y los cambios de vista, serie y muestra. En los gráficos, los puntos suben desde el eje X junto al trazado. Muestra solo las cifras finales. Respeta la preferencia de movimiento reducido y conserva el desplazamiento y el foco al alternar Gráfico, Comparar y Tabla.
 
+## Posts y láminas para compartir
+
+- Antes de generar un carrusel o cambiar un PNG de Compartir, consulta la [guía de publicaciones](assets/instagram/README.md). Para Instagram usa la [plantilla común](assets/instagram/plantilla/marco.mjs) y sus [estilos](assets/instagram/plantilla/marco.css).
+- En cada lámina coloca el logo y `alertasanitaria.cl` juntos arriba a la izquierda. El dominio aparece una sola vez. Deja la etiqueta a la derecha y la fuente al pie. Prueba la lectura a 360 × 450 px antes de entregar el PNG de 1080 × 1350 px.
+- Destaca el hallazgo con un gráfico o recurso visual que lo explique. Usa barras sin cruces ni vistos. Conserva valor, unidad, límite y uso cuando correspondan. Las imágenes sueltas deben entenderse por sí solas.
+- Para el carrusel usa portada con foto real y cierre con fuentes y método. Guarda la atribución fotográfica en la descripción, la ficha de fuentes y los metadatos del PNG. Describe el uso efectivo de IA en minería de datos y cruce de informes. No le atribuyas la elaboración de los gráficos.
+
 ## Antes de entregar
 
 - Comprueba la última versión remota y conserva el trabajo simultáneo. Limita los cambios al proyecto y al encargo. No subas credenciales, archivos de producción ni borradores ajenos.

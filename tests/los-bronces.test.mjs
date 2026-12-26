@@ -30,9 +30,9 @@ const digest = (file) =>
 
 test('Cada ficha de Los Bronces cita documentos concretos del ZIP, sin distribuir los originales', () => {
   const refs = {
-    monitoreo: ['544889'],
-    quilapilun: ['46', '7137'],
-    colina: ['46', '50'],
+    monitoreo: ['544889', '191092'],
+    quilapilun: ['46', '7137', '2019', '16112'],
+    colina: ['46', '50', '2019', '16112'],
   }
   assert.deepEqual(
     findings.map((f) => f.id),
@@ -47,13 +47,13 @@ test('Cada ficha de Los Bronces cita documentos concretos del ZIP, sin distribui
     assert.equal(searchParams.get('ficha'), item.id)
     assert.equal(searchParams.get('vista'), 'fuentes')
     assert(item.alcance && item.pendiente && item.metodo && item.referencia)
-    assert.equal(item.fuentes.length, 2)
+    assert.equal(item.fuentes.length, item.id === 'monitoreo' ? 3 : 4)
     assert.deepEqual(
       [...new Set(item.fuentes.map((f) => f.nombre.match(/\d+/)[0]))],
       refs[item.id],
     )
     for (const ref of item.fuentes) {
-      assert.match(ref.lugar, /Hoja|Lámina/)
+      assert.match(ref.lugar, /Hoja|Lámina|Páginas/)
       assert(!('url' in ref))
     }
   }
@@ -188,6 +188,46 @@ test('El análisis de Aportes deriva las seis lecturas del histórico y descarta
   )
 })
 
+test('El análisis verifica la matriz, la unidad y las versiones de los anexos al cambiar la edición', async () => {
+  const { compareReports } = await vite.ssrLoadModule('/src/aportes/cotejo.ts')
+  for (const field of ['case', 'matrix', 'unit', 'lab', 'method']) {
+    const result = compareReports({ ...snapshot, [field]: 'sin confirmar' })
+    for (const key of [
+      'copper',
+      'field',
+      'coverage',
+      'earlier',
+      'comparison',
+      'san-francisco',
+      'yerba-loca',
+    ])
+      assert.equal(result[key], undefined)
+    assert(result.labels)
+  }
+  for (const field of ['sha256', 'document', 'published']) {
+    const updated = structuredClone(snapshot)
+    updated.batches.find((b) => b.day === '2026-12-15')[field] = 'otra edición'
+    const result = compareReports(updated)
+    assert.equal(result.copper, undefined)
+    assert.equal(result.field, undefined)
+    assert.equal(result.coverage, undefined)
+    assert.equal(result['san-francisco'], undefined)
+    assert.equal(result['yerba-loca'], undefined)
+    assert(result.comparison && result.earlier && result.labels)
+  }
+  const times = structuredClone(snapshot)
+  const samples = times.batches.find((b) => b.day === '2026-12-17').samples
+  const sample = samples.find((s) => s.station === 'RM-LA')
+  sample.fieldReport = 'otra acta'
+  assert.equal(compareReports(times).comparison, undefined)
+  sample.sampledAt = sample.sampledAt.replace('12-17', '12-18')
+  assert.equal(compareReports(times).copper, undefined)
+  const ids = structuredClone(snapshot)
+  const at = (b) => b.samples.find((s) => s.station === 'RM-LA')
+  at(ids.batches[1]).sample = at(ids.batches[0]).sample
+  assert.equal(compareReports(ids).copper, undefined)
+})
+
 test('El plan filtrado aporta lugares, sin sumar mediciones al catálogo de la SMA', async () => {
   const { monitoringPath, monitoringSites } = await vite.ssrLoadModule(
     '/src/aportes/monitoreo.ts',
@@ -271,6 +311,82 @@ test('El plan filtrado aporta lugares, sin sumar mediciones al catálogo de la S
     open('/mediciones?metal=cu', calendar).display.selected.day,
     '2026-12-24',
   )
+})
+
+test('En cinco puntos se cotejan 450 lecturas con sus actas y se separa el pH de laboratorio', async () => {
+  const { compareReports } = await vite.ssrLoadModule('/src/aportes/cotejo.ts')
+  const { summaryFor } = await vite.ssrLoadModule('/src/aportes/resumen.ts')
+  const facts = compareReports(snapshot)
+  assert.equal(
+    digest('src/aportes/edicion.json'),
+    '735dae475f58ac3177c967e2df48e04e53f0ef5720c780c14d964a6b5c76cba4',
+  )
+  assert.equal(
+    digest('src/aportes/terreno.json'),
+    'ea2e87d17310d928f19d525515621c4fca5175b79575d85eb854175bc76170a8',
+  )
+  assert.deepEqual(facts.coverage, {
+    samples: 45,
+    days: 15,
+    sites: 3,
+    sulfates: 12,
+  })
+  const report = (name) => summaryFor(findings[0], name, facts)
+  for (const [name, id, time, row, other, expected] of [
+    ['terreno', '70138', '10:52', 60, 31855, ['10,153', '6,153', '6,153']],
+    [
+      'redox-yl',
+      '70139',
+      '10:33',
+      47,
+      31870,
+      ['306,4 mV', '304,6 mV', '306,4 mV'],
+    ],
+    [
+      'redox-sf',
+      '70808',
+      '11:01',
+      33,
+      32066,
+      ['293,3 mV', '293,5 mV', '293,5 mV'],
+    ],
+  ]) {
+    const result = report(name)
+    assert.match(result.origen, /Anexos públicos/)
+    assert(result.referencia.includes(id + '-1/2026.0'))
+    assert(result.rotulo.includes(time))
+    assert(result.filas[0].etiqueta.endsWith('F' + row))
+    assert(result.filas[2].etiqueta.endsWith('F' + other))
+    assert.deepEqual(
+      result.filas.map((r) => r.valor),
+      expected,
+    )
+    assert.doesNotMatch(result.resumen, /rectific|error|corrigi/i)
+  }
+  assert.match(report('terreno').alcance, /laboratorio fue 6,437/)
+  assert.match(report('redox-yl').resumen, /coinciden en 306,4 mV/)
+  assert.match(report('redox-sf').resumen, /coinciden en 293,5 mV/)
+  assert.match(report('plan').referencia, /544889.*191092/)
+  assert.match(report('plan').alcance, /Falta confirmar/)
+  for (const field of [
+    'sample',
+    'sampledAt',
+    'sheetAt',
+    'fieldReport',
+    'station',
+  ]) {
+    const changed = structuredClone(snapshot)
+    changed.batches
+      .find((b) => b.day === '2026-12-13')
+      .samples.find((s) => s.station === 'YL-ASF')[field] = 'otro'
+    const result = compareReports(changed)
+    assert.equal(result.field, undefined)
+    assert(result.coverage && result.copper)
+  }
+  const extra = structuredClone(snapshot)
+  const day = extra.batches.find((b) => b.day === '2026-12-17')
+  day.samples.push(day.samples[0])
+  assert.equal(compareReports(extra).field, undefined)
 })
 
 test('El plan señala el lugar y el comparador conserva los dos informes del 17 con sus horas y fracciones', async () => {
@@ -367,13 +483,14 @@ test('El plan señala el lugar y el comparador conserva los dos informes del 17 
   assert.equal(compareReports(copy).comparison, undefined)
 })
 
-test('El detalle de los plazos compara días civiles y evita atribuir fechas sin respaldo', () => {
+test('El detalle identifica cada medida y calcula la diferencia entre las fechas cotejadas', () => {
   const gap = (start, end) =>
     (Date.parse('2019-' + end) - Date.parse('2019-' + start)) / 86400000 +
     ' días'
   const periods = {
     colina: [
       ['03-15', '09-30'],
+      ['06-30', '09-30'],
       ['06-30', '09-30'],
     ],
     quilapilun: [
@@ -388,6 +505,34 @@ test('El detalle de los plazos compara días civiles y evita atribuir fechas sin
       pairs.map(([first, last]) => gap(first, last)),
     )
     assert.match(plazos.alcance, /no prueba/)
+  }
+})
+
+test('Las tres copias de los planes de 2019 se comparan por medida, sin deducir fechas de cierre', async () => {
+  const { summaryFor } = await vite.ssrLoadModule('/src/aportes/resumen.ts')
+  const checks = [
+    ['colina', 14, [[], [19, 20], []], /S19 y S20.*T8/],
+    ['quilapilun', 5, [[73], [73, 76], []], /S73 y S76.*T73/],
+  ]
+  for (const [id, total, pending, refs] of checks) {
+    const item = findings.find((f) => f.id === id)
+    const card = summaryFor(item, 'cierres')
+    assert.match(card.origen, /Archivos filtrados/)
+    assert.match(card.referencia, refs)
+    assert.match(card.alcance, /posteriores.*versión final/)
+    assert.deepEqual(
+      card.filas.map((row) => row.valor),
+      pending.map((rows) => total - rows.length + ' de ' + total),
+    )
+    assert.deepEqual(
+      card.filas.map((row) => row.etiqueta.match(/\d+/)[0]),
+      ['46', '2019', '16112'],
+    )
+    assert.notEqual(summaryFor(item).titulo, card.titulo)
+    assert.equal(
+      item.fuentes.filter((ref) => ref.lugar.includes('U2')).length,
+      3,
+    )
   }
 })
 
@@ -425,4 +570,189 @@ test('Las tarjetas del análisis mantienen el origen, las horas y las campañas 
     ['pS/cm', 'µS/cm'],
   )
   assert.match(report(undefined).origen, /Archivos filtrados/)
+})
+
+test('Los cruces rechazan duplicados y cambios de lugar, fecha o versión sin depender del orden', async () => {
+  const { compareReports } = await vite.ssrLoadModule('/src/aportes/cotejo.ts')
+  const early = (await vite.ssrLoadModule('/public/data/dga.json')).default
+    .reports
+  const late = (
+    await vite.ssrLoadModule('/src/explorer/data/dga-2026-12-22.json')
+  ).default
+  for (const [list, name, key] of [
+    [early, '411-A/26', 'earlier'],
+    [late, '423/26', 'comparison'],
+    [early, '412-A/26', 'san-francisco'],
+    [late, '418/26', 'yerba-loca'],
+  ]) {
+    const previous = [...list]
+    const original = list.find((r) => r.report === name)
+    const number = name === '418/26' ? 6 : 1
+    const otherReports = list.filter((r) => r !== original)
+    const sample = original.samples.find((s) => s.number === number)
+    const conflict = {
+      ...sample,
+      values: { ...sample.values, 'Mn-d': '99,500' },
+    }
+    const version = { ...original, samples: [conflict] }
+    const anotherSite = { ...sample, station: 'CANAL EN LOS ALMENDROS' }
+    assert(compareReports(snapshot)[key])
+    try {
+      for (const cases of [
+        [],
+        [original, version],
+        [version, original],
+        [{ ...original, samples: [...original.samples, conflict] }],
+        [{ ...original, samples: [conflict, ...original.samples] }],
+        [
+          {
+            ...original,
+            samples: original.samples.map((p) =>
+              p === sample ? anotherSite : p,
+            ),
+          },
+        ],
+        [{ ...original, day: '2026-12-12' }],
+        [{ ...original, sha256: '0'.repeat(64) }],
+      ]) {
+        list.splice(0, list.length, ...otherReports, ...cases)
+        const result = compareReports(snapshot)
+        assert.equal(result[key], undefined, name)
+        if (name === '412-A/26') assert.equal(result.labels, undefined)
+      }
+    } finally {
+      list.splice(0, list.length, ...previous)
+    }
+    assert(compareReports(snapshot)[key])
+  }
+  const later = structuredClone(snapshot)
+  const batch = later.batches.find((b) => b.day === '2026-12-15')
+  const sample = batch.samples.find((s) => s.station === 'YL-ASF')
+  sample.sampledAt = sample.sampledAt.replace('12-15', '12-16')
+  assert.equal(compareReports(later)['yerba-loca'], undefined)
+  assert(compareReports(later)['san-francisco'])
+  sample.sampledAt = sample.sheetAt
+  sample.results.mnd.op = '<'
+  assert.equal(compareReports(later)['yerba-loca'], undefined)
+})
+
+test('Los dos cauces se distinguen antes de la confluencia y enlazan las ocho lecturas existentes', async () => {
+  const { compareReports } = await vite.ssrLoadModule('/src/aportes/cotejo.ts')
+  const { summaryFor } = await vite.ssrLoadModule('/src/aportes/resumen.ts')
+  const { tributaries } = await vite.ssrLoadModule('/src/aportes/informe.ts')
+  const { studyURL } = await vite.ssrLoadModule('/src/explorer/model.ts')
+  const facts = compareReports(snapshot)
+  const expected = {
+    'san-francisco': [
+      ['15', '5,79', '10:58', '5,450', '14:04'],
+      ['10', '8,09', '10:21', '5,430', '10:30'],
+    ],
+    'yerba-loca': [
+      ['15', '0,655', '11:05', '0,508', '14:26'],
+      ['10', '0,721', '10:26', '0,493', '10:50'],
+    ],
+  }
+  for (const [key, values] of Object.entries(expected)) {
+    const site = tributaries[key]
+    const card = summaryFor(findings[0], key, facts)
+    assert.equal(card.lugar, site.place)
+    assert.match(card.alcance, /níquel/)
+    assert.match(card.origen, /Informes públicos/)
+    assert.deepEqual(
+      facts[key].map((row) => [
+        row.day.slice(-2),
+        row.cea,
+        row.time,
+        row.dga,
+        row.dgaTime,
+      ]),
+      values,
+    )
+    for (const row of facts[key]) {
+      for (const [id, point, raw, time] of [
+        ['sma', site.cea, row.cea, row.time],
+        ['dga', site.dga, row.dga, row.dgaTime],
+      ]) {
+        const path = studyURL(id, point, 'mnd') + '&fecha=' + row.day
+        const input = new URL(path, 'https://example.org/')
+        const { display } = selectData(
+          studies,
+          readSelection(
+            input.search,
+            input.searchParams.get('estacion') ?? 'RM-LA',
+            input.searchParams.get('metal') ?? 'mn',
+          ),
+        )
+        const p = display.selected
+        assert.deepEqual(
+          [p.study, p.site, p.parameter, p.day, p.time, p.raw],
+          [id, point, 'mnd', row.day, time, raw],
+        )
+        assert(!display.monitoring)
+      }
+    }
+  }
+})
+
+test('La ficha de rótulos toma el registro 1 por número y se suspende ante versiones desconocidas', async () => {
+  const { compareReports } = await vite.ssrLoadModule('/src/aportes/cotejo.ts')
+  const source = (await vite.ssrLoadModule('/src/aportes/rotulos.json')).default
+  const { filas, observacion, unidad } = source
+  try {
+    source.filas = [...filas].reverse()
+    assert.equal(
+      compareReports(snapshot).labels.filas[0].lugar,
+      'San Francisco',
+    )
+    source.filas = [filas[0], filas[0], filas[2]]
+    assert.equal(compareReports(snapshot).labels, undefined)
+    source.filas = filas
+    source.unidad = 'µg/L'
+    assert.equal(compareReports(snapshot).labels, undefined)
+    source.unidad = unidad
+    source.observacion = { ...observacion, sha256: '1'.repeat(64) }
+    assert.equal(compareReports(snapshot).labels, undefined)
+  } finally {
+    Object.assign(source, { filas, observacion, unidad })
+  }
+})
+
+test('La nota de la DGA preserva las seis coincidencias, el signo y una fuente distinta del ZIP', async () => {
+  const { compareReports } = await vite.ssrLoadModule('/src/aportes/cotejo.ts')
+  const { summaryFor } = await vite.ssrLoadModule('/src/aportes/resumen.ts')
+  const facts = compareReports(snapshot)
+  const data = facts.labels
+  assert.equal(data.seguimiento.informe, '412-A/26')
+  assert.equal(data.observacion.informe, '412/26')
+  assert.equal(data.unidad, 'mg/L')
+  assert.deepEqual(
+    data.filas.map((r) => [
+      r.numero,
+      r.hora,
+      r.mn,
+      r.mnDisuelto,
+      r.ni,
+      r.niDisuelto,
+    ]),
+    [
+      [1, '10:30', '5,550', '5,430', '0,067', '0,058'],
+      [2, '10:50', '0,541', '0,493', '0,016', '0,014'],
+      [3, '09:55', '0,113', '0,011', '<0,007', '<0,007'],
+    ],
+  )
+  for (const row of data.filas) {
+    assert.deepEqual(
+      [row.mn, row.mnDisuelto],
+      [row.niObservacion, row.niDisueltoObservacion],
+    )
+  }
+  const card = summaryFor(findings[0], 'rotulos', facts)
+  assert.match(card.origen, /Informes públicos · DGA/)
+  assert.doesNotMatch(JSON.stringify(card), /filtrad|ZIP|total/i)
+  assert.deepEqual(
+    card.filas.map((r) => r.valor),
+    ['5,430 mg/L', '5,430 mg/L', '0,058 mg/L'],
+  )
+  assert.match(card.alcance, /misma muestra/)
+  assert.match(card.referencia, /412-A\/26.*412\/26/)
 })

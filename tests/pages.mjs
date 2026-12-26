@@ -419,11 +419,18 @@ test('La portada comparte la fotografía del Mapocho con el dominio en ambos for
   const og = head.match(/property="og:image" content="([^"]+)"/)[1]
   const twitter = head.match(/name="twitter:image" content="([^"]+)"/)[1]
   const alt = head.match(/property="og:image:alt" content="([^"]+)"/)[1]
-  assert.match(alt, /Río Mapocho · alertasanitaria\.cl\. Fotografía/)
+  assert.match(
+    alt,
+    /Río Mapocho · Los Almendros · RM-LA · CEA · SMA · MP-016-2026 · alertasanitaria\.cl\. Fotografía/,
+  )
   assert(head.includes(`name="twitter:image:alt" content="${alt}"`))
   assert.equal(og, origin + '/social/v3/rm-la-630.jpg')
   assert.equal(twitter, origin + '/social/v3/rm-la-600.jpg')
-  assert(existsSync(join(dist, new URL(twitter).pathname)))
+  for (const url of [og, twitter]) {
+    const jpeg = readFileSync(join(dist, new URL(url).pathname))
+    assert(jpeg.includes('Foto adaptada'))
+    assert(jpeg.includes('Deensel · CC BY 2.0'))
+  }
   const graph = JSON.parse(
     head.match(/type="application\/ld\+json"[^>]*>([^<]+)/)[1],
   )
@@ -715,6 +722,13 @@ test('Datos importantes tiene contenido y documentos en el HTML, sin sumar regis
   assert(!state(home).insights)
   assert.equal(state(html).path, path)
   assert.equal(state(html).insights.length, 20)
+  assert(html.includes('/social/v3/datos-importantes-630.jpg'))
+  assert(html.includes('/social/v3/datos-importantes-600.jpg'))
+  assert(
+    html.includes(
+      'Un cronómetro, un informe bajo la lupa y dos tubos de ensayo.',
+    ),
+  )
   assert(html.includes('20 h 46 min'))
   assert(html.includes('class="insightSources"'))
   assert(html.includes('1104458097#page=21'))

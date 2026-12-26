@@ -1,0 +1,57 @@
+Río Maipo · Provincia de San Antonio, Región de Valparaíso, Chile
+Edición de Alerta Sanitaria del 26 de diciembre de 2026. Fuentes consultadas ese día. Las fechas y horas corresponden a Chile continental.
+
+Lámina 1 · Foto de referencia
+WeHaKa, «Llolleo Desembocadura Río Maipo», 15 de enero de 2019. Vista desde el mirador del Museo de Historia Natural e Histórico de San Antonio. La foto ilustra la desembocadura. El muestreo se realizó en diciembre de 2026.
+https://commons.wikimedia.org/wiki/File:Llolleo_Desembocadura_R%C3%ADo_Maipo.jpg
+La portada incorpora la foto con un fundido en los bordes y texto superpuesto. Licencia de la fotografía y su adaptación gráfica, CC BY-SA 4.0.
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Láminas 1 a 5 · Muestras del 20 de diciembre de 2026
+Centro de Acción Climática de la Pontificia Universidad Católica de Valparaíso (PUCV). Informe preliminar del 24 de diciembre. Copia publicada por BioBioChile.
+https://www.biobiochile.cl/static/documentos/2026/12/rio-maipo.pdf
+
+Página 1. Ocho muestras de agua en cuatro puntos, sin hora informada. Se midieron manganeso total y cobre total. La página 1 emplea los códigos P1 a P4. Las figuras usan también PO1 a PO4 y M1 a M4. Los códigos cortos de las láminas corresponden a la Universidad de Playa Ancha (UPLA).
+Página 2, figura 1. M1, M3 y M4 corresponden al río. M2 es un pozo del servicio de agua potable rural de Cuncumén, antes del tratamiento. La página 1 y la conclusión identifican la localidad como Cuncumén, aunque el pie del mapa dice «Concumén».
+Páginas 2 y 3. LSA-PUCV usó EPA 3015A/7000B. CEAM-UPLA usó EPA 3051a/200.7 e ICP-OES. Siguen pendientes los certificados por laboratorio. La posible influencia de los métodos o de las muestras en la diferencia de M3 no está confirmada.
+Página 3, figura 2. Referencia de riego NCh 1333 de 0,20 mg/L para cada metal. Cada laboratorio aportó un resultado por punto y por metal. Los gráficos mantienen una escala de 0 a 1,20 mg/L. La línea discontinua marca el límite de riego. Las barras rojas lo superan. La barra verde corresponde al único resultado bajo el límite, el cobre de la UPLA en M3.
+Página 5, apartado 4. Los autores recomiendan confirmar los resultados, comparar los procedimientos y analizar sedimentos y muestras de seguimiento.
+
+Transcripción en mg/L · PUCV primero, UPLA después
+Punto       Manganeso total        Cobre total
+PO1/M1      0,509 · 0,970          0,205 · 0,541
+PO3/M3      0,741 · 1,080          0,764 · 0,098
+PO4/M4      0,662 · 0,628          0,378 · 0,282
+Pozo M2     1,004 · 0,403          <0,050 · 0,038
+
+Se excluyeron los cuatro resultados del pozo en ambos recuentos. «<0,050» indica una cota. Se conservan los dos laboratorios por separado. La muestra de M2 no evalúa el agua distribuida. El límite de riego tampoco certifica agua potable.
+
+Difusión inicial del gobernador de Valparaíso, Rodrigo Mundaca, el 24 de diciembre a las 22:28. En UTC figura el 25.
+https://x.com/rmunda/status/2136272875367604578
+https://pbs.twimg.com/media/HaWQ1XTWMAEy6Ta.jpg?name=orig
+
+Lámina 5 · Agua de pozo y red de agua potable
+PUCV, comunicado del 25 de diciembre, párrafos 1 a 3. El estudio incluyó dos jornadas de muestreo de agua y sedimentos. Este informe preliminar corresponde al agua del día 20. La universidad aclaró que los resultados por sí solos no demuestran contaminación subterránea. Copia de Infogate.
+https://www.infogate.cl/assets/img/2026/12/ucv-1798228661102-20261225-195738-051895.jpg
+
+Superintendencia de Servicios Sanitarios (SISS), balance fechado el 26 de diciembre, párrafos 1, 3, 5 y 6. El recuento de más de mil análisis corresponde a controles de calidad del agua potable distribuida desde noviembre entre San Antonio y Algarrobo Norte. Incluye controles de distintos parámetros.
+https://www.siss.gob.cl/589/w3-article-24075.html
+
+Lámina 6 · Origen de los metales
+La Tercera, 26 de diciembre, tres primeros párrafos y cierre de «Los resultados que motivaron la denuncia». El gobernador informó de la denuncia ante la Fiscalía. No se atribuyen responsabilidades.
+https://www.latercera.com/nacional/noticia/mundaca-presenta-denuncia-por-presunto-delito-ambiental-en-el-rio-maipo-y-cuestiona-al-gobierno-por-manejo-de-la-crisis/
+
+Dirección General de Aguas (DGA), comunicado del 25 de diciembre, página 1, viñetas 1, 2 y 5 a 9. Alcance de una sola jornada de mediciones y de la referencia para riego. Copia de BioBioChile.
+https://www.biobiochile.cl/static/documentos/2026/12/comunicado-dga-informes-upla-pucv-25-de-diciembre-de-2026.pdf
+
+Centro de Acción Climática de la PUCV, informe del 24 de diciembre, página 5, apartado 4. Enlace al inicio de esta ficha.
+
+Lámina 7 · Fuentes y uso de IA en alertasanitaria.cl
+Usamos IA para la minería de datos y el cruce de informes. Localizamos documentos, comparamos fechas y puntos de muestreo e identificamos diferencias entre los resultados de los laboratorios. Contrastamos el informe de la PUCV con las aclaraciones de la universidad y de la DGA.
+
+Una segunda lectura automática e independiente de la figura 2 coincidió en los 16 rótulos, incluidos los decimales y el signo «<». El cotejo comprueba la transcripción. La confirmación de los resultados corresponde a los laboratorios.
+
+Edición, ilustraciones y gráficos de Alerta Sanitaria. El dibujo del río es simbólico. Las barras se calcularon con los valores de la figura 2.
+
+Ficha del punto M3
+https://alertasanitaria.cl/datos-importantes?hallazgo=cobre-maipo

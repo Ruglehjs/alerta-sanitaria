@@ -265,6 +265,7 @@ function riverTimeline(current: RiverCase): Event[] {
     president: presidentAt(item.fecha),
     date: date(item.fecha),
     title: item.titulo,
+    previousTitle: item.tituloAnterior,
     text: item.texto,
     scope: [
       item.ubicacion.replace(/([^.!?])$/, '$1.'),
@@ -307,7 +308,12 @@ export default function Timeline({
   const selected = new URLSearchParams(search).get('hito')
   const step = Math.max(
     0,
-    events.findIndex((e) => slug(e.title) === selected),
+    // Los enlaces ya compartidos también deben abrir el hito rectificado.
+    events.findIndex(
+      (e) =>
+        slug(e.title) === selected ||
+        (e.previousTitle && slug(e.previousTitle) === selected),
+    ),
   )
   const reader = useRef<HTMLDivElement>(null)
   const item = events[step]

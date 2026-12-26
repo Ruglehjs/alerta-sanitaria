@@ -854,7 +854,7 @@ const topics = {
   alimentos: {
     id: 'alimentos',
     icon: RiRestaurantLine,
-    text: 'Análisis de metales en las verduras que comemos.',
+    text: 'Cobre en las verduras de la cuenca del Mapocho.',
   },
 } satisfies Record<Topic, { id: string; icon: typeof RiDropLine; text: string }>
 type Page = 'mediciones' | 'potable' | 'alimentos'
@@ -967,8 +967,8 @@ export default function Measurements({
         ? topics[topic].text
         : study.area === 'captacion'
           ? 'Agua del pozo antes de tratarla. La muestra no evalúa el agua de la red.'
-          : state.site === 'M3' && state.metal === 'cux'
-            ? 'En M3, el cobre superó el límite de riego según la PUCV. La UPLA midió menos que el límite.'
+          : state.site === 'M3' && state.metal === 'cu'
+            ? 'En M3 del río Maipo, el cobre total quedó sobre el límite de riego según la PUCV y bajo el límite según la UPLA.'
             : 'La PUCV y la UPLA midieron metales en el río Maipo, provincia de San Antonio.'
   return (
     <section className="explorer" id="mediciones" ref={root}>

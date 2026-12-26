@@ -216,13 +216,17 @@ async function start() {
         if (!pop) history.pushState(null, '', key)
         current = key
         const pageBefore = active.path
+        const previousSearch = active.search
         active = initial
         const page = route(initial.path).page
         const changedPage =
           page !== currentPage ||
           (page === 'mediciones' && pageBefore !== initial.path) ||
-          ((page === 'rios' || page === 'aportes-ciudadanos') &&
-            pageBefore !== initial.path)
+          (page === 'rios' && pageBefore !== initial.path) ||
+          (page === 'aportes-ciudadanos' &&
+            (pageBefore !== initial.path ||
+              new URLSearchParams(previousSearch).get('aporte') !==
+                new URLSearchParams(initial.search).get('aporte')))
         currentPage = page
         updateHead(initial)
         flushSync(() => app.render(<App initial={initial} Page={Page} />))

@@ -30,6 +30,10 @@
       {
         "nombre": "Planilla 544889 · Seguimiento trimestral",
         "lugar": "Hoja1, fila 962, compromiso LB-1396-0202. Considera SF-AYL e YL-ASF y un informe anual."
+      },
+      {
+        "nombre": "Procedimiento 191092 · Emergencias por derrames en Los Bronces",
+        "lugar": "Páginas 1 y 25 a 27. Código PNP.DLBSHPLA.1072, versión 3.1. Inicio indicado el 1 de octubre de 2024 y revisión prevista para el 1 de octubre de 2027. La copia dice «no controlada». Falta confirmar qué versión regía en diciembre de 2026."
       }
     ]
   },
@@ -59,16 +63,24 @@
     "fuentes": [
       {
         "nombre": "Planilla 46 · Incidentes ambientales",
-        "lugar": "Hoja 2019, fila 73 para el hecho y celdas P75 a Q77 para las tres acciones y sus fechas."
+        "lugar": "Hoja 2019, fila 73 para el hecho y celdas P73 a Q77 para las cinco acciones y sus fechas. En Q74 coincide el 30 de abril para la cuadrilla de inspección. En la fila 73 se describe otra acción. Estados en S73 a S77 y porcentaje en T73. U2 indica 4 de septiembre de 2019, pero la hoja incluye hechos hasta el 26 de septiembre."
       },
       {
         "nombre": "Presentación 7137 · Quilapilún",
         "lugar": "Lámina 5 para la filtración del 11 de marzo y lámina 13 para las medidas. La fecha de edición del archivo no acredita aprobación ni ejecución."
+      },
+      {
+        "nombre": "Planilla adjunta al archivo n.º 2019",
+        "lugar": "Hoja 2019, S73 a S77 para el estado de cada medida y T73 para el porcentaje de cierre. La celda U2 indica 27 de septiembre de 2019."
+      },
+      {
+        "nombre": "Planilla adjunta al archivo n.º 16112",
+        "lugar": "Hoja 2019, S73 a S77 para el estado de cada medida y T73 para el porcentaje de cierre. La celda U2 indica 29 de noviembre de 2019. Esta hoja incluye hechos hasta el 1 de diciembre."
       }
     ],
     "plazos": {
       "titulo": "Otros dos plazos difieren en Quilapilún",
-      "resumen": "Para el monitoreo remoto figuran el 30 de junio y el 30 de septiembre. Para la gestión del cambio, el 30 de marzo y el 30 de abril.",
+      "resumen": "Para el monitoreo remoto, la presentación dice 30 de junio y la planilla, 30 de septiembre. Para la gestión del cambio indican 30 de marzo y 30 de abril, respectivamente.",
       "rotulo": "Diferencia entre plazos de 2019",
       "filas": [
         {
@@ -81,7 +93,28 @@
         }
       ],
       "referencia": "Presentación 7137 · Lámina 13 y planilla 46 · P75 a Q77",
-      "alcance": "Comparamos las acciones por su descripción. Sin fechas de ejecución, estas diferencias no prueban un atraso."
+      "alcance": "Excluimos una medida porque revisar un procedimiento e instruir a los operadores son acciones distintas. Las fechas no prueban un atraso."
+    },
+    "cierres": {
+      "titulo": "Las planillas difieren en los cierres de Quilapilún",
+      "resumen": "Solo el adjunto n.º 16112 marca la capacitación de operadores al 100 %. El monitoreo remoto figura completo en ese adjunto y en la planilla 46.",
+      "rotulo": "Medidas marcadas al 100 %",
+      "filas": [
+        {
+          "etiqueta": "Planilla 46",
+          "valor": "4 de 5"
+        },
+        {
+          "etiqueta": "Adjunto del archivo n.º 2019",
+          "valor": "3 de 5"
+        },
+        {
+          "etiqueta": "Adjunto del archivo n.º 16112",
+          "valor": "5 de 5"
+        }
+      ],
+      "referencia": "Hoja 2019 · Diferencias en S73 y S76 · Cierre en T73",
+      "alcance": "Dos planillas incluyen hechos posteriores a su «Fecha Registro». No se puede saber cuál es la versión final ni cuándo se ejecutó cada medida."
     }
   },
   {
@@ -110,16 +143,24 @@
     "fuentes": [
       {
         "nombre": "Planilla 46 · Incidentes ambientales",
-        "lugar": "Hoja 2019, H8 y L8 a N8. La columna M se titula «Cantidad derramada / afectada». Acciones en P8 a P21."
+        "lugar": "Hoja 2019, H8 y L8 a N8. La columna M se titula «Cantidad derramada / afectada». Acciones y plazos en P8 a Q21. Estados en S8 a S21 y porcentaje en T8. U2 indica 4 de septiembre de 2019, pero la hoja incluye hechos hasta el 26 de septiembre."
       },
       {
         "nombre": "Presentación 50 · Estación SAR 2",
         "lugar": "Láminas 5 y 6 para la estimación y la ruta. Láminas 9 y 10 para la capacidad y el gráfico. Láminas 26 y 27 para las medidas."
+      },
+      {
+        "nombre": "Planilla adjunta al archivo n.º 2019",
+        "lugar": "Hoja 2019, S8 a S21 para el estado de cada medida y T8 para el porcentaje de cierre. La celda U2 indica 27 de septiembre de 2019."
+      },
+      {
+        "nombre": "Planilla adjunta al archivo n.º 16112",
+        "lugar": "Hoja 2019, S8 a S21 para el estado de cada medida y T8 para el porcentaje de cierre. La celda U2 indica 29 de noviembre de 2019. Esta hoja incluye hechos hasta el 1 de diciembre."
       }
     ],
     "plazos": {
       "titulo": "Tres plazos distintos entre 14 medidas en Colina",
-      "resumen": "Para la comunicación figuran el 15 de marzo y el 30 de septiembre. Para otras dos medidas, el 30 de junio y el 30 de septiembre.",
+      "resumen": "La presentación indica el 15 de marzo para la comunicación y el 30 de junio para las otras dos medidas. La planilla fija el 30 de septiembre para las tres.",
       "rotulo": "Diferencia entre plazos de 2019",
       "filas": [
         {
@@ -127,12 +168,37 @@
           "valor": "199 días"
         },
         {
-          "etiqueta": "Otras dos medidas",
+          "etiqueta": "Contención de tuberías",
+          "valor": "92 días"
+        },
+        {
+          "etiqueta": "Detección de fallas",
           "valor": "92 días"
         }
       ],
       "referencia": "Planilla 46 · Q18 a Q20 y presentación 50 · Lámina 27",
-      "alcance": "En los dos registros, las 14 medidas coinciden en texto y orden. La diferencia de plazos no prueba un atraso."
+      "alcance": "En ambos registros, las 14 medidas coinciden en texto y orden. Once tienen el mismo plazo. Las diferencias de fecha no prueban un atraso."
+    },
+    "cierres": {
+      "titulo": "Las planillas difieren en los cierres de Colina",
+      "resumen": "El adjunto del archivo n.º 2019 marca un 0 % en la contención de tuberías y la detección de fallas. Las otras copias marcan un 100 % en ambas.",
+      "rotulo": "Medidas marcadas al 100 %",
+      "filas": [
+        {
+          "etiqueta": "Planilla 46",
+          "valor": "14 de 14"
+        },
+        {
+          "etiqueta": "Adjunto del archivo n.º 2019",
+          "valor": "12 de 14"
+        },
+        {
+          "etiqueta": "Adjunto del archivo n.º 16112",
+          "valor": "14 de 14"
+        }
+      ],
+      "referencia": "Hoja 2019 · Diferencias en S19 y S20 · Cierre en T8",
+      "alcance": "Dos planillas incluyen hechos posteriores a su «Fecha Registro». No se puede saber cuál es la versión final ni cuándo se ejecutó cada medida."
     }
   }
 ]

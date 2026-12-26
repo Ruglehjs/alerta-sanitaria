@@ -10,6 +10,58 @@ async function save(page, control) {
   return readFile(await file.path())
 }
 
+async function checkPoster(page, expected) {
+  const dialog = page.getByRole('dialog')
+  const image = dialog.locator('img.sharePreview')
+  await image.waitFor()
+  assert.match(await image.getAttribute('alt'), expected)
+  assert(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth))
+  const result = await image.evaluate(async (img) => {
+    await img.decode()
+    const ctx = new globalThis.OffscreenCanvas(1080, 1350).getContext('2d')
+    ctx.drawImage(img, 0, 0)
+    const palette = globalThis.getComputedStyle(img)
+    function ink(token, x, y, w, h) {
+      ctx.fillStyle = palette.getPropertyValue(token).trim()
+      ctx.fillRect(0, 0, 1, 1)
+      const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data
+      const pixels = ctx.getImageData(x, y, w, h).data
+      let matches = 0
+      for (let i = 0; i < pixels.length; i += 4)
+        if (pixels[i] === r && pixels[i + 1] === g && pixels[i + 2] === b)
+          matches++
+      return matches
+    }
+    return {
+      symbol: ink('--highlight', 775, 420, 245, 258),
+      graphic: ink('--highlight', 60, 710, 960, 350),
+      river: ink('--atlas-water', 0, 416, 1080, 263),
+      high: ink('--reading-high', 60, 740, 460, 160),
+      low: ink('--reading-ok', 555, 740, 460, 160),
+      labels: globalThis.insightLabels,
+    }
+  })
+  const path = new URL(await dialog.locator('input').inputValue())
+  if (path.searchParams.get('hallazgo') === 'cobre-maipo') {
+    assert(result.river > 30000 && result.high > 4000 && result.low > 4000)
+  } else {
+    assert(result.symbol > 2500 && result.graphic > 8000)
+  }
+  const [brand, x, y, font] = result.labels[0]
+  assert.equal(brand, 'alertasanitaria.cl')
+  assert.deepEqual([x, y], [142, 79])
+  assert.match(font, /630 38px "IBM Plex Sans"/)
+  const labels = result.labels.map(([value]) => value).join(' ')
+  assert.equal(labels.match(/alertasanitaria\.cl/gi)?.length, 1)
+  assert.doesNotMatch(labels, /hallazgo=|vista=|Alerta Sanitaria/i)
+  const view = path.searchParams.get('vista')
+  if (view)
+    assert.equal(
+      result.labels.at(-1)[0],
+      view === 'tabla' ? 'Tabla de datos' : 'Fuentes',
+    )
+}
+
 async function audit(page) {
   await page.evaluate(() =>
     globalThis.scrollTo({ top: 0, behavior: 'instant' }),
@@ -35,6 +87,19 @@ export async function checkInsights(base, browser) {
       reducedMotion: 'reduce',
     })
     const page = await context.newPage()
+    await page.addInitScript(() => {
+      const proto = globalThis.CanvasRenderingContext2D.prototype
+      const original = proto.fillText
+      let previous
+      proto.fillText = function (...args) {
+        if (this.canvas.width === 1080 && this.canvas.height === 1350) {
+          if (previous !== this.canvas) globalThis.insightLabels = []
+          previous = this.canvas
+          globalThis.insightLabels.push([...args.slice(0, 3), this.font])
+        }
+        return original.apply(this, args)
+      }
+    })
     page.setDefaultTimeout(9500)
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
@@ -59,6 +124,12 @@ export async function checkInsights(base, browser) {
         'datos importantes',
       )
       await audit(page)
+      await button('Compartir').press('Enter')
+      await checkPoster(page, /20 h 46 min[\s\S]*24 horas de plazo/)
+      await page.keyboard.press('Escape')
+      await page.getByRole('dialog').waitFor({ state: 'hidden' })
+      // El diálogo devuelve el foco al disparador después de desmontarse.
+      await page.locator('.insightShare:focus').waitFor()
       const forward = link('Hallazgo siguiente')
       await forward.focus()
       await page.keyboard.press('Enter')
@@ -99,6 +170,7 @@ export async function checkInsights(base, browser) {
       await audit(page)
       await button('Compartir').click()
       const dialog = page.getByRole('dialog')
+      await checkPoster(page, /16 de 17[\s\S]*Paso Marchant/)
       const selected = new URL(
         await dialog.getByLabel('Enlace de la selección').inputValue(),
       )
@@ -140,6 +212,66 @@ export async function checkInsights(base, browser) {
       assert.equal(new URL(page.url()).searchParams.get('hora'), '05:45')
       await page.goBack()
       await current('maximo-cadmio')
+      await page.goto(
+        new URL(
+          '/rios/maipo/noticias' + (width === 390 ? '' : '?tipo=universidad'),
+          base,
+        ).href,
+      )
+      await page.locator('main[data-ready="true"]').waitFor()
+      const newsURL = page.url()
+      await link('Ver el pozo antes del tratamiento').press('Enter')
+      await page.locator('.ex-reading').waitFor()
+      assert.equal(new URL(page.url()).searchParams.get('estudio'), 'cuncumen')
+      await page.goBack()
+      await page.waitForURL(newsURL)
+      await link('Comparar el cobre en M3').press('Enter')
+      await current('cobre-maipo')
+      assert.equal(await page.locator('.insightSources[open]').count(), 0)
+      await page.locator('.insightSources > summary').press('Space')
+      const summary = page.locator(
+        '.insightSources[open] .insightRecords > summary',
+      )
+      await summary.waitFor()
+      await summary.press('Enter')
+      const table = page.locator('.insightRecords[open] tbody tr')
+      await table.first().waitFor()
+      assert.equal(await table.count(), 6)
+      const data = (
+        await save(page, button('Descargar datos en CSV'))
+      ).toString()
+      assert.equal(data.trim().split('\r\n').length, 7)
+      assert.match(data, /"PO3\/M3";"LSA-PUCV";"0,764";"0,741"/)
+      assert.match(data, /"PO3\/M3";"CEAM-UPLA";"0,098";"1,080"/)
+      assert.doesNotMatch(data, /PO2|Cuncumén/)
+      await button('Compartir').click()
+      await checkPoster(page, /0,764 mg\/L[\s\S]*0,098 mg\/L[\s\S]*0,20 mg\/L/)
+      const maipo = new URL(
+        await dialog.getByLabel('Enlace de la selección').inputValue(),
+      )
+      assert.equal(maipo.href, page.url())
+      assert.equal(maipo.searchParams.get('hallazgo'), 'cobre-maipo')
+      assert.equal(maipo.searchParams.get('vista'), 'tabla')
+      const copper = await save(
+        page,
+        dialog.getByRole('link', { name: 'Guardar imagen' }),
+      )
+      assert.deepEqual(
+        [copper.readUInt32BE(16), copper.readUInt32BE(20)],
+        [1080, 1350],
+      )
+      await page.keyboard.press('Escape')
+      await page.goto(maipo.href)
+      await table.first().waitFor()
+      await page.getByRole('switch').click()
+      await audit(page)
+      await link('Ver los dos laboratorios en el Maipo').click()
+      assert.match(
+        await page.locator('.caseResult').first().innerText(),
+        /0,764/,
+      )
+      await page.goBack()
+      await table.first().waitFor()
       assert(
         await page.evaluate(
           () =>

@@ -99,6 +99,65 @@ html[data-filtros]
   background: var(--primary-hover);
   color: var(--on-primary);
 }
+/* Compartir conserva la descripción para lectores de pantalla. La lámina
+   lleva su propio titular y ocupa el ancho disponible en el teléfono. */
+.shareSheet.insightSheet[data-slot] {
+  width: min(96vw, 508px);
+  padding: clamp(12px, 3.5vw, 20px);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+}
+.insightSheet:has(.sharePreview) [data-slot='dialog-description'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.insightSheet [data-slot='dialog-close'] {
+  inset: 3px 3px auto auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.insightSheet .sharePreview {
+  width: min(100%, max(230px, calc(75dvh - 210px)));
+  height: auto;
+  border: 1px solid var(--rule);
+}
+.insightSheet .shareButtons > * {
+  padding-inline: 8px;
+  gap: 6px;
+  text-decoration: none;
+}
+.insightSheet .shareButtons > :nth-child(3) {
+  flex-basis: 100%;
+}
+.insightSheet input {
+  font-size: 16px;
+  text-overflow: ellipsis;
+}
+@media (min-width: 630px) and (max-height: 570px) {
+  .shareSheet.insightSheet[data-slot]:has(.sharePreview) {
+    width: min(94vw, 800px);
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 20px;
+  }
+  .insightSheet .sharePreview {
+    grid-area: 1 / 1 / 5;
+    width: min(42vw, calc(72dvh - 32px));
+  }
+  .insightSheet:has(.sharePreview)
+    > :is(
+      [data-slot='dialog-title'],
+      .shareButtons,
+      input,
+      span[role='status']
+    ) {
+    grid-column: 2;
+  }
+}
 .insightStory {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

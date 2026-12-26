@@ -1,3 +1,4 @@
+import { shareFrame } from '@/share/frame'
 import { date, exceedance, num } from '@/data'
 import {
   agencyColumn,
@@ -321,20 +322,14 @@ interface Labels {
   area: string
   parameter: string
   norm: string
-  host: string
 }
 
 export async function measurementImage(display: Display, labels: Labels) {
   const { primary, secondary, selected, reference, unit } = display
-  const { area, parameter, norm, host } = labels
-  const canvas = document.createElement('canvas')
-  canvas.width = 1080
-  canvas.height = 1350
-  const ctx = canvas.getContext('2d')
-  if (!ctx) throw Error('No se pudo crear el lienzo')
-  await document.fonts.ready
+  const { area, parameter, norm } = labels
+  const { canvas, ctx, header, finish } = await shareFrame()
   const draw = painter(ctx)
-  const { text, line, mark } = draw
+  const { text, mark } = draw
   const { paper, ink, muted, first, second, limit, readings } = draw.palette
   ctx.fillStyle = paper
   ctx.fillRect(0, 0, canvas.width, canvas.height)
@@ -357,25 +352,15 @@ export async function measurementImage(display: Display, labels: Labels) {
     date(selected.day),
     !secondary && !maxima && time,
   ].filter(Boolean)
-  text('ALERTA SANITARIA', 64, 82, 45, ink, 700, 500, 'left', condensed)
-  text('MONITOREO CIUDADANO', 64, 116, 20, muted, 600)
-  text(
+  header(
     display.monitoring
-      ? 'PLAN FILTRADO DE ANGLO'
+      ? 'Plan filtrado de Anglo'
       : preliminary
-        ? 'PRELIMINAR'
+        ? 'Preliminar'
         : secondary
-          ? 'COMPARACIÓN'
-          : 'MEDICIONES',
-    1016,
-    83,
-    24,
-    first,
-    650,
-    390,
-    'right',
+          ? 'Comparación'
+          : 'Mediciones',
   )
-  line(64, 150, 1016, 150)
   text(stamp.join('   /   ').toUpperCase(), 64, 209, 30, first, 650)
   text(title, 64, 305, 88, ink, 700, 952, 'left', condensed)
   text(
@@ -401,6 +386,9 @@ export async function measurementImage(display: Display, labels: Labels) {
       'right',
     )
 
+  const sourceOf = (p: Reading) =>
+    p.study === 'sma' ? 'CEA · ' + p.source : p.source
+  const sources: string[] = []
   if (secondary) {
     for (const [index, series] of [primary, secondary].entries()) {
       const x = 64 + 494 * index
@@ -452,15 +440,7 @@ export async function measurementImage(display: Display, labels: Labels) {
         text(status.title, x, 571, 29, readings[status.tone], 600, 458)
       }
       text(methods.join(' / '), x, 631, 26, muted, 510, 458)
-      text(
-        unique(day.map((p) => p.source)).join(' / '),
-        x,
-        1241,
-        27,
-        muted,
-        550,
-        458,
-      )
+      sources.push(...day.map(sourceOf))
     }
   } else {
     const study =
@@ -481,15 +461,13 @@ export async function measurementImage(display: Display, labels: Labels) {
       condensed,
     )
     text(qualifier(display, result), 64, 619, 34, ink, 590)
-    text(
-      [selected.source, !maxima && !preliminary && selected.sample]
-        .filter(Boolean)
-        .join('  ·  '),
-      64,
-      1241,
-      28,
-      muted,
-    )
+    sources.push(sourceOf(selected))
+    if (!maxima && !preliminary && selected.sample)
+      sources.push(
+        selected.study === 'sma'
+          ? 'Muestra ' + selected.sample
+          : selected.sample,
+      )
   }
 
   chart(display, draw)
@@ -537,21 +515,13 @@ export async function measurementImage(display: Display, labels: Labels) {
     const local = selected.time && (!secondary || differentSites)
     text(local ? note + ' · Hora de Chile' : note, 64, 1150, 28, muted)
   }
-  line(64, 1190, 1016, 1190)
-  text(host, 64, 1304, 35, ink, 700, 465, 'left', condensed)
-  const credit = display.monitoring
+  const context = display.monitoring
     ? 'Lugares según planilla filtrada 544889 · Fila 70'
     : secondary
       ? differentSites
         ? primary.study.title
         : 'Hora de Chile'
       : [selected.dateLabel, date(selected.published)].filter(Boolean).join(' ')
-  text(credit, 1016, 1302, 24, muted, 500, 470, 'right')
-
-  return new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob(
-      (png) => (png ? resolve(png) : reject(Error('PNG no disponible'))),
-      'image/png',
-    )
-  })
+  text(context, 64, 1199, 28, muted)
+  return finish(unique(sources).join(' · '))
 }

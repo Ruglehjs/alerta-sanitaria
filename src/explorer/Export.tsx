@@ -221,14 +221,7 @@ function ShareOptions({ display, url }: Props) {
       name={filename(display)}
       makeImage={() =>
         import('./image').then(({ measurementImage }) =>
-          measurementImage(display, {
-            area,
-            parameter,
-            norm,
-            host: import.meta.env.DEV
-              ? 'alertasanitaria.cl'
-              : new URL(url).hostname,
-          }),
+          measurementImage(display, { area, parameter, norm }),
         )
       }
     />

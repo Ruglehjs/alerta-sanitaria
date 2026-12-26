@@ -1,0 +1,63 @@
+{
+  "fecha": "2026-12-10",
+  "unidad": "mg/L",
+  "metodo": "SM 3120 B",
+  "seguimiento": {
+    "informe": "412-A/26",
+    "emitido": "17-12-2026",
+    "procedencia": "RM- SEG. DERRAME LOS BRONCES",
+    "sha256": "e8a2993b87bdaf6c3c8f0c32b5e6ae638ba78265742b1548bce26df3732353ba",
+    "url": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/informes/Informe%20de%20ensayo%20412-A-26.pdf"
+  },
+  "observacion": {
+    "informe": "412/26",
+    "emitido": "22-12-2026",
+    "procedencia": "RM- MAIPO OBSERVACIÓN",
+    "sha256": "51982c7deaaa2bb21c22af7f007bd912c0bf052a5bba52ef0f6eeb458544243f",
+    "url": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/informes/Informe%20de%20ensayo%20412-26.pdf"
+  },
+  "filas": [
+    {
+      "numero": 1,
+      "lugar": "San Francisco",
+      "hora": "10:30",
+      "codigo": "05721002-8",
+      "punto": "Río San Francisco antes de Estero Yerba Loca",
+      "observacion": "FRA NSCA OBS- RÍO SAN FRANCISCO ANTES ESTERO YERBA LOCA",
+      "mn": "5,550",
+      "mnDisuelto": "5,430",
+      "ni": "0,067",
+      "niDisuelto": "0,058",
+      "niObservacion": "5,550",
+      "niDisueltoObservacion": "5,430"
+    },
+    {
+      "numero": 2,
+      "lugar": "Yerba Loca",
+      "hora": "10:50",
+      "codigo": "05721001-k",
+      "punto": "Estero Yerba Loca antes de junta Río San Francisco",
+      "observacion": "EYL NSCA OBS- ESTERO YERBA LOCA ANTES JUNTA RÍO SAN FRANCISCO",
+      "mn": "0,541",
+      "mnDisuelto": "0,493",
+      "ni": "0,016",
+      "niDisuelto": "0,014",
+      "niObservacion": "0,541",
+      "niDisueltoObservacion": "0,493"
+    },
+    {
+      "numero": 3,
+      "lugar": "Molina",
+      "hora": "09:55",
+      "codigo": "05720001-4",
+      "punto": "Rio Molina antes de Junta Río San Francisco",
+      "observacion": "MOL NSCA OBS- RÍO MOLINA ANTES JUNTA RÍO SAN FRANCISCO",
+      "mn": "0,113",
+      "mnDisuelto": "0,011",
+      "ni": "<0,007",
+      "niDisuelto": "<0,007",
+      "niObservacion": "0,113",
+      "niDisueltoObservacion": "0,011"
+    }
+  ]
+}
