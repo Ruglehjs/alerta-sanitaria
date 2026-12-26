@@ -206,8 +206,13 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .bibStudy,
-  .bibStudy details[open] > div {
+  .bibStudy {
     animation: revealData var(--move) var(--ease);
+  }
+  /* El panel ya anima su altura. Mantén legibles los enlaces al abrirlo. */
+  @supports (interpolate-size: allow-keywords) {
+    .bibStudy details::details-content {
+      opacity: 1;
+    }
   }
 }
