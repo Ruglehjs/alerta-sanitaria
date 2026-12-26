@@ -1,5 +1,6 @@
 import { sma } from './data'
 import potable from '../public/data/resumen-potable.json' with { type: 'json' }
+import update26 from './explorer/data/gob-2026-12-26.json' with { type: 'json' }
 export const siss = 'https://www.siss.gob.cl/589/w3-article-24071.html'
 export const order =
   'https://portal.sma.gob.cl/index.php/sma-dicta-nuevas-medidas-urgentes-a-anglo-american-por-contingencia-en-los-bronces-y-avanza-con-expediente-de-investigacion/'
@@ -54,6 +55,8 @@ export const healthUpdate =
   'https://www.minsal.cl/minsal-prohibe-venta-de-lechugas-regadas-con-agua-del-rio-mapocho-como-medida-preventiva-y-autoriza-la-apertura-de-la-bocatoma-mallarauco/'
 export const governmentUpdate25 =
   'https://www.gob.cl/noticias/actualizacion-los-bronces-avanzan-las-medidas-de-seguridad-en-la/'
+export const governmentUpdate26 = update26.bulletin
+export const healthUpdate26 = update26.health
 export const environmentalAdvisers =
   'https://mma.gob.cl/ministerio-del-medio-ambiente-reune-a-equipo-transversal-de-expertos-para-evaluar-impactos-de-las-descargas-de-los-bronces-en-el-rio-mapocho/'
 export const environmentalCooperation =

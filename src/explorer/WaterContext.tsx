@@ -4,7 +4,9 @@ import {
   gates,
   gatesResolution,
   governmentUpdate25,
+  governmentUpdate26,
   healthUpdate,
+  healthUpdate26,
 } from '@/sources'
 
 export function CanalDetails() {
@@ -22,7 +24,19 @@ export function GateDetails({ opened = false }: { opened?: boolean }) {
       <summary>Riego y captaciones</summary>
       <div className="ex-provenance">
         <GatesReport />
+        <p>
+          El Reporte Mapocho del 26 también conserva un aviso a agricultores que
+          pide evitar el riego con agua de los canales afectados. El portal no
+          aclara cómo se aplica ese aviso tras la reapertura. Para un predio
+          específico, confirma las instrucciones con la autoridad.
+        </p>
         <div className="ex-links">
+          <a target="_blank" rel="noreferrer" href={governmentUpdate26}>
+            Gobierno · Reapertura de las 19 bocatomas
+          </a>
+          <a target="_blank" rel="noreferrer" href={healthUpdate26}>
+            Minsal · Alcance del 26 dic
+          </a>
           <a target="_blank" rel="noreferrer" href={mapocho.url}>
             Reporte Mapocho · DGA
           </a>
@@ -37,12 +51,12 @@ export function GateDetails({ opened = false }: { opened?: boolean }) {
         <p>
           El 19 de diciembre de 2026, la Dirección General de Aguas (DGA) ordenó
           cerrar las bocatomas del río San Francisco y de los cauces, canales y
-          sistemas que reciben sus aguas. La medida rige desde la notificación
-          de la resolución.
+          sistemas que reciben sus aguas. Esa resolución establecía que el
+          cierre comenzaba con la notificación.
         </p>
         <p>
-          La orden no identifica qué cultivos recibieron esa agua ni determina
-          la calidad del agua potable de la red.
+          La reapertura no indica qué cultivos recibieron esa agua ni permite
+          evaluar el agua potable de la red.
         </p>
         <div className="ex-links">
           <a href={gatesResolution} target="_blank" rel="noreferrer">

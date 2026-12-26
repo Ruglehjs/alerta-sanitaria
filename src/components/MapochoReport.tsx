@@ -1,7 +1,8 @@
 import { date, hour } from '@/data'
 import { Source } from '@/components/Source'
 import december24 from '@/explorer/data/gob-2026-12-24.json'
-import current from '@/explorer/data/gob-2026-12-25.json'
+import december25 from '@/explorer/data/gob-2026-12-25.json'
+import current from '@/explorer/data/gob-2026-12-26.json' with { type: 'json' }
 import previous from '../../public/data/reporte-mapocho.json'
 
 // La edición del 23 permanece disponible con su noticia y su descarga original.
@@ -11,15 +12,16 @@ const { time, value, unit, earlier } = intake
 export const mapocho = {
   day: current.intake.day,
   time: current.intake.time,
-  checkedAt: '2026-12-25T11:33:52-03:00',
+  checkedAt: current.checkedAt,
   reading: current.intake.value,
-  // En el gráfico del 25, los puntos del 23 al 25 son lecturas de las 07:00.
-  morning: current.previous,
+  yesterday: december25.intake,
+  morning: december25.previous,
   noon: december24.intake,
   peak: december24.peak.values['2026-12-24'],
   peakDay: december24.peak.partialDay,
   peakUntil: december24.peak.until,
-  gates: {
+  gates: current.irrigation,
+  earlierGates: {
     day: '2026-12-24',
     time: '12:00',
     closed: 18,
@@ -28,12 +30,13 @@ export const mapocho = {
   },
   url: current.url,
   chart: december24.peak.url,
-  figure: current.figure,
+  figure: december25.figure,
+  figure26: current.figure,
   balance:
     'https://www.gob.cl/noticias/los-bronces-gobierno-presenta-querella-contra-anglo-american-y-o/',
 }
 
-const { gates } = mapocho
+const { gates, earlierGates } = mapocho
 
 function ReportTime({ at, on = day }: { at: string; on?: string }) {
   return <time dateTime={on + 'T' + at}>{at}</time>
@@ -99,6 +102,14 @@ export function IntakeReport() {
         <details>
           <summary>Lecturas anteriores y fuentes</summary>
           <p>
+            El {date(mapocho.yesterday.day, false)} a las{' '}
+            <ReportTime
+              on={mapocho.yesterday.day}
+              at={mapocho.yesterday.time}
+            />{' '}
+            h, la SISS informó {mapocho.yesterday.value} {unit}.
+          </p>
+          <p>
             El {date(mapocho.noon.day, false)}, Aguas Andinas registró{' '}
             {mapocho.morning.value} {unit} a las{' '}
             <ReportTime on={mapocho.morning.day} at={mapocho.morning.time} /> h.
@@ -119,7 +130,9 @@ export function IntakeReport() {
           </p>
           <div className="flex flex-wrap gap-x-4">
             <Source href={mapocho.url}>Reporte Mapocho · Gob.cl</Source>
-            <Source href={mapocho.figure}>Lecturas de las 07:00</Source>
+            <Source href={current.bulletin}>Gobierno · 26 dic, 07:00</Source>
+            <Source href={mapocho.figure26}>Gráfico del 26 dic</Source>
+            <Source href={mapocho.figure}>Gráfico del 25 dic</Source>
             <Source href={mapocho.chart}>Máximos hasta el 24 dic</Source>
           </div>
         </details>
@@ -129,12 +142,11 @@ export function IntakeReport() {
         className="col-span-full flex flex-wrap items-baseline gap-x-4 gap-y-1 border-t pt-3"
       >
         <strong className="text-foreground">
-          Riego · {gates.closed} de {gates.total} bocatomas cerradas
+          Riego · {gates.open} de {gates.total} bocatomas abiertas
         </strong>
         <span>
-          Mallarauco reabrió el 24 dic. Corte de la DGA del{' '}
-          {date(gates.day, false)} a las{' '}
-          <ReportTime on={gates.day} at={gates.time} /> h.
+          Según el Gobierno, la DGA confirmó la reapertura el{' '}
+          {date(gates.confirmed, false)}.
         </span>
         <a className="link" href="/alimentos?tab=captaciones">
           Ver captaciones y fuentes
@@ -148,19 +160,28 @@ export function GatesReport() {
   return (
     <>
       <p>
-        Al {date(gates.day)} a las <ReportTime on={gates.day} at={gates.time} />{' '}
-        h, la DGA informó que{' '}
+        <strong>Las {gates.open} bocatomas de riego están abiertas.</strong>{' '}
+        Según el Gobierno, la DGA confirmó la reapertura el{' '}
+        {date(gates.confirmed)}. La apertura comenzó el 25 de diciembre a las{' '}
+        <time dateTime={gates.started}>{hour(gates.started)}</time> h. El
+        balance no detalla la hora de cada bocatoma.
+      </p>
+      <p>
+        El {date(earlierGates.day)} a las{' '}
+        <ReportTime on={earlierGates.day} at={earlierGates.time} /> h, la DGA
+        informó que{' '}
         <strong>
-          {gates.closed} de {gates.total} bocatomas seguían cerradas
+          {earlierGates.closed} de {earlierGates.total} bocatomas seguían
+          cerradas
         </strong>{' '}
-        y que llevaba {gates.campaigns} campañas de muestreo. El Minsal autorizó
-        reabrir Mallarauco tras cuatro días consecutivos bajo los límites de
-        riego.
+        y que llevaba {earlierGates.campaigns} campañas de muestreo. El Minsal
+        autorizó reabrir Mallarauco tras cuatro días consecutivos bajo los
+        límites de riego.
       </p>
       <p>
         El 25 de diciembre, el Gobierno confirmó que Mallarauco reabrió el 24 y
-        que aún no se autorizaban otras reaperturas. La DGA indicó la hora del
-        reporte. Quedan por confirmar la hora de apertura y el inicio del riego.
+        que las demás seguían cerradas en ese momento. La autorización para
+        abrirlas llegó esa noche.
       </p>
       <p>
         El {date(day, false)} a las <ReportTime at={irrigation.time} /> h

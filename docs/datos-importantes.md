@@ -17,7 +17,7 @@ Se reconstruyó la edición en una base PostgreSQL temporal a partir del catálo
 | Hitos | 43 del caso Mapocho y 145 de las demás cuencas. |
 | Noticias | 49 registros nacionales del catálogo principal y 69 referencias regionales. Una noticia puede referirse a más de un río. |
 
-El [cotejo posterior de la SISS](mediciones-rios.md#aguas-cordillera) agregó 26 resultados de la red de agua potable. Se conserva aquí el recuento de la edición usada en el análisis.
+El [cotejo de la SISS](mediciones-rios.md#aguas-cordillera) agregó 26 resultados de la red de agua potable en la edición del 25 y otros 21 en la del 26. La [lectura del 26 en San Enrique](fuentes.md#riego-y-captaciones) corresponde a agua cruda y se registra por separado. Se conserva aquí el recuento de la edición usada en el análisis.
 
 Los totales de filas no equivalen a muestras únicas. Se buscaron diferencias en ubicación, fecha, unidad, fracción, signo, duración y recuento. Para elegir los casos se dio prioridad a documentos que permiten seguir el hecho desde la primera versión hasta la aclaración o decisión posterior. El orden de las fichas es editorial y no indica qué río es más peligroso.
 

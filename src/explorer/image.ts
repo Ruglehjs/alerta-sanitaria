@@ -301,12 +301,11 @@ function qualifier(
 ) {
   if (selected.limit !== null)
     return result.title + ' · Valor exacto desconocido'
-  if (result.tone === 'above' && reference && selected.value !== null)
-    return (
-      exceedance(selected.value, reference.value) +
-      '× el límite de ' +
-      reference.use
-    )
+  if (result.tone === 'above' && reference && selected.value !== null) {
+    const factor = exceedance(selected.value, reference.value)
+    if (factor === '> 1') return result.title
+    return factor + '× el límite de ' + reference.use
+  }
   return result.tone === 'neutral' ? method(selected) : result.title
 }
 

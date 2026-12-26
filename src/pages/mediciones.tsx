@@ -265,9 +265,6 @@ function Insight({ display }: { display: Display }) {
       'El valor real es inferior a ' +
       pretty(r).slice(1) +
       '. No se puede calcular una variación exacta.'
-  } else if (study.id === 'peak') {
-    message =
-      'El gráfico original del 22 de diciembre no tiene cifra rotulada. El máximo del 24 abarca hasta las 12:00.'
   } else if (
     (study.id === 'sma' || study.id === 'anam') &&
     prev &&

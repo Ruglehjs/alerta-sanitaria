@@ -970,6 +970,10 @@ try {
         await p.locator('.ex-graph').waitFor()
         await p.locator('.ex-gates > summary').click()
         const capture = p.locator('.ex-gates')
+        assert.match(
+          await capture.innerText(),
+          /Las 19 bocatomas de riego están abiertas.*conserva un aviso a agricultores/s,
+        )
         assert.match(await capture.innerText(), /19 de diciembre de 2026/)
         assert.equal(
           await capture.locator('a[href$="Res-ex-2425-1.pdf"]').count(),
@@ -1074,6 +1078,7 @@ try {
         await irrigation.getByText('<0,00004', { exact: true }).waitFor()
         await topic('Alimentos')
         await p.locator('.foodBalance').waitFor()
+        assert.match(await p.locator('.foodBalance').innerText(), /María Pinto/)
         assert.equal(new URL(p.url()).searchParams.get('estudio'), 'alimentos')
         assert.equal(await p.locator('.foodStudy details[open]').count(), 0)
         await p
@@ -1211,7 +1216,7 @@ try {
       timestamps.toSorted((a, b) => b - a),
     )
     assert.equal(dates.at(-1), '30 may 2000')
-    assert.equal(dates[0], '25 dic 2026')
+    assert.equal(dates[0], '26 dic 2026')
     const atStep = async (date) => {
       await p.locator('.story time').filter({ hasText: date }).waitFor()
       const index = await archive
@@ -1252,7 +1257,7 @@ try {
       )
       return portraits
     }
-    await atStep('25 dic 2026')
+    await atStep('26 dic 2026')
     await archive.getByText('30 may 2000').click()
     const firstPositions = await atStep('30 may 2000')
     await shot('historia')
@@ -1288,7 +1293,7 @@ try {
     await btn('Ir al hito de San Francisco').click()
     await atStep('7 dic 2026')
     await btn(/José Antonio Kast/).click()
-    const lastPositions = await atStep('25 dic 2026')
+    const lastPositions = await atStep('26 dic 2026')
     assert(lastPositions[2].x < firstPositions[2].x)
     await archive.getByText('12 mar 2026').click()
     await atStep('12 mar 2026')
@@ -1319,7 +1324,7 @@ try {
     if (width === 390) await audit('cronologia')
     await archive.getByText('30 may 2000').click()
     await btn('Reiniciar').click()
-    await atStep('25 dic 2026')
+    await atStep('26 dic 2026')
     await btn('Ir al derrame de 2026').click()
     await atStep('25 nov 2026')
     await btn('Ver los tres cargos').click()

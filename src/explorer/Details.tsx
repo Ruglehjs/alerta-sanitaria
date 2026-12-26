@@ -6,7 +6,7 @@ import {
   RiCheckLine,
 } from '@remixicon/react'
 import { date, num, type Metal, type Station } from '@/data'
-import { governmentUpdate25, healthUpdate } from '@/sources'
+import { governmentUpdate25, governmentUpdate26, healthUpdate } from '@/sources'
 import { riverPath } from '@/navigation'
 import { agencyColumn, unconfirmedFraction } from '@/aportes/monitoreo'
 import { Dga } from '@/components/Dga'
@@ -17,6 +17,7 @@ import report from '../../public/data/reporte-mapocho.json'
 import maipo from './data/maipo-2026-12-20.json'
 import government from './data/gob-2026-12-24.json'
 import readings from './data/gob-2026-12-25.json'
+import report26 from './data/gob-2026-12-26.json' with { type: 'json' }
 import { assemble, loadSeries, type Explorer } from './series'
 import { downloadCsv } from './Export'
 import {
@@ -294,7 +295,17 @@ export function Sources({
               El gráfico del 25 muestra la lectura de las 07:00 para los días
               23, 24 y 25. Las fuentes no explican la diferencia del 23.
             </p>
+            <p>
+              Para el 22, el gráfico del 26 muestra 1,6 mg/L. El gráfico de
+              máximos del 24 no rotulaba ese dato. Queda pendiente confirmar qué
+              tipo de medición es.
+            </p>
             <div className="ex-links">
+              <Original url={report26.figure} label="Gráfico del 26" />
+              <Original
+                url={governmentUpdate26}
+                label="Lectura del 26 a las 07:00"
+              />
               <Original url={government.peak.url} label="Máximos hasta el 24" />
               <Original url={readings.figure} label="Gráfico del 25" />
               <Original url={earliest.url} label="Comunicado oficial" />
@@ -332,14 +343,15 @@ export function Sources({
               </a>
             )}
             <aside className="ex-call">
-              <h2>18 de 19 bocatomas cerradas</h2>
+              <h2>Reabrieron las 19 bocatomas de riego</h2>
               <p>
-                La DGA informó este balance el 24 dic a las 12:00. El Minsal
-                autorizó reabrir Mallarauco ese día. El 25, el Gobierno confirmó
-                que reabrió el 24. Falta precisar la hora de apertura y cuándo
-                comenzó el riego.
+                Según el Gobierno, la DGA confirmó la reapertura el 26 de
+                diciembre. Mallarauco reabrió el 24. La apertura de las demás
+                comenzó el 25 a las 21:50. El balance no precisa cuándo empezó
+                el riego en cada predio.
               </p>
               <div className="ex-links">
+                <Original url={governmentUpdate26} label="Gobierno · 26 dic" />
                 <Original url={report.url} label="Reporte Mapocho" />
                 <Original url={healthUpdate} label="Autorización del Minsal" />
                 <Original url={governmentUpdate25} label="Balance del 25 dic" />

@@ -14,6 +14,7 @@ import laboratory from './data/laboratorio-mapocho-2026.json'
 import maipo from './data/maipo-2026-12-20.json'
 import government from './data/gob-2026-12-24.json'
 import update from './data/gob-2026-12-25.json'
+import update26 from './data/gob-2026-12-26.json' with { type: 'json' }
 
 const archive = import.meta.glob<typeof archiveFile>(
   '../../public/data/archivo/*.json',
@@ -406,7 +407,7 @@ function intakeStudies() {
     'captacion',
     'Aguas Andinas · Máximo diario',
     'Aguas Andinas',
-    'Agua del río antes del tratamiento. El gráfico del Gobierno no rotula el 22 de diciembre. El 24 incluye solo datos hasta las 12:00.',
+    'Agua del río antes del tratamiento. Falta confirmar si la cifra del 22 es un máximo diario. El 24 incluye solo datos hasta las 12:00.',
     'max',
   )
   const { peak } = government
@@ -449,6 +450,7 @@ function intakeStudies() {
     { ...update.previous, url: update.figure },
     { ...government.intake, url: government.url },
     { ...update.intake, url: update.url },
+    { ...update26.intake, url: update26.bulletin },
   ]
   for (const { day, time, value, url } of readings) {
     add(

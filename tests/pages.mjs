@@ -653,7 +653,7 @@ test('San Enrique mantiene su fuente y sus horas fuera de las series de laborato
   const details = words(intakeCard)
   assert.match(
     details,
-    /Bocatoma San Enrique.*Agua cruda.*25 dic 2026.*0,693 mg\/L.*SISS.*07:00/,
+    /Bocatoma San Enrique.*Agua cruda.*26 dic 2026.*0,601 mg\/L.*SISS.*07:00/,
   )
   assert.match(
     details,
@@ -661,12 +661,14 @@ test('San Enrique mantiene su fuente y sus horas fuera de las series de laborato
   )
   assert.match(
     details,
-    /24 dic.*Aguas Andinas.*0,83 mg\/L.*07:00.*SISS.*0,795 mg\/L.*12:00.*23 dic.*09:00.*0,90 mg\/L/,
+    /25 dic.*07:00.*0,693 mg\/L.*24 dic.*Aguas Andinas.*0,83 mg\/L.*07:00.*SISS.*0,795 mg\/L.*12:00.*23 dic.*09:00.*0,90 mg\/L/,
   )
   assert.match(
     details,
-    /18 de 19 bocatomas cerradas.*Mallarauco reabrió el 24 dic.*DGA del 24 dic a las 12:00/,
+    /19 de 19 bocatomas abiertas.*DGA confirmó la reapertura el 26 dic/,
   )
+  assert.match(intakeCard, /reabren-las-19-bocatomas/)
+  assert.match(intakeCard, /Contingencia-Mapocho\/e5\.png/)
   assert.match(intakeCard, /Grafico_25dic\.png/)
   assert.match(intakeCard, /Grafico_manganeso_web\.png/)
   assert(!home.split('class="bullet"')[0].includes('intakeReport'))
@@ -688,6 +690,11 @@ test('San Enrique mantiene su fuente y sus horas fuera de las series de laborato
   const food = file('alimentos.html')
   assert(food.includes('href="' + url + '"'))
   checkFoodBalance(food)
+  assert.match(
+    words(food),
+    /Las 19 bocatomas de riego están abiertas.*26 dic 2026.*25 de diciembre a las 21:50/,
+  )
+  assert.match(words(food), /conserva un aviso a agricultores/)
   assert.match(words(food), /36 productores.*18 hectáreas/)
   assert.match(
     words(food),

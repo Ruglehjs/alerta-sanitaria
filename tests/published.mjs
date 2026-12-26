@@ -47,6 +47,13 @@ test('News filtering and pagination happen on the server', async () => {
   assert.equal(a.news.current, 1)
   assert.equal(b.news.current, 2)
   assert(a.news.rows.length === 5 && b.news.rows.length > 0)
+  assert.deepEqual(
+    a.news.rows.slice(0, 2).map((r) => [r[0], r[2]]),
+    [
+      ['2026-12-26', 'Gobierno de Chile'],
+      ['2026-12-26', 'Ministerio de Salud'],
+    ],
+  )
   const rows = [...a.news.rows, ...b.news.rows]
   assert(rows.every((row) => row[1] === 'Oficial'))
   assert.equal(new Set(rows.map((r) => r[5])).size, rows.length)
@@ -119,6 +126,16 @@ test('Contact registration, repository links and public timeline', async () => {
   assert(!contact.html.includes('@gmail.com'))
   assert(
     timeline.html.includes('Hito') && timeline.html.includes('Los Bronces'),
+  )
+  assert(
+    timeline.html.includes(
+      'La DGA confirma la reapertura de las 19 bocatomas de riego',
+    ),
+  )
+  assert(
+    timeline.html.includes(
+      'El Minsal acota la restricción de venta de lechugas a un predio',
+    ),
   )
   if (process.env.PAGES_TEST) {
     assert(contact.html.includes('action="/api/aportes"'))

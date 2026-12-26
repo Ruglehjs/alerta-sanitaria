@@ -10,6 +10,15 @@ interface Verdict {
   detail: string
 }
 
+// Redondear solo la comparación, sin presentar una diferencia como igualdad.
+function percentage(value: number, maximum: number) {
+  const percent = Math.round((value / maximum) * 10_000) / 100
+  if (percent === 100 && value !== maximum)
+    return value > maximum ? 'Más del 100' : 'Menos del 100'
+  if (percent === 0 && value > 0) return 'Menos del 0,01'
+  return num(percent)
+}
+
 function compareLimit(ref: Reference, { value, limit }: Reading): Verdict {
   const label = 'el límite de ' + ref.use
   const amount = refLabel(ref)
@@ -39,7 +48,7 @@ function compareLimit(ref: Reference, { value, limit }: Reading): Verdict {
   const comparison =
     factor && factor !== '> 1'
       ? factor + ' veces el límite'
-      : num((value / ref.value) * 100) + ' % del límite'
+      : percentage(value, ref.value) + ' % del límite'
   return {
     tone: above ? 'above' : 'within',
     title: (above ? 'Sobre ' : value === ref.value ? 'En ' : 'Bajo ') + label,

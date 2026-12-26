@@ -98,6 +98,22 @@ test('La imagen del explorador distingue cifras exactas, cotas y fracciones', as
   check(dissolved.selected.raw + ' mg/L', 'unknown')
 })
 
+test('La imagen de San Enrique identifica la toma y un exceso menor a medio punto porcentual', async () => {
+  const intake = selectData(studies, {
+    study: 'siss',
+    day: '2026-12-26',
+    time: '07:00',
+    period: 'todo',
+  }).display
+  const labels = await draw(intake)
+  check('0,601 mg/L', 'high')
+  assert.match(labels.norm, /captación.*0,60 mg\/L/)
+  assert.equal(
+    calls.find((c) => c.y === 619).text,
+    'Sobre el límite de captación',
+  )
+})
+
 test('El pH se comparte con ambos extremos, sin mg/L ni múltiplos', async () => {
   const d = display('anam', 'ph', 'Mallarauco')
   for (const [value, tone] of [
