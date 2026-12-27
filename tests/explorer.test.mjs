@@ -65,12 +65,12 @@ test('La planilla del 26 conserva los enlaces a las 669 filas de la edición del
     '?estudio=red&punto=Lo+Barnechea&parametro=as&fecha=2026-12-21&hora=08:23&muestra=Fila+47',
   )
   const chosen = old.display.selected
-  assert.equal(chosen.sample, 'Hoja1 · Fila 149')
+  assert.equal(chosen.sample, 'Hoja1 · Fila 382')
   assert.equal(chosen.time, '08:23')
   assert.equal(chosen.raw, '0,0057')
   for (const [prev, row] of [
-    [735, 971],
-    [1478, 1778],
+    [735, 1412],
+    [1478, 1416],
   ]) {
     const duplicate = open(
       '?estudio=red&punto=Las+Condes&fecha=2026-12-08&hora=10:30&muestra=Fila+' +
@@ -85,21 +85,24 @@ test('La planilla del 26 conserva los enlaces a las 669 filas de la edición del
   }
 })
 
-test('Los enlaces de las tres planillas anteriores conservan la toma y la fila al compartir', async () => {
+test('Los enlaces de las cuatro planillas anteriores conservan el resultado y la fila al compartir', async () => {
   const load = async (day) =>
     (
       await import('../src/explorer/data/red-filas-2026-12-' + day + '.json', {
         with: { type: 'json' },
       })
     ).default
-  const [rows22, rows24, rows25] = await Promise.all([22, 24, 25].map(load))
+  const [rows22, rows24, rows25, rows26] = await Promise.all(
+    [22, 24, 25, 26].map(load),
+  )
   const red = studies.find((s) => s.id === 'red')
   const current = new Map(red.points.map((p) => [p.sample, p]))
-  assert.equal(current.size, 775)
+  assert.equal(current.size, 800)
   for (const [day, rows, count, next] of [
-    [22, rows22, 669, (n) => rows25[rows24[n]]],
-    [24, rows24, 728, (n) => rows25[n]],
-    [25, rows25, 754, (n) => n],
+    [22, rows22, 669, (n) => rows26[rows25[rows24[n]]]],
+    [24, rows24, 728, (n) => rows26[rows25[n]]],
+    [25, rows25, 754, (n) => rows26[n]],
+    [26, rows26, 775, (n) => n],
   ]) {
     assert.equal(Object.keys(rows).length, count)
     assert.equal(new Set(Object.values(rows)).size, count)
@@ -116,11 +119,11 @@ test('Los enlaces de las tres planillas anteriores conservan la toma y la fila a
         muestra: (day === 22 ? 'Fila ' : 'Hoja1 · Fila ') + old,
         periodo: 'todo',
       })
-      if (day === 25) query.set('planilla', '2026-12-25')
+      if (day >= 25) query.set('planilla', '2026-12-' + day)
       const result = open('?' + query)
       assert.equal(result.display.selected, p)
       const shared = link({ ...result.state, ...keyAt(p) })
-      assert.match(shared, /planilla=2026-12-26/)
+      assert.match(shared, /planilla=2026-12-27/)
       assert.equal(open(shared).display.selected, p)
       query.set('fila', old)
       assert.equal(readSelection('?' + query).row, row)

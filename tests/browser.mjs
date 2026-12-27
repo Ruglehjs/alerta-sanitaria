@@ -964,7 +964,7 @@ try {
       if (name === 'Agua potable' && [390, 1440].includes(width)) {
         assert.match(
           await p.locator('.waterCutoff').innerText(),
-          /Metales hasta el 25 de diciembre/,
+          /Metales hasta el 26 de diciembre/,
         )
         assert.match(
           await p.locator('.waterCutoff').innerText(),
@@ -972,17 +972,17 @@ try {
         )
         assert.match(
           await p.locator('.waterScope').innerText(),
-          /2\.743 resultados de 612 muestras/,
+          /2\.821 resultados de 626 muestras/,
         )
         assert.deepEqual(
           await p.locator('.tapMetals strong').allTextContents(),
           ['0,078 mg/L', '0,0083 mg/L', '0,147 mg/L'],
         )
-        assert.match(await btn(/Manganeso total/).innerText(), /282 con «<»/)
+        assert.match(await btn(/Manganeso total/).innerText(), /293 con «<»/)
         assert.match(await p.locator('.tapTable tbody').innerText(), /< 0,016/)
         assert.match(
           await p.locator('.tapTable tbody tr').first().innerText(),
-          /25 dic/,
+          /26 dic/,
         )
         const download = p.waitForEvent('download')
         await p

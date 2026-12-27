@@ -22,6 +22,7 @@ import maipo from './data/maipo-2026-12-20.json'
 import rows22 from './data/red-filas-2026-12-22.json'
 import rows24 from './data/red-filas-2026-12-24.json'
 import rows25 from './data/red-filas-2026-12-25.json'
+import rows26 from './data/red-filas-2026-12-26.json'
 import report from '../../public/data/reporte-mapocho.json'
 import type { Area, Display, Reading, Reference, Series, Study } from './types'
 
@@ -257,6 +258,7 @@ const networkEditions: [string, Record<string, number>][] = [
   ['2026-12-22', rows22],
   ['2026-12-24', rows24],
   ['2026-12-25', rows25],
+  ['2026-12-26', rows26],
 ]
 
 function networkRow(q: URLSearchParams, sample?: string, row?: number) {

@@ -188,9 +188,58 @@ node --test tests/rios-data.test.mjs tests/estaciones-rios.test.mjs tests/labora
 
 ## Red potable y canales del Mapocho
 
-Se consultaron los originales el 25 y el 26 de diciembre de 2026. La hora de las tomas se interpreta en hora civil de Chile continental. Los documentos consignan fechas de publicación separadas de esas tomas. Ninguna de estas cifras cambia la fecha de Los Almendros.
+Se consultaron los originales entre el 25 y el 27 de diciembre de 2026. La hora de las tomas se interpreta en hora civil de Chile continental. Los documentos consignan fechas de publicación separadas de esas tomas. Ninguna de estas cifras cambia la fecha de Los Almendros.
 
 ### Aguas Cordillera
+
+#### Edición del 27 de diciembre
+
+La [SISS](https://www.siss.gob.cl/589/w3-article-24075.html) publicó el 27 los resultados preliminares de la red de Las Condes, Lo Barnechea y Vitacura. La [planilla de Aguas Cordillera](https://www.siss.gob.cl/589/articles-24075_DatosAA.xlsx?ts=1798379858) se consultó el 27 a las 15:17, hora de Chile. En Lo Barnechea, la última toma de metales fue el 26 a las 09:48. La toma de las 11:06 solo registra cloro. La SISS informó que las plantas que tratan agua del Mapocho seguían cerradas.
+
+La planilla contiene 2.821 resultados de 626 muestras. El sitio muestra 800 resultados de tres metales totales en 295 muestras. Se cotejaron por separado la hoja Hoja1, su XML y los [gráficos de la SISS](https://www.siss.gob.cl/589/articles-24075_GraficosAA.pdf?ts=1798379871). No se repite una combinación de muestra y metal. La planilla no identifica el método.
+
+| Página y metal total | Resultados | Con «<» | Mayor valor cuantificado (mg/L) | Fila del máximo | Referencia potable (mg/L) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 · Manganeso | 295 | 293 | 0,078 | 2736 | 0,10 |
+| 2 · Arsénico | 277 | 7 | 0,0083 | 97 | 0,01 |
+| 3 · Cobre | 228 | 2 | 0,147 | 2749 | 2 |
+
+**25 resultados adicionales de 11 muestras.** La tabla indica los números de fila de la edición del 27 en el orden Mn, As y Cu. Un guion indica que ese metal no forma parte de las altas de esa hora. El signo «<» se mantiene tal como aparece en el original.
+
+| Diciembre | Hora de Chile | Comuna | Mn (mg/L) | As (mg/L) | Cu (mg/L) | Filas |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| 26 | 09:48 | Lo Barnechea | <0,016 | 0,00028 | 0,0088 | 4, 7, 9 |
+| 26 | 09:40 | Lo Barnechea | <0,016 | 0,0058 | 0,0252 | 13, 11, 14 |
+| 26 | 09:28 | Las Condes | <0,016 | 0,00575 | 0,02305 | 22, 17, 21 |
+| 26 | 09:20 | Las Condes | <0,016 | 0,00485 | 0,0091 | 27, 25, 29 |
+| 26 | 08:34 | Las Condes | <0,016 | 0,00565 | 0,01035 | 32, 33, 35 |
+| 26 | 07:51 | Las Condes | <0,016 | 0,00565 | 0,008 | 41, 40, 42 |
+| 26 | 07:35 | Vitacura | <0,016 | 0,00565 | 0,00393 | 51, 53, 50 |
+| 25 | 12:20 | Lo Barnechea | <0,016 | — | — | 58 |
+| 25 | 08:20 | Vitacura | <0,016 | — | — | 126 |
+| 24 | 13:19 | Las Condes | <0,016 | — | — | 136 |
+| 24 | 06:53 | Las Condes | <0,016 | — | — | 205 |
+
+El [mapa de filas](../src/explorer/data/red-filas-2026-12-26.json) conserva los 775 resultados de la versión anterior. Hay 771 correspondencias únicas por comuna, minuto, metal, operador y valor. En Las Condes, dos muestras del 27 de noviembre a las 12:20 y dos del 8 de diciembre a las 10:30 coinciden en esos campos. Todos esos resultados son de manganeso <0,016 mg/L. Los enlaces conservan las cuatro lecturas por orden de fila. Falta el original del 26 para confirmar la identidad dentro de cada par. El enlace anterior ya devuelve los bytes del 27. Quedan fuera de la web los identificadores y domicilios.
+
+Huellas SHA-256 de la edición del 27
+
+- Planilla · `236ea15456e88945108dceb220fb95e5ba32495166fa2012563ee414e8ac7ab7`
+- Gráficos · `18aab749cbb1be1b815b40a26cb07a7367f45dc6d611f20774e39de10c772a82`
+- [Detalle sin domicilios](../public/data/potable.json) reconstruido por dos vías · `31a46c3127c3f20688adb22efed87beb6b8a7590ea1a0fd413579f5a1e46e00c`
+
+Para reproducir el cotejo, usar copias de los originales con las huellas indicadas en cada edición. Las tres variables de los libros anteriores solo se necesitan para comprobar identificadores entre ediciones consecutivas.
+
+```sh
+mkdir -p .cache/siss
+git show 0c8b19f23dfa91b74d51f4fa61cff67555e22827:public/data/potable.json > .cache/siss/detalle-26.json
+export SISS_XLSX="$PWD/.cache/siss/libro-27.xlsx"
+export SISS_PREVIOUS_XLSX="$PWD/.cache/siss/libro-26.xlsx"
+export SISS_25_XLSX="$PWD/.cache/siss/libro-25.xlsx"
+export SISS_24_XLSX="$PWD/.cache/siss/libro-24.xlsx"
+.venv/bin/python scripts/potable.py "$SISS_XLSX" .cache/siss/detalle-26.json
+.venv/bin/python -m unittest discover -s tests -p test_potable_source.py -v
+```
 
 #### Edición del 26 de diciembre
 
@@ -210,16 +259,6 @@ Las direcciones de los adjuntos de la SISS pueden entregar archivos más recient
 
 - Planilla del 26 · `f098209b3401f5b25c5e6dc0ece86024a39554304d6a267b16d512470235f183`
 - Gráficos del 26 · `b86c33440e0386fd143c0314047b80f6bf621f50b72c6481b312cb6873ef9339`
-
-```sh
-mkdir -p .cache/siss
-git show 5860cdef079da195d50ef8a1a4dbaa1e01914329:public/data/potable.json > .cache/siss/detalle-25.json
-export SISS_XLSX="$PWD/.cache/siss/libro-26.xlsx"
-export SISS_PREVIOUS_XLSX="$PWD/.cache/siss/libro-25.xlsx"
-export SISS_24_XLSX="$PWD/.cache/siss/libro-24.xlsx"
-.venv/bin/python scripts/potable.py "$SISS_XLSX" .cache/siss/detalle-25.json
-.venv/bin/python -m unittest discover -s tests -p test_potable_source.py -v
-```
 
 #### Edición del 25 de diciembre
 

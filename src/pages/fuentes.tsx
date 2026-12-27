@@ -498,25 +498,29 @@ export default function Sources({
         </a>
         <h3 className="mt-5">Agua potable de la red</h3>
         <p>
-          La planilla de Aguas Cordillera contiene análisis de la red de Las
-          Condes, Lo Barnechea y Vitacura. La última toma de metales fue en Lo
-          Barnechea el 25 de diciembre de 2026 a las 11:17, hora de Chile
-          (Hoja1, filas 277, 282 y 283). El 26 de diciembre la SISS publicó
-          21 resultados de metales de muestras del día anterior. La serie del
-          río se mantiene aparte.
+          En Lo Barnechea, la última toma de metales fue el 26 de diciembre de
+          2026 a las 09:48, hora de Chile. La planilla de Aguas Cordillera
+          registra manganeso, arsénico y cobre totales en las filas 4, 7 y 9 de
+          Hoja1. La toma de las 11:06 solo incluye cloro.
         </p>
         <p>
-          La edición anterior agregó 21 resultados del 24 y cinco de manganeso
-          de días previos, dos del 22 y tres del 23. La SISS cambió el orden
-          de las filas. Los enlaces anteriores llevan a la misma toma en la
-          planilla vigente.
+          El 27 de diciembre, la SISS publicó 21 resultados de metales del día
+          26 y cuatro de manganeso del 24 y 25. Son datos preliminares de la
+          red de Las Condes, Lo Barnechea y Vitacura. Consultamos la planilla
+          el 27 a las 15:17.
+        </p>
+        <p>
+          La SISS reordenó las filas. Los enlaces anteriores conservan la
+          comuna, la hora y el resultado. En dos pares de muestras de Las
+          Condes estos datos coinciden. Falta el original del 26 para
+          confirmar qué fila corresponde a cada muestra de esos pares.
         </p>
         <p>
           Los máximos se calculan con valores cuantificados y se comparan con
           las referencias para agua potable de los gráficos de la SISS
           (páginas 1 a 3). Los registros con «&lt;» conservan ese signo.
         </p>
-        <Source href={waterReport}>SISS · Comunicado del 26 dic 2026</Source>
+        <Source href={waterReport}>SISS · Comunicado del 27 dic 2026</Source>
         <br />
         <Source href={waterSheet}>SISS · Planilla original XLSX</Source>
         <br />

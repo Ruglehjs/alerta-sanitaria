@@ -132,8 +132,8 @@ test('SISS potable data is anonymized and separate from the river', () => {
     'timeZone',
     'unit',
   ])
-  assert.equal(file.readings.length, 775)
-  assert.equal(new Set(file.readings.map((r) => r.row)).size, 775)
+  assert.equal(file.readings.length, 800)
+  assert.equal(new Set(file.readings.map((r) => r.row)).size, 800)
   for (const r of file.readings) {
     assert.deepEqual(Object.keys(r).sort(), [
       'date',
@@ -146,22 +146,22 @@ test('SISS potable data is anonymized and separate from the river', () => {
     assert(['Las Condes', 'Lo Barnechea', 'Vitacura'].includes(r.town))
     assert(['<', '='].includes(r.op))
     assert.match(r.date, /^2026-(11|12)-\d{2}T\d{2}:\d{2}$/)
-    assert(r.date < '2026-12-26' && r.value > 0)
+    assert(r.date < '2026-12-27' && r.value > 0)
   }
 })
-test('SISS summary matches Hoja1, including corrections and the Dec 25 cutoff', () => {
+test('SISS summary matches Hoja1, including corrections and the Dec 26 cutoff', () => {
   const file = json('data/potable')
   const { metales, ...metadata } = json('data/resumen-potable')
   assert.deepEqual(metadata, {
     fuente: file.source,
     hoja: 'Hoja1',
-    publicacion: '2026-12-26',
+    publicacion: '2026-12-27',
     comunas: ['Las Condes', 'Lo Barnechea', 'Vitacura'],
     inicio: '2026-11-01',
     soloTerreno: null,
-    resultados: 2743,
-    muestras: 612,
-    ultimoMuestreoMetales: '2026-12-25',
+    resultados: 2821,
+    muestras: 626,
+    ultimoMuestreoMetales: '2026-12-26',
     unidad: 'mg/L',
   })
   assert.equal(file.published, metadata.publicacion)
@@ -169,9 +169,9 @@ test('SISS summary matches Hoja1, including corrections and the Dec 25 cutoff', 
   assert.equal(file.unit, metadata.unidad)
   assert.deepEqual(Object.keys(metales), ['mn', 'as', 'cu'])
   for (const [key, name, n, lt, max, ref] of [
-    ['mn', 'Manganeso total', 284, 282, 0.078, 0.1],
-    ['as', 'Arsénico total', 270, 7, 0.0083, 0.01],
-    ['cu', 'Cobre total', 221, 2, 0.147, 2],
+    ['mn', 'Manganeso total', 295, 293, 0.078, 0.1],
+    ['as', 'Arsénico total', 277, 7, 0.0083, 0.01],
+    ['cu', 'Cobre total', 228, 2, 0.147, 2],
   ]) {
     assert.deepEqual(metales[key], {
       nombre: name,
@@ -195,18 +195,23 @@ test('SISS summary matches Hoja1, including corrections and the Dec 25 cutoff', 
 
 test('SISS incorpora las filas adicionales sin confundir la última toma de cloro con metales', () => {
   const { readings } = json('data/potable')
-  assert.equal(readings[0].date, '2026-12-25T11:17')
+  assert.equal(readings[0].date, '2026-12-26T09:48')
   assert.deepEqual(
-    readings.slice(0, 3).map((r) => r.row),
-    [277, 282, 283],
+    readings.slice(0, 3).map((r) => [r.row, r.town, r.metal, r.op, r.value]),
+    [
+      [4, 'Lo Barnechea', 'mn', '<', 0.016],
+      [7, 'Lo Barnechea', 'as', '=', 0.00028],
+      [9, 'Lo Barnechea', 'cu', '=', 0.0088],
+    ],
   )
   for (const [day, count] of [
     ['2026-12-20', 8],
     ['2026-12-21', 8],
     ['2026-12-22', 9],
     ['2026-12-23', 10],
-    ['2026-12-24', 7],
-    ['2026-12-25', 7],
+    ['2026-12-24', 9],
+    ['2026-12-25', 9],
+    ['2026-12-26', 7],
   ]) {
     const subset = readings.filter((r) => r.date.startsWith(day))
     for (const metal of ['as', 'cu'])

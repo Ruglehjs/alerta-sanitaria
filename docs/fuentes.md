@@ -182,6 +182,10 @@ El productor solo utiliza coordenadas y atributos necesarios para el mapa. El ex
 
 [Planilla de contexto](https://snifa.sma.gob.cl/General/Descargar/2071200009393) del 17 dic, anexo 2, FormatoSMA_Agua superficial2026_complementaria.xlsx. El importador `python -m worker.history` comprueba el hash del archivo revisado y conserva 2.899 resultados anteriores al 9 de diciembre. La columna E contiene una búsqueda de códigos. Solo se compara el valor guardado con el código conocido, sin evaluar fórmulas. Separamos cada laboratorio y no trazamos una tendencia sin método. Los días posteriores usan los anexos diarios contrastados.
 
+### Agua potable · 27 de diciembre
+
+La [SISS](https://www.siss.gob.cl/589/w3-article-24075.html) publicó una [planilla](https://www.siss.gob.cl/589/articles-24075_DatosAA.xlsx?ts=1798379858) y [gráficos](https://www.siss.gob.cl/589/articles-24075_GraficosAA.pdf?ts=1798379871) con resultados preliminares hasta el 26. La última toma de metales de la red fue en Lo Barnechea a las 09:48. El [cotejo por fila](mediciones-rios.md#edición-del-27-de-diciembre) documenta 25 resultados adicionales y la correspondencia de los 775 anteriores. La medición de la captación San Enrique del 27 se presenta por separado.
+
 ### Agua potable · 26 de diciembre
 
 La [SISS](https://www.siss.gob.cl/589/w3-article-24075.html) reemplazó los adjuntos durante la consulta del 26. La [planilla](https://www.siss.gob.cl/589/articles-24075_DatosAA.xlsx?ts=1798297465) conserva los 2.638 resultados anteriores y agrega 105. Siete muestras del 25 aportan 21 resultados de manganeso, arsénico y cobre totales. El [cotejo por fila](mediciones-rios.md#aguas-cordillera) reproduce los 775 resultados de esos tres metales y conserva los enlaces antiguos. Esta actualización de la red de Las Condes, Lo Barnechea y Vitacura mantiene las fechas propias del río y de la captación.
