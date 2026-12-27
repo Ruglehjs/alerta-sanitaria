@@ -69,7 +69,11 @@ import {
 import { StudyDetails, Sources } from '@/explorer/Details'
 import type { Display, Reading, Study, Area, Series } from '@/explorer/types'
 import { FoodStudy } from '@/components/FoodStudy'
-import { GateDetails, CanalDetails } from '@/explorer/WaterContext'
+import {
+  GateDetails,
+  CanalDetails,
+  IrrigationFindings,
+} from '@/explorer/WaterContext'
 import { NetworkDetails } from '@/explorer/NetworkDetails'
 import { verdict } from '@/explorer/verdict'
 import '@/explorer/explorer.css'
@@ -341,7 +345,7 @@ function Readings({
     </button>
   )
   const fields: [string, (p: Reading) => ReactNode][] = [
-    ['Hora', (p) => p.time || '—'],
+    ['Hora', (p) => p.time || (p.slot ? p.slot + ' · Sin hora' : '—')],
     ['Resultado', (p) => <strong>{p.raw}</strong>],
     ['Referencia', (p) => verdict(model.display, p).title],
     [
@@ -592,7 +596,9 @@ function Graph({
                       .map((p, i) => (
                         <option key={i} value={i}>
                           {date(p.day)}
-                          {!secondary && p.time && ' · ' + p.time}
+                          {!secondary &&
+                            (p.time || p.slot) &&
+                            ' · ' + (p.time || p.slot)}
                           {labs
                             ? ' · ' + p.sample
                             : positions.has(p) &&
@@ -964,7 +970,13 @@ export default function Measurements({
     : display.monitoring
       ? 'El CEA tomó una muestra diaria por punto del 9 al 23 de diciembre de 2026.'
       : study.mode !== 'labs'
-        ? topics[topic].text
+        ? study.id === 'anam' && selected.slot
+          ? selected.slot === 'Tarde'
+            ? 'Ronda parcial del 25 de diciembre, antes de la reapertura. ACHIPIA no precisó la hora.'
+            : 'Muestra de la mañana, antes de la reapertura. La ronda de la tarde está incompleta.'
+          : study.id === 'siss'
+            ? 'Agua cruda. Para volver a captar, el manganeso debe mantenerse bajo 0,6 mg/L.'
+            : topics[topic].text
         : study.area === 'captacion'
           ? 'Agua del pozo antes de tratarla. La muestra no evalúa el agua de la red.'
           : state.site === 'M3' && state.metal === 'cu'
@@ -1066,10 +1078,13 @@ export default function Measurements({
           <FoodStudy />
           {section === 'alimentos' && (
             <details className="ex-fold ex-related">
-              <summary>Agua de riego y canales</summary>
+              <summary>Agua de riego y canales · Minuta 15 de ACHIPIA</summary>
               <a className="ex-action" href="/alimentos?tab=muestreos">
                 Ver gráfico de riego →
               </a>
+              <div className="ex-provenance">
+                <IrrigationFindings />
+              </div>
               <GateDetails />
               <CanalDetails />
             </details>
@@ -1216,6 +1231,16 @@ export default function Measurements({
               </p>
             )}
           </details>
+          {topic === 'riego' && (
+            <details className="ex-fold">
+              <summary>
+                Minuta 15 de ACHIPIA · Resultados, datos pendientes y corrección
+              </summary>
+              <div className="ex-provenance">
+                <IrrigationFindings />
+              </div>
+            </details>
+          )}
           {study.id === 'sma' &&
             clock - Date.parse(data.checkedAt) > 12 * 3600000 && (
               <p className="ex-note">

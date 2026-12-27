@@ -1,4 +1,5 @@
 import { irrigationStandard } from '@/rios/measurements'
+import { IrrigationFindings } from '@/explorer/WaterContext'
 import { PhotoCredits } from '@/rios/PhotoCredits'
 import maipo from '@/explorer/data/maipo-2026-12-20.json'
 import analyses from '@/explorer/data/analisis-mapocho.json'
@@ -6,7 +7,7 @@ import report from '../../public/data/reporte-mapocho.json'
 import { Source } from '@/components/Source'
 import { StudyNotes } from '@/components/StudyNotes'
 import { mapocho } from '@/components/MapochoReport'
-import { campaigns, irrigationSource } from '@/irrigation'
+import { campaigns, campaignSources, irrigationSource } from '@/irrigation'
 import municipal from '../../public/data/lo-barnechea.json'
 import { Card } from '@/components/ui/card'
 import {
@@ -196,11 +197,11 @@ export default function Sources({
         <h3 className="mt-5">Laboratorio Ambiental de la DGA</h3>
         <p>
           El comunicado de la DGA del 22 de diciembre describía 13 campañas. El
-          reporte del 24 contabiliza 14. La descarga original reúne siete
-          informes con 25 muestras de ríos, esteros y canales entre el 26 de
-          noviembre y el 10 de diciembre. A esos informes se suman el 418/26 y
-          el 423/26 en Mediciones. Cada PDF se coteja por separado de la serie
-          que entregó la empresa.
+          reporte del 27 mantiene el recuento del 26 de 14 campañas. La descarga
+          original reúne siete informes con 25 muestras de ríos, esteros y
+          canales entre el 26 de noviembre y el 10 de diciembre. A esos informes
+          se suman el 418/26 y el 423/26 en Mediciones. Cada PDF se coteja por
+          separado de la serie que entregó la empresa.
         </p>
         <p>
           En doce informes de la DGA se cotejaron 288 resultados de 13 tomas en
@@ -208,6 +209,37 @@ export default function Sources({
           de 2026. Cada resultado enlaza a su certificado. Las mediciones que ya
           estaban en otro estudio se conservan allí.
         </p>
+        <p>
+          El 27 de diciembre a las 14:12 h de Chile, el índice tenía 33
+          informes. La última toma del seguimiento del derrame seguía siendo la
+          del 15. Los controles del 17, incluidos el 423/26 en Los Almendros y
+          el 424/26 después del estero Hualtatas, se emitieron el 22. Las cuatro
+          entradas adicionales corresponden a 2024 y 2025. El índice no permite
+          saber si hay tomas posteriores sin publicar.
+        </p>
+        <p>
+          Queda pendiente el hierro disuelto de la muestra 16 del 424/26. El
+          informe indica 0,007 mg/L sin «&lt;», bajo el límite de detección de
+          0,030 mg/L.
+        </p>
+        <Source href={dgaLab + 'api/datos/informes.json'}>
+          DGA · Índice de informes (JSON)
+        </Source>
+        <br />
+        <Source
+          href={
+            dgaLab + 'api/informes/Informe%20de%20ensayo%20424-26.pdf#page=3'
+          }
+        >
+          DGA · 424/26, p. 3
+        </Source>
+        <br />
+        <Source
+          href={dgaLab + 'api/informes/Informe%20de%20ensayo%20208-24.pdf'}
+        >
+          DGA · Controles de 2024 y 2025
+        </Source>
+        <br />
         <a className="link" href="/mediciones?estudio=laboratorio">
           DGA · Otros controles del Mapocho
         </a>
@@ -377,7 +409,11 @@ export default function Sources({
         <p>
           El {date(mapocho.day)} a las {mapocho.time} h, la captación registró{' '}
           {mapocho.reading} mg/L de manganeso en agua cruda. Gob.cl atribuye la
-          lectura a la SISS. El balance del 26 consigna la hora.
+          lectura a la SISS. El balance del 27 consigna la hora. La cifra está
+          bajo 0,6 mg/L. Para captar debe mantenerse bajo ese valor. El 26 a las{' '}
+          {mapocho.intake26.time} h se registraron {mapocho.intake26.value}{' '}
+          mg/L. La SISS informó el 27 que las plantas que tratan agua del
+          Mapocho seguían cerradas.
         </p>
         <p>
           La edición del {date(mapocho.evening.day, false)} del Reporte Mapocho
@@ -419,6 +455,16 @@ export default function Sources({
           norma de agua potable NCh409/1.
         </p>
         <Source href={mapocho.url}>Gob.cl · Reporte Mapocho</Source>
+        <br />
+        <Source href={mapocho.balance27}>Gob.cl · Balance del 27 dic</Source>
+        <br />
+        <Source href={mapocho.figure27}>
+          Gráfico del 27 dic · San Enrique
+        </Source>
+        <br />
+        <Source href="https://www.siss.gob.cl/589/w3-article-24075.html">
+          SISS · Estado de las plantas el 27 dic
+        </Source>
         <br />
         <Source href={governmentUpdate26}>Gob.cl · Balance del 26 dic</Source>
         <br />
@@ -479,12 +525,11 @@ export default function Sources({
         <Source href={siss}>SISS · Captaciones del 14 dic 2026</Source>
         <h3 className="mt-5">Agua de riego</h3>
         <p>
-          <a className="link" href="/alimentos">
-            Riego y alimentos
-          </a>{' '}
-          reúne las mediciones por canal, hora y parámetro. La serie se mantiene
-          separada de los datos del cauce y de la red.
+          <a className="link" href="/mediciones?estudio=anam">
+            Ver las mediciones de ANAM por punto y parámetro
+          </a>
         </p>
+        <IrrigationFindings />
         <p>
           La comparación de riego usa los máximos por elemento y sulfato y el
           rango de pH de la NCh 1333. Para la conductividad se muestran tramos
@@ -517,10 +562,13 @@ export default function Sources({
                 {c.slot && ' · ' + c.slot} (JSON)
               </a>
             </p>
-            <Source href={c.source.pdf}>
-              {c.source.title} · {date(c.source.dated)}
-            </Source>
-            <br />
+            {campaignSources(c).map(({ source, href }) => (
+              <div key={href}>
+                <Source href={href}>
+                  {source.title} · {date(source.dated)}
+                </Source>
+              </div>
+            ))}
             <Source href={c.source.index}>Índice de publicaciones</Source>
           </div>
         ))}
@@ -774,7 +822,11 @@ export default function Sources({
               MapIcon,
               Images,
             ][i]
-            const archive = i === 0 || i === items.length - 1
+            // Los enlaces a las minutas y sus datos también deben estar en el HTML inicial.
+            const archive =
+              i === 0 ||
+              i === items.length - 1 ||
+              title === 'Agua potable, riego y alimentos'
             return (
               <AccordionItem key={title} value={String(i)}>
                 <AccordionTrigger>

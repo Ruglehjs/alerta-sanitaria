@@ -115,7 +115,7 @@ export const labName = (p: Reading) => p.sample?.split('-').at(-1) ?? ''
 export const dayNumber = (d: string) => Date.parse(d + 'T00:00:00Z') / 86400000
 export const short = (d: string) => date(d, false)
 export const stamp = (p: Reading) =>
-  short(p.day) + (p.time ? ' · ' + p.time : '')
+  [short(p.day), p.time || p.slot].filter(Boolean).join(' · ')
 export const span = (a: string, b: string) =>
   a === b
     ? short(a)
@@ -124,7 +124,8 @@ export const span = (a: string, b: string) =>
         : date(a, a.slice(0, 4) !== b.slice(0, 4))) +
       ' – ' +
       short(b)
-export const order = (a: Reading, b: Reading) =>
+// Las páginas de PostgreSQL se ordenan por hora, con las horas nulas al final.
+export const storageOrder = (a: Reading, b: Reading) =>
   a.day.localeCompare(b.day) ||
   a.time.localeCompare(b.time) ||
   ((a.sample ?? '') < (b.sample ?? '')
@@ -133,6 +134,12 @@ export const order = (a: Reading, b: Reading) =>
       ? 1
       : 0) ||
   (a.row ?? 0) - (b.row ?? 0)
+
+// Para recorrer una jornada se conoce el orden de las rondas incluso sin hora.
+export const order = (a: Reading, b: Reading) =>
+  a.day === b.day && a.slot && b.slot && a.slot !== b.slot
+    ? a.slot.localeCompare(b.slot, 'es')
+    : storageOrder(a, b)
 
 export function reference(study: Study, key: string): Reference | undefined {
   // La figura 2 aplica la misma referencia de riego al río y al pozo.
@@ -416,7 +423,17 @@ export function resolveQuery(catalog: Study[], input: Partial<Selection>) {
   const sites = sitesOf(study).filter(
     (site) => !monitoring || monitoringSites.includes(site),
   )
-  const site = sites.find((s) => s === input.site) ?? sites[0]
+  // Los enlaces de riego sin punto pueden pedir un parámetro o día que
+  // la nueva bocatoma no tiene. Conservar el primer canal que sí lo midió.
+  const requestedMetal = input.metal
+  const compatible =
+    study.id === 'anam' && !input.site && requestedMetal
+      ? sites.find((s) => {
+          const days = calendar(study, s, requestedMetal)
+          return input.day ? days.includes(input.day) : days.length > 0
+        })
+      : undefined
+  const site = sites.find((s) => s === input.site) ?? compatible ?? sites[0]
   const present = new Set(
     (study.index?.series ?? study.points)
       .filter((p) => p.site === site)

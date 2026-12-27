@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import AxeBuilder from '@axe-core/playwright'
 import update26 from '../src/explorer/data/gob-2026-12-26.json' with { type: 'json' }
+import update27 from '../src/explorer/data/gob-2026-12-27.json' with { type: 'json' }
 
 async function saved(page, control) {
   const [download] = await Promise.all([
@@ -114,13 +115,13 @@ export async function checkBronces(base, browser) {
       if (width === 1280) await page.getByRole('switch').click()
       assert.equal(await page.locator('.weekPlot').count(), 1)
       assert.equal(await page.locator('.riverWeek .weekDay').count(), 7)
-      // El balance oficial incluye «los-bronces» en su URL. La portada debe
-      // enlazar ese comunicado y seguir sin promocionar el archivo ciudadano.
+      // Conservar solo los dos balances oficiales con «los-bronces» en la URL.
+      // La portada sigue sin promocionar el archivo ciudadano.
       assert.deepEqual(
         await page
           .locator('a[href*="los-bronces"]')
           .evaluateAll((links) => links.map((link) => link.href)),
-        [update26.bulletin],
+        [update27.bulletin, update26.bulletin],
       )
       assert.equal(await page.locator('.weekPlan, .researchTag').count(), 0)
       assert.doesNotMatch(

@@ -1,5 +1,5 @@
 import type { Reading, Study } from './types'
-import { hour, sma, type Snapshot } from '../data'
+import { date, hour, sma, type Snapshot } from '../data'
 import { campaigns, magnitude } from '../irrigation'
 import type archiveFile from '../../public/data/archivo/RM-LA-mn.json'
 import dga from '../../public/data/dga.json'
@@ -15,6 +15,7 @@ import maipo from './data/maipo-2026-12-20.json'
 import government from './data/gob-2026-12-24.json'
 import update from './data/gob-2026-12-25.json'
 import update26 from './data/gob-2026-12-26.json' with { type: 'json' }
+import update27 from './data/gob-2026-12-27.json' with { type: 'json' }
 
 const archive = import.meta.glob<typeof archiveFile>(
   '../../public/data/archivo/*.json',
@@ -457,6 +458,17 @@ function intakeStudies() {
     { ...update.intake, url: update.url },
     { ...update.evening, url: update.url },
     { ...update26.intake, url: update26.bulletin },
+    {
+      ...update27.intake,
+      url: update27.bulletin,
+      note:
+        update27.note +
+        ' Consulta del ' +
+        date(update27.bulletinCheckedAt) +
+        ' a las ' +
+        hour(update27.bulletinCheckedAt) +
+        ' h de Chile.',
+    },
   ]
   for (const { day, time, value, url, note } of readings) {
     add(
@@ -470,7 +482,12 @@ function intakeStudies() {
             ? 'Aguas Andinas vía Gob.cl'
             : 'SISS vía Gob.cl',
         url,
-        published: url === update.figure ? update.consulted : day,
+        published:
+          url === update.figure
+            ? update.consulted
+            : url === update27.bulletin
+              ? update27.published
+              : day,
         dateLabel: url === update.figure ? 'Consultado' : 'Reporte',
         note,
       },
@@ -487,30 +504,54 @@ function irrigationStudies() {
     'riego',
     'ANAM · Minuta de ACHIPIA',
     'ANAM · ACHIPIA',
-    'La Seremi de Agricultura RM encargó estos análisis de agua de riego. Quedan en revisión cinco mediciones de conductividad del 22. El 23, Esperanza Bajo estaba seco.',
+    'La Seremi de Agricultura RM encargó los análisis a ANAM. La bocatoma de Las Mercedes y la toma dentro del canal se muestran por separado. El canal Esperanza Bajo estaba seco el 23. Quedan cinco conductividades del 22 en revisión.',
   )
   for (const campaign of campaigns) {
     const canals = [...campaign.sites].sort(
       (a, b) => Number(b.code === 'MAL') - Number(a.code === 'MAL'),
     )
     for (const canal of canals) {
-      for (const { time, page, values } of canal.samples) {
+      for (const {
+        time,
+        page,
+        values,
+        source = campaign.source,
+      } of canal.samples) {
         const sample = {
           site: canal.name,
           day: campaign.day,
           time,
-          sample: 'Canal ' + canal.code,
-          source: campaign.source.title + ' · pág. ' + page,
-          url: campaign.source.pdf + '#page=' + page,
-          published: campaign.source.dated,
+          sample: canal.pointType
+            ? [campaign.campaign, canal.code, campaign.slot]
+                .filter(Boolean)
+                .join(' · ')
+            : 'Canal ' + canal.code,
+          source: source.title + ' · pág. ' + page,
+          url: source.pdf + '#page=' + page,
+          published: source.dated,
+          ...(source.checkedAt && {
+            dateLabel: 'Documento fechado',
+            slot: campaign.slot,
+            note: [
+              campaign.note,
+              'Compuertas según el calendario general de ACHIPIA (p. 28 de la minuta 15) · ' +
+                campaign.gatesCalendar +
+                '.',
+              'Consulta del ' +
+                date(source.checkedAt) +
+                ' a las ' +
+                hour(source.checkedAt) +
+                ' h de Chile. Sin fecha confirmada de primera publicación.',
+            ].join(' '),
+          }),
         }
         for (const [i, parameter] of campaign.parameters.entries()) {
           const extra = parameter.page
           const origin = extra
             ? {
                 ...sample,
-                source: campaign.source.title + ' · pág. ' + extra,
-                url: campaign.source.pdf + '#page=' + extra,
+                source: source.title + ' · pág. ' + extra,
+                url: source.pdf + '#page=' + extra,
                 note:
                   'La hora corresponde a la toma del canal en la página ' +
                   page +

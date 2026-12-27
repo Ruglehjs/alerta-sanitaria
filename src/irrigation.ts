@@ -4,13 +4,27 @@ import first from '../public/data/riego.json'
 // Si hay dos turnos, el sufijo de riego-AAAA-MM-DD incluye el código de campaña.
 // Se conserva la URL de la primera publicación y el orden de columnas de cada informe.
 type InitialSite = (typeof first)['sites'][number]
+type Minute = (typeof first)['source'] & {
+  published?: string | null
+  checkedAt?: string
+}
 type Reading = Omit<InitialSite['samples'][number], 'values'> & {
   values: (string | null)[]
+  source?: Minute
 }
 type Analyte = (typeof first)['parameters'][number] & { page?: number }
-type Report = Omit<typeof first, 'sites' | 'parameters' | 'additional'> & {
+type Report = Omit<
+  typeof first,
+  'sites' | 'parameters' | 'additional' | 'source'
+> & {
   parameters: Analyte[]
-  sites: (Omit<InitialSite, 'samples'> & { samples: Reading[] })[]
+  source: Minute
+  sites: (Omit<InitialSite, 'samples' | 'code'> & {
+    code: string | null
+    pointType?: string
+    samples: Reading[]
+  })[]
+  gatesCalendar?: string
   campaign?: string
   slot?: string
   note?: string
@@ -32,6 +46,25 @@ export const campaigns: Campaign[] = [
     b.day.localeCompare(a.day) ||
     (b.campaign ?? '').localeCompare(a.campaign ?? '', 'es', { numeric: true }),
 )
+
+// Una campaña puede citar minutas distintas por turno. Enlazar la primera
+// página con datos de cada original para el parámetro consultado.
+export function campaignSources(c: Campaign, column?: number) {
+  const sources = new Map<string, { source: Minute; href: string }>()
+  for (const site of c.sites) {
+    for (const sample of site.samples) {
+      if (column !== undefined && sample.values[column] == null) continue
+      const source = sample.source ?? c.source
+      if (sources.has(source.pdf)) continue
+      const page =
+        column === undefined
+          ? sample.page
+          : (c.parameters[column].page ?? sample.page)
+      sources.set(source.pdf, { source, href: source.pdf + '#page=' + page })
+    }
+  }
+  return [...sources.values()]
+}
 
 export function magnitude(value?: string | null) {
   if (!value || !/^\d+(?:\.\d{3})*(?:,\d+)?$/.test(value)) return null

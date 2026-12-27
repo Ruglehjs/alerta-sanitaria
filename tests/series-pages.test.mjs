@@ -212,9 +212,23 @@ test('Los períodos de 7 y 30 días usan fechas de la serie y no cantidades de f
         [visible.at(-1).point.day, visible[0].point.day],
         href,
       )
+      // PostgreSQL almacena las horas nulas al final. Para recorrer el día
+      // en pantalla la ronda de tarde va después de la de las 05:40.
+      const positions = visible.map((_, i) => i).reverse()
+      if (
+        group.study === 'anam' &&
+        group.site === 'Bocatoma Las Mercedes' &&
+        group.metal === 'mn'
+      ) {
+        assert.deepEqual(
+          model.entries.map((r) => r.raw),
+          ['0,312', '0,230'],
+        )
+        positions.reverse()
+      }
       assert.deepEqual(
         model.entries.map((r) => r.position),
-        visible.map((_, i) => i).reverse(),
+        positions,
         href,
       )
     }

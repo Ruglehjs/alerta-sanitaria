@@ -2,7 +2,8 @@ import { date, hour } from '@/data'
 import { Source } from '@/components/Source'
 import december24 from '@/explorer/data/gob-2026-12-24.json'
 import december25 from '@/explorer/data/gob-2026-12-25.json'
-import current from '@/explorer/data/gob-2026-12-26.json' with { type: 'json' }
+import december26 from '@/explorer/data/gob-2026-12-26.json' with { type: 'json' }
+import current from '@/explorer/data/gob-2026-12-27.json' with { type: 'json' }
 import previous from '../../public/data/reporte-mapocho.json'
 
 // La edición del 23 permanece disponible con su noticia y su descarga original.
@@ -21,7 +22,7 @@ export const mapocho = {
   peak: december24.peak.values['2026-12-24'],
   peakDay: december24.peak.partialDay,
   peakUntil: december24.peak.until,
-  gates: current.irrigation,
+  gates: december26.irrigation,
   earlierGates: {
     day: '2026-12-24',
     time: '12:00',
@@ -32,7 +33,10 @@ export const mapocho = {
   url: current.url,
   chart: december24.peak.url,
   figure: december25.figure,
-  figure26: current.figure,
+  figure26: december26.figure,
+  figure27: current.figure,
+  balance27: current.bulletin,
+  intake26: december26.intake,
   balance:
     'https://www.gob.cl/noticias/los-bronces-gobierno-presenta-querella-contra-anglo-american-y-o/',
 }
@@ -98,10 +102,16 @@ export function IntakeReport() {
             {status} de {intake.intakeLimit} {unit}
           </strong>
           <br />
-          Esta referencia solo vale para la captación.
+          Para captar, el manganeso debe mantenerse bajo ese límite. Una toma
+          aislada no confirma la reanudación.
         </p>
         <details>
           <summary>Lecturas anteriores y fuentes</summary>
+          <p>
+            El {date(mapocho.intake26.day, false)} a las{' '}
+            <ReportTime on={mapocho.intake26.day} at={mapocho.intake26.time} />{' '}
+            h, la SISS informó {mapocho.intake26.value} {unit}.
+          </p>
           <p>
             El {date(mapocho.evening.day, false)}, la SISS informó{' '}
             {mapocho.evening.value} {unit} a las{' '}
@@ -134,7 +144,9 @@ export function IntakeReport() {
           </p>
           <div className="flex flex-wrap gap-x-4">
             <Source href={mapocho.url}>Reporte Mapocho · Gob.cl</Source>
-            <Source href={current.bulletin}>Gobierno · 26 dic, 07:00</Source>
+            <Source href={current.bulletin}>Gobierno · 27 dic, 07:00</Source>
+            <Source href={mapocho.figure27}>Gráfico del 27 dic</Source>
+            <Source href={december26.bulletin}>Gobierno · 26 dic, 07:00</Source>
             <Source href={mapocho.figure26}>Gráfico del 26 dic</Source>
             <Source href={mapocho.figure}>Gráfico del 25 dic</Source>
             <Source href={mapocho.chart}>Máximos hasta el 24 dic</Source>
@@ -164,7 +176,10 @@ export function GatesReport() {
   return (
     <>
       <p>
-        <strong>Las {gates.open} bocatomas de riego están abiertas.</strong>{' '}
+        <strong>
+          El Gobierno informó el 27 de diciembre que las {gates.open} bocatomas
+          de riego seguían abiertas.
+        </strong>{' '}
         Según el Gobierno, la DGA confirmó la reapertura el{' '}
         {date(gates.confirmed)}. La apertura comenzó el 25 de diciembre a las{' '}
         <time dateTime={gates.started}>{hour(gates.started)}</time> h. El

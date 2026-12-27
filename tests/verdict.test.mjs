@@ -68,7 +68,12 @@ test('«<» permite concluir solo si el umbral no supera el límite', () => {
 test('La captación se compara como agua cruda y solo la red usa agua potable', () => {
   for (const study of ['siss', 'peak']) {
     const result = verdict(display(study, 'mnx'))
-    assert.equal(result.title, 'Sobre el límite de captación')
+    assert.equal(
+      result.title,
+      study === 'siss'
+        ? 'Bajo el límite de captación'
+        : 'Sobre el límite de captación',
+    )
     assert.match(result.detail, /Agua cruda.*0,60 mg\/L/)
   }
   const network = display('red', 'mn')
@@ -94,6 +99,7 @@ test('Se distingue la fracción disuelta, la omitida y la referencia preliminar'
 
 test('El rango de pH incluye ambos extremos y no se expresa en múltiplos', () => {
   const ph = display('anam', 'ph')
+  assert.equal(ph.selected.parameter, 'ph')
   const read = (value) =>
     verdict(ph, { ...ph.selected, raw: value.toLocaleString('es-CL'), value })
   for (const value of [5.5, 9]) {

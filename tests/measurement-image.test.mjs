@@ -137,6 +137,26 @@ function check(text, tone) {
   )
 }
 
+test('La ronda sin hora mantiene el turno en el PNG y el enlace de riego', async () => {
+  const d = display('anam', 'mn', 'Bocatoma Las Mercedes')
+  const labels = await draw(d)
+  check('0,230 mg/L', 'high')
+  assert.match(labels.text, /Tarde sin hora publicada.*0,230 mg.L.*C39/)
+  assert.match(labels.norm, /riego.*0,20 mg.L/)
+  assert.match(calls.find((c) => c.y === 209).text, /TARDE · SIN HORA/)
+  const ticks = calls.filter((c) => c.y === 1029)
+  assert.deepEqual(
+    ticks.map((c) => c.text),
+    ['05:40', 'Tarde'],
+  )
+  assert(ticks[0].x < ticks[1].x)
+  const copper = await draw(display('anam', 'cux', 'Bocatoma Las Mercedes'))
+  assert.match(copper.parameter, /Fracción sin informar/)
+  assert.equal(copper.norm, 'Sin límite aplicado')
+  await draw(display('siss', 'mnx'))
+  check('0,470 mg/L', 'ok')
+})
+
 test('La imagen del explorador distingue cifras exactas, cotas y fracciones', async () => {
   const d = display('sma', 'mn', 'RM-LA')
   d.reference = { ...d.reference, value: 0.001 }

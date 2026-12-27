@@ -52,7 +52,7 @@ function MeasurementPlot({
   const measurement = (r: Reading) =>
     [r.raw, display.unit].filter(Boolean).join(' ')
   const stamp = (r: Reading) =>
-    [date(r.day), r.time].filter(Boolean).join(' · ')
+    [date(r.day), r.time || r.slot].filter(Boolean).join(' · ')
   const size = usePlotSize()
   const { width, height, id } = size
   const sets = secondary ? [primary, secondary] : [primary]
@@ -73,8 +73,17 @@ function MeasurementPlot({
     rows.every((p) => p.raw.length <= (width / days > 56 ? 8 : 5))
   const small = width < 490
   const labs = primary.study.mode === 'labs' ? unique(rows.map(labName)) : []
+  // Si falta la hora de una ronda, mostrar las categorías en orden, sin interpolar.
+  const rounds =
+    days === 1 && rows.some((p) => !p.time && p.slot)
+      ? unique(rows.map((p) => p.time || p.slot))
+      : []
   const axis = (p: Reading) =>
-    labs.length ? labs.indexOf(labName(p)) : position(p, times)
+    rounds.length
+      ? rounds.indexOf(p.time || p.slot)
+      : labs.length
+        ? labs.indexOf(labName(p))
+        : position(p, times)
   const domain = unique(rows.map(axis)).sort((a, b) => a - b)
   const min = domain[0],
     max = domain.at(-1)!
@@ -132,7 +141,9 @@ function MeasurementPlot({
     selected.value !== null &&
     selected.value > reference.value &&
     Math.abs(selectedY - y(reference.value)) < 10
-  const factor = compressed ? exceedance(selected.value!, reference.value) : null
+  const factor = compressed
+    ? exceedance(selected.value!, reference.value)
+    : null
   // Si el múltiplo redondea a uno, conservar la cifra que marca la diferencia.
   const annotation = factor && factor !== '> 1' ? factor + '×' : selected.raw
   const w = Math.max(48, annotation.length * 7 + 18)
@@ -142,8 +153,9 @@ function MeasurementPlot({
   const center = Math.min(width - w / 2, Math.max(edge + w / 2, selectedX))
   const above = { x: center, y: selectedY - 35 }
   const below = { x: center, y: selectedY + 13 }
+  // Si una muestra cercana tapa el aviso del límite, subirlo sobre el mismo punto.
   const candidates = compressed
-    ? [above]
+    ? [above, { ...above, y: above.y - 12 }, { ...above, y: above.y - 24 }]
     : [
         above,
         below,
@@ -295,7 +307,8 @@ function MeasurementPlot({
                           : 'middle'
                   }
                 >
-                  {labs[v] ||
+                  {rounds[v] ||
+                    labs[v] ||
                     time ||
                     date(
                       new Date(Math.floor(v) * 86400000)

@@ -1,0 +1,66 @@
+{
+  "campaign": "C20",
+  "matrix": "Agua de riego",
+  "day": "2026-12-20",
+  "timeZone": "America/Santiago",
+  "laboratory": "Análisis Ambientales S.A. (ANAM)",
+  "commissionedBy": "Seremi de Agricultura de la Región Metropolitana",
+  "method": "La minuta no detalla la técnica instrumental, el certificado ni los límites de detección y cuantificación de estas lecturas.",
+  "source": {
+    "title": "ACHIPIA · Minuta técnica N.º 15",
+    "dated": "2026-12-26",
+    "published": null,
+    "checkedAt": "2026-12-27T14:12:30-03:00",
+    "index": "https://www.achipia.gob.cl/evaluacion-de-riesgos-durante-la-crisis-de-los-bronces/",
+    "pdf": "https://www.achipia.gob.cl/wp-content/uploads/2026/12/Minuta-Tecnica-N%C2%B015_-seguimiento-de-los-riesgos-agronomicos-y-de-inocuidad-evento-Los-Bronces.pdf",
+    "sha256": "a9c09efa46040de6047edb98678bef9c9e4ae5de6760c90f371b3b5428d1a56e"
+  },
+  "gatesCalendar": "Abiertas",
+  "note": "BC7 es el punto histórico de Las Mercedes. La minuta 15 (pp. 6 y 9) informa los valores de la mañana. La minuta 12 (pp. 2 y 16) identifica el cadmio medido en la tarde. La estimación de 0,00839 mg/L quedó reemplazada por el análisis.",
+  "parameters": [
+    {
+      "code": "Mn",
+      "name": "Manganeso total",
+      "unit": "mg/L"
+    },
+    {
+      "code": "Cd",
+      "name": "Cadmio total",
+      "unit": "mg/L"
+    }
+  ],
+  "sites": [
+    {
+      "code": "BC7",
+      "name": "Las Mercedes",
+      "pointType": "Serie histórica BC7",
+      "samples": [
+        {
+          "time": "06:15",
+          "page": 9,
+          "values": [
+            "7,797",
+            "0,01025"
+          ]
+        },
+        {
+          "time": "17:40",
+          "page": 2,
+          "source": {
+            "title": "ACHIPIA · Minuta técnica N.º 12",
+            "dated": "2026-12-22",
+            "published": null,
+            "checkedAt": "2026-12-27T14:13:00-03:00",
+            "index": "https://www.achipia.gob.cl/evaluacion-de-riesgos-durante-la-crisis-de-los-bronces/",
+            "pdf": "https://www.achipia.gob.cl/wp-content/uploads/2026/12/Minuta-Tecnica-de-Evaluacion-de-Riesgo-N%C2%B012-1.pdf",
+            "sha256": "9114f4ebfffad3b718f1eb9bfb3059baf11438c8499d7c7502de36c3f34e993b"
+          },
+          "values": [
+            null,
+            "0,00825"
+          ]
+        }
+      ]
+    }
+  ]
+}

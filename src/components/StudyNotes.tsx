@@ -13,6 +13,8 @@ import {
 import dgaReports from '@/explorer/data/dga-2026-12-22.json'
 import government from '@/explorer/data/gob-2026-12-24.json'
 import irrigation from '../../public/data/riego.json'
+import morning25 from '../../public/data/riego-2026-12-25-c38.json'
+import morning23 from '../../public/data/riego-2026-12-23-c26.json'
 import morning22 from '../../public/data/riego-2026-12-22-c24.json'
 import './food-study.css'
 
@@ -183,17 +185,26 @@ function DecemberEleven() {
         <div className="kicker">Pendiente de verificación documental</div>
         <h3>Mallarauco · 11 y 19 de diciembre</h3>
         <p>
-          La presentación de Agricultura identifica la Minuta 174 de Salud RM y
-          los informes 2374 a 2383. Cita la Minuta 14 de Agricultura, anterior a
-          la 15 que se ve en televisión.
+          Agricultura citó ante la Cámara su Minuta 14/2026 del 22 de diciembre
+          a las 06:15. Es la hora del documento. La minuta 14 de ACHIPIA lleva
+          fecha del 23. El 24 se mostró en televisión una minuta con el número
+          15. Falta identificar el original. La minuta 15 de ACHIPIA está
+          fechada el 26.
         </p>
         <p>
-          Para cotejar las cifras faltan los informes originales, sus anexos y
-          las cadenas de custodia. Las fechas de toma y de emisión por sí solas
-          no indican cuándo recibió los resultados cada autoridad.
+          La lámina 5 identifica la Minuta 174 de Salud RM y los informes 2374 a
+          2383. Para cotejar las cifras faltan los originales, sus anexos y las
+          cadenas de custodia. Las fechas de toma y de emisión por sí solas no
+          indican cuándo recibió los resultados cada autoridad.
         </p>
         <div className="studyLinks">
+          <Source href={agriculture + '#page=3'}>
+            Agricultura · Minuta citada en la lámina 3
+          </Source>
           <Source href={studyDocuments.chamber}>Cámara · Lámina 5</Source>
+          <Source href={morning23.source.pdf + '#page=1'}>
+            ACHIPIA · Minuta 14 del 23
+          </Source>
           <Source href={studyDocuments.campaign}>
             ACHIPIA · Campaña en canales
           </Source>
@@ -254,14 +265,17 @@ export function StudyNotes() {
                 Enrique mostramos en escala lineal los máximos rotulados por
                 Aguas Andinas. El del 24 solo incluye datos hasta las 12:00. El
                 gráfico del 26 muestra 1,6 mg/L para el 22. Falta confirmar si
-                corresponde al máximo de ese día. Los puntos del 23 al 26 son
-                lecturas puntuales en ese gráfico.
+                corresponde al máximo de ese día. El gráfico del 27 distingue
+                las lecturas puntuales desde el 23. La última es de{' '}
+                {mapocho.reading} mg/L a las {mapocho.time} h del 27.
               </p>
               <div className="studyLinks">
                 <Source href={ficha}>SMA · Ficha 536</Source>
                 <Source href={studyDocuments.annex}>Anexo del 11 dic</Source>
                 <Source href={mapocho.chart}>Gráfico del 24 dic</Source>
                 <Source href={mapocho.figure}>Gráfico del 25 dic</Source>
+                <Source href={mapocho.figure27}>Gráfico del 27 dic</Source>
+                <Source href={mapocho.balance27}>Hora de la toma del 27</Source>
                 <Source href={mapocho.figure26}>Gráfico del 26 dic</Source>
                 <Source href={governmentUpdate26}>
                   Hora de la toma del 26
@@ -297,14 +311,18 @@ export function StudyNotes() {
               </div>
             </article>
             <article>
-              <h3>Agua de riego · Cuatro canales</h3>
+              <h3>Agua de riego · Bocatomas y canales</h3>
               <p>
-                La Minuta 12 de ACHIPIA, del 22 de diciembre, publica las ocho
-                tomas del 21. Gob.cl difundió resultados preliminares de ANAM
-                del 22 y 23. Mallarauco reabrió el 24. Según el Gobierno, el 26
-                la DGA confirmó la apertura de las 19 bocatomas.
+                La minuta 15 de ACHIPIA distingue la bocatoma de Las Mercedes de
+                la toma dentro del canal. Los resultados del 25 son anteriores a
+                la reapertura. Faltan cinco metales de la tarde y el detalle por
+                muestra de ANAM. Gob.cl difundió cifras preliminares del 22 y
+                23.
               </p>
               <div className="studyLinks">
+                <Source href={morning25.source.pdf + '#page=8'}>
+                  ACHIPIA · Minuta 15
+                </Source>
                 <Source href={studyDocuments.channels}>ACHIPIA · Tablas</Source>
                 <Source href={mapocho.url}>ANAM y DGA</Source>
                 <Source href={standard}>NCh 1333</Source>

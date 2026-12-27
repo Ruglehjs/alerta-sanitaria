@@ -159,6 +159,9 @@ export async function checkSeries(base, browser) {
         'main[data-ready=true] .ex-step label > span',
       )
       const earlier = page.getByRole('button', { name: 'Medición anterior' })
+      await current.filter({ hasText: '27 dic · 07:00' }).waitFor()
+      await page.locator('.ex-reading').filter({ hasText: '0,470' }).waitFor()
+      await earlier.press('Enter')
       await current.filter({ hasText: '26 dic · 07:00' }).waitFor()
       await earlier.press('Enter')
       await current.filter({ hasText: '25 dic · 19:00' }).waitFor()
@@ -175,6 +178,40 @@ export async function checkSeries(base, browser) {
       await page.locator('.ex-reading').filter({ hasText: '0,693' }).waitFor()
       await page.goBack()
       await current.filter({ hasText: '25 dic · 19:00' }).waitFor()
+
+      await page.goto(new URL('/alimentos?tab=muestreos', base).href)
+      await current.filter({ hasText: '25 dic · Tarde' }).waitFor()
+      const plot = page.locator('.ex-graph')
+      await plot.locator('.ex-reading').filter({ hasText: '0,230' }).waitFor()
+      await earlier.press('Enter')
+      await current.filter({ hasText: '25 dic · 05:40' }).waitFor()
+      await plot.locator('.ex-reading').filter({ hasText: '0,312' }).waitFor()
+      await page.goBack()
+      await current.filter({ hasText: '25 dic · Tarde' }).waitFor()
+      await page.locator('.explorerShare').press('Enter')
+      await page.locator('img.sharePreview').waitFor()
+      const shared = new URL(
+        await page.locator('.shareSheet input').inputValue(),
+      )
+      assert.equal(shared.searchParams.get('muestra'), 'C39 · Tarde')
+      assert.equal(shared.searchParams.get('punto'), 'Bocatoma Las Mercedes')
+      assert(!shared.searchParams.has('hora'))
+      await page.goto(new URL(shared.pathname + shared.search, base).href)
+      await current.filter({ hasText: '25 dic · Tarde' }).waitFor()
+      await page.locator('.ex-advanced > summary').press('Enter')
+      await page.locator('.ex-downloads > summary').press('Enter')
+      const [water] = await Promise.all([
+        page.waitForEvent('download'),
+        page
+          .getByRole('button', { name: 'Descargar CSV', exact: true })
+          .press('Enter'),
+      ])
+      const waterCsv = (await readFile(await water.path(), 'utf8'))
+        .trim()
+        .split(/\r?\n/)
+      assert.equal(waterCsv.length, 3)
+      assert.match(waterCsv[1], /"05:40".*"0,312".*C38.*#page=8/)
+      assert.match(waterCsv[2], /"2026-12-25";"".*"0,230".*C39.*#page=9/)
       assert.deepEqual(errors, [])
     } finally {
       await page.close()

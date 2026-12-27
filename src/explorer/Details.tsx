@@ -17,6 +17,7 @@ import report from '../../public/data/reporte-mapocho.json'
 import maipo from './data/maipo-2026-12-20.json'
 import government from './data/gob-2026-12-24.json'
 import readings from './data/gob-2026-12-25.json'
+import report27 from './data/gob-2026-12-27.json' with { type: 'json' }
 import report26 from './data/gob-2026-12-26.json' with { type: 'json' }
 import { assemble, loadSeries, type Explorer } from './series'
 import { downloadCsv } from './Export'
@@ -317,6 +318,11 @@ export function Sources({
               tipo de medición es.
             </p>
             <div className="ex-links">
+              <Original
+                url={report27.bulletin}
+                label="Lectura del 27 a las 07:00"
+              />
+              <Original url={report27.figure} label="Gráfico del 27" />
               <Original url={report26.figure} label="Gráfico del 26" />
               <Original
                 url={governmentUpdate26}

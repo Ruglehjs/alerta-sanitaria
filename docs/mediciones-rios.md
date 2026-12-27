@@ -253,6 +253,10 @@ El procedimiento de esa edición se conserva en el commit `0f85734` y en la [cor
 
 ### Riego
 
+El [cotejo del 27 de diciembre](cotejo-2026-12-27.md) incorpora tres resultados históricos de BC7 del 20 y cuatro de la bocatoma del 25. Son 159 lecturas de riego de ANAM, incluidas las 152 del corte anterior. La última ronda es parcial. El registro distingue la fecha de cada toma de la fecha de la minuta.
+
+#### Corte hasta la mañana del 23 de diciembre
+
 La [minuta 13 de ACHIPIA](https://www.achipia.gob.cl/wp-content/uploads/2026/12/Minuta-Tecnica-N%C2%B013_-seguimiento-del-riesgo-en-inocuidad-evento-Los-Bronces.pdf#page=9) contiene la mañana del 22 en las páginas 9 y 10. La [minuta 14](https://www.achipia.gob.cl/wp-content/uploads/2026/12/Minuta-Tecnica-N%C2%B014_-seguimiento-de-los-riesgos-agronomicos-y-de-inocuidad-evento-Los-Bronces.pdf#page=8) incluye la tarde del 22 y la mañana del 23 en la página 8. Ambas minutas llevan fecha del 23. El [índice de ACHIPIA](https://www.achipia.gob.cl/evaluacion-de-riesgos-durante-la-crisis-de-los-bronces/) incluye además una minuta de comunicación que no aporta tomas nuevas.
 
 Dos lecturas independientes cotejaron 73 celdas principales y 15 cifras del texto y la tabla de fracciones. Se incorporaron 68 de las primeras y 12 de las adicionales. Sumadas a las 72 de la minuta 12 son 152. La página de la toma figura en `samples[].page`. Cuando la concentración se informa en otra página, `parameters[].page` identifica la página de esa cifra. Se preservan el signo, los ceros decimales y las fracciones. La hora de los complementos proviene de la única toma coincidente por canal y ronda. La minuta 14, página 10, da además la secuencia horaria del cobre disuelto. Para la mañana del 22, la minuta 13, página 12, confirma las fracciones de cobre y manganeso. No se usan límites de metales totales para las fracciones disueltas.

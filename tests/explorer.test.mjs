@@ -134,6 +134,8 @@ test('Los enlaces de las tres planillas anteriores conservan la toma y la fila a
 
 test('ANAM conserva las dos rondas del 22, las fracciones y los reparos de ACHIPIA', () => {
   const points = studies.find((s) => s.id === 'anam').points
+    .filter((p) => p.day >= '2026-12-21' && p.day <= '2026-12-23')
+  assert.equal(points.filter((p) => p.raw.startsWith('<')).length, 4)
   const at = (day, site, parameter) =>
     points.filter(
       (p) =>
@@ -216,11 +218,15 @@ test('El 11 de diciembre se distinguen el cauce, la captación y los datos pendi
     '0,795',
   )
   const latestIntake = open('?estudio=siss').display.selected
-  assert.equal(latestIntake.raw, '0,601')
-  assert.equal(latestIntake.day, '2026-12-26')
+  assert.equal(latestIntake.raw, '0,470')
+  assert.match(latestIntake.note, /14:13 h de Chile/)
+  assert.equal(latestIntake.day, '2026-12-27')
   assert.equal(latestIntake.time, '07:00')
   assert.equal(latestIntake.source, 'SISS vía Gob.cl')
-  assert.match(latestIntake.url, /reabren-las-19-bocatomas/)
+  assert.match(latestIntake.url, /extienden-paralizacion/)
+  assert.equal(latestIntake.parameter, 'mnx')
+  assert.equal(latestIntake.published, '2026-12-27')
+  assert.match(latestIntake.note, /mantenerse bajo 0,6 mg.L/)
   assert.equal(
     open('?estudio=siss&fecha=2026-12-25&hora=07:00').display.selected.raw,
     '0,693',
@@ -262,7 +268,7 @@ test('San Enrique conserva las dos horas del 25 sin inventar lecturas ni fusiona
   assert.equal(reference.value, 0.6)
   assert.match(selected.note, /hora del dato.*17:00 y 18:00.*sin dar cifras/)
   assert.equal(open(link(evening.state)).display.selected.time, '19:00')
-  assert.equal(open('?estudio=siss').display.selected.day, '2026-12-26')
+  assert.equal(open('?estudio=siss').display.selected.day, '2026-12-27')
 })
 
 test('Los Almendros conserva las tomas y los métodos de ambos estudios', () => {
@@ -342,4 +348,70 @@ test('Maipo y Cuncumén separan puntos, laboratorios y resultados preliminares',
     open('?estudio=maipo&vista=comparar&con=cuncumen').display.secondary,
     undefined,
   )
+})
+
+test('ANAM separa BC7 de la bocatoma y conserva los turnos, los vacíos y la medición directa', () => {
+  const study = studies.find((s) => s.id === 'anam')
+  assert.equal(study.points.length, 159)
+  assert.equal(
+    open('?estudio=anam&fecha=2026-12-23').display.selected.day,
+    '2026-12-23',
+  )
+  assert.equal(
+    open('?estudio=anam&parametro=ph').display.selected.parameter,
+    'ph',
+  )
+  const historical = study.points.filter((p) => p.day === '2026-12-20')
+  assert.deepEqual(
+    historical.map((p) => [p.site, p.time, p.parameter, p.raw]),
+    [
+      ['Las Mercedes', '06:15', 'mn', '7,797'],
+      ['Las Mercedes', '06:15', 'cd', '0,01025'],
+      ['Las Mercedes', '17:40', 'cd', '0,00825'],
+    ],
+  )
+  assert.match(historical[2].url, /B012-1.pdf#page=2$/)
+  assert.equal(historical[2].published, '2026-12-22')
+  assert.equal(
+    open('?estudio=anam&punto=Las+Mercedes&parametro=mn').display.selected.raw,
+    '0,564',
+  )
+  const fresh = study.points.filter((p) => p.day > '2026-12-23')
+  assert.ok(
+    fresh.every(
+      (p) =>
+        p.site === 'Bocatoma Las Mercedes' &&
+        p.published === '2026-12-26' &&
+        p.dateLabel === 'Documento fechado',
+    ),
+  )
+  assert.deepEqual(
+    fresh.map((p) => [
+      p.sample,
+      p.time,
+      p.parameter,
+      p.raw,
+      p.url.split('#')[1],
+    ]),
+    [
+      ['C39 · Tarde', '', 'mn', '0,230', 'page=9'],
+      ['C38 · Mañana', '05:40', 'mn', '0,312', 'page=8'],
+      ['C38 · Mañana', '05:40', 'cux', '0,290', 'page=8'],
+      ['C38 · Mañana', '05:40', 'cd', '0,00103', 'page=8'],
+    ],
+  )
+  const url = '?estudio=anam&punto=Bocatoma+Las+Mercedes'
+  const latest = open(url)
+  assert.equal(latest.display.selected, fresh[0])
+  const shared = link({ ...latest.state, ...keyAt(fresh[0]) })
+  assert(!shared.includes('hora='))
+  assert.equal(open(shared).display.selected, fresh[0])
+  assert.equal(
+    open(url + '&fecha=2026-12-25&hora=05:40').display.selected,
+    fresh[1],
+  )
+  assert.equal(open(url + '&parametro=cux').display.reference, undefined)
+  assert.equal(open(url + '&parametro=cd').display.reference.value, 0.01)
+  assert.equal(latest.display.reference.value, 0.2)
+  assert.equal(latest.pairs.length, 0)
 })

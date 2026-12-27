@@ -181,7 +181,7 @@ export function measurementSummary(display: Display) {
         : (guide ?? 'Sin límite aplicado')
   const result = (p: Reading) => {
     return [
-      p.time && p.time + ' h',
+      p.time ? p.time + ' h' : p.slot && p.slot + ' sin hora publicada',
       agencyPair(display) &&
         (p.study !== 'sma'
           ? agencyColumn(p.parameter)

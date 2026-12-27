@@ -202,6 +202,10 @@ El [detalle](../public/data/potable.json) conserva los 622 resultados anteriores
 
 ## Riego y captaciones
 
+### Riego y agua cruda · 27 de diciembre de 2026
+
+El [cotejo del 27](cotejo-2026-12-27.md) identifica siete resultados de ANAM, la lectura de San Enrique del 27 a las 07:00 y el alcance del índice de la DGA. Detalla las páginas, las fechas de consulta, la corrección del modelo de Mallarauco y los anexos pendientes. La tarde del 25 sigue sin hora exacta.
+
 ### Alcance del muestreo de hortalizas del Mapocho
 
 El 26 de diciembre de 2026, entre las 18:42 y las 18:45 de Chile, se contrastaron los documentos con [Alimentos](https://alertasanitaria.cl/alimentos) y con `main`. Ambos mostraban la edición `996260b`. Se mantiene el recuento original. Se aclara qué representa cada cifra.
@@ -230,7 +234,7 @@ La [Resolución exenta DGA RMS N.º 2425](https://dga.mop.gob.cl/uploads/sites/1
 
 ### Agua de riego del 22 y 23 de diciembre de 2026
 
-El [cotejo de las minutas 13 y 14](mediciones-rios.md#riego) documenta los resultados por turno, las páginas de las tablas y las correcciones de ACHIPIA. El campo `additional` del primer archivo de riego enumera las campañas posteriores.
+El [cotejo de las minutas 13 y 14](mediciones-rios.md#riego) documenta los resultados por turno, las páginas de las tablas y las correcciones de ACHIPIA. El campo `additional` del primer archivo de riego enumera las campañas adicionales.
 
 ### Agua de riego del 21 de diciembre de 2026
 

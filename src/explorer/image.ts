@@ -175,7 +175,12 @@ function chart(
   )
   const labs = primary.study.mode === 'labs' ? unique(points.map(labName)) : []
   const timed = (single || multiple) && points.every((p) => p.time)
+  const rounds =
+    single && points.some((p) => !p.time && p.slot)
+      ? unique(points.map((p) => p.time || p.slot))
+      : []
   function position(p: Reading) {
+    if (rounds.length) return rounds.indexOf(p.time || p.slot)
     const day = dayNumber(p.day)
     if (!timed) return day
     const [h, m] = p.time.split(':').map(Number)
@@ -284,7 +289,13 @@ function chart(
             : [first, last]
   for (const p of ticks) {
     text(
-      labs.length ? labName(p) : single && timed ? p.time : short(p.day),
+      labs.length
+        ? labName(p)
+        : rounds.length
+          ? p.time || p.slot!
+          : single && timed
+            ? p.time
+            : short(p.day),
       x(p),
       1029,
       26,
@@ -346,7 +357,11 @@ export async function measurementImage(display: Display, labels: Labels) {
       : differentSites
         ? 'Comparación de puntos'
         : primary.label
-  const time = selected.time ? selected.time + ' h' : 'Hora sin informar'
+  const time = selected.time
+    ? selected.time + ' h'
+    : selected.slot
+      ? selected.slot + ' · Sin hora'
+      : 'Hora sin informar'
   const stamp = [
     area,
     date(selected.day),

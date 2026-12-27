@@ -135,24 +135,98 @@ def verify_round(data, reader):
     return count
 
 
+def verify_extract(data, minute15, minute12):
+    """Cotejar solo cifras expresas de las rondas. No reconstruir series desde figuras."""
+    key = data["campaign"]
+
+    def match(reader, page, pattern):
+        found = re.search(pattern, page_text(reader, page))
+        if not found:
+            raise ValueError(f"{key} · revisar el original, página {page}")
+        return found.groups()
+
+    match(minute15, 1, r"Minuta Técnica N°15: .*?26 de diciembre de 2026")
+    match(minute15, 9, r"Figura 1\. Manganeso y cadmio totales en la bocatoma de Las Mercedes")
+    if key == "C20":
+        match(minute12, 15, r"Anam20m BC7, 20 de diciembre 06:15")
+        match(minute12, 16, r"BC7 20-dic 17:40")
+        for slot in ("mañana", "tarde"):
+            match(minute12, 35, "C20 ANAM, 20 de diciembre " + slot)
+        mn, = match(minute15, 9, r"manganeso total en Las Mercedes .*? ([\d,]+) mg/L el 20 de diciembre a las 06:15,")
+        cd, = match(minute15, 6, r"cadmio ([\d,]+) mg/L el 20 de diciembre a las 06:15,")
+        evening, = match(minute12, 2, r"cadmio total de la bocatoma del 20 de diciembre a las 17:40, "
+                                       r".*?la medición resultó ([\d,]+) mg/L")
+        site = ("Las Mercedes", "BC7", "Serie histórica BC7")
+        metadata = ("2026-12-20", None, "Abiertas")
+        codes = ["Mn", "Cd"]
+        expected = [("06:15", 9, 15, [mn, cd]), ("17:40", 2, 12, [None, evening])]
+    else:
+        match(minute15, 6, r"C38 25 dic, mañana 14 266")
+        match(minute15, 7, r"C39 25 dic, tarde 14 123 Carga parcial: faltan arsénico, cadmio, cobre, plomo y zinc")
+        match(minute15, 28, r"bocatoma de Las Mercedes del 25 de diciembre a las 05:40, analizada por ANAM")
+        mn, cu, cd = match(minute15, 8, r"bocatoma de Las Mercedes: la mañana del 25 de diciembre a las 05:40, "
+                           r".*?manganeso total es ([\d,]+) mg/L, el cobre ([\d,]+) mg/L y el cadmio ([\d,]+) mg/L")
+        last, = match(minute15, 9, r"manganeso total en Las Mercedes .*?" + re.escape(mn) +
+                      r" y ([\d,]+) mg/L en las jornadas sucesivas hasta la tarde del 25\.")
+        site = ("Bocatoma Las Mercedes", None, "Bocatoma")
+        metadata = ("2026-12-25", "Mañana" if key == "C38" else "Tarde", "Cerradas")
+        codes = ["Mn", "Cux", "Cd"] if key == "C38" else ["Mn"]
+        expected = [("05:40", 8, 15, [mn, cu, cd])] if key == "C38" else [("", 9, 15, [last])]
+
+    point, = data["sites"]
+    if (point["name"], point["code"], point["pointType"]) != site:
+        raise ValueError(f"{key} · revisar el tipo de punto")
+    if ((data["day"], data.get("slot"), data["gatesCalendar"]) != metadata
+            or data["matrix"] != "Agua de riego" or data["timeZone"] != "America/Santiago"
+            or data["laboratory"] != "Análisis Ambientales S.A. (ANAM)"):
+        raise ValueError(f"{key} · revisar campaña, laboratorio y calendario")
+    if [(p["code"], p["unit"]) for p in data["parameters"]] != [(c, "mg/L") for c in codes]:
+        raise ValueError(f"{key} · revisar las fracciones y unidades")
+    for sample, (time, page, number, values) in zip(point["samples"], expected, strict=True):
+        source = sample.get("source", data["source"])
+        if ((sample["time"], sample["page"], sample["values"]) != (time, page, values)
+                or not source["title"].endswith(str(number))
+                or source["dated"] != ("2026-12-26" if number == 15 else "2026-12-22")):
+            raise ValueError(f"{key} · revisar la muestra y su fuente en la página {page}")
+    return sum(value is not None for *_, values in expected for value in values)
+
+
 def verify_later(folder, files, pdfs):
     by_digest = {hashlib.sha256(path.read_bytes()).hexdigest(): path for path in pdfs}
+
+    def original(source):
+        path = by_digest.get(source["sha256"])
+        if not path:
+            raise ValueError(f'{source["title"]} · falta el PDF con la huella cotejada')
+        return PdfReader(path)
+
+    if len(files) != len(set(files)) or set(files) != {p.name for p in folder.glob("riego-*.json")}:
+        raise ValueError("Hay campañas repetidas o fuera del índice")
+    first = json.loads((folder / "riego.json").read_text(encoding="utf-8"))
     for name in files:
         data = json.loads((folder / name).read_text(encoding="utf-8"))
-        path = by_digest.get(data["source"]["sha256"])
-        if not path:
-            raise ValueError(f"{name} · falta el PDF con la huella cotejada")
-        count = verify_round(data, PdfReader(path))
-        print(f'{data["campaign"]} verificada · {count} lecturas')
+        key = data["campaign"]
+        if name != f'riego-{data["day"]}-{key.lower()}.json':
+            raise ValueError(f"{name} · fecha o campaña distinta del índice")
+        reader = original(data["source"])
+        if key in {"C20", "C38", "C39"}:
+            if key == "C20":
+                source = data["sites"][0]["samples"][1]["source"]
+                if any(source[k] != first["source"][k] for k in ("pdf", "sha256", "dated")):
+                    raise ValueError("C20 · revisar la minuta de la tarde")
+            count = verify_extract(data, reader, original(first["source"]))
+        else:
+            count = verify_round(data, reader)
+        print(f"{key} verificada · {count}", "lectura" if count == 1 else "lecturas")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("first", type=Path, help="Minuta 12 de ACHIPIA")
-    parser.add_argument("later", type=Path, nargs="*", help="Minutas 13 y 14 del 23 de diciembre")
+    parser.add_argument("later", type=Path, nargs="*", help="Minutas 13, 14 y 15 de ACHIPIA")
     args = parser.parse_args()
     folder = Path(__file__).resolve().parents[1] / "public/data"
     first = json.loads((folder / "riego.json").read_text(encoding="utf-8"))
     verify(args.first, first)
     if args.later:
-        verify_later(folder, first["additional"], args.later)
+        verify_later(folder, first["additional"], [args.first, *args.later])

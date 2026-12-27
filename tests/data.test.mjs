@@ -313,12 +313,66 @@ test('El índice de riego del bot incluye las mismas campañas que el explorador
       'riego-' + c.day + '-' + c.campaign.toLowerCase() + '.json',
     )
     assert.equal(c.matrix, 'Agua de riego')
-    assert.equal(c.source.dated, '2026-12-23')
+    assert.equal(
+      c.source.dated,
+      ['C20', 'C38', 'C39'].includes(c.campaign) ? '2026-12-26' : '2026-12-23',
+    )
+    if (c.source.dated === '2026-12-26') {
+      assert.equal(c.source.published, null)
+      assert.match(c.source.checkedAt, /^2026-12-27T.*-03:00$/)
+      assert.equal(
+        c.source.sha256,
+        'a9c09efa46040de6047edb98678bef9c9e4ae5de6760c90f371b3b5428d1a56e',
+      )
+    }
     assert.match(c.source.sha256, /^[a-f0-9]{64}$/)
     for (const canal of c.sites)
       for (const s of canal.samples)
         assert.equal(s.values.length, c.parameters.length)
   }
+})
+
+test('Cada resultado de riego conserva su identidad, sin duplicar réplicas ni convertir vacíos en cero', () => {
+  const first = json('data/riego')
+  const keys = new Set()
+  let censored = 0
+  for (const c of [
+    first,
+    ...first.additional.map((f) => JSON.parse(file('data/' + f))),
+  ]) {
+    for (const site of c.sites) {
+      for (const s of site.samples) {
+        for (const [i, p] of c.parameters.entries()) {
+          const raw = s.values[i]
+          if (raw === null) continue
+          if (raw.startsWith('<')) censored++
+          const key = JSON.stringify([
+            c.campaign,
+            c.matrix,
+            c.laboratory,
+            s.certificate,
+            s.analyticalId,
+            site.code,
+            site.name,
+            site.pointType,
+            c.day,
+            s.time || c.slot,
+            p.code,
+            p.name,
+            p.unit,
+            p.ld,
+            p.lq,
+            c.gatesCalendar,
+            s.replicate,
+          ])
+          assert(!keys.has(key), key)
+          keys.add(key)
+        }
+      }
+    }
+  }
+  assert.equal(keys.size, 159)
+  assert.equal(censored, 4)
 })
 
 test('Riego conserva las dos rondas ANAM y los calificadores de la minuta 12', () => {
