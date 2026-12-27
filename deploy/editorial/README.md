@@ -39,3 +39,11 @@ journalctl -u alerta-sanitaria-editorial.service -n 8 --no-pager
 ```
 
 En el directorio privado del servicio, `fuentes-rios.json` registra las consultas y `revision-rios.json` conserva el cotejo. La cola `originales` se incorpora al [archivo de PostgreSQL](../database/README.md) en el turno de la base. Si falla una fuente, revisar su última copia, la fecha del documento y cualquier diferencia de edición. Solo una descarga íntegra sustituye a otra como último original disponible.
+
+## Tiempo de entrega de noticias aprobadas
+
+El 27 de diciembre de 2026 a las 13:26 de Chile, systemd interrumpió la entrega tras dos minutos. El dictamen y las pruebas habían terminado bien. La descarga de un repositorio nuevo puede superar ese tiempo. El registro de esa ejecución no identifica el comando interrumpido.
+
+La [ampliación del plazo](alerta-sanitaria-entrega.service.d/30-tiempo-descarga.conf) concede ocho minutos en total al servicio de entrega. Se instala con el mismo nombre en `/etc/systemd/system/alerta-sanitaria-entrega.service.d/`. Tras `systemctl daemon-reload`, se comprueba con `systemctl show alerta-sanitaria-entrega.service -p TimeoutStartUSec`. Para volver al plazo de la unidad se retira solo ese archivo y se vuelve a cargar la configuración.
+
+Antes de un reintento, cotejar la rama remota, el árbol aprobado, la noticia y el despliegue. Si ya se recuperó la noticia en una entrega revisada, dejar correr el siguiente turno normal. Un cambio del plazo no inicia otro envío.
