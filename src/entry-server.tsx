@@ -40,6 +40,7 @@ const pages = import.meta.glob<PageComponent>('./pages/*.tsx', {
 })
 
 export { origin, publication }
+export { searchIndex } from './search/build'
 export { categories, selectNews } from './reports'
 export { newsPath }
 export { previousRiverLink } from './rios/model'

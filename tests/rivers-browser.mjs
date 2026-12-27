@@ -35,6 +35,7 @@ async function checkHeader(page) {
         '.brand',
         '.riverPicker',
         '.riverAtlasLink',
+        '.openSearch',
         '.theme',
         '.menuButton',
         'nav ul',

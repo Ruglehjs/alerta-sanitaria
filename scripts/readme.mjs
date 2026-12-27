@@ -161,6 +161,25 @@ try {
   await page.locator('.caseIntro img').evaluate((img) => img.decode())
   await page.waitForLoadState('load')
   await shot('cronologia', '.caseIntro', '.presidents')
+  await page.goto(base.href)
+  await page.locator('main[data-ready=true] .picture img').evaluate((img) => img.decode())
+  for (const dark of [true, false]) {
+    if ((await theme.getAttribute('aria-checked')) !== String(dark))
+      await theme.click()
+    await page.locator('.openSearch').click()
+    await page.getByRole('searchbox').fill('Manganeso')
+    await page.locator('#group-mediciones').waitFor()
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
+      const name = width === 390 ? 'buscador-movil' : 'buscador'
+      await page.screenshot({
+        path: dir + '/' + name + (dark ? '-oscuro' : '-claro') + '.png',
+        animations: 'disabled',
+      })
+    }
+    await page.keyboard.press('Escape')
+    await page.locator('.siteSearch').waitFor({ state: 'hidden' })
+  }
 } finally {
   await browser.close()
 }

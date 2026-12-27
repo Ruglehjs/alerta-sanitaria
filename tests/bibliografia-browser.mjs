@@ -15,12 +15,13 @@ async function download(page, locator) {
 }
 
 async function audit(page) {
-  await page.evaluate(() =>
-    globalThis.scrollTo({ top: 0, behavior: 'instant' }),
-  )
   await page.locator('.bibStudy').evaluate(async (article) => {
+    // La apertura enfoca el resumen en el próximo cuadro, incluso sin movimiento.
+    // Esperar ese desplazamiento antes de fijar la vista que examina Axe.
+    await new Promise(globalThis.requestAnimationFrame)
     const animations = article.getAnimations({ subtree: true })
     await Promise.allSettled(animations.map((animation) => animation.finished))
+    globalThis.scrollTo({ top: 0, behavior: 'instant' })
   })
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])

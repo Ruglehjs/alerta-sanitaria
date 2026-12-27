@@ -8,6 +8,7 @@ import {
   RiSunFill,
 } from '@remixicon/react'
 import { Button } from '@/components/ui/button'
+import { Search } from '@/search/Search'
 import { logoUrl } from '@/logo'
 import { socialPath } from '@/share/identity'
 import {
@@ -227,6 +228,7 @@ export function Header(props: NavigationProps) {
           </a>
         </div>
         <Sections {...props} />
+        <Search />
         <Button
           className="theme"
           variant="ghost"

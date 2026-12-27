@@ -88,6 +88,19 @@ Si cambia el documento entre turnos, `samples[].source` identifica el original d
 
 **Más → Datos importantes** abre el primer hallazgo del río seleccionado. Las flechas recorren todos los casos. **Ver índice** salta a los titulares. El enlace de cada uno contiene un identificador estable en `hallazgo`. Los enlaces con `vista=fuentes` o `vista=tabla` abren directamente el detalle. La tabla y el CSV comparten las mismas filas. En el [registro de la investigación](datos-importantes.md) se explica el criterio de selección.
 
+## Buscar en todo el sitio
+
+La lupa de la cabecera abre un solo campo para todos los ríos y secciones. Escribe, por ejemplo, «arsénico Loa» o «DGA 423/26». Puedes combinar palabras sin tildes, buscar una fecha o usar un código de muestra. Cada grupo muestra su total y hasta dos ejemplos. **Ver más** abre todas las coincidencias de ese grupo en páginas de 15. **Todos** vuelve al resumen.
+
+Los grupos aparecen en secuencia y el campo se mantiene en su lugar al escribir y borrar. Al abrir un resultado, la lista sigue visible mientras se carga la ficha. Al cerrar, el panel y el fondo se desvanecen juntos. Con movimiento reducido los cambios son inmediatos.
+
+El [índice de búsqueda](../src/search/build.tsx) se genera con la misma edición que las fichas. Se descarga al abrir la lupa. El navegador hace la búsqueda localmente. **Copiar enlace** conserva la consulta, el grupo y la página en el fragmento de la dirección. Al volver desde una ficha con Atrás recuperas el resultado seleccionado. Desde el campo, Enter o la flecha hacia abajo llevan al primer resultado. Escape cierra el buscador y vuelve a la lupa.
+
+| Pantalla | Modo claro | Modo oscuro |
+| --- | --- | --- |
+| Teléfono | [Ver captura](imagenes/buscador-movil-claro.png) | [Ver captura](imagenes/buscador-movil-oscuro.png) |
+| Escritorio | [Ver captura](imagenes/buscador-claro.png) | [Ver captura](imagenes/buscador-oscuro.png) |
+
 ## Navegación y accesibilidad
 
 Las fichas y los controles son accesibles con teclado o toque. Las transiciones respetan la preferencia de movimiento reducido. Si falla la descarga se ofrece reintento y acceso al expediente de la SMA. La consulta de dirección en Mi comuna se procesa en el dispositivo. La geolocalización es opcional y solo se solicita al activar Usar mi ubicación.

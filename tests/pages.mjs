@@ -30,6 +30,26 @@ const assets = {
   },
 }
 
+test('El buscador se genera con los resultados de la edición y no viaja en la portada', () => {
+  const entries = parse('data/busqueda.json')
+  const receipt = parse('series/edicion.json')
+  const counts = Object.groupBy(entries, (entry) => entry.group)
+  assert.equal(
+    counts.mediciones.filter((entry) => entry.href.startsWith('/mediciones'))
+      .length,
+    receipt.readings,
+  )
+  assert(
+    counts.mediciones.some((entry) =>
+      entry.href.startsWith('/rios/loa/mediciones?dato='),
+    ),
+  )
+  assert(
+    counts.fuentes.some((entry) => entry.href.includes('snifa.sma.gob.cl')),
+  )
+  assert(!file('index.html').includes('busqueda.json'))
+})
+
 test('La portada mantiene acotado el JS inicial y la cronología conserva sus fuentes sin JS', () => {
   const home = file('index.html')
   const scripts = [

@@ -1,3 +1,5 @@
+import { slug } from '@/rios/model'
+import { useTarget } from '@/search/target'
 import { irrigationStandard } from '@/rios/measurements'
 import { IrrigationFindings } from '@/explorer/WaterContext'
 import { PhotoCredits } from '@/rios/PhotoCredits'
@@ -77,14 +79,8 @@ const archivedPortraits = [
   ],
 ] as const
 
-export default function Sources({
-  data,
-  clock,
-}: {
-  data: Snapshot
-  clock: number
-}) {
-  const items: [string, React.ReactNode][] = [
+export function sourceSections(data: Snapshot): [string, React.ReactNode][] {
+  return [
     [
       'Mediciones y certificados',
       <>
@@ -800,6 +796,21 @@ export default function Sources({
       </>,
     ],
   ]
+}
+
+export default function Sources({
+  data,
+  clock,
+  search,
+}: {
+  data: Snapshot
+  clock: number
+  search?: string
+}) {
+  const items = sourceSections(data)
+  const selected = new URLSearchParams(search).get('seccion')
+  const target = items.find(([title]) => slug(title) === selected)
+  useTarget(target ? 'fuente-' + selected : undefined)
   return (
     <>
       <StudyNotes />
@@ -813,7 +824,11 @@ export default function Sources({
         </div>
       </section>
       <Card className="panel">
-        <Accordion type="multiple">
+        <Accordion
+          key={selected}
+          type="multiple"
+          defaultValue={selected ? [selected] : []}
+        >
           {items.map(([title, content], i) => {
             const Icon = [
               LibraryBig,
@@ -832,7 +847,12 @@ export default function Sources({
               i === items.length - 1 ||
               title === 'Agua potable, riego y alimentos'
             return (
-              <AccordionItem key={title} value={String(i)}>
+              <AccordionItem
+                key={title}
+                value={slug(title)}
+                id={'fuente-' + slug(title)}
+                tabIndex={-1}
+              >
                 <AccordionTrigger>
                   <span className="flex items-center gap-3">
                     <Icon className="size-5 text-primary" />
