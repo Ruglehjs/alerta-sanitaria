@@ -30,8 +30,21 @@ const assets = {
   },
 }
 
+test('Los JSON publicados en data coinciden con el inventario de fuentes de Linux', () => {
+  const inventory = (folder) =>
+    readdirSync(folder, { recursive: true })
+      .filter((name) => name.endsWith('.json'))
+      .sort()
+  assert.deepEqual(inventory(join(dist, 'data')), inventory('public/data'))
+})
+
 test('El buscador se genera con los resultados de la edición y no viaja en la portada', () => {
-  const entries = parse('data/busqueda.json')
+  const entries = parse('series/busqueda.json')
+  assert(
+    file('_redirects').includes(
+      '/data/busqueda.json /series/busqueda.json 302',
+    ),
+  )
   const receipt = parse('series/edicion.json')
   const counts = Object.groupBy(entries, (entry) => entry.group)
   assert.equal(
@@ -437,10 +450,13 @@ test('Los índices diferidos y las páginas publicadas conservan cada medición 
   assert.equal(pages.size, receipt.pages)
   assert([...pages].some((name) => 'series/' + name === receipt.probe))
   assert.deepEqual(new Set(readdirSync(join(dist, 'series/indice'))), indices)
-  const published = readdirSync(join(dist, 'series')).filter(
-    (n) => n.endsWith('.json') && n !== 'edicion.json',
+  const published = readdirSync(join(dist, 'series')).filter((n) =>
+    n.endsWith('.json'),
   )
-  assert.deepEqual(new Set(published), pages)
+  assert.deepEqual(
+    new Set(published),
+    new Set([...pages, 'edicion.json', 'busqueda.json']),
+  )
 })
 
 test('La portada comparte la fotografía del Mapocho con el dominio en ambos formatos', () => {

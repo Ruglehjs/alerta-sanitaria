@@ -32,6 +32,7 @@ export default async function data(request) {
 }
 export const config = {
   path: [
+    '/series/busqueda.json',
     '/data/busqueda.json',
     '/data/mediciones.csv',
     '/data/revision.json',

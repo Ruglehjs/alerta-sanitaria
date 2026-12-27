@@ -95,7 +95,7 @@ export async function checkSearch(base, browser) {
       if (m.type() === 'error') problems.push(m.text())
     })
     page.on('request', (r) => {
-      if (r.url().includes('/data/busqueda.json')) requests.push(r.url())
+      if (r.url().includes('/series/busqueda.json')) requests.push(r.url())
     })
     const trigger = page.getByRole('button', {
       name: 'Buscar en todo el sitio',

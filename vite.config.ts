@@ -11,7 +11,7 @@ export default defineConfig(({ isSsrBuild }) => ({
       name: 'busqueda-local',
       configureServer(server) {
         server.middlewares.use(
-          '/data/busqueda.json',
+          '/series/busqueda.json',
           async (_req, res, next) => {
             try {
               const { searchIndex } = await server.ssrLoadModule(
