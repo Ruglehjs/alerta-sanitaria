@@ -1,9 +1,6 @@
 /* Los tonos cálidos marcan medidas o datos pendientes, sin calificar el riesgo. */
 .studyNotes,
 .timeline .studyPanel {
-  --study-warm: light-dark(#865000, #ffda68);
-  --study-leaf: light-dark(#106749, #68dca3);
-  --study-blue: light-dark(#006787, #86ccff);
   line-height: 1.55;
 }
 

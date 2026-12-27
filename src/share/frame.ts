@@ -1,4 +1,5 @@
 import { display, left, painter, right, sans, width } from '../datos/lienzo'
+import { logoUrl } from '../logo'
 import { shareDomain } from './identity'
 import { png } from './png'
 
@@ -13,7 +14,7 @@ export async function shareFrame() {
   const p = painter(ctx)
   const { colors, text, box, paragraph } = p
   const logo = new Image()
-  logo.src = '/gota.svg?v=3'
+  logo.src = logoUrl()
   const [image] = await Promise.allSettled([
     logo.decode(),
     document.fonts.load('700 96px ' + display),

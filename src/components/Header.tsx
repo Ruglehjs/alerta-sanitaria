@@ -8,6 +8,8 @@ import {
   RiSunFill,
 } from '@remixicon/react'
 import { Button } from '@/components/ui/button'
+import { logoUrl } from '@/logo'
+import { socialPath } from '@/share/identity'
 import {
   links,
   riverPath,
@@ -142,10 +144,25 @@ function Sections({ page, station, metal, river, reading }: NavigationProps) {
 
 export function Header(props: NavigationProps) {
   const [dark, setDark] = useState(true)
-  useEffect(
-    () => setDark(document.documentElement.classList.contains('dark')),
-    [],
-  )
+  const logo = useRef<HTMLImageElement>(null)
+  useEffect(() => {
+    const root = document.documentElement
+    setDark(root.classList.contains('dark'))
+    const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
+    function updateLogo() {
+      const url = logoUrl()
+      if (logo.current) logo.current.src = url
+      if (icon) icon.href = url
+    }
+    updateLogo()
+    const observer = new MutationObserver(updateLogo)
+    observer.observe(root, { attributeFilter: ['class', 'data-paleta'] })
+    import.meta.hot?.on('vite:afterUpdate', updateLogo)
+    return () => {
+      observer.disconnect()
+      import.meta.hot?.off('vite:afterUpdate', updateLogo)
+    }
+  }, [])
   function theme(on: boolean) {
     const update = () => {
       document.documentElement.classList.toggle('dark', on)
@@ -167,7 +184,13 @@ export function Header(props: NavigationProps) {
     <header className="siteHeader">
       <div className="wrap bar">
         <a className="brand" href={scopedPath(props.river, 'rio')}>
-          <img src="/gota.svg?v=3" width="38" height="38" alt="" />
+          <img
+            ref={logo}
+            src={socialPath + '/gota.svg'}
+            width="38"
+            height="38"
+            alt=""
+          />
           <span>
             Alerta Sanitaria<small>Monitoreo ciudadano</small>
           </span>

@@ -488,15 +488,15 @@ header.siteHeader {
 }
 .heroActions .share {
   padding-inline: 22px;
-  color: var(--on-highlight);
-  background: var(--highlight);
+  color: var(--on-action);
+  background: var(--action);
 }
 .dark .heroActions .share:hover {
   filter: brightness(1.08);
 }
 :root:not(.dark) {
   .heroActions .share:hover {
-    background: var(--primary-hover);
+    background: var(--action-hover);
   }
   .heroActions a svg,
   .riverWeek a svg,
@@ -760,8 +760,8 @@ header.siteHeader {
   min-height: 44px;
 }
 .shareButtons [data-variant='default']:not(:disabled, :hover) {
-  background: var(--highlight);
-  color: var(--on-highlight);
+  background: var(--action);
+  color: var(--on-action);
 }
 
 @media (max-width: 1015px) and (scripting: none) {

@@ -1,11 +1,18 @@
-/* Paletas del sitio. Para cambiar el aspecto general basta con editar
-   los dos primeros bloques. Los detalles por sección están más abajo. */
+/* index.html elige la paleta del sitio y sus miniaturas. Los dos primeros
+   bloques son la base y las variantes data-paleta están al final. */
 
 /* Claro */
 :root {
   color-scheme: light;
   --primary: #c41620;
   --on-primary: #fff;
+  --logo-fill: #f03a32;
+  --logo-ink: #101010;
+  --highlight: var(--primary);
+  --on-highlight: var(--on-primary);
+  --action: var(--highlight);
+  --on-action: var(--on-highlight);
+  --action-hover: color-mix(in srgb, var(--action) 90%, black);
   --paper: #fff;
   --ink: #111;
   --quiet: #494949;
@@ -38,6 +45,8 @@
   color-scheme: dark;
   --primary: #f8cd5c;
   --on-primary: #101010;
+  --highlight: #ffda60;
+  --on-highlight: #121915;
   --paper: #141515;
   --ink: #f7f6f0;
   --quiet: #bdbebc;
@@ -88,8 +97,6 @@
 :root {
   --hero-bg: var(--paper);
   --hero-ink: var(--ink);
-  --highlight: var(--primary);
-  --on-highlight: var(--on-primary);
   --hero-hover: var(--dim);
   --hero-reference: var(--quiet);
   --hero-divider: var(--line2);
@@ -111,8 +118,6 @@
   --hero-bg:
     radial-gradient(ellipse at 65% 4%, #544e47, transparent 76%), #111314;
   --hero-ink: #fff;
-  --highlight: #ffda60;
-  --on-highlight: #121915;
   --hero-hover: #ffffff15;
   --hero-select-hover: #363633;
   --hero-reference: #cedae3;
@@ -134,12 +139,26 @@
   --week-unit: #d5e2ef;
   --week-date: #d2deea;
   --week-missing: #e3e5e4;
-  --week-halo: #ffdc5c38;
+  --week-halo: color-mix(in srgb, var(--highlight) 22%, transparent);
   --week-shadow: #071521;
   --share-preview: #081722;
-  --share-highlight: #ffdc5c;
   --share-muted: #d6e0e7;
   --share-rule: #ffffff52;
+}
+
+/* Ilustraciones y fichas de alimentos */
+:root {
+  --art-ground: #efefed;
+  --study-warm: #865000;
+  --study-leaf: #106749;
+  --blue: #006787;
+  --study-blue: var(--blue);
+}
+:root.dark {
+  --art-ground: #252626;
+  --study-warm: #ffda68;
+  --study-leaf: #68dca3;
+  --blue: #86ccff;
 }
 
 /* Aviso, tablas y cronología */
@@ -234,4 +253,333 @@
   --provider-8: #995898;
   --provider-9: #657a80;
   --provider-10: #cf6448;
+}
+
+/* En desarrollo abre /?paleta=fiordo para comparar con la paleta activa. */
+:root[data-paleta='fiordo'] {
+  --comparison: var(--primary);
+  --primary: #006375;
+  --paper: #f0f9fa;
+  --ink: #092d3c;
+  --highlight: #ba2031;
+}
+:root.dark[data-paleta='fiordo'] {
+  --primary: #56e1e1;
+  --paper: #092634;
+  --night: #051b28;
+  --ink: #effdff;
+  --highlight: #ffda62;
+  --high: #ff8882;
+}
+:root[data-paleta='arcilla'] {
+  --primary: #933b19;
+  --paper: #fff6e6;
+  --ink: #3c201d;
+  --highlight: #ac1827;
+}
+:root.dark[data-paleta='arcilla'] {
+  --primary: #ffac70;
+  --paper: #301c20;
+  --night: #211216;
+  --ink: #fff4dd;
+  --highlight: #ffc952;
+  --high: #ff8387;
+}
+:root[data-paleta='cordillera'] {
+  --comparison: var(--primary);
+  --primary: #353eb4;
+  --paper: #f3f4ff;
+  --ink: #191d4a;
+  --highlight: #bc143e;
+}
+:root.dark[data-paleta='cordillera'] {
+  --primary: #a9b5ff;
+  --paper: #171d47;
+  --night: #0e1133;
+  --ink: #f6f5ff;
+  --highlight: #ffe578;
+  --high: #ff91a9;
+}
+:root[data-paleta='bosque'] {
+  --comparison: var(--primary);
+  --primary: #2e612e;
+  --paper: #f5f8e9;
+  --ink: #173621;
+  --highlight: #b6221a;
+}
+:root.dark[data-paleta='bosque'] {
+  --primary: #b8e885;
+  --paper: #102c24;
+  --night: #081e18;
+  --ink: #f4fae8;
+  --highlight: #ffdd54;
+  --high: #ff927a;
+}
+
+/* Faro · azul con dos acentos a ambos lados del naranja. */
+:root[data-paleta='faro'] {
+  --primary: #003049;
+  --paper: #fffdf6;
+  --ink: #082a40;
+  --highlight: #b11919;
+  --high: #a11313;
+  --header-tint: #fff1b9;
+}
+:root.dark[data-paleta='faro'] {
+  --primary: var(--highlight);
+  --paper: #03304f;
+  --night: #032135;
+  --ink: #fffdf6;
+  --highlight: #ffd83d;
+  --high: #ff8a8a;
+  --surface-tint: #85cfff;
+}
+
+/* Pizarra · grises azulados, marca en tinta o blanco y acento ámbar. */
+:root[data-paleta='pizarra'] {
+  --primary: #222831;
+  --paper: #f9fafb;
+  --ink: #191e26;
+  --highlight: #ad1f2a;
+  --high: #ab1825;
+}
+:root.dark[data-paleta='pizarra'] {
+  --primary: #f5f8ff;
+  --paper: #222831;
+  --night: #14191f;
+  --ink: #f8f9fc;
+  --highlight: #ffd369;
+  --high: #ff9386;
+}
+
+/* Malva · violeta y amarillo en la rueda tradicional. */
+:root[data-paleta='malva'] {
+  --primary: #65348b;
+  --paper: #fcf8ff;
+  --ink: #1f1235;
+  --highlight: #b61938;
+  --high: #a71332;
+}
+:root.dark[data-paleta='malva'] {
+  --primary: #dbbaff;
+  --paper: #2d1c3c;
+  --night: #1f1235;
+  --ink: #fff9ff;
+  --highlight: #fbdd74;
+  --high: #ff8c90;
+}
+
+/* Marea · tríada de verde azulado, violeta y amarillo (168°, 288°, 48°). */
+:root[data-paleta='marea'] {
+  --primary: #742588;
+  --paper: #f0f9f7;
+  --ink: #112c27;
+  --header-tint: #cfece7;
+  --surface-tint: #247462;
+  --highlight: #b11c36;
+}
+:root.dark[data-paleta='marea'] {
+  --primary: #ecb1fb;
+  --paper: #112c27;
+  --night: #0b1d1a;
+  --ink: #effbf9;
+  --highlight: #fbda56;
+  --high: #ff8e82;
+  --surface-tint: #82ddcb;
+}
+
+/* Una sola familia de color para la marca y la curva. Los botones usan
+   otro grado de la escala y la foto se apoya sobre una base neutra. */
+:root:is(
+  [data-paleta='carbon'],
+  [data-paleta='nord'],
+  [data-paleta='petroleo'],
+  [data-paleta='grafito']
+) {
+  --highlight: var(--primary);
+  --surface-tint: var(--ink);
+  --header-tint: var(--paper);
+  --comparison: var(--quiet);
+  --primary-hover: var(--action-hover);
+  --on-action: #fff;
+
+  &.dark {
+    --high: #ff8389;
+
+    /* El borde translúcido de Tailwind como fondo aclaraba demasiado
+       los botones de Cronología y Mi comuna, especialmente en Nord. */
+    & :where([data-variant='outline']:not([aria-pressed='true'])) {
+      background-color: var(--panel);
+      &:hover {
+        background-color: var(--lift);
+      }
+    }
+  }
+
+  &.dark .heroActions .share:hover {
+    filter: none;
+    background: var(--action-hover);
+  }
+
+  & .hero :is(.samplePlace, [data-slot='select-trigger']) svg {
+    color: var(--hero-reference);
+  }
+}
+
+/* IBM Carbon · grises neutros, grado 60 para acciones y 70/40 para datos. */
+:root:is([data-paleta='carbon'], [data-paleta='petroleo']) {
+  --paper: #fff;
+  --ink: #161616;
+  --plot-surface: #f4f4f4;
+  &.dark {
+    --paper: #161616;
+    --night: #161616;
+    --ink: #f4f4f4;
+    --plot-surface: #262626;
+  }
+}
+:root[data-paleta='carbon'] {
+  --primary: #0043ce;
+  --action: #0f62fe;
+}
+:root.dark[data-paleta='carbon'] {
+  --primary: #78a9ff;
+}
+:root[data-paleta='petroleo'] {
+  --primary: #005d5d;
+  --action: #007d79;
+  --reading-ok: #356111;
+  --atlas-water: var(--action);
+  --waterway: var(--atlas-water);
+  --basin-river: var(--atlas-water);
+  --marker-station: var(--action);
+}
+:root.dark[data-paleta='petroleo'] {
+  --primary: #08bdba;
+  --reading-ok: #a3e886;
+  --atlas-water: #9ef0f0;
+  --atlas-land: #005d5d;
+  --marker-cluster: var(--atlas-land);
+  --marker-focus: var(--primary);
+  --marker-active: var(--atlas-water);
+}
+
+/* Nord · Polar Night, Snow Storm y Frost. */
+:root[data-paleta='nord'] {
+  --primary: #4c566a;
+  --action: #2e3440;
+  --paper: #f9fafc;
+  --ink: #2e3440;
+  --comparison: #005d5d;
+}
+:root.dark[data-paleta='nord'] {
+  --primary: #88c0d0;
+  --action: #d8dee9;
+  --on-action: #2e3440;
+  --paper: #2e3440;
+  --night: #242933;
+  --ink: #eceff4;
+  --high: #ff9f9f;
+  --comparison: #eceff4;
+}
+
+/* Radix Slate · el color queda reservado para el estado y la comparación. */
+:root[data-paleta='grafito'] {
+  --primary: #1c2024;
+  --action: #272a2d;
+  --paper: #fcfcfd;
+  --ink: #1c2024;
+  --comparison: #0043ce;
+  --chart-limit: #60646c;
+}
+:root.dark[data-paleta='grafito'] {
+  --primary: #edeef0;
+  --action: #fcfcfd;
+  --on-action: #111113;
+  --paper: #18191b;
+  --night: #111113;
+  --ink: #edeef0;
+  --comparison: #78a9ff;
+}
+
+/* La marca, el mapa, las ilustraciones y el PNG comparten la paleta. */
+:root:is(
+  [data-paleta='fiordo'],
+  [data-paleta='arcilla'],
+  [data-paleta='cordillera'],
+  [data-paleta='bosque'],
+  [data-paleta='faro'],
+  [data-paleta='pizarra'],
+  [data-paleta='malva'],
+  [data-paleta='marea'],
+  [data-paleta='carbon'],
+  [data-paleta='nord'],
+  [data-paleta='petroleo'],
+  [data-paleta='grafito']
+) {
+  --logo-fill: var(--primary);
+  --logo-ink: var(--on-primary);
+  --tint: var(--surface-tint, var(--primary));
+  --night: var(--header-tint, color-mix(in srgb, var(--tint) 6%, var(--paper)));
+  --panel: color-mix(in srgb, white 65%, var(--paper));
+  --quiet: color-mix(in srgb, var(--ink) 79%, var(--paper));
+  --lift: color-mix(in srgb, var(--tint) 9%, var(--paper));
+  --rule: color-mix(in srgb, var(--ink) 19%, var(--paper));
+  --line2: color-mix(in srgb, var(--ink) 39%, var(--paper));
+  --input-border: color-mix(in srgb, var(--ink) 60%, var(--paper));
+  --art-ground: var(--lift);
+  --chart-bg: var(--plot-surface, var(--lift));
+  --chart-muted: var(--quiet);
+  --chart-control: var(--input-border);
+  --chart-grid: color-mix(in srgb, var(--ink) 26%, var(--chart-bg));
+  --chart-second: var(--comparison, var(--blue));
+  --chart-warning: var(--reading-high);
+  --chart-ok: var(--reading-ok);
+  --grid-rule: var(--rule);
+  --row-rule: var(--line2);
+  --portrait-bg: var(--primary);
+  --map-bg: var(--paper);
+  --town: var(--lift);
+  --town-border: var(--paper);
+  --town-hover: var(--rule);
+  --town-selected: var(--dim);
+  --atlas-sea: color-mix(in srgb, var(--atlas-water) 12%, var(--paper));
+  --share-preview: var(--lift);
+  --share-bg: var(--paper);
+
+  &.dark {
+    --on-primary: var(--night);
+    --on-highlight: var(--night);
+    --panel: color-mix(in srgb, var(--tint) 6%, var(--paper));
+    --dim: color-mix(in srgb, var(--tint) 14%, var(--paper));
+    --chart-bg: var(--plot-surface, var(--panel));
+    --chart-limit: var(--reading-high);
+    --bullet-bg: color-mix(in srgb, var(--high) 10%, var(--night));
+    --bullet-ink: color-mix(in srgb, var(--high) 48%, var(--ink));
+    --bullet-rule: color-mix(in srgb, var(--high) 32%, var(--night));
+    --hero-ink: var(--ink);
+    --hero-reference: var(--quiet);
+    --hero-select-hover: var(--lift);
+    --hero-bg:
+      radial-gradient(ellipse at 64% 0%, var(--dim), transparent 74%),
+      var(--night);
+    --photo-shade: color-mix(in srgb, var(--night) 60%, transparent);
+    --photo-mobile:
+      linear-gradient(98deg, var(--night), transparent 96%),
+      linear-gradient(
+        to top,
+        var(--night) 12%,
+        var(--photo-shade) 59%,
+        transparent 80%,
+        var(--photo-shade)
+      );
+    --week-unit: var(--quiet);
+    --week-date: var(--quiet);
+    --week-shadow: var(--night);
+    --share-muted: var(--quiet);
+    --share-bg: var(--night);
+    --trace: var(--highlight);
+    --trace-high: var(--high);
+    --study-warm: var(--highlight);
+  }
 }

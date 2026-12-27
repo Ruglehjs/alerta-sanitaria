@@ -17,7 +17,7 @@ Usa el [carrusel del Maipo](maipo-upla-pucv-26-dic/vista-previa.png) como refere
 | Texto y gráfico | IBM Plex Sans de 42–46 px para el texto. Como punto de partida, 40–49 px para las cifras y rótulos del gráfico. Mantén juntos el número y su unidad. |
 | Pie | Línea fina de 2 px, 26 px de separación y referencia a la izquierda en 33 px. Borde inferior a 49 px. Reserva al menos 25 px libres sobre la línea. |
 
-Los carruseles usan fondo oscuro, texto claro y amarillo. Usa los colores de [themes.css](../../src/themes.css). En Compartir conserva el tema elegido. El énfasis `--highlight` es rojo en claro y amarillo en oscuro. Mantén el logo rojo. El color acompaña una palabra, un valor o una posición que también explique el resultado.
+Los carruseles usan fondo oscuro, texto claro y amarillo. Usa los colores de [themes.css](../../src/themes.css). Mantén el logo rojo en los carruseles. En las descargas de **Compartir** del sitio, el logo y la curva siguen la [paleta activa](../../docs/interfaz.md#cambiar-los-colores) y el modo elegido por el visitante. El color acompaña una palabra, un valor o una posición que también explique el resultado.
 
 ## Cómo contar la historia
 

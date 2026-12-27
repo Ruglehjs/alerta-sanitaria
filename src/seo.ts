@@ -7,7 +7,7 @@ import {
   type Station,
 } from './data'
 import { gauges } from './geo'
-import { monitoringSource, shareDomain } from './share/identity'
+import { monitoringSource, shareDomain, socialPath } from './share/identity'
 import cards from './cards.json'
 import potable from '../public/data/resumen-potable.json' with { type: 'json' }
 import { links, route, type Initial } from './navigation'
@@ -280,12 +280,7 @@ export function head(initial: Initial) {
                   ? '/aportes-ciudadanos?aporte=bibliografia'
                   : '/' + page)
   const cover = key === 'RM-LA'
-  const image =
-    origin +
-    (page === 'rio' || page === 'datos-importantes'
-      ? '/social/v3/'
-      : '/social/v2/') +
-    key.toLowerCase()
+  const image = origin + socialPath + '/' + key.toLowerCase()
   const photo = page === 'rio' ? photos[riverForStation(station)] : null
   const alt =
     (selectedCase ? title : cards[key as keyof typeof cards].join(' · ')) +

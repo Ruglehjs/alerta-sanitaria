@@ -9,10 +9,14 @@ import {
   monitoringSource,
   photoCredit,
   shareDomain,
+  socialPath,
 } from '../src/share/identity.ts'
 import { drawSymbol } from '../src/datos/simbolos.ts'
 
 const base64 = (path) => readFileSync(path).toString('base64')
+const folder = 'public' + socialPath
+const root = readFileSync('index.html', 'utf8').match(/<html\b[^>]*>/)[0]
+const logo = readFileSync('public/gota.svg', 'utf8')
 const font = (name) =>
   base64(
     `node_modules/@fontsource-variable/${name}/files/${name}-latin-wght-normal.woff2`,
@@ -38,7 +42,7 @@ try {
   const page = await browser.newPage({
     viewport: { width: 1200, height: 630 },
   })
-  await page.setContent(`<!doctype html><html lang="es-CL"><meta charset="utf-8">
+  await page.setContent(`<!doctype html>${root}<meta charset="utf-8">
   <style>
   ${readFileSync('src/themes.css', 'utf8')}
   @font-face {font-family:Display; font-weight:700; src:url(data:font/woff2;base64,${base64('node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2')})}
@@ -49,7 +53,7 @@ try {
     background:linear-gradient(transparent 59%, #071511e0 95%)}
   header, footer {position:absolute; width:548px; left:calc(50% - 274px); display:flex; align-items:center}
   header {top:6vh; gap:12px; font:630 37px Plex; letter-spacing:-.028em}
-  header img {width:55px}
+  header svg {width:55px; height:55px; fill:var(--logo-fill); color:var(--logo-ink)}
   header b {margin-left:auto; color:var(--highlight); font:600 28px Plex; letter-spacing:.02em}
   h1 {font:700 104px/1 Display; letter-spacing:-.015em; margin:0}
   footer {bottom:6vh; height:53px; padding-top:11px; border-top:2px solid #ffffff60;
@@ -68,9 +72,26 @@ try {
   .insights .symbols {display:block; margin-bottom:12px}
   .insights h1 {font-size:90px}
   </style><i class="mark"></i><svg class="map" viewBox="0 0 150 630"></svg><img class="photo">
-  <main><header><img src="data:image/svg+xml;base64,${base64('public/gota.svg')}">${shareDomain}<b></b></header>
+  <main><header>${logo}${shareDomain}<b></b></header>
   <canvas class="symbols" width="1200" height="266"></canvas>
   <h1>Mapocho</h1><div class="place"></div><footer><span></span></footer></main></html>`)
+  mkdirSync(folder, { recursive: true })
+  // La pestaña y el HTML sin JavaScript también necesitan la marca de la
+  // edición. El SVG externo no hereda las variables del documento.
+  const icon = await page.evaluate(() => {
+    const svg = document.querySelector('header svg')
+    const style = getComputedStyle(svg)
+    document.documentElement.classList.add('dark')
+    const copy = svg.cloneNode(true)
+    copy.setAttribute('fill', style.fill)
+    copy.setAttribute('color', style.color)
+    document.documentElement.classList.remove('dark')
+    const light = document.createElementNS(svg.namespaceURI, 'style')
+    light.textContent = `@media (prefers-color-scheme: light) { :root { fill: ${style.fill}; color: ${style.color} } }`
+    copy.append(light)
+    return copy.outerHTML
+  })
+  writeFileSync(folder + '/gota.svg', icon + '\n')
   await page.addScriptTag({ content: drawSymbol.toString() })
   const sections = {
     mediciones: 'Mediciones',
@@ -94,8 +115,6 @@ try {
         'data:image/jpeg;base64,' + base64('public/photos/' + river + '.jpg'),
     }
     const insights = id === 'datos-importantes'
-    const folder = cover || insights ? 'public/social/v3' : 'public/social/v2'
-    mkdirSync(folder, { recursive: true })
     // Mantener todas las palabras dentro del recorte cuadrado central.
     await page.evaluate(
       async ({
@@ -153,8 +172,11 @@ try {
               'path',
             )
             shape.setAttribute('d', d)
-            shape.setAttribute('stroke', '#141515')
-            shape.setAttribute('fill', active ? '#ffdc5c' : '#636965')
+            shape.setAttribute('stroke', 'var(--paper)')
+            shape.setAttribute(
+              'fill',
+              active ? 'var(--highlight)' : 'var(--line2)',
+            )
             svg.append(shape)
           }
         document.body.classList.toggle('cover', cover)

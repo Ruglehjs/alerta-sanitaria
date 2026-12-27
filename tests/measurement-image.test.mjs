@@ -78,7 +78,8 @@ function checkFrame(source) {
   assert(
     pictures.some(
       ([src, x, y, w, h]) =>
-        src.startsWith('/gota.svg') &&
+        src.startsWith('data:image/svg+xml,') &&
+        decodeURIComponent(src).includes('fill:--logo-fill;color:--logo-ink') &&
         x === 58 &&
         y === 44 &&
         w === 70 &&

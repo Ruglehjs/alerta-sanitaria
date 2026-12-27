@@ -89,15 +89,15 @@ html[data-filtros]
 }
 .insightControls .insightShare {
   height: 44px;
-  background: var(--highlight);
-  color: var(--on-highlight);
+  background: var(--action);
+  color: var(--on-action);
   padding-inline: 18px;
   font-weight: 650;
   font-size: 15px;
 }
 .insightShare:hover {
-  background: var(--primary-hover);
-  color: var(--on-primary);
+  background: var(--action-hover);
+  color: var(--on-action);
 }
 /* Compartir conserva la descripción para lectores de pantalla. La lámina
    lleva su propio titular y ocupa el ancho disponible en el teléfono. */

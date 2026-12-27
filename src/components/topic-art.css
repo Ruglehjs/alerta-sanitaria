@@ -1,5 +1,4 @@
 .topicArt {
-  --art-ground: #efefed;
   --art-sheet: var(--paper);
   position: relative;
   grid-column: 1 / -1;
@@ -11,9 +10,6 @@
   overflow: hidden;
   border-radius: 8px;
   container-type: inline-size;
-}
-.dark .topicArt {
-  --art-ground: #252626;
 }
 .topicArt > svg {
   display: block;

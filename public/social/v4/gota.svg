@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" fill="rgb(8, 189, 186)" color="rgb(22, 22, 22)">
+  <title>Alerta Sanitaria</title>
+  <path stroke="currentColor" stroke-width="4" stroke-linejoin="round" d="M41 10.5Q48-2 55 10.5L92 77Q98 89 85 89H11Q-2 89 4 77Z"></path>
+  <path fill="currentColor" d="M51 26C31 47 68 43 68 59C68 73 42 75 44 89H17C23 71 53 69 53 60S24 44 51 26Z"></path>
+<style>@media (prefers-color-scheme: light) { :root { fill: rgb(0, 93, 93); color: rgb(255, 255, 255) } }</style></svg>
