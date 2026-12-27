@@ -599,32 +599,37 @@ test('Solo los aportes válidos y guardados en KV se envían al formulario de Ne
   assert.equal(send.mock.calls.at(-1).arguments[1].body.get('fuente'), '')
 })
 
-test('Las 152 lecturas de riego y sus horarios están disponibles sin JavaScript', () => {
+test('Las 159 lecturas de riego y sus turnos están disponibles sin JavaScript', () => {
   const reports = [
+    'riego-2026-12-25-c39',
+    'riego-2026-12-25-c38',
     'riego-2026-12-23-c26',
     'riego-2026-12-22-c25',
     'riego-2026-12-22-c24',
     'riego',
+    'riego-2026-12-20-c20',
   ].map((name) => parse('data/' + name + '.json'))
   const sites = reports.flatMap((r) => r.sites)
   const html = file('alimentos.html')
   const section = html.match(/<section class="irrigation".*?<\/section>/s)[0]
   const original = section.match(/<noscript>(.*?)<\/noscript>/s)[1]
   const tables = [...original.matchAll(/<details\b.*?<\/details>/gs)]
-  assert.equal(sites.length, 15)
+  assert.equal(sites.length, 18)
   assert.equal(
     sites
       .flatMap((c) => c.samples.flatMap((s) => s.values))
       .filter((v) => v != null).length,
-    152,
+    159,
   )
   assert.equal(tables.length, sites.length)
   for (const [i, { code, samples }] of sites.entries()) {
     const table = tables[i][0]
-    assert(table.includes(code))
+    if (code) assert(table.includes(code))
+    else assert(table.includes('Bocatoma Las Mercedes'))
+    if (!samples[0].time) assert.match(table, /Tarde · Sin hora/)
     assert.deepEqual(
       [...table.matchAll(/<time [^>]*>([^<]+)<\/time>/g)].map((m) => m[1]),
-      samples.map((s) => s.time),
+      samples.map((s) => s.time).filter(Boolean),
     )
     assert.deepEqual(
       [...table.matchAll(/<td>([^<]+)<\/td>/g)].map((m) =>
@@ -637,8 +642,12 @@ test('Las 152 lecturas de riego y sus horarios están disponibles sin JavaScript
   }
   for (const { source, sites } of reports)
     for (const { samples } of sites)
-      for (const { page } of samples)
-        assert(original.includes(source.pdf + '#page=' + page))
+      for (const sample of samples)
+        assert(
+          original.includes(
+            (sample.source ?? source).pdf + '#page=' + sample.page,
+          ),
+        )
   assert(!file('index.html').includes('BC7'))
   assert(!file('potable.html').includes('BC7'))
 })
@@ -669,15 +678,15 @@ test('San Enrique mantiene su fuente y sus horas fuera de las series de laborato
   const details = words(intakeCard)
   assert.match(
     details,
-    /Bocatoma San Enrique.*Agua cruda.*26 dic 2026.*0,601 mg\/L.*SISS.*07:00/,
+    /Bocatoma San Enrique.*Agua cruda.*27 dic 2026.*0,470 mg\/L.*SISS.*07:00/,
   )
   assert.match(
     details,
-    /Máximo parcial del 24 dic.*0,938 mg\/L.*Máximo hasta las 12:00.*Sobre el límite de 0,6 mg\/L/,
+    /Máximo parcial del 24 dic.*0,938 mg\/L.*Máximo hasta las 12:00.*Bajo el límite de 0,6 mg\/L/,
   )
   assert.match(
     details,
-    /25 dic.*0,601 mg\/L.*19:00.*07:00.*0,693 mg\/L.*24 dic.*Aguas Andinas.*0,83 mg\/L.*07:00.*SISS.*0,795 mg\/L.*12:00.*23 dic.*09:00.*0,90 mg\/L/,
+    /26 dic.*07:00.*0,601 mg\/L.*25 dic.*0,601 mg\/L.*19:00.*07:00.*0,693 mg\/L.*24 dic.*Aguas Andinas.*0,83 mg\/L.*07:00.*SISS.*0,795 mg\/L.*12:00.*23 dic.*09:00.*0,90 mg\/L/,
   )
   assert.match(
     intakeCard,
@@ -688,6 +697,8 @@ test('San Enrique mantiene su fuente y sus horas fuera de las series de laborato
     /19 de 19 bocatomas abiertas.*DGA confirmó la reapertura el 26 dic/,
   )
   assert.match(intakeCard, /reabren-las-19-bocatomas/)
+  assert.match(intakeCard, /extienden-paralizacion/)
+  assert.match(intakeCard, /gr-27dic\.JPG/)
   assert.match(intakeCard, /Contingencia-Mapocho\/e5\.png/)
   assert.match(intakeCard, /Grafico_25dic\.png/)
   assert.match(intakeCard, /Grafico_manganeso_web\.png/)
@@ -712,9 +723,28 @@ test('San Enrique mantiene su fuente y sus horas fuera de las series de laborato
   checkFoodBalance(food)
   assert.match(
     words(food),
-    /Las 19 bocatomas de riego están abiertas.*26 dic 2026.*25 de diciembre a las 21:50/,
+    /las 19 bocatomas de riego seguían abiertas.*26 dic 2026.*25 de diciembre a las 21:50/,
   )
-  assert.match(words(food), /conserva un aviso a agricultores/)
+  assert.match(words(food), /El 27 ya no se mostraba/)
+  for (const section of [food, file('fuentes.html')]) {
+    assert.match(words(section), /0,312 mg.L.*05:40.*0,230 mg.L.*tarde/)
+    assert.match(words(section), /788 filas de análisis.*14 muestras.*C39/)
+    assert.match(
+      words(section),
+      /Mallarauco pasó de 2,2 % a 44,9 %.*66,8 % a 44,8 %/,
+    )
+    assert.match(section, /B015_.*?pdf#page=20/)
+  }
+  const sources = file('fuentes.html')
+  assert.match(
+    words(sources),
+    /Minuta 14\/2026 del 22 de diciembre a las 06:15.*minuta 14 de ACHIPIA lleva fecha del 23.*minuta 15 de ACHIPIA está fechada el 26/,
+  )
+  assert.match(
+    sources,
+    /prmID=38112&amp;prmTipo=DOCUMENTO_COMISIONDOCUMENTO#page=3/,
+  )
+  assert.match(sources, /B014_[^"]+pdf#page=1"/)
   assert.match(words(food), /36 productores.*18 hectáreas/)
   assert.match(
     words(food),

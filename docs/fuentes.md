@@ -182,6 +182,10 @@ El productor solo utiliza coordenadas y atributos necesarios para el mapa. El ex
 
 [Planilla de contexto](https://snifa.sma.gob.cl/General/Descargar/2071200009393) del 17 dic, anexo 2, FormatoSMA_Agua superficial2026_complementaria.xlsx. El importador `python -m worker.history` comprueba el hash del archivo revisado y conserva 2.899 resultados anteriores al 9 de diciembre. La columna E contiene una búsqueda de códigos. Solo se compara el valor guardado con el código conocido, sin evaluar fórmulas. Separamos cada laboratorio y no trazamos una tendencia sin método. Los días posteriores usan los anexos diarios contrastados.
 
+### Agua potable · 27 de diciembre
+
+La [SISS](https://www.siss.gob.cl/589/w3-article-24075.html) publicó una [planilla](https://www.siss.gob.cl/589/articles-24075_DatosAA.xlsx?ts=1798379858) y [gráficos](https://www.siss.gob.cl/589/articles-24075_GraficosAA.pdf?ts=1798379871) con resultados preliminares hasta el 26. La última toma de metales de la red fue en Lo Barnechea a las 09:48. El [cotejo por fila](mediciones-rios.md#edición-del-27-de-diciembre) documenta 25 resultados adicionales y la correspondencia de los 775 anteriores. La medición de la captación San Enrique del 27 se presenta por separado.
+
 ### Agua potable · 26 de diciembre
 
 La [SISS](https://www.siss.gob.cl/589/w3-article-24075.html) reemplazó los adjuntos durante la consulta del 26. La [planilla](https://www.siss.gob.cl/589/articles-24075_DatosAA.xlsx?ts=1798297465) conserva los 2.638 resultados anteriores y agrega 105. Siete muestras del 25 aportan 21 resultados de manganeso, arsénico y cobre totales. El [cotejo por fila](mediciones-rios.md#aguas-cordillera) reproduce los 775 resultados de esos tres metales y conserva los enlaces antiguos. Esta actualización de la red de Las Condes, Lo Barnechea y Vitacura mantiene las fechas propias del río y de la captación.
@@ -201,6 +205,10 @@ La SISS actualizó el [comunicado](https://www.siss.gob.cl/589/w3-article-24075.
 El [detalle](../public/data/potable.json) conserva los 622 resultados anteriores y agrega 42 de los días 20 y 21 y cinco de días previos. El [resumen](../public/data/resumen-potable.json) excluye los valores con «<» al calcular los máximos. Para regenerar ambos, ejecutar `python scripts/potable.py RUTA_AL_XLSX` con openpyxl. No se publican domicilios ni identificadores. Estas tres comunas corresponden a agua de la red. La revisión automática de SNIFA solo actualiza la serie diaria del río.
 
 ## Riego y captaciones
+
+### Riego y agua cruda · 27 de diciembre de 2026
+
+El [cotejo del 27](cotejo-2026-12-27.md) identifica siete resultados de ANAM, la lectura de San Enrique del 27 a las 07:00 y el alcance del índice de la DGA. Detalla las páginas, las fechas de consulta, la corrección del modelo de Mallarauco y los anexos pendientes. La tarde del 25 sigue sin hora exacta.
 
 ### Alcance del muestreo de hortalizas del Mapocho
 
@@ -230,7 +238,7 @@ La [Resolución exenta DGA RMS N.º 2425](https://dga.mop.gob.cl/uploads/sites/1
 
 ### Agua de riego del 22 y 23 de diciembre de 2026
 
-El [cotejo de las minutas 13 y 14](mediciones-rios.md#riego) documenta los resultados por turno, las páginas de las tablas y las correcciones de ACHIPIA. El campo `additional` del primer archivo de riego enumera las campañas posteriores.
+El [cotejo de las minutas 13 y 14](mediciones-rios.md#riego) documenta los resultados por turno, las páginas de las tablas y las correcciones de ACHIPIA. El campo `additional` del primer archivo de riego enumera las campañas adicionales.
 
 ### Agua de riego del 21 de diciembre de 2026
 

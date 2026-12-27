@@ -6,8 +6,16 @@ import { governmentUpdate26, healthUpdate26, renewalRequest } from './sources'
 import { gore, health, ficha } from './data'
 import { categories, newsPageSize, paginate } from './newsPages'
 import type { Article } from './rios/model'
-const editionDate = '2026-12-26'
+const editionDate = '2026-12-27'
 const reports = [
+  [
+    "2026-12-26",
+    "Prensa",
+    "24 Horas · TVN",
+    "Lo Barnechea, Vitacura y Las Condes presentaron una querella por las descargas",
+    "TVN informó el sábado que los municipios acudieron a la justicia en Santiago para investigar a Anglo American Sur y a quienes autorizaron las descargas al San Francisco y al Mapocho. Las responsabilidades siguen por determinar.",
+    "https://www.24horas.cl/actualidad/nacional/los-bronces-municipios-presentan-querella-criminal-contra-anglo",
+  ],
   [
     "2026-12-25",
     "Prensa",

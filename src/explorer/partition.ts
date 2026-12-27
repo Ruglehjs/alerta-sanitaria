@@ -1,5 +1,5 @@
 import type { Snapshot } from '../data'
-import { order, pageSize, studyDays } from './model'
+import { pageSize, storageOrder, studyDays } from './model'
 import type { Reading, Study, StudyIndex } from './types'
 
 export type SqlPage = {
@@ -60,7 +60,8 @@ export function partition(
       })
       for (const group of groups.values()) {
         group.sort(
-          (a, b) => order(study.points[b - 1], study.points[a - 1]) || b - a,
+          (a, b) =>
+            storageOrder(study.points[b - 1], study.points[a - 1]) || b - a,
         )
         const { site, parameter } = study.points[group[0] - 1]
         const days = group.map((n) => dates.get(study.points[n - 1].day)!)

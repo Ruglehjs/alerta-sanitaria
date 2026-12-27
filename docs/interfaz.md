@@ -76,11 +76,13 @@ Dentro de una ficha, Mediciones y Cronología llevan a las secciones del río se
 
 ## Agua y alimentos
 
-Los enlaces anteriores `/potable` y `/alimentos` siguen disponibles. Captación muestra agua cruda antes del tratamiento. Agua potable corresponde a la red de distribución. Riego corresponde al agua de los canales. En Alimentos se explica el alcance de los análisis de cultivos y de las medidas comunicadas. Cada resultado conserva sus propias fechas y referencias. La frase que acompaña al dato indica su significado incluso sin color.
+Los enlaces anteriores `/potable` y `/alimentos` siguen disponibles. Captación muestra agua cruda antes del tratamiento. Agua potable corresponde a la red de distribución. Riego distingue la bocatoma y el interior del canal. En Alimentos se explica el alcance de los análisis de cultivos y de las medidas comunicadas. Cada resultado conserva sus propias fechas y referencias. La frase que acompaña al dato indica su significado incluso sin color.
 
 La vista por parámetro compara tomas entre canales. La vista por canal agrupa las horas en una sola tabla. La comparación usa el código y la unidad del parámetro. Las fuentes se pueden consultar en la sección de metodología. Los valores con «<» quedan sin cuantificar. La conductividad se muestra por tramos orientativos y el pH se compara con un rango.
 
-Para añadir una campaña, guarda un archivo `public/data/riego-AAAA-MM-DD.json` con la estructura de [la primera publicación](../public/data/riego.json). Conserva el orden de `parameters` en los valores de cada toma y usa coma decimal y punto de miles. El selector incorpora las campañas por fecha al compilar.
+Para añadir una campaña, guarda un archivo `public/data/riego-AAAA-MM-DD-cNN.json` con la estructura de [la primera publicación](../public/data/riego.json). Agrega su nombre a `additional` de ese índice. Conserva el orden de `parameters` en los valores de cada toma y usa coma decimal y punto de miles. El selector incorpora las campañas por fecha al compilar.
+
+Si cambia el documento entre turnos, `samples[].source` identifica el original de esa toma. Conserva la página y la fracción. Un valor ausente se guarda como `null`. Si solo se conoce el turno, deja `time` vacío y usa `slot`. El gráfico ordena las rondas del mismo día por categoría. El enlace y el CSV conservan la campaña y el turno sin asignar una hora ficticia. Consulta el [cotejo del 27 de diciembre](cotejo-2026-12-27.md).
 
 ## Datos importantes
 

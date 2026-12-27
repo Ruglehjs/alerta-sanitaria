@@ -8,17 +8,17 @@ from datetime import datetime
 from io import BytesIO
 from pathlib import Path
 
-SOURCE = 'https://www.siss.gob.cl/589/articles-24075_DatosAA.xlsx?ts=1798297465'
-DIGEST = 'f098209b3401f5b25c5e6dc0ece86024a39554304d6a267b16d512470235f183'
-CHART_DIGEST = 'b86c33440e0386fd143c0314047b80f6bf621f50b72c6481b312cb6873ef9339'
-PUBLISHED = '2026-12-26'
-PREVIOUS_JSON = '902e08a13e93243cf90fb8892a901ab69c83efd94dc9158f0217f9533b72a614'
+SOURCE = 'https://www.siss.gob.cl/589/articles-24075_DatosAA.xlsx?ts=1798379858'
+DIGEST = '236ea15456e88945108dceb220fb95e5ba32495166fa2012563ee414e8ac7ab7'
+CHART_DIGEST = '18aab749cbb1be1b815b40a26cb07a7367f45dc6d611f20774e39de10c772a82'
+PUBLISHED = '2026-12-27'
+PREVIOUS_JSON = 'eedeca590a2e7a89321bad5fc4e0286e27092d25f1b223e2ce8d27efd31772f8'
 TOWNS = {'LCON': 'Las Condes', 'LBAR': 'Lo Barnechea', 'VITA': 'Vitacura'}
 # Counts and reference lines in the companion SISS charts, pages 1–3.
 METALS = {
-    'Manganeso total (Mn)': ('mn', 284, 282, 0.078, 0.10),
-    'Arsénico total (As)': ('as', 270, 7, 0.0083, 0.01),
-    'Cobre total (Cu)': ('cu', 221, 2, 0.147, 2),
+    'Manganeso total (Mn)': ('mn', 295, 293, 0.078, 0.10),
+    'Arsénico total (As)': ('as', 277, 7, 0.0083, 0.01),
+    'Cobre total (Cu)': ('cu', 228, 2, 0.147, 2),
 }
 
 
@@ -53,7 +53,7 @@ def convert(content):
                              metal=METALS[component][0], op='<' if v.startswith('<') else '=',
                              value=float(v.lstrip('<')), row=i))
 
-    assert (results, len(ids), min(dates), max(dates)) == (2743, 612, '2026-11-01', '2026-12-25')
+    assert (results, len(ids), min(dates), max(dates)) == (2821, 626, '2026-11-01', '2026-12-26')
     stats = {}
     for component, (key, count, below, highest, reference) in METALS.items():
         rows = [r for r in readings if r['metal'] == key]
@@ -77,7 +77,7 @@ def previous_rows(previous, current):
     # La SISS reordenó la planilla. Una fecha puede tener muchas tomas
     # y varias filas pueden coincidir al minuto, incluso en la misma comuna.
     if hashlib.sha256(previous).hexdigest() != PREVIOUS_JSON:
-        raise ValueError('Se requiere el detalle anónimo de la edición del 25 de diciembre.')
+        raise ValueError('Se requiere el detalle anónimo de la edición del 26 de diciembre.')
     def key(r):
         return r['town'], r['date'], r['metal'], r['op'], r['value']
     available = defaultdict(deque)
@@ -96,14 +96,14 @@ def previous_rows(previous, current):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('workbook', type=Path, help='Libro de la SISS del 26 de diciembre')
-    parser.add_argument('previous', nargs='?', type=Path, help='Detalle JSON del 25 para conservar los enlaces')
+    parser.add_argument('workbook', type=Path, help='Libro de la SISS del 27 de diciembre')
+    parser.add_argument('previous', nargs='?', type=Path, help='Detalle JSON del 26 para conservar los enlaces')
     args = parser.parse_args()
     data, report = convert(args.workbook.read_bytes())
     public = Path('public/data')
     if args.previous:
         mapping = previous_rows(args.previous.read_bytes(), data)
-        Path('src/explorer/data/red-filas-2026-12-25.json').write_text(
+        Path('src/explorer/data/red-filas-2026-12-26.json').write_text(
             json.dumps(mapping, sort_keys=True, separators=(',', ':')) + '\n')
     (public / 'potable.json').write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n')
     (public / 'resumen-potable.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')

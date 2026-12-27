@@ -964,7 +964,7 @@ try {
       if (name === 'Agua potable' && [390, 1440].includes(width)) {
         assert.match(
           await p.locator('.waterCutoff').innerText(),
-          /Metales hasta el 25 de diciembre/,
+          /Metales hasta el 26 de diciembre/,
         )
         assert.match(
           await p.locator('.waterCutoff').innerText(),
@@ -972,17 +972,17 @@ try {
         )
         assert.match(
           await p.locator('.waterScope').innerText(),
-          /2\.743 resultados de 612 muestras/,
+          /2\.821 resultados de 626 muestras/,
         )
         assert.deepEqual(
           await p.locator('.tapMetals strong').allTextContents(),
           ['0,078 mg/L', '0,0083 mg/L', '0,147 mg/L'],
         )
-        assert.match(await btn(/Manganeso total/).innerText(), /282 con «<»/)
+        assert.match(await btn(/Manganeso total/).innerText(), /293 con «<»/)
         assert.match(await p.locator('.tapTable tbody').innerText(), /< 0,016/)
         assert.match(
           await p.locator('.tapTable tbody tr').first().innerText(),
-          /25 dic/,
+          /26 dic/,
         )
         const download = p.waitForEvent('download')
         await p
@@ -1031,6 +1031,11 @@ try {
         await topic('Riego')
         await p.locator('.ex-graph').waitFor()
         assert.equal(await p.locator('.ex-canals').isVisible(), false)
+        await p.locator('.ex-reading').filter({ hasText: '0,230' }).waitFor()
+        await p
+          .getByRole('combobox', { name: 'Canal', exact: true })
+          .selectOption({ label: 'Mallarauco' })
+        await p.locator('.ex-reading').filter({ hasText: '0,081' }).waitFor()
         await p.locator('.ex-advanced > summary').click()
         const views = p.getByRole('group', { name: 'Vista', exact: true })
         await views.getByRole('button', { name: 'Tabla' }).click()
@@ -1051,7 +1056,7 @@ try {
         const capture = p.locator('.ex-gates')
         assert.match(
           await capture.innerText(),
-          /Las 19 bocatomas de riego están abiertas.*conserva un aviso a agricultores/s,
+          /las 19 bocatomas de riego seguían abiertas.*El 27 ya no se mostraba/s,
         )
         assert.match(await capture.innerText(), /19 de diciembre de 2026/)
         assert.equal(
@@ -1062,6 +1067,33 @@ try {
         await p.locator('.ex-canals > summary').click()
         const irrigation = p.getByRole('region', { name: 'Agua de riego' })
         const tab = (name) => p.getByRole('tab', { name, exact: true }).click()
+        assert.equal(await irrigation.locator('.barRow').count(), 1)
+        assert.match(await irrigation.innerText(), /0,230/)
+        assert.equal(
+          await irrigation.locator('.channelBar time').innerText(),
+          'Tarde',
+        )
+        assert.equal(await irrigation.locator('.channelBar span').count(), 1)
+        await btn(/Historial de muestreos/).click()
+        await btn(/20 dic 2026/).click()
+        const pdfs = irrigation.locator('.parTitle a')
+        assert.equal(await pdfs.count(), 1)
+        assert.match(await pdfs.first().getAttribute('href'), /B015_.*#page=9$/)
+        await irrigation
+          .getByRole('combobox', { name: 'Parámetro de riego' })
+          .click()
+        await p.getByRole('option', { name: 'Cadmio total' }).click()
+        assert.equal(await pdfs.count(), 2)
+        assert.match(
+          await pdfs.last().getAttribute('href'),
+          /B012-1.pdf#page=2$/,
+        )
+        assert.equal(
+          await irrigation.locator('.origin a[href$="#page=2"]').count(),
+          1,
+        )
+        await btn(/Historial de muestreos/).click()
+        await btn(/23 dic 2026 · Mañana/).click()
         assert.equal(await irrigation.locator('.barRow').count(), 3)
         assert.match(await irrigation.innerText(), /Esperanza Bajo estaba seco/)
         await btn(/Historial de muestreos/).click()

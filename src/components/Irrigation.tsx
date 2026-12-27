@@ -41,6 +41,7 @@ import {
   irrigationSource,
   conductivityBands,
   campaigns,
+  campaignSources,
   magnitude,
   type Canal,
   type Campaign,
@@ -80,6 +81,21 @@ function Pick({
     </Select>
   )
 }
+// BC7 el 20 tiene dos rondas documentadas en minutas distintas.
+function sourcesOf(c: Campaign, samples: Canal['samples']) {
+  const links = new Map<string, number>()
+  for (const s of samples) {
+    const pdf = (s.source ?? c.source).pdf
+    links.set(pdf + '#page=' + s.page, s.page)
+    c.parameters.forEach(({ page }, i) => {
+      if (page && s.values[i] != null) links.set(pdf + '#page=' + page, page)
+    })
+  }
+  return [...links]
+}
+
+const siteKey = (site: Canal) => site.code ?? site.name
+
 function Numbers({
   campaign: c,
   spot,
@@ -95,18 +111,14 @@ function Numbers({
     samples.length > 3 && h !== 'all'
       ? samples.filter((s) => s.time === h)
       : samples
-  const pageList = new Set(subset.map((s) => s.page))
-  c.parameters.forEach((p, i) => {
-    if (p.page && subset.some((s) => s.values[i] != null)) pageList.add(p.page)
-  })
   return (
     <div className="numbers">
       <div className="readingTitle">
         <h3>{spot.name}</h3>
-        <span className="code">{spot.code}</span>
+        {spot.code && <span className="code">{spot.code}</span>}
         <div>
-          {Array.from(pageList).map((n) => (
-            <a key={n} href={c.source.pdf + '#page=' + n} {...out}>
+          {sourcesOf(c, subset).map(([href, n]) => (
+            <a key={href} href={href} {...out}>
               PDF · p. {n}
             </a>
           ))}
@@ -130,7 +142,9 @@ function Numbers({
             <TableRow>
               <TableHead>Parámetro</TableHead>
               {subset.map((s) => (
-                <TableHead key={s.time}>{s.time} h</TableHead>
+                <TableHead key={s.time}>
+                  {s.time ? s.time + ' h' : c.slot + ' · Sin hora'}
+                </TableHead>
               ))}
             </TableRow>
           </TableHeader>
@@ -185,12 +199,12 @@ function Numbers({
   )
 }
 function BySite({ campaign: c }: { campaign: Campaign }) {
-  const [active, pick] = useState(c.sites[0]?.code),
+  const [active, pick] = useState(siteKey(c.sites[0])),
     [term, search] = useState('')
   const list = c.sites.filter((s) =>
-    normal(s.name + ' ' + s.code).includes(normal(term)),
+    normal(s.name + ' ' + (s.code ?? '')).includes(normal(term)),
   )
-  const chosen = list.find((s) => s.code === active) || list[0]
+  const chosen = list.find((s) => siteKey(s) === active) || list[0]
   return (
     <div className="bySite">
       <aside>
@@ -208,10 +222,10 @@ function BySite({ campaign: c }: { campaign: Campaign }) {
         <div className="canalList">
           {list.map((spot) => (
             <Button
-              key={spot.code}
+              key={siteKey(spot)}
               variant="ghost"
-              aria-pressed={chosen?.code === spot.code}
-              onClick={() => pick(spot.code)}
+              aria-pressed={chosen === spot}
+              onClick={() => pick(siteKey(spot))}
             >
               <RiWaterFlashFill />
               <span>{spot.name}</span>
@@ -224,9 +238,9 @@ function BySite({ campaign: c }: { campaign: Campaign }) {
             extra="mobileSpot"
             icon={RiWaterFlashFill}
             label="Canal"
-            items={list.map((s) => [s.code, s.name])}
+            items={list.map((s) => [siteKey(s), s.name])}
             change={pick}
-            value={chosen.code}
+            value={siteKey(chosen)}
           />
         )}
         <div className="asideNote">
@@ -235,7 +249,7 @@ function BySite({ campaign: c }: { campaign: Campaign }) {
         </div>
       </aside>
       {chosen ? (
-        <Numbers key={chosen.code} campaign={c} spot={chosen} />
+        <Numbers key={siteKey(chosen)} campaign={c} spot={chosen} />
       ) : (
         <p className="no">No se encontraron canales.</p>
       )}
@@ -282,7 +296,7 @@ function ByParam({ campaign: c }: { campaign: Campaign }) {
   const compared = readings.filter((r) => r.level !== 'neutral').length
   const outside = readings.filter((r) => r.level === 'high').length
   const list = c.sites.filter((s) =>
-    normal(s.name + ' ' + s.code).includes(normal(term)),
+    normal(s.name + ' ' + (s.code ?? '')).includes(normal(term)),
   )
   return (
     <section className="byParam">
@@ -295,12 +309,11 @@ function ByParam({ campaign: c }: { campaign: Campaign }) {
           change={pick}
         />
         <div>{p.unit || 'Sin unidad'} · Hora de Santiago</div>
-        <a
-          href={p.page ? c.source.pdf + '#page=' + p.page : c.source.pdf}
-          {...out}
-        >
-          Informe PDF
-        </a>
+        {campaignSources(c, j).map(({ source, href }) => (
+          <a key={href} href={href} {...out}>
+            {source.title.split(' · ').at(-1)} (PDF)
+          </a>
+        ))}
       </div>
       {c.sites.length > 6 && (
         <Input
@@ -327,10 +340,10 @@ function ByParam({ campaign: c }: { campaign: Campaign }) {
       </div>
       <div className="barRows" key={param}>
         {list.map((s) => (
-          <div className="barRow" key={s.code}>
+          <div className="barRow" key={siteKey(s)}>
             <div>
               <b>{s.name}</b>
-              <span>{s.code}</span>
+              {s.code && <span>{s.code}</span>}
             </div>
             <div className="bars">
               {!s.samples.length && <span>Sin tomas publicadas</span>}
@@ -344,7 +357,7 @@ function ByParam({ campaign: c }: { campaign: Campaign }) {
                     key={t.time}
                     data-level={state.level}
                   >
-                    <time>{t.time}</time>
+                    <time dateTime={t.time || c.day}>{t.time || c.slot}</time>
                     <span aria-hidden="true">
                       {n != null && (
                         <i style={{ width: (n / max) * 100 + '%' }} />
@@ -369,7 +382,9 @@ function ByParam({ campaign: c }: { campaign: Campaign }) {
                 </Button>
               </DialogTrigger>
               <DialogContent className="canalDetail">
-                <DialogTitle>Detalle del canal</DialogTitle>
+                <DialogTitle>
+                  {s.pointType ? 'Detalle del punto' : 'Detalle del canal'}
+                </DialogTitle>
                 <DialogDescription>
                   Muestreo del {date(c.day)}
                 </DialogDescription>
@@ -395,16 +410,13 @@ function ByParam({ campaign: c }: { campaign: Campaign }) {
   )
 }
 
-function StaticTables({
-  campaign: { day, parameters, sites, source },
-}: {
-  campaign: Campaign
-}) {
+function StaticTables({ campaign }: { campaign: Campaign }) {
+  const { day, parameters, sites, slot } = campaign
   return (
     <div>
       <div className="canals">
         {sites.map(({ code, name, samples }, index) => (
-          <details key={code} open={index === 0}>
+          <details key={code ?? name} open={index === 0}>
             <summary>
               {name} <span>{code}</span>
             </summary>
@@ -418,7 +430,11 @@ function StaticTables({
                   <th scope="col">Parámetro</th>
                   {samples.map(({ time }) => (
                     <th scope="col" key={time}>
-                      <time dateTime={day + 'T' + time}>{time}</time>
+                      {time ? (
+                        <time dateTime={day + 'T' + time}>{time}</time>
+                      ) : (
+                        slot + ' · Sin hora'
+                      )}
                     </th>
                   ))}
                 </tr>
@@ -441,13 +457,11 @@ function StaticTables({
         ))}
       </div>
 
-      {Array.from(
-        new Set([
-          ...sites.flatMap((s) => s.samples.map((t) => t.page)),
-          ...parameters.flatMap((p) => (p.page ? [p.page] : [])),
-        ]),
-      ).map((n) => (
-        <a className="link" key={n} href={source.pdf + '#page=' + n}>
+      {sourcesOf(
+        campaign,
+        sites.flatMap((s) => s.samples),
+      ).map(([href, n]) => (
+        <a className="link" key={href} href={href}>
           Informe · p. {n}
         </a>
       ))}
@@ -465,7 +479,7 @@ export function Irrigation() {
         <div>
           <h3 id="irrigation-title">Agua de riego</h3>
           <p>
-            {sites.length === 1 ? '1 canal' : sites.length + ' canales'} ·{' '}
+            {sites.length === 1 ? '1 punto' : sites.length + ' canales'} ·{' '}
             {count === 1 ? '1 toma' : count + ' tomas'} ·{' '}
             {parameters.length === 1
               ? '1 parámetro'
@@ -492,7 +506,7 @@ export function Irrigation() {
           <TabsList aria-label="Orden de los resultados">
             <TabsTrigger value="site">
               <RiListCheck />
-              Por canal
+              {sites.some((s) => s.pointType) ? 'Por punto' : 'Por canal'}
             </TabsTrigger>
             <TabsTrigger value="param">
               <RiBarChartHorizontalFill />
@@ -510,9 +524,11 @@ export function Irrigation() {
         <p role="status">Sin resultados publicados para esta fecha.</p>
       )}
       <div className="origin">
-        <a {...out} href={source.pdf}>
-          {source.title} · {date(source.dated)}
-        </a>
+        {campaignSources(campaign).map(({ source, href }) => (
+          <a key={href} {...out} href={href}>
+            {source.title} · {date(source.dated)}
+          </a>
+        ))}
         <a href={url} download>
           <RiDownload2Fill size={16} />
           Datos en JSON

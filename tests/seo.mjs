@@ -237,7 +237,7 @@ test('El respaldo separa regiones y sirve la página de mediciones solicitada', 
   )
 })
 
-test('El respaldo entrega la misma toma para las cuatro ediciones de la SISS', () => {
+test('El respaldo entrega la misma toma para las cinco ediciones de la SISS', () => {
   const path =
     '/mediciones?estudio=red&punto=Lo+Barnechea&parametro=as&fecha=2026-12-21&hora=08:23&muestra='
   for (const sample of [
@@ -245,9 +245,10 @@ test('El respaldo entrega la misma toma para las cuatro ediciones de la SISS', (
     'Hoja1+%C2%B7+Fila+92',
     'Hoja1+%C2%B7+Fila+116&planilla=2026-12-25',
     'Hoja1+%C2%B7+Fila+149&planilla=2026-12-26',
+    'Hoja1+%C2%B7+Fila+382&planilla=2026-12-27',
   ]) {
     const body = html(path + sample).split('<script id="initial"')[0]
-    assert(body.includes('Hoja1 · Fila 149'))
+    assert(body.includes('Hoja1 · Fila 382'))
     assert(body.includes('0,0057'))
   }
 })
