@@ -14,10 +14,11 @@ import { crc32 } from 'node:zlib'
 import photos from '../src/riverPhotos.json' with { type: 'json' }
 
 const base = process.env.PREVIEW_URL || 'http://localhost:4298/'
-const browser = await chromium.launch({
+const options = {
   channel: process.env.CHROME_CHANNEL || 'chrome',
   headless: true,
-})
+}
+const browser = await chromium.launch(options)
 const issues = [],
   audits = []
 const qa = process.env.PAGES_TEST ? 'qa/pages' : 'qa'
@@ -61,7 +62,7 @@ function assertContrast(text, background, control) {
   )
 }
 
-try {
+async function checkInterface() {
   for (const [width, height] of [
     [390, 844],
     [1440, 900],
@@ -1694,13 +1695,32 @@ try {
     }
     console.log('Paletas, marca y descarga OK')
     await checkSearch(base, browser)
-    await checkAtlas(base, browser)
-    await checkRivers(base, browser)
-    await checkSeries(base, browser)
-    await checkBronces(base, browser)
-    await checkLawGuide(base, browser)
-    await checkInsights(base, browser)
-    await checkBibliography(base, browser)
+  }
+}
+
+async function checkSections(target) {
+  await checkAtlas(base, target)
+  await checkRivers(base, target)
+  await checkSeries(base, target)
+  await checkBronces(base, target)
+  await checkLawGuide(base, target)
+  await checkInsights(base, target)
+  await checkBibliography(base, target)
+}
+
+try {
+  if (process.env.PAGES_TEST && process.env.QA_PARALLEL === '1') {
+    // Dos instancias de Chrome para que el foco, el teclado y las descargas
+    // de las secciones no interfieran con las pruebas de la portada y el buscador.
+    const sections = await chromium.launch(options)
+    try {
+      await Promise.all([checkInterface(), checkSections(sections)])
+    } finally {
+      await sections.close()
+    }
+  } else {
+    await checkInterface()
+    if (process.env.PAGES_TEST) await checkSections(browser)
   }
 } finally {
   await browser.close()

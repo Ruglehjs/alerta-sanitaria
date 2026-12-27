@@ -43,7 +43,17 @@ jobs:
             if current=$(git ls-remote "https://github.com/$GITHUB_REPOSITORY.git" "$ref"); then
               [[ "${current%%[[:space:]]*}" == "$SHA" ]] || { echo "Sustituido por otro cambio"; exit 0; }
             fi
-            sleep 15
+            # GitHub conserva refs/pull/N/head después del cierre. Linux solo
+            # publica vistas previas de solicitudes abiertas. Si la API falla,
+            # continuar con la verificación normal de Cloudflare.
+            if [[ "$EVENT" == pull_request ]] && (( attempt % 4 == 1 || attempt == 30 )); then
+              if curl -fsS --max-time 5 -H 'Cache-Control: no-cache' "https://api.github.com/repos/$GITHUB_REPOSITORY/pulls/$PR" |
+                jq -e --argjson pr "$PR" '.number == $pr and .state == "closed"' >/dev/null; then
+                echo "La solicitud #$PR está cerrada. Se omite su vista previa." | tee -a "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+            fi
+            if (( attempt < 30 )); then sleep 15; fi
           done
           echo "::error::Cloudflare no confirmó la publicación de $SHA en $target"
           exit 1

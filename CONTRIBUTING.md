@@ -54,6 +54,8 @@ npm run build:pages
 npm run qa:local
 ```
 
+Para reproducir la validación de GitHub usa `QA_PARALLEL=1 npm run qa:local`. Dos instancias de Chrome revisan la misma compilación. Una cubre la navegación general y el buscador. La otra revisa las secciones. La ejecución habitual en tu computador conserva el recorrido en serie.
+
 Si cambias la interfaz, incluye capturas de móvil y escritorio en modo claro y oscuro. Describe cómo comprobar la interacción con teclado. Para renovar las imágenes del README, ejecuta `npm run docs:images` después de compilar. Comprueba la fecha de revisión, los hitos y los datos del ejemplo antes de incluir las capturas.
 
 Si modificas el procesamiento de datos, ejecuta también las pruebas con Python 3.12 o superior.
@@ -73,6 +75,10 @@ Los pull requests pueden generar **vistas previas públicas**. Revisa que el có
 La [guía de contingencia desde el Mac](deploy/contingencia.md) explica cómo consultar fuentes, preparar un commit con PostgreSQL temporal y publicar en Cloudflare con la validación de GitHub. El uso es manual y se mantienen los turnos de seis horas.
 
 ## Comprobar una publicación
+
+Linux prepara cada edición en un directorio vacío. Solo `main` actualiza la caché de Git en `/var/lib/alerta-sanitaria/git-main`. Cada vista previa descarga sus cambios en una copia temporal. El publicador comprueba el commit exacto antes de compilar y vuelve a validar la rama antes de publicar. Si el pull request se cierra, GitHub deja de esperar su vista previa. La publicación de `main` tiene su propia comprobación.
+
+El servicio usa una copia administrada de [autodeploy.py](deploy/autodeploy.py) en `/opt/alerta-sanitaria/`. Al actualizarla, coteja la copia instalada con la versión revisada y conserva el archivo privado `runtime/hosts-build` que resuelve localhost en el entorno sin red. El registro de `alerta-sanitaria-git.service` muestra el tiempo de preparación de cada commit.
 
 En el sitio principal, contrasta el SHA de `/despliegue.json` con `main` y el comprobante de `/series/edicion.json` con la [edición activa en PostgreSQL](deploy/database/README.md). Comprueba el HTML, los recursos de la interfaz, las noticias y el corte de la SMA.
 

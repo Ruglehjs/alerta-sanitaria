@@ -60,6 +60,7 @@ class Validation(Enum):
     RUNNING = 'en curso'
     PASSED = 'aprobada'
     FAILED = 'fallida'
+    CLOSED = 'cerrada'
 
 
 def api(endpoint):
@@ -93,6 +94,8 @@ def validation(ref, sha):
             if run['status'] != 'completed':
                 return Validation.PENDING
             pr = api(f'pulls/{number}')
+            if pr['state'] == 'closed':
+                return Validation.CLOSED
             if (pr['state'] != 'open' or pr['base']['ref'] != 'main' or pr['head']['sha'] != sha
                     or pr['head']['ref'] != run['head_branch'] or not source
                     or (pr['head']['repo'] or {}).get('full_name') != source):
@@ -108,7 +111,7 @@ def validation(ref, sha):
 def ready_to_promote(sha):
     # The isolated build can finish seconds before Actions. Keep it briefly instead
     # of installing and compiling it all over again. A failed run is terminal.
-    for delay in (0, 12, 15, 20, 25):
+    for delay in (0, 12, 15, 20, 25, 30, 30, 30, 30):
         if delay:
             time.sleep(delay)
         if heads().get(MAIN) != sha:
@@ -121,15 +124,31 @@ def ready_to_promote(sha):
     return False
 
 
+FETCH = ('fetch', '-q', '--depth=1', '--no-tags', '--no-recurse-submodules')
+
+
 def checkout(folder, ref, sha):
+    # The bare cache never enters the sandbox. Only the trusted main ref can
+    # update it. A preview negotiates its own fetch in a disposable repository.
+    start = time.monotonic()
+    cache = HOME / 'git-main'
+    if ref == MAIN:
+        if not cache.exists():
+            git('init', '-q', '--bare', '--initial-branch=main', str(cache))
+            git('config', 'gc.autoDetach', 'false', cwd=cache)
+        git(*FETCH, REMOTE, f'+{MAIN}:{MAIN}', cwd=cache)
     git('init', '-q', '--initial-branch=main', cwd=folder)
-    git('fetch', '-q', '--depth=1', '--no-tags', '--no-recurse-submodules', REMOTE, ref, cwd=folder)
+    if (cache / 'HEAD').is_file():
+        git(*FETCH, str(cache), f'+{MAIN}:refs/remotes/cache/main', cwd=folder)
+    if ref != MAIN:
+        git(*FETCH, REMOTE, ref, cwd=folder)
     require(git('rev-parse', 'FETCH_HEAD', cwd=folder) == sha, 'La rama avanzó durante la descarga')
     entries = git('ls-tree', '-r', 'FETCH_HEAD', cwd=folder).splitlines()
     require(all(row.startswith(('100644 blob ', '100755 blob ')) for row in entries),
             'No se admiten enlaces ni submódulos')
     git('checkout', '-q', '--detach', 'FETCH_HEAD', cwd=folder)
     shutil.rmtree(folder / '.git')
+    print('Código preparado', ref, sha, f'{time.monotonic() - start:.1f}s', flush=True)
 
 
 def sandbox(folder, command, *, install=False):
@@ -154,7 +173,10 @@ def sandbox(folder, command, *, install=False):
                  '--ro-bind', '/etc/ssl/certs', '/etc/ssl/certs',
                  '--ro-bind', '/etc/resolv.conf', '/etc/resolv.conf']
     else:
-        args += ['--ro-bind', RUNTIME / 'python', '/venv',
+        # The offline build needs only the loopback name for Vite middleware.
+        # Use a private one-line hosts file. Do not expose host DNS or network.
+        args += ['--ro-bind', RUNTIME / 'hosts-build', '/etc/hosts',
+                 '--ro-bind', RUNTIME / 'python', '/venv',
                  '--ro-bind', folder.parent / 'public-data', '/data', '--setenv', 'ALERTA_DATA', '/data']
     subprocess.run([*args, *command], check=True, timeout=240, stdin=subprocess.DEVNULL,
                    env={'HOME': '/tmp', 'PATH': '/node:/usr/bin:/bin', 'CI': 'true'})
@@ -310,8 +332,9 @@ def deploy(ref, sha, *, rehearsal=False):
         else:
             number = ref.split('/')[2]
             pr = api(f'pulls/{number}')
-            require(pr['state'] == 'open' and pr['head']['sha'] == sha and pr['base']['ref'] == 'main',
-                    'El PR cambió o se cerró durante la compilación')
+            if pr['state'] != 'open' or pr['head']['sha'] != sha or pr['base']['ref'] != 'main':
+                print('Vista previa sustituida o cerrada', ref, sha, flush=True)
+                return False
             preview(app, 'pr-' + number, sha)
     return True
 
@@ -339,8 +362,13 @@ def poll():
         # with CI. Forks and PRs still require a green run before any checkout.
         start_early = ref == MAIN and status is Validation.RUNNING and not row.get('prepared')
         if status is not Validation.PASSED and not start_early:
-            if status in (Validation.PENDING, Validation.RUNNING) and row['attempts'] <= 4:
-                row['retry'] = time.time() + 25
+            if status is Validation.CLOSED:
+                row['retry'] = time.time() + delays[-1]
+                write(path, records)
+            elif status in (Validation.PENDING, Validation.RUNNING) and row['attempts'] <= 8:
+                # A normal CI run can last longer than the first four ticks.
+                # Avoid jumping straight to a 30-minute backoff during validation.
+                row['retry'] = time.time() + (25 if row['attempts'] <= 4 else 75)
                 write(path, records)
             continue
         if start_early:
