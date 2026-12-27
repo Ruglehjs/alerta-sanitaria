@@ -105,7 +105,7 @@ export function Search() {
     ])
     Promise.all([
       import('./Results'),
-      fetch('/data/busqueda.json', { signal }).then((response) => {
+      fetch('/series/busqueda.json', { signal }).then((response) => {
         if (!response.ok) throw Error('No se pudo cargar el índice')
         return response.json()
       }),
