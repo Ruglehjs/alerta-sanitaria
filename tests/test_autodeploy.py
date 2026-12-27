@@ -1,4 +1,5 @@
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -80,6 +81,62 @@ class Permissions(unittest.TestCase):
                 release.preview(None, branch, SHA)
 
 
+class Checkout(unittest.TestCase):
+    """Negotiate with a real temporary remote, without contacting GitHub."""
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve()
+        self.remote = self.root / 'remote'
+        self.remote.mkdir()
+        self.cache = self.root / 'git-main'
+        self.enterContext(patch.multiple(release, HOME=self.root, REMOTE=self.remote.as_uri()))
+        release.git('init', '-q', '--initial-branch=main', cwd=self.remote)
+        self.first = self.commit('main')
+
+    def commit(self, text):
+        (self.remote / 'index.html').write_text(text)
+        release.git('add', '.', cwd=self.remote)
+        release.git('-c', 'user.name=Test', '-c', 'user.email=test@example.org',
+                    'commit', '-q', '-m', text, cwd=self.remote)
+        return release.git('rev-parse', 'HEAD', cwd=self.remote)
+
+    def checkout(self, ref, sha):
+        app = Path(tempfile.mkdtemp(dir=self.root))
+        release.checkout(app, ref, sha)
+        self.assertFalse((app / '.git').exists())
+        return (app / 'index.html').read_text()
+
+    def test_main_updates_cache_and_preview_has_no_write_access(self):
+        self.assertEqual(self.checkout(release.MAIN, self.first), 'main')
+        second = self.commit('nuevo')
+        self.assertEqual(self.checkout(release.MAIN, second), 'nuevo')
+        release.git('checkout', '-qb', 'propuesta', cwd=self.remote)
+        preview = self.commit('pr')
+        release.git('update-ref', PR, preview, cwd=self.remote)
+        self.assertEqual(self.checkout(PR, preview), 'pr')
+        self.assertEqual(release.git('rev-parse', 'HEAD', cwd=self.cache), second)
+        self.assertNotIn(preview, release.git('rev-list', '--all', '--objects', cwd=self.cache))
+        self.assertEqual(self.checkout(release.MAIN, second), 'nuevo')
+
+    def test_preview_without_cache_and_ref_that_advanced(self):
+        release.git('update-ref', PR, self.first, cwd=self.remote)
+        self.assertEqual(self.checkout(PR, self.first), 'main')
+        self.assertFalse(self.cache.exists())
+        self.commit('otro')
+        with self.assertRaisesRegex(ValueError, 'avanzó'):
+            self.checkout(release.MAIN, self.first)
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.checkout('refs/pull/99/head', self.first)
+
+    def test_reject_links_even_with_warm_cache(self):
+        self.checkout(release.MAIN, self.first)
+        (self.remote / 'link').symlink_to('index.html')
+        sha = self.commit('enlace')
+        with self.assertRaisesRegex(ValueError, 'enlaces'):
+            self.checkout(release.MAIN, sha)
+
+
 class Deployment(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -151,9 +208,18 @@ class Deployment(unittest.TestCase):
                     patch.object(release, 'checkout'), patch.object(release, 'build'), \
                     patch.object(release.time, 'sleep') as sleep:
                 self.assertFalse(release.deploy(release.MAIN, SHA))
-                self.assertEqual(sleep.call_count, 0 if final is Validation.FAILED else 4)
+                self.assertEqual(sleep.call_count, 0 if final is Validation.FAILED else 8)
                 self.publish.assert_not_called()
                 self.assertEqual(release.current().name, OLD)
+
+    def test_fast_checkout_keeps_the_build_while_ci_finishes(self):
+        states = [Validation.RUNNING] * 6 + [Validation.PASSED]
+        with patch.object(release, 'validation', side_effect=states), \
+                patch.object(release, 'checkout'), patch.object(release, 'build') as build, \
+                patch.object(release.time, 'sleep'):
+            release.poll()
+            build.assert_called_once()
+            self.publish.assert_called_once()
 
     def test_new_head_discards_in_progress_build(self):
         self.heads.side_effect = [{release.MAIN: SHA}, {release.MAIN: OLD}]
@@ -180,6 +246,27 @@ class Deployment(unittest.TestCase):
                 patch.object(release, 'deploy') as deploy:
             release.poll()
             deploy.assert_not_called()
+
+    def test_preview_still_checked_after_four_pending_ticks(self):
+        self.heads.return_value = {release.MAIN: OLD, PR: SHA}
+        states = [Validation.PENDING] * 5 + [Validation.PASSED]
+        with patch.object(release.time, 'time') as now, patch.object(release, 'validation', side_effect=states), \
+                patch.object(release, 'deploy') as deploy:
+            for tick in (0, 30, 60, 90, 120, 150):
+                now.return_value = 1000 + tick
+                release.poll()
+            deploy.assert_not_called()
+            now.return_value = 1210
+            release.poll()
+            deploy.assert_called_once_with(PR, SHA)
+
+    def test_closed_during_build_does_not_upload_preview(self):
+        with patch.object(release, 'checkout'), patch.object(release, 'build'), \
+                patch.object(release, 'api', return_value={'state': 'closed'}), \
+                patch.object(release, 'preview') as upload:
+            self.assertFalse(release.deploy(PR, SHA))
+            upload.assert_not_called()
+            self.publish.assert_not_called()
 
     def test_missing_live_data_never_uses_old_checkout(self):
         with patch.object(pages, 'publish') as upload, self.assertRaises(ValueError):

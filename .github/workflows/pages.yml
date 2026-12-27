@@ -34,6 +34,8 @@ jobs:
       - run: npm run lint
       - run: npm run build:pages
       - run: npm run qa:local
+        env:
+          QA_PARALLEL: '1'
       - name: Destino de la publicación automática
         env:
           PR: ${{ github.event.pull_request.number }}
