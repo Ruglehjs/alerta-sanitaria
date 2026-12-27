@@ -1,8 +1,8 @@
 .broncesIntro .bibRead {
   min-height: 44px;
   justify-self: start;
-  background: var(--highlight);
-  color: var(--on-highlight);
+  background: var(--action);
+  color: var(--on-action);
   font-weight: 650;
 }
 .bibStudy {

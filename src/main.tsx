@@ -25,6 +25,13 @@ import './motion.css'
 import './rios/visual.css'
 import './rios/atlas/atlas.css'
 
+// Pruebas locales de color. La navegación y los enlaces compartidos conservan
+// sus propios parámetros y la edición pública no lee esta opción.
+if (import.meta.env.DEV) {
+  const palette = new URLSearchParams(location.search).get('paleta')
+  if (palette) document.documentElement.dataset.paleta = palette
+}
+
 // The river dashboard ships with the entry point. Other views load alongside their data.
 const pages = import.meta.glob<PageComponent>(
   ['./pages/*.tsx', '!./pages/rio.tsx'],

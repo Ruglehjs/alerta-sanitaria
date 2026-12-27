@@ -40,7 +40,7 @@ export function LawPreview({ river }: { river: RiverOption }) {
       </div>
       <Button
         asChild
-        className="min-h-11 justify-self-start bg-(--highlight) text-(--on-highlight) font-semibold"
+        className="min-h-11 justify-self-start bg-(--action) text-(--on-action) font-semibold"
       >
         <a href={lawPath(river.id)}>
           Leer la guía <RiArrowRightLine aria-hidden />

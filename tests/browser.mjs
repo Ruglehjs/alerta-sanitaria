@@ -39,6 +39,10 @@ async function checkContrast(control) {
       return Array.from(ctx.getImageData(0, 0, 1, 1).data)
     })
   })
+  assertContrast(text, background, control)
+}
+
+function assertContrast(text, background, control) {
   function luminance(color) {
     assert.equal(color[3], 255, `${control} · color sin fondo opaco`)
     const [r, g, b] = color.map((v) => {
@@ -127,6 +131,30 @@ try {
       window.navigationProbe = 'same-document'
     })
     await p.locator('.heroNumber').waitFor()
+    if (width === 390 && process.env.PAGES_TEST) {
+      // La miniatura del enlace es un JPEG estático, independiente del
+      // SVG que se colorea en el navegador. Comprobar la marca en ambos.
+      const difference = await p.evaluate(async () => {
+        const card = new Image()
+        card.src = new URL(
+          document.querySelector('meta[property="og:image"]').content,
+        ).pathname
+        const mark = document.querySelector('.brand img')
+        await Promise.all([card.decode(), mark.decode()])
+        const ctx = new OffscreenCanvas(1200, 630).getContext('2d')
+        ctx.drawImage(card, 0, 0)
+        const jpeg = ctx.getImageData(343, 74, 1, 1).data
+        ctx.drawImage(mark, 0, 0, 96, 96)
+        const svg = ctx.getImageData(30, 62, 1, 1).data
+        return Math.max(
+          ...Array.from(svg, (value, i) => Math.abs(value - jpeg[i])),
+        )
+      })
+      assert(
+        difference < 24,
+        'El logo de la portada y su miniatura deben coincidir',
+      )
+    }
     assert(
       await p.locator('.picture img').evaluate((img) => img.naturalWidth > 0),
     )
@@ -467,7 +495,7 @@ try {
       )
       await shot('mediciones')
       const chartColors = async () => {
-        const { colors, expected } = await p
+        const { colors, expected, highlight, action } = await p
           .locator('.ex-graph')
           .evaluate((el) => {
             const tone = el.querySelector('.ex-reading').dataset.tone
@@ -478,9 +506,15 @@ try {
             sample.style.color = 'var(--reading-' + key + ')'
             el.appendChild(sample)
             const expected = getComputedStyle(sample).color
+            sample.style.color = 'var(--highlight)'
+            const highlight = getComputedStyle(sample).color
+            sample.style.color = 'var(--action)'
+            const action = getComputedStyle(sample).color
             sample.remove()
             return {
               expected,
+              highlight,
+              action,
               colors: [
                 getComputedStyle(el).backgroundColor,
                 getComputedStyle(el.querySelector('.ex-number')).color,
@@ -490,19 +524,19 @@ try {
             }
           })
         assert.equal(colors[1], expected)
+        assert.equal(colors[3], highlight)
+        await expectShareColor(action)
         return colors
       }
-      const darkChart = await chartColors()
-      const shareColor = () =>
-        p
+      async function expectShareColor(action) {
+        const color = await p
           .locator('.explorerShare')
           .evaluate((el) => getComputedStyle(el).backgroundColor)
-      assert.equal(darkChart[3], 'rgb(255, 218, 96)')
-      assert.equal(await shareColor(), darkChart[3])
+        assert.equal(color, action)
+      }
+      const darkChart = await chartColors()
       await p.getByRole('switch').click()
       const lightChart = await chartColors()
-      assert.equal(lightChart[3], 'rgb(196, 22, 32)')
-      assert.equal(await shareColor(), lightChart[3])
       await p.locator('.explorerShare').hover()
       await checkContrast(p.locator('.explorerShare'))
       assert(lightChart.every((color, i) => color !== darkChart[i]))
@@ -1515,6 +1549,115 @@ try {
   await p.locator('.heroNumber').waitFor()
   console.log('Estados OK')
   if (process.env.PAGES_TEST) {
+    // El SVG y el PNG se rasterizan fuera del árbol que hereda las variables.
+    // Probar los píxeles de la marca además de los colores declarados.
+    // Tomar el color final del control una vez que termine la transición.
+    const settle = (control) =>
+      control.evaluate(async (el) => {
+        await Promise.all(el.getAnimations().map((a) => a.finished))
+      })
+    const marks = new Set()
+    const accents = ['carbon', 'nord', 'petroleo', 'grafito']
+    const palettes = [
+      'fiordo',
+      'cordillera',
+      'arcilla',
+      'bosque',
+      'faro',
+      'pizarra',
+      'malva',
+      'marea',
+      ...accents,
+    ]
+    for (const palette of palettes) {
+      await p.evaluate((name) => {
+        document.documentElement.dataset.paleta = name
+      }, palette)
+      for (const dark of [true, false]) {
+        const toggle = p.getByRole('switch')
+        if ((await toggle.isChecked()) !== dark) await toggle.press('Space')
+        await p.locator(dark ? 'html.dark' : 'html:not(.dark)').waitFor()
+        const button = p.locator('.heroActions .share')
+        await p.mouse.move(0, 0)
+        await settle(button)
+        await checkContrast(button)
+        await button.click()
+        const colors = await p
+          .locator('img.sharePreview')
+          .evaluate(async (img) => {
+            const mark = document.querySelector('.brand img')
+            await Promise.all([mark.decode(), img.decode()])
+            const ctx = new OffscreenCanvas(1080, 1350).getContext('2d')
+            const pixel = (x, y) => [...ctx.getImageData(x, y, 1, 1).data]
+            ctx.drawImage(img, 0, 0)
+            const poster = pixel(80, 89)
+            ctx.drawImage(mark, 0, 0, 96, 96)
+            const header = pixel(30, 62)
+            const theme = getComputedStyle(document.documentElement)
+            const rgba = (color) => {
+              ctx.fillStyle = color
+              ctx.fillRect(0, 0, 1, 1)
+              return pixel(0, 0)
+            }
+            const token = (name) => rgba(theme.getPropertyValue(name))
+            const bar = getComputedStyle(document.querySelector('.siteHeader'))
+            const action = getComputedStyle(
+              document.querySelector('.heroActions .share'),
+            )
+            const curve = getComputedStyle(
+              document.querySelector('.weekPlot > svg'),
+            )
+            return {
+              header,
+              poster,
+              logo: token('--logo-fill'),
+              bar: rgba(bar.backgroundColor),
+              action: rgba(action.backgroundColor),
+              curve: rgba(curve.color),
+              expectedAction: token('--action'),
+              first: token('--chart-first'),
+              second: token('--chart-second'),
+              panel: token('--chart-bg'),
+              icon: mark.src === document.querySelector('link[rel=icon]').href,
+              highlight: theme.getPropertyValue('--highlight').trim(),
+              share: theme.getPropertyValue('--share-highlight').trim(),
+            }
+          })
+        assert.deepEqual(colors.header, colors.logo)
+        assert.deepEqual(colors.poster, colors.logo)
+        assertContrast(colors.logo, colors.bar, palette + ' · logo')
+        assert(colors.icon)
+        assert.equal(colors.highlight, colors.share)
+        assert.deepEqual(colors.action, colors.expectedAction)
+        assert.deepEqual(colors.curve, colors.first)
+        if (accents.includes(palette)) {
+          assert.notDeepEqual(colors.action, colors.first)
+        }
+        assert.notDeepEqual(colors.first, colors.second)
+        assertContrast(
+          colors.first,
+          colors.panel,
+          palette + ' · serie principal',
+        )
+        assertContrast(colors.second, colors.panel, palette + ' · comparación')
+        marks.add(colors.header.join())
+        await p.keyboard.press('Escape')
+        await p.locator('.share:focus').waitFor()
+      }
+    }
+    assert.equal(marks.size, palettes.length * 2)
+    // El botón de ubicación usa un fondo distinto al de Compartir.
+    await p.goto(new URL('zona', base).href)
+    const locate = p.locator('.locate')
+    for (const name of accents) {
+      await p.evaluate((palette) => {
+        document.documentElement.classList.add('dark')
+        document.documentElement.dataset.paleta = palette
+      }, name)
+      await settle(locate)
+      await checkContrast(locate)
+    }
+    console.log('Paletas, marca y descarga OK')
     await checkAtlas(base, browser)
     await checkRivers(base, browser)
     await checkSeries(base, browser)

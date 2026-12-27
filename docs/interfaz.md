@@ -10,18 +10,45 @@ Ejemplos de descarga en [Inicio](imagenes/compartir-inicio.png) y [Mediciones](i
 
 ## Cambiar los colores
 
-Edita [src/themes.css](../src/themes.css). El primer bloque `:root` define el modo claro y `:root.dark` define el oscuro. Para cambiar el rojo principal, edita `--primary` en el primer bloque. Los botones, enlaces, ilustraciones, la gráfica semanal y el PNG de **Compartir** toman ese tono. Los fondos suaves y el color al pasar el cursor se calculan automáticamente.
+La paleta activa es **Petróleo**. El atributo `data-paleta="petroleo"` de [index.html](../index.html) se aplica desde la primera carga en todas las rutas. Los colores se editan en [src/themes.css](../src/themes.css). La cabecera, el icono de la pestaña, las curvas y las descargas de **Compartir** siguen el modo claro u oscuro. Se conservan el rojo y el verde para interpretar las mediciones.
+
+Con `npm run dev`, abre por ejemplo `/?paleta=carbon`. Puedes navegar y cambiar de modo. La prueba dura mientras esté abierto ese documento. Abre `/` de nuevo para volver a Petróleo. La edición pública ignora el parámetro y Compartir lo omite.
+
+Estas cuatro alternativas usan una base neutra. El logo y la curva principal comparten color. El botón usa otro tono para que el texto siga siendo legible. Los colores son adaptaciones de las siguientes escalas.
+
+| Valor de `paleta` | Gráfico y logo en claro / oscuro | Botón en claro / oscuro | Referencia |
+| --- | --- | --- | --- |
+| `carbon` | `#0043CE` / `#78A9FF` | `#0F62FE` en ambos modos | [IBM Carbon · azul](https://carbondesignsystem.com/data-visualization/color-palettes/) |
+| `petroleo` | `#005D5D` / `#08BDBA` | `#007D79` en ambos modos | [IBM Carbon · verde petróleo](https://carbondesignsystem.com/data-visualization/color-palettes/) |
+| `nord` | `#4C566A` / `#88C0D0` | `#2E3440` / `#D8DEE9` | [Nord · Polar Night, Frost y Snow Storm](https://www.nordtheme.com/docs/colors-and-palettes/) |
+| `grafito` | `#1C2024` / `#EDEEF0` | `#272A2D` / `#FCFCFD` | [Radix Colors · Slate](https://www.radix-ui.com/colors/docs/palette-composition/composing-a-palette) |
+
+Las otras opciones son `fiordo`, `cordillera`, `arcilla`, `bosque`, `faro`, `pizarra`, `malva` y `marea`. Faro, Pizarra, Malva y Marea toman como referencia las [armonías de Adobe](https://www.adobe.com/uk/creativecloud/design/discover/color-palette.html) y el uso de [neutros de Radix Colors](https://www.radix-ui.com/colors/docs/palette-composition/composing-a-palette). Adaptamos los tonos para que la cifra, el botón y las series se lean en ambos modos.
+
+| Paleta | Relación de color en modo oscuro | Referencia |
+| --- | --- | --- |
+| Faro | El azul de fondo se combina con los dos tonos a los lados de su complementario, rojo y amarillo. | [Color Hunt · azul marino y ámbar](https://colorhunt.co/palette/003049d62828f77f00fcbf49) |
+| Pizarra | Los grises azulados y el logo blanco dejan el ámbar para el gráfico y las acciones. | [Color Hunt · gris y ámbar](https://colorhunt.co/palette/222831393e46ffd369eeeeee) |
+| Malva | El violeta y el amarillo son complementarios en la rueda tradicional. | [Happy Hues](https://www.happyhues.co/) |
+| Marea | El fondo verde azulado, la marca violeta y el trazo amarillo forman una tríada en HSL. | [Color Hunt · violeta, verde y amarillo](https://colorhunt.co/palettes/purple-green-yellow) |
+
+Estas cuatro usan azul para la segunda serie. El trazo discontinuo y las etiquetas también ayudan a distinguir los resultados, como recomienda [Datawrapper](https://www.datawrapper.de/blog/colorblindness-part2).
+
+Para cambiar la paleta del sitio, modifica `data-paleta` en la etiqueta `<html>` y ejecuta `npm run cards` antes de compilar. El [generador](../scripts/cards.mjs) usa esa misma etiqueta y los estilos del sitio para crear el logo de respaldo y las miniaturas de enlace de 1200 × 630 y 1200 × 600. Estas imágenes son estáticas. Las descargas de 1080 × 1350 se dibujan al abrir **Compartir** y conservan la selección del visitante.
 
 | Para ajustar | Variables |
 | --- | --- |
-| Botones y texto sobre ellos | `--primary` y `--on-primary` |
+| Navegación, enlaces y botones generales | `--primary` y `--on-primary` |
+| Triángulo y cauce del logo en cabecera, pestaña y PNG | `--logo-fill` y `--logo-ink` |
 | Fondo, paneles y texto | `--paper`, `--panel`, `--ink` y `--quiet` |
 | Bordes de controles y separadores | `--input-border`, `--rule` y `--line2` |
 | Cifra de portada, lectura y valor compartido, según la comparación | `--reading-high`, `--reading-ok` y `--reading-unknown` |
-| Controles y trazos de portada y de la imagen compartida | `--highlight` y `--share-highlight` |
+| Curva principal, ilustraciones y gráfico del PNG | `--highlight` y `--on-highlight` |
+| Botones de Compartir y descarga | `--action`, `--on-action` y `--action-hover` |
+| Segunda serie | `--chart-second` |
 | Cauces y prestadores del mapa | `--waterway`, `--basin-river` y `--provider-1` a `--provider-10` |
 
-Los bloques de cada sección permiten ajustar un detalle sin cambiar la paleta general. Conserva las referencias `var(...)` cuando quieras que dos elementos sigan usando el mismo tono. Los logotipos originales se mantienen como archivos independientes.
+El [SVG original](../public/gota.svg) conserva el rojo para los carruseles anteriores. La edición web usa su misma geometría con los colores de la paleta activa.
 
 Prueba ambos modos con `npm run dev`. Para verificar el contraste de los controles, ejecuta `npm run build:pages` y luego `npm run qa:local`. Revisa también las cifras sobre las fotos en una pantalla angosta.
 

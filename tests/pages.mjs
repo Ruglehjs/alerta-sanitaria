@@ -229,14 +229,23 @@ test('Cada URL pública conserva HTML, datos, tarjeta y dominio canónico', asyn
         path === '/potable' ? 'www.siss.gob.cl' : 'snifa.sma.gob.cl',
       )
     }
+    assert.match(head, /<html\b[^>]*data-paleta="petroleo"/, path)
+    assert(head.includes('rel="icon" href="/social/v4/gota.svg"'))
+    assert(html.includes('src="/social/v4/gota.svg"'))
     const img = new URL(html.match(/property="og:image" content="([^"]+)"/)[1])
+    const twitter = new URL(
+      head.match(/name="twitter:image" content="([^"]+)"/)[1],
+    )
     assert.equal(img.origin, origin)
+    assert.match(img.pathname, /^\/social\/v4\/[^/]+-630\.jpg$/)
+    assert.equal(twitter.href, img.href.replace('-630.jpg', '-600.jpg'))
     assert(existsSync(join(dist, img.pathname)))
+    assert(existsSync(join(dist, twitter.pathname)))
     const initial = state(html)
     if (initial.data) assert.equal(initial.data.checkedAt, revision.checkedAt)
     if (path === '/' || path.startsWith('/rio/')) {
       const key = path === '/' ? 'RM-LA' : path.split('/').at(-1)
-      assert.equal(img.pathname, '/social/v3/' + key.toLowerCase() + '-630.jpg')
+      assert.equal(img.pathname, '/social/v4/' + key.toLowerCase() + '-630.jpg')
       assert(
         initial.data.batches.every(
           (b) => b.samples.length === 1 && b.samples[0].station === key,
@@ -424,8 +433,8 @@ test('La portada comparte la fotografía del Mapocho con el dominio en ambos for
     /Río Mapocho · Los Almendros · RM-LA · CEA · SMA · MP-016-2026 · alertasanitaria\.cl\. Fotografía/,
   )
   assert(head.includes(`name="twitter:image:alt" content="${alt}"`))
-  assert.equal(og, origin + '/social/v3/rm-la-630.jpg')
-  assert.equal(twitter, origin + '/social/v3/rm-la-600.jpg')
+  assert.equal(og, origin + '/social/v4/rm-la-630.jpg')
+  assert.equal(twitter, origin + '/social/v4/rm-la-600.jpg')
   for (const url of [og, twitter]) {
     const jpeg = readFileSync(join(dist, new URL(url).pathname))
     assert(jpeg.includes('Foto adaptada'))
@@ -726,8 +735,8 @@ test('Datos importantes tiene contenido y documentos en el HTML, sin sumar regis
   assert(!state(home).insights)
   assert.equal(state(html).path, path)
   assert.equal(state(html).insights.length, 20)
-  assert(html.includes('/social/v3/datos-importantes-630.jpg'))
-  assert(html.includes('/social/v3/datos-importantes-600.jpg'))
+  assert(html.includes('/social/v4/datos-importantes-630.jpg'))
+  assert(html.includes('/social/v4/datos-importantes-600.jpg'))
   assert(
     html.includes(
       'Un cronómetro, un informe bajo la lupa y dos tubos de ensayo.',

@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" fill="#f03a32" color="#101010">
   <title>Alerta Sanitaria</title>
-  <path fill="#f03a32" stroke="#101010" stroke-width="4" stroke-linejoin="round" d="M41 10.5Q48-2 55 10.5L92 77Q98 89 85 89H11Q-2 89 4 77Z"/>
-  <path fill="#101010" d="M51 26C31 47 68 43 68 59C68 73 42 75 44 89H17C23 71 53 69 53 60S24 44 51 26Z"/>
+  <path stroke="currentColor" stroke-width="4" stroke-linejoin="round" d="M41 10.5Q48-2 55 10.5L92 77Q98 89 85 89H11Q-2 89 4 77Z"/>
+  <path fill="currentColor" d="M51 26C31 47 68 43 68 59C68 73 42 75 44 89H17C23 71 53 69 53 60S24 44 51 26Z"/>
 </svg>
