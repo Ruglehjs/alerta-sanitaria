@@ -21,6 +21,7 @@ import {
   paths,
   publication,
   render,
+  searchIndex,
   selectNews,
 } from '../.pages/server/entry-server.js'
 
@@ -119,6 +120,7 @@ try {
       probe: 'series/' + edition.files.keys().next().value + '.json',
     }),
   )
+  write('data/busqueda.json', JSON.stringify(searchIndex(live, edition)))
   write('data/snapshot.json', snapshot)
   write('data/mediciones.csv', csv)
   write('data/revision.json', JSON.stringify(revision, null, 2) + '\n')

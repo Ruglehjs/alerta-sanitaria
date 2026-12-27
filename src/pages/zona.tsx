@@ -48,15 +48,17 @@ const siss =
   'https://geoide.minvu.cl/server2/rest/services/INFORMACION_EXTERNA/SISS/MapServer/3'
 
 function SearchZone({
+  initialTown,
   geo,
   data,
   clock,
 }: {
+  initialTown: string
   geo: Geo
   data: Snapshot
   clock: number
 }) {
-  const [town, setTown] = useState('Santiago')
+  const [town, setTown] = useState(initialTown)
   const [query, type] = useState('')
   const [found, setFound] = useState<ZoneResult>()
   const [streets, setStreets] = useState<Streets>()
@@ -383,7 +385,9 @@ function SearchZone({
 export default function Zone({
   data,
   clock,
+  search,
 }: {
+  search?: string
   data: Snapshot
   clock: number
 }) {
@@ -394,8 +398,19 @@ export default function Zone({
       .then(setGeo)
       .catch(() => error(true))
   }, [])
+  const selected = new URLSearchParams(search).get('comuna')
+  const town =
+    geo && selected && Object.hasOwn(geo.zones, selected)
+      ? selected
+      : 'Santiago'
   return geo ? (
-    <SearchZone data={data} geo={geo} clock={clock} />
+    <SearchZone
+      key={town}
+      initialTown={town}
+      data={data}
+      geo={geo}
+      clock={clock}
+    />
   ) : (
     <div role="status" className="notice">
       {fail ? (

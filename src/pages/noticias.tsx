@@ -23,7 +23,8 @@ import { Pages } from '@/Pages'
 import { visit, newsPath } from '@/navigation'
 import { date } from '@/data'
 import { categories, newsPageSize, paginate } from '@/newsPages'
-import type { RiverRecord } from '@/rios/model'
+import { slug, type RiverRecord } from '@/rios/model'
+import { useTarget } from '@/search/target'
 import type { NewsPage } from '@/reports'
 
 const dates = new Intl.DateTimeFormat('es-CL', {
@@ -113,6 +114,8 @@ export default function News({
   rivers?: RiverRecord
   search?: string
 }) {
+  const selected = new URLSearchParams(search).get('noticia')
+  useTarget(selected ? 'noticia-' + selected : undefined)
   const river = rivers?.current
   const articles = rivers?.news ?? []
   const filters = river
@@ -198,7 +201,7 @@ export default function News({
                         ? University
                         : Newspaper
                 return (
-                  <Card key={href}>
+                  <Card key={href} id={'noticia-' + slug(title)} tabIndex={-1}>
                     <CardHeader>
                       <div className="meta">
                         <Icon />

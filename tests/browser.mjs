@@ -1,3 +1,4 @@
+import { checkSearch } from './search-browser.mjs'
 import { checkBibliography } from './bibliografia-browser.mjs'
 import { checkRivers } from './rivers-browser.mjs'
 import { checkAtlas } from './atlas-browser.mjs'
@@ -768,6 +769,8 @@ try {
       )
       await p.goBack()
       await p.waitForURL(labURL.href)
+      // Atrás cambia la URL antes de que se reponga la serie del río.
+      await result.filter({ hasText: '0,098 mg/L' }).waitFor()
       assert.equal(await result.innerText(), '0,098 mg/L')
       if (width === 390) await audit('laboratorios del Maipo')
     }
@@ -1690,6 +1693,7 @@ try {
       await checkContrast(locate)
     }
     console.log('Paletas, marca y descarga OK')
+    await checkSearch(base, browser)
     await checkAtlas(base, browser)
     await checkRivers(base, browser)
     await checkSeries(base, browser)
