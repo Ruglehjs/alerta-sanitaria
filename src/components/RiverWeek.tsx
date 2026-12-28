@@ -5,8 +5,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react'
-import { markLabels, markShape } from '@/readingMarks'
-import { MarkKey } from './MarkKey'
+import { coverShape, markLabels } from '@/readingMarks'
 import type { CoverPoint } from '@/hero'
 import {
   Dialog,
@@ -99,104 +98,92 @@ export function CoverPlot({
   limits?: number[]
   empty?: string
 }) {
-  const marks = week.flatMap(({ mark }) => (mark ? [mark] : []))
-  const range = limits.length === 2
-  const atLimit = week.some((p) => p.atLimit)
-  const labels = markLabels(range, atLimit)
+  const labels = markLabels(limits.length === 2, false)
   return (
-    <>
-      <div
-        className="weekPlot"
-        style={{ '--days': week.length } as CSSProperties}
-        data-independent={independent || undefined}
+    <div
+      className="weekPlot"
+      style={{ '--days': week.length } as CSSProperties}
+      data-independent={independent || undefined}
+    >
+      {week.every(
+        ({ top, boundary }) => top === null && boundary === undefined,
+      ) && <span className="unquantified">{empty}</span>}
+      {limits.map((top) => (
+        <i
+          key={top}
+          className="weekLimit"
+          aria-hidden
+          style={{ top: 'calc(var(--plot) * ' + top / 100 + ')' }}
+        />
+      ))}
+      <svg
+        aria-hidden="true"
+        viewBox={'0 0 ' + Math.max(1, week.length - 1) + ' 100'}
+        preserveAspectRatio="none"
       >
-        {week.every(
-          ({ top, boundary }) => top === null && boundary === undefined,
-        ) && <span className="unquantified">{empty}</span>}
-        {limits.map((top) => (
-          <i
-            key={top}
-            className="weekLimit"
-            aria-hidden
-            style={{ top: 'calc(var(--plot) * ' + top / 100 + ')' }}
-          />
-        ))}
-        <svg
-          aria-hidden="true"
-          viewBox={'0 0 ' + Math.max(1, week.length - 1) + ' 100'}
-          preserveAspectRatio="none"
-        >
-          <defs>
-            <linearGradient
-              id="weekFill"
-              x2="0"
-              y2="100"
-              gradientUnits="userSpaceOnUse"
-            >
-              <stop stopColor="currentColor" stopOpacity=".15" />
-              <stop offset="1" stopColor="currentColor" stopOpacity=".02" />
-            </linearGradient>
-          </defs>
-          {week.map(({ top, day }, i) => {
-            const prev = week[i - 1]?.top
-            if (independent || top == null || prev == null) return null
-            const line = `M${i - 1} ${prev}L${i} ${top}`
-            return (
-              <g key={day + i}>
-                <path d={line + `V100H${i - 1}Z`} fill="url(#weekFill)" />
-                <path
-                  d={line}
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  vectorEffect="non-scaling-stroke"
-                />
-              </g>
-            )
-          })}
-        </svg>
-        {week.map(
-          ({ day, id, label, top, tick, secondLine, boundary, mark }, i) => {
-            const level = top ?? boundary
-            const content = (
-              <>
-                <span className="weekGuide" aria-hidden="true">
-                  {level !== undefined && mark && (
-                    <i
-                      data-shape={markShape(mark)}
-                      style={
-                        {
-                          top: level + '%',
-                          '--rise':
-                            'calc(var(--plot) * ' + (1 - level / 100) + ')',
-                        } as CSSProperties
-                      }
-                    />
-                  )}
-                </span>
-                <b data-long={label.length > 5}>{label.replace('< ', '<')}</b>{' '}
-                <time dateTime={day}>
-                  {tick ?? date(day, false)}
-                  {secondLine && <span>{secondLine}</span>}
-                </time>
-                {mark && (
-                  <span className="sr-only"> · {labels[mark.tone]}</span>
+        <defs>
+          <linearGradient
+            id="weekFill"
+            x2="0"
+            y2="100"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop stopColor="currentColor" stopOpacity=".15" />
+            <stop offset="1" stopColor="currentColor" stopOpacity=".02" />
+          </linearGradient>
+        </defs>
+        {week.map(({ top, day }, i) => {
+          const prev = week[i - 1]?.top
+          if (independent || top == null || prev == null) return null
+          const line = `M${i - 1} ${prev}L${i} ${top}`
+          return (
+            <g key={day + i}>
+              <path d={line + `V100H${i - 1}Z`} fill="url(#weekFill)" />
+              <path
+                d={line}
+                stroke="currentColor"
+                strokeWidth="2.5"
+                vectorEffect="non-scaling-stroke"
+              />
+            </g>
+          )
+        })}
+      </svg>
+      {week.map(
+        ({ day, id, label, top, tick, secondLine, boundary, mark }, i) => {
+          const level = top ?? boundary
+          const content = (
+            <>
+              <span className="weekGuide" aria-hidden="true">
+                {level !== undefined && mark && (
+                  <i
+                    data-shape={coverShape(mark)}
+                    style={
+                      {
+                        top: level + '%',
+                        '--rise':
+                          'calc(var(--plot) * ' + (1 - level / 100) + ')',
+                      } as CSSProperties
+                    }
+                  />
                 )}
-              </>
-            )
-            return <Fragment key={id ?? day}>{render(i, content)}</Fragment>
-          },
-        )}
-      </div>
-      <div className="weekKey">
-        <MarkKey marks={marks} range={range} atLimit={atLimit} />
-        {marks.some((m) => m.qualifier === '<') && <span>▽ Menor que</span>}
-        {marks.some((m) => m.qualifier === '>') && <span>△ Mayor que</span>}
-        {limits.length > 0 && (
-          <span className="weekKeyLimit">
-            {range ? 'Rango' : 'Límite'} de riego
-          </span>
-        )}
-      </div>
-    </>
+              </span>
+              <b data-long={label.length > 5}>{label.replace('< ', '<')}</b>{' '}
+              <time dateTime={day}>
+                {tick ?? date(day, false)}
+                {secondLine && <span>{secondLine}</span>}
+              </time>
+              {mark && (
+                <span className="sr-only">
+                  {' '}
+                  · {week[i].atLimit ? 'En el límite' : labels[mark.tone]}
+                </span>
+              )}
+            </>
+          )
+          return <Fragment key={id ?? day}>{render(i, content)}</Fragment>
+        },
+      )}
+    </div>
   )
 }

@@ -1,4 +1,5 @@
-import { drawMark, drawMarkKey } from '@/share/marks'
+import { coverShape } from '@/readingMarks'
+import { drawMark } from '@/share/marks'
 import { shareFrame } from '@/share/frame'
 import { monitoringSource, photoCredit } from './share/identity'
 import { coverPhotos, type CoverReport } from './hero'
@@ -172,7 +173,7 @@ export async function riverImage(report: CoverReport, url: string) {
   ctx.textAlign = 'center'
   ctx.lineWidth = 6
   const last = result.week.length - 1
-  const graphY = (top: number) => 990 + top * 0.93
+  const graphY = (top: number) => 998 + top * 1.18
   for (const top of result.limits ?? []) {
     ctx.beginPath()
     ctx.strokeStyle = muted
@@ -204,26 +205,26 @@ export async function riverImage(report: CoverReport, url: string) {
     const paint = mark ? color('--reading-' + mark.tone) : muted
     const level = boundary === undefined ? y : graphY(boundary)
     if (mark && level !== null)
-      drawMark(ctx, mark, x, level, active ? 14 : 11, paint, background, active)
-    text(label, x, 1129, '700 35px "IBM Plex Sans", sans-serif', paint, 129)
+      drawMark(
+        ctx,
+        coverShape(mark),
+        x,
+        level,
+        active ? 14 : 11,
+        paint,
+        background,
+        active,
+      )
+    text(label, x, 1163, '700 35px "IBM Plex Sans", sans-serif', paint, 129)
     text(
       [tick ?? date(day, false), secondLine].filter(Boolean).join(' '),
       x,
-      1168,
+      1202,
       '540 29px "IBM Plex Sans", sans-serif',
       muted,
       last < 4 ? 204 : 124,
     )
   })
-  drawMarkKey(
-    ctx,
-    result.week.flatMap(({ mark }) => (mark ? [mark] : [])),
-    result.limits?.length === 2,
-    result.week.some((p) => p.atLimit),
-    1210,
-    background,
-    muted,
-  )
   const source = [
     result.independent
       ? result.week.map((point) => point.tick).join(' y ')

@@ -1,3 +1,4 @@
+import { markShape } from '@/readingMarks'
 import { drawMark, drawMarkKey } from '@/share/marks'
 import { referenceFor } from '@/irrigation'
 import { shareFrame } from '@/share/frame'
@@ -265,7 +266,7 @@ function chart(
       marks.push(mark)
       drawMark(
         ctx,
-        mark,
+        markShape(mark),
         x(p),
         y(level),
         radius,

@@ -501,21 +501,34 @@ async function checkInterface() {
             token.remove()
             return {
               tone,
-              shape: point?.dataset.shape,
+              radius: getComputedStyle(point).borderRadius,
+              pointColor: getComputedStyle(point).backgroundColor,
+              open: point.dataset.shape === 'open',
               color: getComputedStyle(day.querySelector('b')).color,
               expected,
             }
           }),
         )
         assert(marks.length)
-        for (const { tone, shape, color, expected } of marks) {
+        assert.equal(
+          await p.locator('.riverWeek :is(.weekKey, .markKeys)').count(),
+          0,
+        )
+        for (const {
+          tone,
+          radius,
+          open,
+          color,
+          pointColor,
+          expected,
+        } of marks) {
+          assert.equal(radius, '50%')
           assert.equal(color, expected)
-          if (code === 'mnd') assert.equal(tone, 'unknown')
-          if (shape !== 'down')
-            assert.equal(
-              shape,
-              { high: 'diamond', ok: 'circle', unknown: 'open' }[tone],
-            )
+          if (!open) assert.equal(pointColor, expected)
+          if (code === 'mnd') {
+            assert.equal(tone, 'unknown')
+            assert(open)
+          }
         }
       }
       await choose('Parámetro del río', 'Cobre total')

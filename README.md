@@ -62,7 +62,7 @@ Cada río tiene su foto, última toma disponible, noticias y cronología por gob
 
 ![Portada del Loa con la última toma de arsénico total a la salida del embalse Conchi](docs/imagenes/loa.png)
 
-**Lee la fecha y el uso de la referencia.** El rombo rojo indica que la muestra supera el límite o queda fuera del rango. El círculo verde indica que está dentro de la referencia. Si faltan datos para comparar, la cifra queda en gris. Los triángulos huecos indican valores menores o mayores que la cifra marcada. Una muestra aislada no acredita la seguridad del agua. Consulta [cómo se compara](docs/referencias-riego.md) y el [registro de cotejo](docs/rios.md).
+**Lee la fecha y el uso de la referencia.** En Inicio, cada círculo representa una muestra. El rojo indica que supera el límite o queda fuera del rango. El verde indica que está dentro de la referencia. Si faltan datos para comparar, la cifra queda en gris. En Mediciones, los triángulos huecos indican valores menores o mayores que la cifra marcada. Una muestra aislada no acredita la seguridad del agua. Consulta [cómo se compara](docs/referencias-riego.md) y el [registro de cotejo](docs/rios.md).
 
 ![Mediciones del Loa en el mismo formato del Mapocho, con las tomas disponibles y el límite para riego](docs/imagenes/loa-mediciones.png)
 

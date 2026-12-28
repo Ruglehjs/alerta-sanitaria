@@ -459,47 +459,17 @@ header.siteHeader {
   border-radius: 50%;
   background: var(--point);
 }
-.weekGuide [data-shape='diamond'] {
-  border-radius: 2px;
-  rotate: 45deg;
-  transform-origin: 0 0;
-}
 .weekGuide [data-shape='open'] {
   border: 2px solid var(--point);
   background: var(--night);
-}
-.weekGuide :is([data-shape='up'], [data-shape='down']) {
-  border: none;
-  background: none;
-}
-.weekGuide :is([data-shape='up'], [data-shape='down'])::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--point);
-  clip-path: polygon(
-    0 8%,
-    100% 8%,
-    50% 96%,
-    0 8%,
-    25% 23%,
-    50% 66%,
-    75% 23%,
-    25% 23%
-  );
-}
-.weekGuide [data-shape='up']::before {
-  transform: rotate(180deg);
 }
 .weekDay:last-child:not([data-selected='false']) i,
 .weekDay[data-selected='true'] i,
 .weekDay:hover i {
   box-shadow: 0 0 0 5px color-mix(in srgb, var(--point) 22%, transparent);
 }
-.weekKey,
 .markKeys,
-.markKey,
-.weekKeyLimit {
+.markKey {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -508,16 +478,7 @@ header.siteHeader {
   flex-wrap: wrap;
   gap: inherit;
 }
-.weekKey {
-  flex-wrap: wrap;
-  gap: 5px 15px;
-  margin-top: 12px;
-  color: var(--week-date);
-  font-size: 14px;
-  font-weight: 550;
-}
-.markKey::before,
-.weekKeyLimit::before {
+.markKey::before {
   content: '';
   width: 8px;
   height: 8px;
@@ -531,12 +492,6 @@ header.siteHeader {
 .markKey[data-tone='unknown']::before {
   border: 1.5px solid var(--point);
   background: none;
-}
-.weekKeyLimit::before {
-  height: 0;
-  width: 17px;
-  border-radius: 0;
-  border-top: 1.5px dashed currentColor;
 }
 .heroActions {
   gap: 16px;
@@ -646,11 +601,6 @@ header.siteHeader {
   }
   .heroReference {
     font-size: min(3.46vw, 16px);
-  }
-  .weekKey {
-    font-size: clamp(11px, 3.1vw, 12px);
-    gap: 4px clamp(8px, 3vw, 14px);
-    margin-top: 10px;
   }
   .riverWeek {
     --plot: clamp(70px, 12svh, 132px);

@@ -5,6 +5,11 @@ export type Mark = {
   tone: ReadingTone
   qualifier?: '<' | '>'
 }
+// En la portada el signo acompaña a la cifra y todos los puntos son círculos.
+export function coverShape({ tone, qualifier }: Mark) {
+  return tone === 'unknown' || qualifier ? 'open' : 'circle'
+}
+
 export function markShape({ tone, qualifier }: Mark) {
   if (qualifier) return qualifier === '<' ? 'down' : 'up'
   return tone === 'high' ? 'diamond' : tone === 'ok' ? 'circle' : 'open'

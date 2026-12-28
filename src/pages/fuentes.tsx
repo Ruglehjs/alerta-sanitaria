@@ -259,21 +259,23 @@ export function sourceSections(data: Snapshot): [string, React.ReactNode][] {
           complementaria del 17 dic cubre fechas anteriores al 9 dic. Sus
           registros se presentan por laboratorio, sin unirlos en una tendencia
           porque no se indica el método de cada análisis. Los huecos no valen
-          cero. Cuando el laboratorio informa «&lt;», el triángulo señala el
-          límite indicado. La concentración real es menor. La ficha distingue
-          los límites de detección y cuantificación cuando están disponibles.
+          cero. Cuando el laboratorio informa «&lt;», la concentración real es
+          menor que la cifra indicada. La ficha distingue los límites de
+          detección y cuantificación cuando están disponibles.
         </p>
         <p>
-          En la vista Comparar, los círculos y los rombos distinguen las dos
-          series en las fechas que tienen en común. La línea de referencia
-          corresponde al uso del agua que se indica en la leyenda. El múltiplo
-          se obtiene dividiendo la concentración por el límite. Los colores no
-          califican la seguridad sanitaria de un lugar.
+          En Inicio, cada círculo representa una muestra. El rojo indica que
+          supera el máximo o queda fuera del rango. El verde indica que está
+          dentro de la referencia, incluido el límite. El gris indica que faltan
+          antecedentes para comparar. Estos colores describen una muestra para
+          el uso indicado. Una muestra aislada no acredita la seguridad del
+          agua.
         </p>
         <p>
-          La cifra aparece en rojo si supera el máximo o queda fuera del rango.
-          El texto indica si está dentro de la referencia o si la unidad, la
-          fracción o el umbral impiden comparar.
+          En Mediciones, la leyenda explica las formas. Un triángulo marca un
+          valor informado con «&lt;» o «&gt;». En Comparar, un anillo
+          discontinuo identifica la segunda serie. El múltiplo se obtiene
+          dividiendo la concentración por el límite.
         </p>
         <Source href={irrigationStandard + '#page=7'}>
           NCh 1333 · Agua para riego, sección 6 y tabla 1

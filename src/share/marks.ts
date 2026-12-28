@@ -2,7 +2,7 @@ import { markKey, markShape, type Mark } from '@/readingMarks'
 
 export function drawMark(
   ctx: CanvasRenderingContext2D,
-  mark: Mark,
+  shape: ReturnType<typeof markShape>,
   x: number,
   y: number,
   r: number,
@@ -11,7 +11,6 @@ export function drawMark(
   selected = false,
   second?: string,
 ) {
-  const shape = markShape(mark)
   ctx.save()
   if (selected) {
     ctx.beginPath()
@@ -37,14 +36,14 @@ export function drawMark(
     ctx.lineTo(x, y + r * 1.2)
     ctx.lineTo(x - r * 1.2, y)
     ctx.closePath()
-  } else if (mark.qualifier) {
-    const d = mark.qualifier === '<' ? r : -r
+  } else if (shape === 'down' || shape === 'up') {
+    const d = shape === 'down' ? r : -r
     ctx.moveTo(x - r, y - d * 0.72)
     ctx.lineTo(x + r, y - d * 0.72)
     ctx.lineTo(x, y + d)
     ctx.closePath()
   } else ctx.arc(x, y, r, 0, 2 * Math.PI)
-  const hollow = shape === 'open' || mark.qualifier
+  const hollow = shape === 'open' || shape === 'down' || shape === 'up'
   ctx.fillStyle = hollow ? paper : color
   ctx.fill()
   ctx.lineWidth = hollow ? 3 : 2
@@ -73,7 +72,7 @@ export function drawMarkKey(
     const x = 64 + index * width
     drawMark(
       ctx,
-      { tone },
+      markShape({ tone }),
       x + 12,
       y - 10,
       10,

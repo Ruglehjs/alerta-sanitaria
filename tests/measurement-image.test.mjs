@@ -290,7 +290,9 @@ test('Cada ficha regional conserva indicador, unidad y signo al compartir', asyn
 })
 
 test('Cada día conserva su estado en la portada, el gráfico y la imagen compartida', async () => {
-  const { markShape } = await vite.ssrLoadModule('/src/readingMarks.ts')
+  const { coverShape, markShape } = await vite.ssrLoadModule(
+    '/src/readingMarks.ts',
+  )
   const { readingMark } = await vite.ssrLoadModule('/src/explorer/verdict.ts')
   const cut = {
     ...snapshot,
@@ -298,6 +300,7 @@ test('Cada día conserva su estado en la portada, el gráfico y la imagen compar
   }
   const report = riverReport('RM-LA', cut, 'cd')
   const { week } = report.result
+  assert(week.every((p) => coverShape(p.mark) === 'circle'))
   assert.deepEqual(
     week.map((p) => markShape(p.mark)),
     ['circle', 'circle', 'diamond', 'diamond', 'circle', 'circle', 'circle'],
@@ -309,8 +312,10 @@ test('Cada día conserva su estado en la portada, el gráfico y la imagen compar
   }
   await riverImage(report, 'https://alertasanitaria.cl/?metal=cd')
   for (const p of week) check(p.label, p.mark.tone)
-  assert(calls.some((c) => c.text === 'Sobre el límite'))
-  assert(calls.some((c) => c.text === 'Bajo el límite'))
+  const hasLegend = (label) => calls.some((c) => c.text === label)
+  assert(!hasLegend('Sobre el límite') && !hasLegend('Bajo el límite'))
+  await draw(d)
+  assert(hasLegend('Sobre el límite') && hasLegend('Bajo el límite'))
   const dissolved = riverReport('RM-LA', cut, 'mnd').result
   assert(dissolved.week.every((p) => markShape(p.mark) === 'open'))
   assert.deepEqual(dissolved.limits, [])
@@ -318,6 +323,7 @@ test('Cada día conserva su estado en la portada, el gráfico y la imagen compar
     (p) => p.day === '2026-12-20',
   )
   assert.equal(bound.top, null)
+  assert.equal(coverShape(bound.mark), 'open')
   assert.equal(markShape(bound.mark), 'down')
   assert.equal(bound.mark.tone, 'ok')
   assert(Number.isFinite(bound.boundary))
