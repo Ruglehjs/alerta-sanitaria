@@ -22,7 +22,7 @@ import './grafito.css'
 import './aportes/lectura.css'
 import './datos/lectura.css'
 import './motion.css'
-import './search/question.css'
+import './search/search.css'
 import './rios/visual.css'
 import './rios/atlas/atlas.css'
 
@@ -201,11 +201,13 @@ async function start() {
       target.scrollIntoView({ block: 'start', behavior: 'instant' })
     } else main.focus({ preventScroll: true })
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    main.classList.add('chatArrival')
+    main.classList.add('searchArrival')
     const arrival = main
       .getAnimations()
-      .find((a) => a instanceof CSSAnimation && a.animationName === 'chatArrival')
-    const clear = () => main.classList.remove('chatArrival')
+      .find(
+        (a) => a instanceof CSSAnimation && a.animationName === 'searchArrival',
+      )
+    const clear = () => main.classList.remove('searchArrival')
     if (arrival) void arrival.finished.then(clear, clear)
     else clear()
   }
@@ -215,13 +217,13 @@ async function start() {
       url = new URL(landing, url.origin)
       if (pop) history.replaceState(null, '', landing)
     }
-    const fromChat = !pop && location.hash.startsWith('#buscar=')
+    const fromSearch = !pop && location.hash.startsWith('#buscar=')
     const id = ++serial
     const interrupted = !!transition
     transition?.abort()
     transition = undefined
     const key = url.pathname + url.search
-    if (key === current && !(fromChat && start)) {
+    if (key === current && !(fromSearch && start)) {
       document.body.removeAttribute('aria-busy')
       if (!pop && !url.hash && !interrupted) {
         if (location.hash) history.pushState(null, '', key)
@@ -238,14 +240,14 @@ async function start() {
       // La carga y la salida de la vista anterior ocurren en paralelo.
       const render = () => {
         if (id !== serial) return
-        if (!pop) history.pushState(null, '', fromChat ? key + url.hash : key)
+        if (!pop) history.pushState(null, '', fromSearch ? key + url.hash : key)
         current = key
         const pageBefore = active.path
         const previousSearch = active.search
         active = initial
         const page = route(initial.path).page
         const changedPage =
-          fromChat ||
+          fromSearch ||
           page !== currentPage ||
           (page === 'mediciones' && pageBefore !== initial.path) ||
           (page === 'rios' && pageBefore !== initial.path) ||
@@ -263,7 +265,7 @@ async function start() {
         if (!changedPage) return
         const main = document.querySelector('main')!
         window.scrollTo({ top: 0, behavior: 'instant' })
-        if (fromChat) return revealResult(main)
+        if (fromSearch) return revealResult(main)
         main.focus({ preventScroll: true })
         if (
           !change &&

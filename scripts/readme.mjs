@@ -72,7 +72,7 @@ try {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.locator('.picture img').evaluate((img) => img.decode())
   await page.screenshot({ path: dir + '/mapocho-movil.png' })
-  await page.getByRole('button', { name: 'Menú' }).click()
+  await page.getByRole('button', { name: 'Más' }).click()
   await page.locator('#siteMenu[data-open=true]').waitFor()
   await page.screenshot({ path: dir + '/menu-movil.png' })
   await page.keyboard.press('Escape')
@@ -176,51 +176,32 @@ try {
   await page.setViewportSize({ width: 1200, height: 2800 })
   await page.goto(base.href)
   await page.locator('main[data-ready=true] .picture img').evaluate((img) => img.decode())
-  // Simular solo la interpretación. Las dos tomas y sus fuentes vienen del índice.
-  await page.route('**/api/preguntar', (route) => {
-    const { question } = route.request().postDataJSON()
-    return route.fulfill({
-      json: {
-        plan: {
-          modo: question.includes('anterior') ? 'anterior' : 'medicion',
-          buscar: 'cobre total los almendros',
-          periodo: '',
-        },
-        selection: 1,
-      },
-    })
-  })
   for (const dark of [true, false]) {
     if ((await theme.getAttribute('aria-checked')) !== String(dark))
       await theme.click()
-    await page.locator('#askWater').click()
-    const field = page.getByRole('textbox', { name: 'Tu pregunta sobre este caso' })
-    await field.waitFor()
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
-      const name = width === 390 ? 'chat-inicio-movil' : 'chat-inicio'
+      await page.mouse.move(0, 0)
+      await page.locator('main').focus()
+      const suffix =
+        (width === 390 ? '-movil' : '') + (dark ? '-oscuro' : '-claro')
+      await page.locator('.picture img').evaluate((img) => img.decode())
+      // La captura móvil oscura ya está en mapocho-movil.png.
+      if (width !== 390 || !dark)
+        await page.screenshot({
+          path: dir + '/inicio' + suffix + '.png',
+          animations: 'disabled',
+        })
+      await page.locator('.openSearch').click()
+      await page.getByRole('searchbox').fill('Manganeso')
+      await page.locator('#group-mediciones').waitFor()
       await page.screenshot({
-        path: dir + '/' + name + (dark ? '-oscuro' : '-claro') + '.png',
+        path: dir + '/buscador' + suffix + '.png',
         animations: 'disabled',
       })
+      await page.keyboard.press('Escape')
+      await page.locator('.siteSearch').waitFor({ state: 'hidden' })
     }
-    await field.fill('¿Cuánto cobre se midió en Los Almendros?')
-    await field.press('Enter')
-    const questions = page.getByRole('group', { name: 'Preguntas sugeridas' })
-    await questions.getByRole('button', { name: '¿Y la anterior?' }).click()
-    await page.locator('.askPast .askValue').waitFor()
-    await page.locator('.askAnswer .askValue').waitFor()
-    await questions.getByRole('button').nth(2).waitFor()
-    for (const width of [390, 1440]) {
-      await page.setViewportSize({ width, height: width === 390 ? 844 : 960 })
-      const name = width === 390 ? 'chat-movil' : 'chat'
-      await page.screenshot({
-        path: dir + '/' + name + (dark ? '-oscuro' : '-claro') + '.png',
-        animations: 'disabled',
-      })
-    }
-    await page.keyboard.press('Escape')
-    await page.locator('dialog[data-chat]').waitFor({ state: 'hidden' })
   }
 } finally {
   await browser.close()

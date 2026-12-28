@@ -121,7 +121,7 @@ header.siteHeader {
   display: contents;
 }
 .mobileTabs,
-.bar .menuButton span {
+.bar .menuButton .phoneLabel {
   display: none;
 }
 .bar .menuButton,
@@ -131,63 +131,12 @@ header.siteHeader {
   padding: 0;
   color: var(--quiet);
 }
-#chatTrigger {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  gap: 7px;
-  min-width: 44px;
-  height: 44px;
-  padding-inline: 14px;
-  border-radius: 24px;
-  color: var(--highlight);
-  background: color-mix(in srgb, currentColor 9%, transparent);
-  font-size: 15px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-#chatTrigger svg {
-  width: 22px;
-  height: 22px;
-}
-#chatTrigger:is(:hover, :focus-visible) {
-  background: color-mix(in srgb, currentColor 16%, transparent);
-}
 @media (min-width: 1161px) {
   .siteHeader .bar {
     gap: 12px;
   }
   .bar .sections ul {
     gap: clamp(18px, 1.65vw, 26px);
-  }
-}
-@media (min-width: 681px) and (max-width: 819px) {
-  #chatTrigger {
-    gap: 5px;
-    padding-inline: 10px;
-    font-size: 14px;
-  }
-  #chatTrigger span span {
-    display: none;
-  }
-}
-@media (min-width: 1016px) and (max-width: 1199px) {
-  #chatTrigger {
-    padding-inline: 7px;
-    font-size: 14px;
-  }
-  #chatTrigger svg,
-  #chatTrigger span span {
-    display: none;
-  }
-}
-@media (scripting: none) {
-  #chatTrigger {
-    display: none;
-  }
-  .siteHeader .bar .theme {
-    margin-left: auto;
   }
 }
 .bar .theme svg {
@@ -229,9 +178,6 @@ header.siteHeader {
   }
   .siteHeader .bar {
     gap: 3px;
-  }
-  #chatTrigger {
-    margin-left: auto;
   }
   .bar .sections ul {
     position: absolute;
@@ -291,106 +237,95 @@ header.siteHeader {
 }
 .hero .picture {
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
+  height: 55%;
+  z-index: -1;
   pointer-events: none;
   overflow: hidden;
+  mask-image: linear-gradient(#000 42%, transparent);
 }
 .hero picture {
   position: absolute;
-  z-index: -1;
   inset: 0 0 0 auto;
   width: 57%;
-  /* La última cifra del gráfico todavía ocupa el borde izquierdo de la foto. */
-  mask-image: linear-gradient(
-    to right,
-    transparent 12%,
-    #0002 22%,
-    #000a 41%,
-    #000 65%
-  );
-}
-.dark .hero picture {
-  mask-image: linear-gradient(
-    94deg,
-    transparent 4%,
-    #0002 16%,
-    #000a 37%,
-    #000 62%
-  );
+  mask-image: linear-gradient(to right, transparent, #000 63%);
 }
 .picture img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 16%;
+  object-position: center;
   filter: grayscale(1);
+}
+.hero[data-river='mapocho'] .picture img {
+  object-position: 50% 72%;
 }
 .dark .picture img {
   filter: saturate(0.8);
 }
-.picture picture:after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-.dark .picture picture:after {
-  background: linear-gradient(0deg, var(--photo-shade), transparent 20%);
-}
 .hero .wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  min-height: min(calc(100svh - var(--header)), 850px);
-  padding-block: clamp(32px, 5svh, 60px);
-  gap: clamp(20px, 2.8svh, 36px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(22px, 3.6svh, 36px) 7%;
+  padding-block: clamp(40px, 7svh, 76px);
 }
-.hero .wrap > * {
-  width: 49%;
+.riverHeading {
+  grid-column: 1 / -1;
+}
+.riverWeek,
+.weekLoading {
+  grid-area: 2 / 2 / span 2;
+  align-self: end;
+}
+.heroActions {
+  grid-column: 1;
 }
 .hero :is(a, button):focus-visible {
   outline: 3px solid var(--highlight);
   outline-offset: 3px;
 }
-.samplePlace,
-.heroReference,
 .heroActions,
 .heroActions a,
 .riverWeek figcaption,
-.riverWeek a {
+.riverWeek a,
+.heroReference {
   display: flex;
   align-items: center;
 }
-.samplePlace {
-  gap: 24px;
-  letter-spacing: 0.065em;
-  text-transform: uppercase;
-  font-size: 13px;
-  font-weight: 655;
-  line-height: 1.4;
+.sampleFilters {
+  display: flex;
+  gap: 12px;
+  font-size: clamp(14px, 1.18vw, 16px);
 }
-.samplePlace svg {
-  color: var(--highlight);
-  width: 20px;
-  height: 20px;
+.sampleFilters :is([data-slot='select-trigger'], .singleReading) {
+  min-width: 0;
+  height: auto;
+  line-height: 1.25;
+  text-align: left;
 }
-.samplePlace .sampleDate {
-  font-size: max(12px, 1em);
-  display: grid;
-  gap: 1px;
-  flex: none;
-  white-space: nowrap;
+.sampleFilters [data-slot='select-value'] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: unset;
+}
+.sampleFilters [data-slot='select-trigger'] svg:last-child {
+  margin-left: auto;
+}
+.sampleDate {
+  display: flex;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  margin: clamp(22px, 3.6svh, 36px) 0 3px;
 }
 .sampleDate > span {
-  font-size: max(10px, 0.85em);
-  font-weight: 550;
+  font-weight: 450;
   color: var(--hero-reference);
-  letter-spacing: 0.04em;
 }
 .hero .heroTitle {
   font: 700 min(7.3vw, 102px)/0.97 var(--font-display);
   letter-spacing: -0.022em;
-  margin: 11px 0 0 -0.05em;
+  margin: 0 0 0 -0.05em;
   text-transform: uppercase;
 }
 .hero .heroTitle.longTitle {
@@ -400,7 +335,7 @@ header.siteHeader {
   display: flex;
   align-items: center;
   height: calc(0.94 * var(--reading-size));
-  --reading-size: min(12.2vw, 163px);
+  --reading-size: min(10vw, 136px);
   color: var(--highlight);
   font: 700 var(--reading-size)/0.94 var(--font-display);
   letter-spacing: -0.039em;
@@ -420,7 +355,7 @@ header.siteHeader {
   padding-top: 0.07em;
 }
 .heroCaption {
-  font: 560 min(2.26vw, 32px)/1.18 var(--font-sans);
+  font: 560 min(2.05vw, 28px)/1.18 var(--font-sans);
   letter-spacing: -0.03em;
   margin: 11px 0 13px;
 }
@@ -443,21 +378,21 @@ header.siteHeader {
   margin-left: 0.27em;
 }
 .riverWeek {
-  --plot: clamp(74px, 11svh, 112px);
+  --plot: clamp(108px, 17svh, 162px);
 }
 .dark .riverWeek {
   text-shadow: 0 1px 6px var(--week-shadow);
 }
 .riverWeek figcaption {
   justify-content: space-between;
-  padding-top: 3px;
+  padding-block: 0 14px;
+  gap: 8px;
   font-size: 16px;
   font-weight: 650;
 }
 .riverWeek small {
-  margin-left: 4px;
   font-weight: 480;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--week-unit);
 }
 .riverWeek a {
@@ -469,7 +404,7 @@ header.siteHeader {
 .weekPlot {
   display: grid;
   grid-template-columns: repeat(var(--days, 7), minmax(0, 1fr));
-  margin: 9px -3% 0;
+  margin: 8px 0 0;
   position: relative;
 }
 .weekPlot > svg {
@@ -574,26 +509,6 @@ header.siteHeader {
   height: 150px;
   background: #ffffff26;
 }
-@media (min-width: 850px) and (max-height: 780px) {
-  .hero .wrap {
-    padding-block: 24px;
-    gap: 18px;
-  }
-  .hero .heroTitle {
-    font-size: min(7.1vw, 92px);
-    margin-top: 7px;
-  }
-  .heroNumber {
-    --reading-size: min(11.8vw, 140px);
-  }
-  .riverWeek {
-    --plot: 73px;
-  }
-  .heroCaption {
-    margin-block: 8px;
-    font-size: min(2.1vw, 28px);
-  }
-}
 @media (max-width: 1040px) {
   .heroActions .share span:last-child {
     display: none;
@@ -612,63 +527,52 @@ header.siteHeader {
   }
 }
 @media (max-width: 849px) {
-  .hero picture,
-  .dark .hero picture {
-    width: 100%;
-    mask-image: none;
-  }
-  .picture img {
-    object-position: 50% 59%;
-  }
-  /* La foto queda visible a la derecha y se funde con el fondo antes de la gráfica. */
-  :root:not(.dark) .picture picture:after {
-    background: var(--paper);
-    mask-image:
-      linear-gradient(96deg, #000 6%, #000e 43%, #000c 65%, #0005 78%, #0004),
-      linear-gradient(to bottom, #0002 15%, #0005 36%, #000c 56%, #000 65%);
-  }
-  .dark .picture picture:after {
-    background: var(--photo-mobile);
-  }
   .hero .wrap {
-    min-height: min(calc(100svh - var(--header) - 59px), 780px);
-    padding-block: 32px 25px;
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 36px;
     gap: 24px;
   }
-  .hero .wrap > * {
-    width: min(100%, 565px);
+  .riverWeek,
+  .weekLoading {
+    grid-area: auto;
+  }
+  .hero picture {
+    width: 80%;
+    mask-image: linear-gradient(to right, transparent 6%, #0003 45%, #000 95%);
+  }
+  .hero[data-river='mapocho'] .picture img {
+    object-position: 50% 22%;
+  }
+  .hero .picture {
+    height: 43%;
+    mask-image: linear-gradient(#000 15%, transparent 95%);
   }
   .hero .heroTitle {
-    font-size: min(16.5vw, 95px);
+    font-size: min(12.8vw, 84px);
   }
   .hero .heroTitle.longTitle {
-    font-size: min(11vw, 65px);
+    font-size: min(9vw, 64px);
   }
   .heroNumber {
-    --reading-size: min(26vw, 148px);
+    --reading-size: min(24vw, 118px);
   }
   .heroCaption {
     font-size: min(5.35vw, 29px);
+    margin-block: 8px 10px;
   }
   .heroReference {
     font-size: min(3.46vw, 16px);
   }
+  .riverWeek {
+    --plot: clamp(74px, 13svh, 132px);
+  }
   .riverWeek figcaption {
     font-size: 15px;
+    padding-bottom: 8px;
   }
   .riverWeek a {
-    font-size: 12px;
+    font-size: 13px;
     gap: 4px;
-  }
-  .samplePlace {
-    font-size: min(2.78vw, 13px);
-    letter-spacing: 0.088em;
-    gap: 7px;
-    flex-wrap: wrap;
-    max-width: calc(100% - 48px);
-  }
-  .weekPlot {
-    margin-inline: 0;
   }
   .weekDay b {
     font-size: clamp(11px, 3.05vw, 14px);
@@ -679,35 +583,60 @@ header.siteHeader {
   .weekDay time {
     font-size: clamp(10px, 2.8vw, 13px);
   }
+}
+@media (max-width: 680px) {
+  .hero:has(.riverWeek) {
+    min-height: calc(100svh - var(--header) - var(--dock, 0px));
+  }
+  .hero .wrap {
+    padding-block: clamp(24px, 4svh, 42px);
+    gap: clamp(16px, 2.8svh, 32px);
+  }
+  .riverHeading {
+    padding-bottom: clamp(12px, 2.5svh, 28px);
+  }
+  .sampleFilters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    font-size: clamp(12px, 3.45vw, 15px);
+  }
+  .sampleFilters > * {
+    width: 100%;
+  }
+  .sampleFilters [data-slot='select-trigger'] {
+    justify-content: flex-start;
+  }
+  .sampleDate {
+    font-size: 14px;
+    margin-top: clamp(20px, 3svh, 28px);
+  }
   .heroActions {
     justify-content: space-between;
     gap: 7px;
   }
   .heroActions a,
   .heroActions .share {
+    min-height: 46px;
     font-size: 14px;
     gap: 8px;
+    padding-inline: 14px;
   }
   .heroActions a {
-    padding-inline: 9px;
+    padding-inline: 8px;
   }
 }
-@media (max-width: 374px) {
-  .heroActions a,
-  .heroActions .share {
-    padding-inline: 8px;
-    font-size: 13px;
-  }
-  .heroActions .share {
-    padding-inline: 15px;
-  }
-  .samplePlace {
-    font-size: 10px;
-    letter-spacing: 0.06em;
-    gap: 5px;
+@media (max-width: 379px) {
+  .sampleFilters [data-slot='select-trigger'] svg:first-child {
+    display: none;
   }
   .heroReference {
-    font-size: 3.32vw;
+    font-size: 12px;
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .heroReference i {
+    margin-inline: 5px;
   }
   .heroCaption {
     font-size: 5.18vw;
@@ -720,16 +649,25 @@ header.siteHeader {
   }
   .riverWeek a,
   .riverWeek small {
-    font-size: 11px;
+    font-size: 12px;
   }
 }
-@media (max-height: 750px) and (max-width: 849px) {
+@media (max-width: 680px) and (max-height: 750px) {
   .hero .wrap {
-    gap: 18px;
-    padding: 24px 0 22px;
+    padding-block: 18px;
+    gap: 14px;
+  }
+  .riverHeading {
+    padding-bottom: 8px;
+  }
+  .sampleDate {
+    margin-top: 15px;
   }
   .riverWeek {
-    --plot: 69px;
+    --plot: clamp(54px, 28svh - 124px, 86px);
+  }
+  .riverWeek figcaption {
+    padding-bottom: 0;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -848,7 +786,7 @@ header.siteHeader {
   }
 }
 
-.hero[data-question] [data-slot='select-trigger'][data-size] {
+.hero [data-slot='select-trigger'][data-size] {
   border-radius: 12px;
   border-color: transparent;
   background: color-mix(in srgb, var(--hero-ink) 6%, var(--panel));
@@ -871,21 +809,6 @@ header.siteHeader {
   width: 17px;
   height: 17px;
 }
-.hero .samplePlace .choose[data-slot='select-trigger'] {
-  font-size: clamp(13px, 1.25vw, 16px);
-  letter-spacing: normal;
-  text-transform: none;
-}
-.riverWeek figcaption {
-  padding-block: 9px 5px;
-  gap: 6px;
-}
-.riverWeek figcaption a {
-  margin-left: auto;
-}
-.riverWeek small {
-  margin: 0;
-}
 .unquantified {
   position: absolute;
   top: calc(var(--plot) / 2);
@@ -897,40 +820,17 @@ header.siteHeader {
   pointer-events: none;
 }
 @media (max-width: 960px) {
-  .samplePlace {
-    letter-spacing: 0;
-    gap: 6px 16px;
-  }
-  .hero[data-question] [data-slot='select-trigger'][data-size] {
+  .hero [data-slot='select-trigger'][data-size] {
     padding-inline: 8px;
     gap: 5px;
   }
 }
 @media (max-width: 480px) {
-  .riverWeek figcaption {
-    font-size: 13px;
-  }
-  .riverWeek figcaption svg:first-child:not(:last-child) {
-    display: none;
-  }
-  .hero .samplePlace {
-    gap: 10px;
-  }
   .weekDay b[data-long='true'] {
     font-family: var(--font-display);
     font-size: clamp(10px, 2.95vw, 14px);
   }
 }
-@media (max-width: 375px) {
-  .riverWeek figcaption a {
-    font-size: 10px;
-  }
-  .riverWeek figcaption {
-    font-size: 12px;
-    gap: 4px;
-  }
-}
-
 .riverNav,
 .riverPicker,
 .siteHeader .riverAtlasLink {
@@ -1017,7 +917,7 @@ header.siteHeader {
   }
   .siteHeader .bar .brand span {
     font-family: 'Barlow Condensed', 'Marca compacta', sans-serif;
-    font-size: clamp(20px, 6.3vw, 28px);
+    font-size: clamp(17px, 5.4vw, 28px);
     max-width: none;
     white-space: nowrap;
   }
@@ -1054,7 +954,7 @@ header.siteHeader {
   }
   .siteTools {
     display: grid;
-    grid-template-columns: 1fr 1.18fr 1fr 1.18fr 1fr;
+    grid-template-columns: 0.88fr 1.2fr 1.2fr 1fr 0.75fr;
     align-items: center;
     position: fixed;
     inset: auto 0 0;
@@ -1067,8 +967,7 @@ header.siteHeader {
     display: contents;
   }
   .siteTools .mobileTabs a,
-  .siteTools .menuButton,
-  .siteTools #chatTrigger {
+  .siteTools .menuButton {
     grid-row: 1;
     display: flex;
     flex-direction: column;
@@ -1087,18 +986,10 @@ header.siteHeader {
     font: 550 clamp(11px, 3.1vw, 13px)/1.2 var(--font-sans);
     letter-spacing: -0.01em;
   }
-  .siteTools .mobileTabs a:last-child {
-    grid-column: 4;
-  }
-  .siteTools #chatTrigger {
-    grid-column: 3;
-    gap: 2px;
-    font-weight: 600;
-  }
-  .siteTools #chatTrigger > span > span {
+  .siteTools .menuButton .tabletLabel {
     display: none;
   }
-  .siteTools .menuButton span {
+  .siteTools .menuButton .phoneLabel {
     display: inline;
   }
   .siteTools .sections {
@@ -1108,18 +999,9 @@ header.siteHeader {
     height: auto;
   }
   .siteTools .mobileTabs svg,
-  .siteTools .menuButton svg,
-  .siteTools #chatTrigger svg {
+  .siteTools .menuButton svg {
     width: 23px;
     height: 23px;
-  }
-  .siteTools #chatTrigger svg {
-    box-sizing: content-box;
-    padding: 5px 12px;
-    margin: -5px 0 0;
-    color: var(--on-highlight);
-    background: var(--highlight);
-    border-radius: 24px;
   }
   .mobileTabs a[aria-current]::after {
     width: 20px;
@@ -1139,7 +1021,7 @@ header.siteHeader {
     color: var(--highlight);
     font-weight: 650;
   }
-  .siteTools :is(.mobileTabs a, .menuButton, #chatTrigger):active {
+  .siteTools :is(.mobileTabs a, .menuButton):active {
     background: var(--lift);
   }
   .siteTools .sections ul {
@@ -1166,10 +1048,10 @@ header.siteHeader {
   .siteTools .sections ul[data-open='true'] {
     animation: mobileMenu var(--quick) var(--ease) both;
   }
-  .siteTools :is(.mobileTabs a, .menuButton, #chatTrigger) svg {
+  .siteTools :is(.mobileTabs a, .menuButton) svg {
     transition: transform var(--quick) var(--ease);
   }
-  .siteTools :is(.mobileTabs a, .menuButton, #chatTrigger):active svg {
+  .siteTools :is(.mobileTabs a, .menuButton):active svg {
     transform: scale(0.92);
   }
   @keyframes mobileMenu {
@@ -1200,21 +1082,10 @@ header.siteHeader {
 .heroNumber[data-tone='unknown'] {
   color: var(--reading-unknown);
 }
-.regionalLanding .picture img {
-  object-position: center;
-}
 .hero .wrap > *,
 .hero [data-slot='select-trigger'],
 .hero [data-slot='select-value'] {
   min-width: 0;
-}
-.hero .samplePlace {
-  max-width: 100%;
-}
-.hero [data-slot='select-value'] > span {
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  overflow: hidden;
 }
 .hero .singleReading {
   display: inline-flex;
@@ -1257,41 +1128,16 @@ header.siteHeader {
 .weekPlot .weekDay .weekGuide i.weekBound {
   background: var(--night);
 }
-.regionalLanding .samplePlace [data-slot='select-value'] > span {
-  white-space: normal;
-  text-align: left;
-  line-height: 1.2;
-}
-.regionalLanding .samplePlace [data-slot='select-trigger'] {
-  height: auto;
-  min-height: 44px;
-}
-
 .regionalWeek .weekDay b[data-long='true'] {
   font-family: var(--font-display);
 }
 @media (max-width: 849px) {
-  /* En claro el degradado cubre el pie de la foto. Mantener el cauce por
-     encima de la gráfica, también en fotos con un horizonte muy bajo. */
-  :root:not(.dark) .regionalLanding .picture img {
-    height: 68%;
-    mask-image: linear-gradient(to bottom, #000 78%, transparent);
-  }
-  :root:not(.dark) .hero[data-river='cruces'] .picture img {
-    height: 56%;
-  }
-  .regionalLanding .samplePlace {
-    flex-wrap: nowrap;
-  }
   .regionalLanding .heroCaption {
     text-wrap: balance;
   }
   .regionalLanding .heroReference {
     flex-wrap: wrap;
     row-gap: 4px;
-  }
-  .regionalLanding .heroTitle.longTitle {
-    font-size: min(13vw, 80px);
   }
 }
 @media (min-width: 850px) {

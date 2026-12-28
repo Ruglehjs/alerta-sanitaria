@@ -13,7 +13,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
-import { MetalSelect } from './RiverFilters'
 import { date, ficha, metals, type Metal, type Station } from '@/data'
 import type { RiverResult } from '@/riverReport'
 
@@ -26,9 +25,7 @@ export function RiverWeek({
   limits,
   station,
   metal,
-  onMetalChange,
 }: {
-  onMetalChange: (metal: Metal) => void
   station: Station
   metal: Metal
   week: RiverResult['week']
@@ -37,10 +34,9 @@ export function RiverWeek({
   return (
     <figure className="riverWeek">
       <figcaption>
-        <MetalSelect metal={metal} onChange={onMetalChange} />
-        <small>
-          <span className="weekDuration">7 días · </span>mg/L
-        </small>
+        <span>
+          Semana al {date(week[week.length - 1].day, false)} <small>· mg/L</small>
+        </span>
         <a href={ficha} target="_blank" rel="noreferrer">
           Expediente SMA
         </a>

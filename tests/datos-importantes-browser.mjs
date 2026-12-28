@@ -110,7 +110,7 @@ export async function checkInsights(base, browser) {
     try {
       await page.goto(base)
       await page.locator('main[data-ready="true"]').waitFor()
-      await button(width === 390 ? 'Menú' : 'Más').click()
+      await button('Más').click()
       await link('Datos importantes').click()
       await current('aviso-los-bronces')
       assert.equal(await page.locator('.insightSources[open]').count(), 0)

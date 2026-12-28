@@ -41,7 +41,7 @@ test('Los JSON publicados en data coinciden con el inventario de fuentes de Linu
   assert.deepEqual(inventory(join(dist, 'data')), inventory('public/data'))
 })
 
-test('El índice del chat se genera con la edición y no viaja en la portada', () => {
+test('El índice del buscador se genera con la edición y no viaja en la portada', () => {
   const entries = parse('series/busqueda.json')
   assert(
     file('_redirects').includes(
@@ -64,7 +64,8 @@ test('El índice del chat se genera con la edición y no viaja en la portada', (
     counts.fuentes.some((entry) => entry.href.includes('snifa.sma.gob.cl')),
   )
   assert(!file('index.html').includes('busqueda.json'))
-  assert.doesNotMatch(file('index.html'), /openSearch|Buscar en todo el sitio/)
+  assert.match(file('index.html'), /openSearch.*Buscar en todo el sitio/)
+  assert.doesNotMatch(file('index.html'), /chatTrigger|askWater|data-chat/)
 })
 
 test('La portada mantiene acotado el JS inicial y la cronología conserva sus fuentes sin JS', () => {
@@ -256,7 +257,6 @@ test('La función solo recibe los servicios, las noticias y las cronologías', (
     include: [
       '/api/aportes',
       '/api/visitas',
-      '/api/preguntar',
       '/noticias',
       '/noticias/',
       ...cases.flatMap((river) => [chronology(river), chronology(river) + '/']),
