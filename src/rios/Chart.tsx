@@ -73,6 +73,9 @@ export function Chart({
   return (
     <Plot
       display={display}
+      regionalTones={
+        new Map(points.map((point, i) => [point, reference(rows[i]).tone]))
+      }
       entries={points}
       seriesKey={[
         id,

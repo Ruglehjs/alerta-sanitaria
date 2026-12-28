@@ -106,7 +106,6 @@
   --week-unit: var(--quiet);
   --week-date: var(--quiet);
   --week-missing: var(--quiet);
-  --week-halo: color-mix(in srgb, var(--highlight) 16%, transparent);
   --share-preview: var(--lift);
   --share-bg: var(--night);
   --share-ink: var(--hero-ink);
@@ -139,7 +138,6 @@
   --week-unit: #d5e2ef;
   --week-date: #d2deea;
   --week-missing: #e3e5e4;
-  --week-halo: color-mix(in srgb, var(--highlight) 22%, transparent);
   --week-shadow: #071521;
   --share-preview: #081722;
   --share-muted: #d6e0e7;
@@ -586,13 +584,17 @@
   }
 }
 
-/* La base neutra de Petróleo con acentos rojos en ambos modos.
-   El límite se distingue de la curva por el tono y el trazo discontinuo. */
+/* La identidad sigue en rojo. La curva es neutra y cada toma se
+   compara por separado con su referencia. */
 :root[data-paleta='rojo'] {
   --primary: #b31224;
   --action: #cc172b;
-  --reading-ok: var(--ink);
-  --within: var(--ink);
+  --reading-high: #b31e31;
+  --reading-ok: #006742;
+  --reading-unknown: var(--quiet);
+  --within: var(--reading-ok);
+  --chart-first: #526477;
+  --chart-second: #006993;
   --chart-limit: var(--quiet);
   --atlas-water: var(--primary);
   --waterway: var(--atlas-water);
@@ -604,6 +606,10 @@
   --night: var(--paper);
   --plot-surface: #191919;
   --primary: #ff6068;
+  --reading-high: #ff898d;
+  --reading-ok: #71e1a7;
+  --chart-first: #a6b9ca;
+  --chart-second: #77ccff;
   --chart-limit: var(--quiet);
   --atlas-water: #ffb2b5;
   --atlas-land: #8c1422;

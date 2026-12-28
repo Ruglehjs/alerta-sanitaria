@@ -1,3 +1,5 @@
+import { coverShape } from '@/readingMarks'
+import { drawMark } from '@/share/marks'
 import { shareFrame } from '@/share/frame'
 import { monitoringSource, photoCredit } from './share/identity'
 import { coverPhotos, type CoverReport } from './hero'
@@ -26,7 +28,7 @@ export async function riverImage(report: CoverReport, url: string) {
   ctx.fillStyle = color('--share-bg')
   const background = ctx.fillStyle
   const ink = color('--share-ink')
-  const highlight = color('--share-highlight')
+  const curve = color('--chart-first')
   const muted = color('--share-muted')
   const divider = color('--share-rule')
 
@@ -193,41 +195,31 @@ export async function riverImage(report: CoverReport, url: string) {
     ctx.beginPath()
     ctx.moveTo(prev.x, prev.y)
     ctx.lineTo(x, y)
-    ctx.strokeStyle = highlight
+    ctx.strokeStyle = curve
     ctx.stroke()
   })
   graph.forEach(({ x, y }, i) => {
     const { day, label, tick, secondLine, selected } = result.week[i]
     const active = selected ?? i === last
-    const bound = result.week[i].boundary
-    if (bound !== undefined) {
-      ctx.beginPath()
-      ctx.arc(x, graphY(bound), 10, 0, Math.PI * 2)
-      ctx.fillStyle = background
-      ctx.fill()
-      ctx.strokeStyle = highlight
-      ctx.stroke()
-    }
-    if (y !== null) {
-      ctx.beginPath()
-      ctx.arc(x, y, 10, 0, Math.PI * 2)
-      ctx.fillStyle = active || selected !== undefined ? highlight : background
-      ctx.fill()
-      ctx.strokeStyle = highlight
-      ctx.stroke()
-    }
-    text(
-      label,
-      x,
-      1163,
-      '700 35px "IBM Plex Sans", sans-serif',
-      active ? highlight : ink,
-      129,
-    )
+    const { mark, boundary } = result.week[i]
+    const paint = mark ? color('--reading-' + mark.tone) : muted
+    const level = boundary === undefined ? y : graphY(boundary)
+    if (mark && level !== null)
+      drawMark(
+        ctx,
+        coverShape(mark),
+        x,
+        level,
+        active ? 14 : 11,
+        paint,
+        background,
+        active,
+      )
+    text(label, x, 1163, '700 35px "IBM Plex Sans", sans-serif', paint, 129)
     text(
       [tick ?? date(day, false), secondLine].filter(Boolean).join(' '),
       x,
-      1203,
+      1202,
       '540 29px "IBM Plex Sans", sans-serif',
       muted,
       last < 4 ? 204 : 124,

@@ -5,6 +5,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react'
+import { coverShape, markLabels } from '@/readingMarks'
 import type { CoverPoint } from '@/hero'
 import {
   Dialog,
@@ -35,7 +36,8 @@ export function RiverWeek({
     <figure className="riverWeek">
       <figcaption>
         <span>
-          Semana al {date(week[week.length - 1].day, false)} <small>· mg/L</small>
+          Semana al {date(week[week.length - 1].day, false)}{' '}
+          <small>· mg/L</small>
         </span>
         <a href={ficha} target="_blank" rel="noreferrer">
           Expediente SMA
@@ -52,6 +54,7 @@ export function RiverWeek({
               <DialogTrigger asChild>
                 <button
                   className="weekDay"
+                  data-tone={week[i].mark?.tone}
                   title={`Ver muestra del ${date(day)}, ${label} mg/L de ${metals[metal][1].toLowerCase()}`}
                 >
                   {content}
@@ -95,6 +98,7 @@ export function CoverPlot({
   limits?: number[]
   empty?: string
 }) {
+  const labels = markLabels(limits.length === 2, false)
   return (
     <div
       className="weekPlot"
@@ -124,7 +128,7 @@ export function CoverPlot({
             y2="100"
             gradientUnits="userSpaceOnUse"
           >
-            <stop stopColor="currentColor" stopOpacity=".3" />
+            <stop stopColor="currentColor" stopOpacity=".15" />
             <stop offset="1" stopColor="currentColor" stopOpacity=".02" />
           </linearGradient>
         </defs>
@@ -145,42 +149,41 @@ export function CoverPlot({
           )
         })}
       </svg>
-      {week.map(({ day, id, label, top, tick, secondLine, boundary }, i) => {
-        const content = (
-          <>
-            <span className="weekGuide" aria-hidden="true">
-              {boundary !== undefined && (
-                <i
-                  className="weekBound"
-                  style={
-                    {
-                      top: boundary + '%',
-                      '--rise':
-                        'calc(var(--plot) * ' + (1 - boundary / 100) + ')',
-                    } as CSSProperties
-                  }
-                />
+      {week.map(
+        ({ day, id, label, top, tick, secondLine, boundary, mark }, i) => {
+          const level = top ?? boundary
+          const content = (
+            <>
+              <span className="weekGuide" aria-hidden="true">
+                {level !== undefined && mark && (
+                  <i
+                    data-shape={coverShape(mark)}
+                    style={
+                      {
+                        top: level + '%',
+                        '--rise':
+                          'calc(var(--plot) * ' + (1 - level / 100) + ')',
+                      } as CSSProperties
+                    }
+                  />
+                )}
+              </span>
+              <b data-long={label.length > 5}>{label.replace('< ', '<')}</b>{' '}
+              <time dateTime={day}>
+                {tick ?? date(day, false)}
+                {secondLine && <span>{secondLine}</span>}
+              </time>
+              {mark && (
+                <span className="sr-only">
+                  {' '}
+                  · {week[i].atLimit ? 'En el límite' : labels[mark.tone]}
+                </span>
               )}
-              {top !== null && (
-                <i
-                  style={
-                    {
-                      top: top + '%',
-                      '--rise': 'calc(var(--plot) * ' + (1 - top / 100) + ')',
-                    } as CSSProperties
-                  }
-                />
-              )}
-            </span>
-            <b data-long={label.length > 5}>{label.replace('< ', '<')}</b>{' '}
-            <time dateTime={day}>
-              {tick ?? date(day, false)}
-              {secondLine && <span>{secondLine}</span>}
-            </time>
-          </>
-        )
-        return <Fragment key={id ?? day}>{render(i, content)}</Fragment>
-      })}
+            </>
+          )
+          return <Fragment key={id ?? day}>{render(i, content)}</Fragment>
+        },
+      )}
     </div>
   )
 }

@@ -347,7 +347,7 @@
   font-weight: 620;
 }
 .ex-site > svg {
-  color: var(--sun);
+  color: var(--highlight);
 }
 .ex-element {
   font-size: 16px;
@@ -361,7 +361,7 @@
   cursor: pointer;
 }
 .ex-choice svg {
-  color: var(--sun);
+  color: var(--highlight);
   transform: scale(1.32);
 }
 .ex-choice > span {
@@ -376,7 +376,7 @@
   border-radius: 2px;
 }
 .ex-choice:hover span {
-  text-decoration-color: var(--sun);
+  text-decoration-color: var(--highlight);
 }
 .ex-choice select {
   position: absolute;
@@ -481,14 +481,17 @@
   color: var(--sun);
 }
 .ex-reading[data-tone='above'] .ex-number,
+.ex-subsample b[data-tone='above'],
 .ex-number[data-tone='above'] {
   color: var(--reading-high);
 }
 .ex-reading[data-tone='within'] .ex-number,
+.ex-subsample b[data-tone='within'],
 .ex-number[data-tone='within'] {
   color: var(--reading-ok);
 }
 .ex-reading[data-tone='neutral'] .ex-number,
+.ex-subsample b[data-tone='neutral'],
 .ex-number[data-tone='neutral'] {
   color: var(--reading-unknown);
 }
@@ -537,8 +540,10 @@
   border-radius: 50%;
 }
 .ex-pair > div + div i {
-  border-radius: 1px;
-  transform: rotate(45deg);
+  background: transparent;
+  border: 2px dashed var(--sky);
+  width: 13px;
+  height: 13px;
 }
 .ex-pair .ex-number {
   display: block;
@@ -595,6 +600,12 @@
   font-size: 13px;
   gap: 7px 16px;
   flex-wrap: wrap;
+}
+.ex-legend:has(.markKeys) {
+  justify-content: flex-start;
+}
+.ex-legend:has(.markKeys) a {
+  margin-left: auto;
 }
 .ex-legend i {
   display: inline-block;

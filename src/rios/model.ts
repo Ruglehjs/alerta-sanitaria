@@ -119,6 +119,7 @@ export type CoverSeries = {
     label: string
     amount: number | null
     bound?: number
+    qualifier?: '<' | '>'
   }[]
 }
 
@@ -153,6 +154,7 @@ export function coverSeries(rows: Result[]) {
       label: quantity(r),
       amount: r.signo === '=' ? r.valor : null,
       bound: r.signo === '=' ? undefined : r.valor,
+      qualifier: r.signo === '<' || r.signo === '>' ? r.signo : undefined,
     })
   }
   return [...options.values()].map(({ sample, points }) => ({

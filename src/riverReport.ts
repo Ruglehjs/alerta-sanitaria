@@ -7,6 +7,7 @@ import {
   riverForStation,
   stations,
   value,
+  type Reading,
   type Snapshot,
   type Station,
 } from './data'
@@ -14,6 +15,15 @@ import {
 import { coverReading } from './hero'
 
 const dayMs = 86400000
+
+function comparison(reading: Reading, limit?: number) {
+  if (limit === undefined || (reading.op === '<' && reading.value > limit))
+    return { status: 'unknown', tone: 'unknown' } as const
+  if (reading.op === '<' || reading.value < limit)
+    return { status: 'below', tone: 'ok' } as const
+  if (reading.value === limit) return { status: 'within', tone: 'ok' } as const
+  return { status: 'above', tone: 'high' } as const
+}
 
 // La portada y la imagen compartida usan la misma semana de calendario.
 // Un día ausente o un resultado «<» interrumpen la línea sin sustituirse por cero.
@@ -35,6 +45,7 @@ export function riverReport(
   const latest = points.at(-1)
   if (!latest) return { ...identity, result: null }
 
+  const limit = limits[metal]
   const end = Date.parse(latest.day)
   const week = Array.from({ length: 7 }, (_, index) => {
     const day = new Date(end - (6 - index) * dayMs).toISOString().slice(0, 10)
@@ -43,21 +54,25 @@ export function riverReport(
     return {
       day,
       sample,
+      mark: reading
+        ? {
+            tone: comparison(reading, limit).tone,
+            qualifier: reading.op === '<' ? reading.op : undefined,
+          }
+        : undefined,
+      atLimit: reading?.op === '=' && reading.value === limit,
+      bound: reading?.op === '<' ? reading.value : undefined,
       amount: reading?.op === '=' ? reading.value : null,
       label: reading ? value(reading) : '—',
     }
   })
-  const max = Math.max(...week.map(({ amount }) => amount ?? 0)) || 1
+  const max =
+    Math.max(
+      limit ?? 0,
+      ...week.map(({ amount, bound }) => amount ?? bound ?? 0),
+    ) || 1
+  const y = (n: number) => 100 * (1 - n / max)
   const reading = latest.results[metal]
-  const limit = limits[metal]
-  const status =
-    limit === undefined || (reading.op === '<' && reading.value > limit)
-      ? 'unknown'
-      : reading.op === '<' || reading.value < limit
-        ? 'below'
-        : reading.value === limit
-          ? 'within'
-          : 'above'
   return {
     ...identity,
     result: {
@@ -66,22 +81,16 @@ export function riverReport(
         name,
         amount: value(reading),
         unit: 'mg/L',
-        status,
-        tone:
-          status === 'unknown' ? 'unknown' : status === 'above' ? 'high' : 'ok',
+        ...comparison(reading, limit),
         maximum: limit,
         value: reading.op === '=' ? reading.value : undefined,
         limit: limit === undefined ? null : limitLabel(limit),
       }),
-      limits:
-        limit !== undefined &&
-        limit <= max &&
-        week.some((r) => r.amount !== null)
-          ? [100 * (1 - limit / max)]
-          : [],
-      week: week.map(({ amount, ...item }) => ({
+      limits: limit === undefined ? [] : [y(limit)],
+      week: week.map(({ amount, bound, ...item }) => ({
         ...item,
-        top: amount === null ? null : 100 * (1 - amount / max),
+        top: amount === null ? null : y(amount),
+        boundary: bound === undefined ? undefined : y(bound),
       })),
     },
   }

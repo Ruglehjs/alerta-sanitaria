@@ -483,6 +483,54 @@ async function checkInterface() {
         await p.waitForURL(base)
         await p.locator('.samplePlace').getByText('Los Almendros').waitFor()
       }
+      // Cambiar de parámetro no debe teñir la serie con el color de la marca.
+      for (const [name, code] of [
+        ['Cadmio total', 'cd'],
+        ['Manganeso disuelto', 'mnd'],
+      ]) {
+        await choose('Parámetro del río', name)
+        await p.waitForURL('**/?metal=' + code)
+        const marks = await p.locator('button.weekDay').evaluateAll((days) =>
+          days.map((day) => {
+            const point = day.querySelector('.weekGuide i')
+            const tone = day.dataset.tone
+            const token = document.createElement('span')
+            token.style.color = 'var(--reading-' + tone + ')'
+            day.append(token)
+            const expected = getComputedStyle(token).color
+            token.remove()
+            return {
+              tone,
+              radius: getComputedStyle(point).borderRadius,
+              pointColor: getComputedStyle(point).backgroundColor,
+              open: point.dataset.shape === 'open',
+              color: getComputedStyle(day.querySelector('b')).color,
+              expected,
+            }
+          }),
+        )
+        assert(marks.length)
+        assert.equal(
+          await p.locator('.riverWeek :is(.weekKey, .markKeys)').count(),
+          0,
+        )
+        for (const {
+          tone,
+          radius,
+          open,
+          color,
+          pointColor,
+          expected,
+        } of marks) {
+          assert.equal(radius, '50%')
+          assert.equal(color, expected)
+          if (!open) assert.equal(pointColor, expected)
+          if (code === 'mnd') {
+            assert.equal(tone, 'unknown')
+            assert(open)
+          }
+        }
+      }
       await choose('Parámetro del río', 'Cobre total')
       await p.waitForURL('**/?metal=cu')
       assert.notEqual(await p.locator('.weekDay b').last().innerText(), amount)
@@ -601,7 +649,7 @@ async function checkInterface() {
       )
       await shot('mediciones')
       const chartColors = async () => {
-        const { colors, expected, highlight, action } = await p
+        const { colors, expected, curve, highlight, action } = await p
           .locator('.ex-graph')
           .evaluate((el) => {
             const tone = el.querySelector('.ex-reading').dataset.tone
@@ -612,6 +660,8 @@ async function checkInterface() {
             sample.style.color = 'var(--reading-' + key + ')'
             el.appendChild(sample)
             const expected = getComputedStyle(sample).color
+            sample.style.color = 'var(--chart-first)'
+            const curve = getComputedStyle(sample).color
             sample.style.color = 'var(--highlight)'
             const highlight = getComputedStyle(sample).color
             sample.style.color = 'var(--action)'
@@ -619,6 +669,7 @@ async function checkInterface() {
             sample.remove()
             return {
               expected,
+              curve,
               highlight,
               action,
               colors: [
@@ -630,7 +681,8 @@ async function checkInterface() {
             }
           })
         assert.equal(colors[1], expected)
-        assert.equal(colors[3], highlight)
+        assert.equal(colors[3], curve)
+        assert.notEqual(curve, highlight)
         await expectShareColor(action)
         return colors
       }
