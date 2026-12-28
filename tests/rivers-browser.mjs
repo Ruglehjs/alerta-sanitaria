@@ -30,7 +30,7 @@ async function checkHeader(page) {
   const width = page.viewportSize().width
   assert.equal(
     await page
-      .locator('.siteHeader .openSearch, .siteHeader [role="search"]')
+      .locator('.siteHeader #chatTrigger, .siteHeader [data-chat]')
       .count(),
     0,
   )
@@ -44,8 +44,9 @@ async function checkHeader(page) {
         '.theme',
         '.mobileTabs a:nth-child(1)',
         '.mobileTabs a:nth-child(2)',
-        '#chatTrigger',
         '.mobileTabs a:nth-child(3)',
+        '.mobileTabs a:nth-child(4)',
+        '.openSearch',
         '.menuButton',
         'nav ul',
       ]
@@ -249,7 +250,7 @@ export async function checkRivers(base, browser) {
               )
               assert.equal(
                 await hero
-                  .locator('.samplePlace [title]')
+                  .locator('.sampleFilters > :first-child[title]')
                   .getAttribute('title'),
                 newest.lugar,
               )
@@ -336,7 +337,8 @@ export async function checkRivers(base, browser) {
       }
       async function navigate(id, section) {
         const quick =
-          width <= 680 && ['', '/mediciones', '/noticias'].includes(section)
+          width <= 680 &&
+          ['', '/mediciones', '/cronologia', '/noticias'].includes(section)
         if (!quick && (await menu.isVisible())) await menu.press('Enter')
         if (width > 680 && ['/fuentes', '/contacto'].includes(section))
           await button('Más').press('Enter')
@@ -798,19 +800,18 @@ export async function checkRivers(base, browser) {
     const menu = phone.locator('.siteHeader .menuButton')
     for (const width of [
       320, 335, 360, 364, 365, 375, 390, 415, 416, 430, 540, 541, 680, 681, 768,
-      1015, 1016, 1160, 1161, 1269, 1270, 1440,
+      819, 820, 1015, 1016, 1160, 1161, 1199, 1200, 1269, 1270, 1440,
     ]) {
       await phone.setViewportSize({ width, height: 680 })
       await checkHeader(phone)
     }
     await phone.setViewportSize({ width: 320, height: 680 })
+    await phone
+      .locator('.mobileTabs a[href="' + path(longest.id, '/cronologia') + '"]')
+      .waitFor()
     await menu.press('Enter')
     await phone
-      .locator(
-        '.siteHeader .sections a[href="' +
-          path(longest.id, '/cronologia') +
-          '"]',
-      )
+      .locator('.siteHeader .sections a[href="/zona?rio=' + longest.id + '"]')
       .waitFor()
     await phone.keyboard.press('Escape')
     assert.equal(await menu.getAttribute('aria-expanded'), 'false')

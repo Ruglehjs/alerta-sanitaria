@@ -134,6 +134,14 @@ export function RegionalHero({
             change={changePlace}
           />
         }
+        parameter={
+          <SelectReading
+            value={id}
+            choices={params}
+            label={valueLabel(r)}
+            change={go}
+          />
+        }
         week={
           <figure
             className="riverWeek regionalWeek"
@@ -144,13 +152,10 @@ export function RegionalHero({
             }
           >
             <figcaption>
-              <SelectReading
-                value={id}
-                choices={params}
-                label={valueLabel(r)}
-                change={go}
-              />
-              {result.unit && <small>{result.unit}</small>}
+              <span>
+                {result.independent ? 'Por laboratorio' : 'Últimas tomas'}
+                {result.unit && <small> · {result.unit}</small>}
+              </span>
               <a href={sectionPath(current.id, 'fuentes')} title={r.fuente}>
                 {report.source}
               </a>

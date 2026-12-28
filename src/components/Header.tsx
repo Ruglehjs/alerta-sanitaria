@@ -3,6 +3,7 @@ import {
   RiArrowDownSLine,
   RiCloseLine,
   RiHome5Line,
+  RiHistoryLine,
   RiLineChartLine,
   RiNewspaperLine,
   RiMenu3Line,
@@ -11,8 +12,7 @@ import {
   RiSunFill,
 } from '@remixicon/react'
 import { Button } from '@/components/ui/button'
-import { AskMark } from '@/search/Question'
-import { openChat, useLastChat } from '@/search/conversation'
+import { Search } from '@/search/Search'
 import { logoUrl } from '@/logo'
 import { socialPath } from '@/share/identity'
 import {
@@ -43,7 +43,6 @@ const more: Section[] = [
   'aportes-ciudadanos',
   'contacto',
 ]
-const phonePages: Section[] = ['cronologia', ...more]
 
 function keyboard(event: KeyboardEvent<HTMLDetailsElement>) {
   const group = event.currentTarget
@@ -66,8 +65,6 @@ function moveFocus(event: KeyboardEvent, group: HTMLElement) {
 }
 
 function Sections({ page, station, metal, river, reading }: NavigationProps) {
-  const last = useLastChat()
-  const chatLabel = last ? 'Retomar chat IA' : 'Abrir chat IA'
   const current =
     page === 'potable' || page === 'alimentos' ? 'mediciones' : page
   const nav = useRef<HTMLElement>(null)
@@ -145,6 +142,7 @@ function Sections({ page, station, metal, river, reading }: NavigationProps) {
       <nav className="mobileTabs" aria-label="Accesos rápidos">
         {link('rio', <RiHome5Line aria-hidden />)}
         {link('mediciones', <RiLineChartLine aria-hidden />)}
+        {link('cronologia', <RiHistoryLine aria-hidden />)}
         {link('noticias', <RiNewspaperLine aria-hidden />)}
       </nav>
       <nav
@@ -170,22 +168,22 @@ function Sections({ page, station, metal, river, reading }: NavigationProps) {
           className="menuButton"
           aria-expanded={open}
           aria-controls="siteMenu"
-          aria-label="Menú"
-          data-current={phonePages.includes(current)}
+          data-current={more.includes(current)}
           onClick={() => {
             if (open) close()
             else setMenu(matchMedia(phoneWidth).matches ? 'phone' : 'tablet')
           }}
         >
           {open ? <RiCloseLine /> : <RiMenu3Line />}
-          <span>Menú</span>
+          <span className="tabletLabel sr-only">Menú</span>
+          <span className="phoneLabel">Más</span>
         </Button>
         {menu === 'phone' && (
           <div className="menuShade" aria-hidden onClick={close} />
         )}
         <ul id="siteMenu" data-open={open}>
           {menu === 'phone' ? (
-            phonePages.map((id) => <li key={id}>{link(id)}</li>)
+            more.map((id) => <li key={id}>{link(id)}</li>)
           ) : (
             <>
               <li>{link('rio')}</li>
@@ -197,19 +195,6 @@ function Sections({ page, station, metal, river, reading }: NavigationProps) {
           )}
         </ul>
       </nav>
-      <button
-        id="chatTrigger"
-        type="button"
-        aria-label={chatLabel}
-        title={chatLabel}
-        aria-haspopup="dialog"
-        onClick={(event) => openChat(event.currentTarget, 'resume')}
-      >
-        <AskMark />
-        <span>
-          Chat<span> IA</span>
-        </span>
-      </button>
     </div>
   )
 }
@@ -299,6 +284,7 @@ export function Header(props: NavigationProps) {
           </a>
         </div>
         <Sections {...props} />
+        <Search />
         <Button
           className="theme"
           variant="ghost"

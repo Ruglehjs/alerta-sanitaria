@@ -3,7 +3,6 @@
   "include": [
     "/api/aportes",
     "/api/visitas",
-    "/api/preguntar",
     "/noticias",
     "/noticias/"
   ],

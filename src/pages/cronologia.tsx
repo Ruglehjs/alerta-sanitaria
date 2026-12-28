@@ -11,7 +11,7 @@ import { Portrait, governments } from '@/portraits'
 import { Pages } from '@/Pages'
 import type { TimelinePage } from '@/timelinePages'
 import { scopedPath, visit } from '@/navigation'
-import { sectionPath, slug, type RiverCase } from '@/rios/model'
+import { sectionPath, type RiverCase } from '@/rios/model'
 import type { Event } from '@/events'
 import { companyPhotos, minePhoto, type CompanyRecord } from '@/company'
 import rivers from '../../public/geo/rios.json'
@@ -397,12 +397,7 @@ export default function Timeline({
             <ArrowRight />
           </Button>
         </div>
-        <div
-          id="hito"
-          data-chat-source={path + '?hito=' + slug(item.title)}
-          aria-live="polite"
-          aria-atomic="true"
-        >
+        <div id="hito" aria-live="polite" aria-atomic="true">
           <div className="story" key={number}>
             <article>
               <div className="byline">

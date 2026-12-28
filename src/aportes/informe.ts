@@ -2,7 +2,7 @@ import type { Comparisons } from './cotejo'
 import type { Finding } from './Investigacion'
 
 export const archiveSummary =
-  'Revisamos el plan del Mapocho y dos incidentes de 2019. En los anexos públicos encontramos dos valores de pH para una misma toma. También puedes preguntar por el registro de 2016 a 2020, el drenaje ácido y los controles en Las Tórtolas.'
+  'Revisamos el plan del Mapocho y dos incidentes de 2019. En los anexos públicos encontramos dos valores de pH para una misma toma. También puedes consultar el registro de 2016 a 2020, el drenaje ácido y los controles en Las Tórtolas.'
 export const archiveReview =
   'Alerta Sanitaria revisó las copias del ZIP entre el 25 y el 27 de diciembre de 2026. Su origen y sus versiones carecen de certificación independiente. Omitimos los datos personales.'
 

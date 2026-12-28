@@ -1,5 +1,5 @@
 import { chooseOnMap } from './river-navigation.mjs'
-import { checkChat } from './chat-browser.mjs'
+import { checkSearch } from './search-browser.mjs'
 import { checkBibliography } from './bibliografia-browser.mjs'
 import { checkRivers } from './rivers-browser.mjs'
 import { checkAtlas } from './atlas-browser.mjs'
@@ -91,9 +91,10 @@ async function checkInterface() {
     const btn = (name) => p.getByRole('button', { name })
     const sections = p.getByRole('navigation', { name: 'Secciones' })
     const nav = async (name) => {
-      const menu = sections.getByRole('button', { name: 'Menú' })
+      const menu = sections.locator('.menuButton')
       const quick =
-        width <= 680 && ['Inicio', 'Mediciones', 'Noticias'].includes(name)
+        width <= 680 &&
+        ['Inicio', 'Mediciones', 'Cronología', 'Noticias'].includes(name)
       if (!quick && (await menu.isVisible())) await menu.click()
       if (
         width > 680 &&
@@ -215,7 +216,11 @@ async function checkInterface() {
       await p.locator('.shortcuts a').last().getAttribute('href'),
       '/aportes-ciudadanos',
     )
-    assert.equal(await p.locator('.hero .askExamples').count(), 0)
+    assert.equal(
+      await p.locator('#askWater, #chatTrigger, [data-chat]').count(),
+      0,
+    )
+    assert(await p.locator('header .openSearch').isVisible())
     assert.deepEqual(
       await p
         .locator('.heroSample, .riverWeek figcaption')
@@ -228,6 +233,11 @@ async function checkInterface() {
     const headline = await p.locator('.heroNumber').innerText()
     assert.equal(await p.locator('.weekDay').count(), 7)
     assert.equal(await p.getByRole('switch').isChecked(), true)
+    const lastTick = await p.locator('.weekDay time').last().textContent()
+    assert.equal(
+      await p.locator('.riverWeek figcaption > span').textContent(),
+      'Semana al ' + lastTick + ' · mg/L',
+    )
     const lastDay = await p.locator('.weekDay').last().boundingBox()
     assert(lastDay.y + lastDay.height < height)
     if (process.env.PAGES_TEST && width === 390) {
@@ -247,15 +257,9 @@ async function checkInterface() {
     assert.equal(await sections.locator('ul > li').count(), 5)
     assert.equal(await p.locator('a[href="/links"]').count(), 0)
     assert.equal(await p.locator('.bullet, .hero .intakeReport').count(), 0)
-    assert.equal(
-      await p.locator('.hero .measurementLink').isVisible(),
-      width > 680,
-    )
+    assert(await p.locator('.hero .measurementLink').isVisible())
     const shareButton = btn('Compartir medición')
-    assert.equal(
-      await shareButton.locator('.shareLabel').isVisible(),
-      width > 680,
-    )
+    assert(await shareButton.locator('.shareLabel').isVisible())
     if (width <= 680) {
       const boxes = async (selector) =>
         p.locator(selector).evaluateAll((nodes) =>
@@ -269,8 +273,16 @@ async function checkInterface() {
       )
       assert.equal(place.y, parameter.y)
       assert(place.x + place.width < parameter.x)
-      const [ask] = await boxes('#askWater')
-      assert(place.y - ask.y - ask.height >= 32)
+      const [title] = await boxes('.heroTitle')
+      assert(place.y >= title.y + title.height)
+      assert.deepEqual(await p.locator('.mobileTabs a').allTextContents(), [
+        'Inicio',
+        'Mediciones',
+        'Cronología',
+        'Noticias',
+      ])
+      const [dock] = await boxes('.siteTools')
+      assert(lastDay.y + lastDay.height <= dock.y)
       const button = await shareButton.boundingBox()
       assert(button.height >= 44 && button.width >= 44)
       const [author, github] = await boxes('footer .projectLinks a')
@@ -294,24 +306,18 @@ async function checkInterface() {
       assert(
         await p.locator('.skip').evaluate((e) => document.activeElement === e),
       )
-      const archiveMenu = btn(width === 390 ? 'Menú' : 'Más')
+      const archiveMenu = btn('Más')
       await archiveMenu.focus()
       await p.keyboard.press('Enter')
       await sections.getByRole('link', { name: 'Mi comuna' }).waitFor()
       if (width === 390) {
         assert.deepEqual(await sections.locator('li > a').allTextContents(), [
-          'Cronología',
           'Mi comuna',
           'Datos importantes',
           'Fuentes',
           'Aportes ciudadanos',
           'Contacto',
         ])
-        await p.keyboard.press('ArrowDown')
-        assert.equal(
-          await sections.locator('a:focus').getAttribute('href'),
-          '/cronologia',
-        )
       }
       await p.keyboard.press('ArrowDown')
       assert.equal(
@@ -321,7 +327,6 @@ async function checkInterface() {
       await shot('secciones')
       if (width === 390) await audit('menú')
       await p.keyboard.press('ArrowUp')
-      if (width === 390) await p.keyboard.press('ArrowUp')
       assert.equal(
         await sections.locator('a:focus').getAttribute('href'),
         '/contacto',
@@ -1836,7 +1841,7 @@ async function checkInterface() {
       await checkContrast(locate)
     }
     console.log('Paletas, marca y descarga OK')
-    await checkChat(base, browser)
+    await checkSearch(base, browser)
   }
 }
 
@@ -1853,7 +1858,7 @@ async function checkSections(target) {
 try {
   if (process.env.PAGES_TEST && process.env.QA_PARALLEL === '1') {
     // Dos instancias de Chrome para que el foco, el teclado y las descargas
-    // de las secciones no interfieran con las pruebas de la portada y el chat.
+    // de las secciones no interfieran con las pruebas de la portada y el buscador.
     const sections = await chromium.launch(options)
     try {
       await Promise.all([checkInterface(), checkSections(sections)])

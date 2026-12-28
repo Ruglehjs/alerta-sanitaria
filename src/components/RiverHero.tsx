@@ -6,15 +6,8 @@ import { coverPhotos, type CoverReport } from '@/hero'
 import type { RiverReport } from '@/riverReport'
 import { RiverShare } from './RiverShare'
 import { riverPath, visit } from '@/navigation'
-import { StationSelect } from './RiverFilters'
-import { Question } from '../search/Question'
+import { MetalSelect, StationSelect } from './RiverFilters'
 import { RiverWeek } from './RiverWeek'
-
-// Una misma propuesta durante toda la navegación de la pestaña local.
-const readingFirst =
-  import.meta.env.DEV &&
-  typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('propuesta') === 'b'
 
 function Photo({ id }: { id: string }) {
   const photo = coverPhotos[id as keyof typeof coverPhotos]
@@ -48,6 +41,7 @@ export function HeroLayout({
   report,
   loading,
   place,
+  parameter,
   week,
   sharePath,
   detailsPath,
@@ -55,28 +49,18 @@ export function HeroLayout({
   report: CoverReport
   loading?: boolean
   place: ReactNode
+  parameter: ReactNode
   week: ReactNode
   sharePath: string
   detailsPath: string
 }) {
   const { river, title, station, metal, result } = report
-  const question = (
-    <Question
-      key={'ask-' + river}
-      report={report}
-      readingFirst={readingFirst}
-    />
-  )
   const length = result
     ? (result.factor?.length ??
       result.amount.length + result.unit.length * 0.55)
     : 0
   return (
-    <div
-      className="hero"
-      data-river={river}
-      data-question={readingFirst ? 'reading' : 'cover'}
-    >
+    <div className="hero" data-river={river}>
       <Photo id={river} />
       <div className="wrap">
         <div className="riverHeading">
@@ -86,11 +70,13 @@ export function HeroLayout({
           >
             {title}
           </h1>
-          {!readingFirst && question}
         </div>
         <div className="heroSample">
           <div className="samplePlace">
-            {place}
+            <div className="sampleFilters">
+              {place}
+              {parameter}
+            </div>
             {result && (
               <span className="sampleDate">
                 <span>Última toma</span>
@@ -155,7 +141,6 @@ export function HeroLayout({
             </div>
           )}
         </div>
-        {readingFirst && question}
         {result ? week : loading && <Skeleton className="weekLoading" />}
         <div className="heroActions">
           {result && (
@@ -222,12 +207,14 @@ export function RiverHero({
           onChange={(station) => choose({ station })}
         />
       }
+      parameter={
+        <MetalSelect metal={metal} onChange={(metal) => choose({ metal })} />
+      }
       week={
         result && (
           <RiverWeek
             station={station}
             metal={metal}
-            onMetalChange={(metal) => choose({ metal })}
             week={result.week}
             limits={result.limits}
           />

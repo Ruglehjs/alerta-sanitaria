@@ -95,46 +95,24 @@ Si cambia el documento entre turnos, `samples[].source` identifica el original d
 
 **Más → Datos importantes** abre el primer hallazgo del río seleccionado. Las flechas recorren todos los casos. **Ver índice** salta a los titulares. El enlace de cada uno contiene un identificador estable en `hallazgo`. Los enlaces con `vista=fuentes` o `vista=tabla` abren directamente el detalle. La tabla y el CSV comparten las mismas filas. En el [registro de la investigación](datos-importantes.md) se explica el criterio de selección.
 
-## Preguntas con fuentes
+## Portada y búsqueda por palabras
 
-En el teléfono, la [barra fija al pie](imagenes/mapocho-movil.png) permite ir a **Inicio**, **Mediciones**, **Chat**, **Noticias** o **Menú**. Desde [**Menú**](imagenes/menu-movil.png) se abren Cronología, Mi comuna, Datos importantes, Fuentes, Aportes ciudadanos y Contacto. Arriba quedan la marca en una línea, el mapa y el cambio de tema. Al abrir el chat, el logo y **alertasanitaria.cl** quedan centrados entre los controles. En escritorio, **Chat IA** está en la barra superior.
+En Inicio, elige la estación y el parámetro bajo el nombre del río. La fecha corresponde a la última toma disponible de esa serie. En el teléfono, el gráfico aparece debajo de la lectura. En escritorio queda a la derecha. **Compartir** y **Ver mediciones** conservan la selección.
 
-El chat se abre desde cualquier sección. Si ya conversaste, se abre el último hilo con su borrador. Puedes cambiar de sección o de río y seguir la conversación. Para preguntar sobre la nueva selección, usa **Nuevo chat**.
+La [barra inferior del teléfono](imagenes/mapocho-movil.png) permite ir a **Inicio**, **Mediciones**, **Cronología** y **Noticias**. [Más](imagenes/menu-movil.png) reúne Mi comuna, Datos importantes, Fuentes, Aportes ciudadanos y Contacto. En la cabecera están el mapa, la lupa y el cambio de tema.
 
-En celular, la estación y el parámetro comparten una fila bajo el acceso al chat. El botón de compartir queda al lado de la fecha. **Mediciones** en la barra inferior conserva la selección al abrir el detalle.
+La lupa abre el buscador desde cualquier sección. Escribe «arsénico Loa» o «DGA 423/26». Puedes combinar palabras sin tildes, una fecha o un código de muestra. Cada grupo muestra el total y hasta dos coincidencias. **Ver más** abre el grupo en páginas de 15 resultados. **Todos** vuelve al resumen.
 
-En Inicio, **Pregunta a la IA sobre este caso…** abre una consulta a pantalla completa sobre el río y el lugar seleccionados. El campo queda listo para escribir. Hay tres sugerencias para empezar. En las estaciones de la SMA con suficientes tomas, **Analizar gráfico** usa el parámetro y las fechas del gráfico visible.
+El navegador descarga el [índice de la edición](../src/search/build.tsx) al abrir el buscador y busca las palabras en el dispositivo. **Copiar enlace** conserva la consulta, el grupo y la página. Los enlaces del chat anterior abren el buscador con el tema o, si falta, con el texto original. La búsqueda funciona sin IA.
 
-En desarrollo, [A](http://127.0.0.1:4297/?propuesta=a) centra la entrada bajo el nombre del río. [B](http://127.0.0.1:4297/?propuesta=b) muestra primero la medición. Ambas conservan la selección de lugar y parámetro, el gráfico y **Compartir medición**.
-
-Prueba «¿Cuánto cobre se midió en Los Almendros?» y luego «¿Y la anterior?». La fecha destacada permite distinguir las dos tomas. Cada respuesta conserva sus fuentes. El chat muestra hasta seis intercambios previos y mantiene el campo **Sigue preguntando** al pie. Enter envía el texto y Mayús + Enter agrega una línea. El lápiz permite corregir la última pregunta.
-
-Prueba también abrir un hito de la cronología y preguntar «¿Quién era presidente cuando pasó esto?», «¿En qué lugar fue?» o «¿Quién era responsable?». El chat separa la fecha del hecho de la publicación, explica qué hizo cada organismo y distingue formular cargos de resolver una sanción. Puedes intercalar «¿Qué significa RCA?» o pedir «Explícame los conceptos de esta ficha». En **Más → Fuentes → Glosario del agua** se puede consultar cada término con su referencia.
-
-Si falta un dato, el chat explica qué se puede comprobar, propone cómo precisar la consulta y, cuando hay una ficha cercana, la identifica como antecedente relacionado. Para una duda sobre el agua del hogar puedes indicar la comuna sin dar tu dirección.
-
-Debajo de **Copiar enlace** aparecen tres preguntas sobre la respuesta actual. Tocar una la envía de inmediato y conserva lo que estabas escribiendo. En teléfono se apilan y quedan centradas. En escritorio se muestran en fila cuando caben. Si cambias de tema, también cambian las sugerencias.
-
-Si preguntas «¿Cómo vamos?», la respuesta indica qué serie tomó como referencia. **Comparar con la anterior** contrasta dos tomas. **Ver evolución** revisa más fechas de esa serie, incluidos los valores intermedios. En una ficha de Los Bronces puedes preguntar qué documento respalda el hallazgo o qué falta por confirmar.
-
-**Volver al sitio**, Escape o Atrás recuperan el punto de lectura y el foco en el botón que abrió el chat. Si abres una ficha, Atrás recupera el enlace que elegiste. **Retomar chat** permite volver al hilo anterior hasta que el nuevo reciba una respuesta. El último hilo, la posición de lectura y el borrador se conservan en memoria mientras la página siga abierta.
-
-En escritorio se mantiene una columna de 720 px centrada desde la portada hasta el último turno. Desde Inicio, el campo se desplaza al centro. Desde la barra de navegación, aparece directamente en el centro. Al enviar la pregunta, baja al pie. Con movimiento reducido aparece directamente en su destino. La vista sigue el patrón de [conversación a página completa de Visa](https://design.visa.com/patterns/chat/usage/). La gestión del teclado y el retorno del foco siguen las [pautas del W3C para diálogos](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/).
-
-El [índice de fuentes](../src/search/build.tsx) se genera con la misma edición que las fichas. Se descarga al enviar la primera pregunta o al abrir una respuesta compartida. Los enlaces del antiguo buscador abren el chat con el texto listo para editar. Solo se consulta a la IA si envías la pregunta.
-
-**Copiar enlace** incluye la última pregunta, sus filtros y la ficha. El borrador y los turnos anteriores quedan fuera del enlace. Al abrirlo, el navegador usa el índice de la edición vigente sin volver a consultar a la IA.
-
-Las capturas de `npm run docs:images` usan la interpretación simulada de la pregunta y las mediciones del índice local.
+Desde el campo, Enter o la flecha hacia abajo llevan al primer resultado. Escape vuelve a la lupa. Si abres una ficha, Atrás recupera la lista y el foco en el resultado elegido.
 
 | Pantalla | Modo claro | Modo oscuro |
 | --- | --- | --- |
-| Inicio del chat en teléfono | [Ver entrada](imagenes/chat-inicio-movil-claro.png) | [Ver entrada](imagenes/chat-inicio-movil-oscuro.png) |
-| Inicio del chat en escritorio | [Ver entrada](imagenes/chat-inicio-claro.png) | [Ver entrada](imagenes/chat-inicio-oscuro.png) |
-| Teléfono | [Ver conversación](imagenes/chat-movil-claro.png) | [Ver conversación](imagenes/chat-movil-oscuro.png) |
-| Escritorio | [Ver conversación](imagenes/chat-claro.png) | [Ver conversación](imagenes/chat-oscuro.png) |
-
-Cuando necesita interpretar una consulta, el servicio recibe la pregunta, la selección de portada y el contexto de la última respuesta pertinente. Para ordenar resultados puede recibir hasta cinco alternativas. La búsqueda documental revisa hasta seis pasajes. En un análisis de mediciones, el modelo puede seleccionar una explicación del glosario a partir del resultado calculado por el sitio. Evita escribir datos personales. Las cifras y los límites salen de las fichas. La evolución se calcula dentro de una serie. Para comparar lugares se revisan la fecha, el estudio, la unidad, el parámetro y la fracción. Cuando falta evidencia, se indica en la respuesta. Las novedades consideran el día de Chile y distinguen una toma de una publicación.
+| Inicio en teléfono | [Ver captura](imagenes/inicio-movil-claro.png) | [Ver captura](imagenes/mapocho-movil.png) |
+| Inicio en escritorio | [Ver captura](imagenes/inicio-claro.png) | [Ver captura](imagenes/inicio-oscuro.png) |
+| Buscador en teléfono | [Ver captura](imagenes/buscador-movil-claro.png) | [Ver captura](imagenes/buscador-movil-oscuro.png) |
+| Buscador en escritorio | [Ver captura](imagenes/buscador-claro.png) | [Ver captura](imagenes/buscador-oscuro.png) |
 
 ## Navegación y accesibilidad
 
