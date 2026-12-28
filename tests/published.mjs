@@ -111,6 +111,24 @@ test('Data endpoints and worker point to the same checked snapshot', async () =>
     1 + JSON.parse(raw).batches.length * 35,
   )
 })
+test('El servidor entrega el índice y la ficha correcta en cada cronología', async () => {
+  for (const path of ['/cronologia', '/rios/loa/cronologia']) {
+    const { state: latest } = await page(path)
+    const { state: first } = await page(path + '?pagina=1')
+    const { timeline } = latest
+    assert.equal(timeline.number, timeline.total)
+    assert.equal(timeline.current, timeline.pages)
+    assert.equal(first.timeline.current, 1)
+    assert.equal(first.timeline.rows.at(-1).number, 1)
+    assert(first.timeline.rows.length <= 10)
+    const oldest = first.timeline.rows.at(-1)
+    const { state } = await page(path + '?hito=' + oldest.id)
+    assert.equal(state.timeline.number, 1)
+    assert.equal(state.timeline.item.title, oldest.title)
+    assert.equal(state.timeline.previous, undefined)
+  }
+})
+
 test('Contact registration, repository links and public timeline', async () => {
   const [contact, timeline] = await Promise.all([
     page('/contacto'),

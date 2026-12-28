@@ -11,6 +11,9 @@ import {
   origin,
   paths,
   selectNews,
+  timelineEntries,
+  timelinePageSize,
+  publication,
 } from '../.pages/server/entry-server.js'
 
 const dist = resolve(process.env.ALERTA_WORK || '.pages/site', 'dist')
@@ -38,7 +41,7 @@ test('Los JSON publicados en data coinciden con el inventario de fuentes de Linu
   assert.deepEqual(inventory(join(dist, 'data')), inventory('public/data'))
 })
 
-test('El buscador se genera con los resultados de la edición y no viaja en la portada', () => {
+test('El índice del chat se genera con la edición y no viaja en la portada', () => {
   const entries = parse('series/busqueda.json')
   assert(
     file('_redirects').includes(
@@ -61,6 +64,7 @@ test('El buscador se genera con los resultados de la edición y no viaja en la p
     counts.fuentes.some((entry) => entry.href.includes('snifa.sma.gob.cl')),
   )
   assert(!file('index.html').includes('busqueda.json'))
+  assert.doesNotMatch(file('index.html'), /openSearch|Buscar en todo el sitio/)
 })
 
 test('La portada mantiene acotado el JS inicial y la cronología conserva sus fuentes sin JS', () => {
@@ -188,10 +192,75 @@ test('Los hallazgos del ZIP solo aparecen en Aportes y se abren a pedido', () =>
   )
 })
 
-test('Solo las noticias directas, los aportes y las visitas pasan por la función', () => {
+const edition = publication(parse('data/snapshot.json'))
+const cases = [undefined, ...edition.rivers.cases]
+const chronology = (river) => (river ? '/rios/' + river.id : '') + '/cronologia'
+
+test('Cada hito abre su ficha y solo su página del índice, también sin JavaScript', async () => {
+  for (const river of cases) {
+    const path = chronology(river)
+    const entries = timelineEntries(edition.events, river)
+    const total = entries.length
+    const pages = Math.ceil(total / timelinePageSize)
+    async function get(query) {
+      const request = new Request(origin + path + query)
+      const html = await (
+        await worker.fetch(request, { ASSETS: assets })
+      ).text()
+      const initial = state(html)
+      assert.equal(initial.path, path)
+      if (river) assert.deepEqual(initial.rivers.current.hitos, [])
+      const t = initial.timeline
+      assert.equal(t.total, total)
+      assert(t.rows.length > 0 && t.rows.length <= timelinePageSize)
+      assert.equal(t.pages, pages)
+      assert.equal(t.current, Math.ceil(t.number / timelinePageSize))
+      assert.equal(t.previous, entries[t.number - 2]?.id)
+      assert.equal(t.next, entries[t.number]?.id)
+      assert.equal(
+        t.rows.find((r) => r.number === t.number)?.title,
+        t.item.title,
+      )
+      assert(html.includes('aria-label="Páginas de hitos"'))
+      assert(html.includes('href="' + path + '?pagina=' + t.current + '"'))
+      return t
+    }
+    assert.equal((await get('')).number, total)
+    assert.equal((await get('/?pagina=9999')).number, total)
+    assert.equal((await get('?pagina=-1')).current, 1)
+    assert.equal((await get('?hito=desconocido')).number, total)
+    const numbers = []
+    for (let n = pages; n > 0; n--) {
+      const t = await get('?pagina=' + n)
+      assert.equal(t.current, n)
+      numbers.push(...t.rows.map((row) => row.number))
+    }
+    assert.deepEqual(numbers, entries.map((e) => e.number).reverse())
+    for (const { id, alias, number, event } of entries) {
+      const t = await get('?hito=' + id)
+      assert.equal(t.number, number)
+      assert.equal(t.item.title, event.title)
+      assert(
+        file(
+          'hitos/' + (river?.id ?? 'mapocho') + '-' + number + '.html',
+        ).includes('href="' + path + '?hito=' + id + '"'),
+      )
+      if (alias) assert.equal((await get('?hito=' + alias)).number, number)
+    }
+  }
+})
+
+test('La función solo recibe los servicios, las noticias y las cronologías', () => {
   assert.deepEqual(parse('_routes.json'), {
     version: 1,
-    include: ['/api/aportes', '/api/visitas', '/noticias', '/noticias/'],
+    include: [
+      '/api/aportes',
+      '/api/visitas',
+      '/api/preguntar',
+      '/noticias',
+      '/noticias/',
+      ...cases.flatMap((river) => [chronology(river), chronology(river) + '/']),
+    ],
     exclude: [],
   })
   assert(!existsSync(join(dist, 'aportes.html')))
@@ -262,7 +331,8 @@ test('Cada URL pública conserva HTML, datos, tarjeta y dominio canónico', asyn
         path === '/potable' ? 'www.siss.gob.cl' : 'snifa.sma.gob.cl',
       )
     }
-    assert.match(head, /<html\b[^>]*data-paleta="petroleo"/, path)
+    assert.match(head, /<html\b[^>]*data-paleta="rojo"/, path)
+    assert.match(head, /<html\b[^>]*class="dark"/, path)
     assert(head.includes('rel="icon" href="/social/v4/gota.svg"'))
     assert(html.includes('src="/social/v4/gota.svg"'))
     const img = new URL(html.match(/property="og:image" content="([^"]+)"/)[1])

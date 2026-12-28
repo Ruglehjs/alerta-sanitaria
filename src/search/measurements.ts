@@ -1,3 +1,7 @@
+import { gateUpdate, plantUpdate } from './updates'
+import { waterReport } from '../sources'
+import { mapocho } from '../components/MapochoReport'
+import bulletin from '../explorer/data/gob-2026-12-27.json'
 import { date, stations, metals, type Station } from '../data'
 import { casePath, readingText, study } from '../rios/model'
 import {
@@ -59,6 +63,23 @@ function result(study: Study, point: Reading) {
       : guide.kind === 'range'
         ? ' (' + guide.label.toLowerCase() + ')'
         : ''
+  // El chat calcula con la misma referencia y fracción que el gráfico.
+  const uncertain =
+    unconfirmedFraction(point) || (point.parameter.endsWith('x') && !ref)
+  const benchmark = uncertain
+    ? undefined
+    : ref && unit(point.parameter) === 'mg/L'
+      ? { use: ref.use, max: ref.value, preliminary: ref.preliminary }
+      : (study.area === 'rio' || study.area === 'riego') &&
+          guide.kind === 'range'
+        ? { use: 'riego', min: guide.min, max: guide.max }
+        : undefined
+  const kind: NonNullable<Entry['measure']>['kind'] =
+    study.mode === 'max'
+      ? 'daily'
+      : study.mode === 'labs' || ref?.preliminary || study.id === 'pre'
+        ? 'preliminary'
+        : 'sample'
   const site = place(point.site)
   const source =
     study.mode === 'labs'
@@ -82,6 +103,26 @@ function result(study: Study, point: Reading) {
     href,
     title: name + ' · ' + site,
     source,
+    day: point.day,
+    measure: {
+      series: [
+        study.id,
+        point.site,
+        point.parameter,
+        study.mode === 'labs' ? point.sample : '',
+      ].join('|'),
+      area: study.area,
+      site,
+      parameter: name,
+      time: point.time || undefined,
+      kind,
+      reference: benchmark,
+      ...(uncertain && { uncertain: true }),
+      unit: unit(point.parameter),
+      value: point.value,
+      tone: conclusion.tone,
+    },
+    document: point.url,
     detail: pretty(point) + ' · ' + conclusion.title + limit,
     keywords: [
       point.site,
@@ -98,6 +139,7 @@ function result(study: Study, point: Reading) {
       Object.hasOwn(stations, point.site) && stations[point.site as Station],
       study.area === 'rio' && study.id !== 'maipo' && 'Cuenca del río Mapocho',
       study.area === 'captacion' && 'agua cruda antes del tratamiento',
+      study.id === 'siss' && 'Río Mapocho',
       study.area === 'riego' && 'canal',
     ]
       .filter(Boolean)
@@ -123,11 +165,35 @@ export function measurements(edition: Publication, source: AddSource) {
     entries.push({
       group: 'secciones',
       title: category ?? s.title,
-      meta: category
-        ? 'Mediciones · ' + s.title
-        : 'Mediciones · ' + areas[s.area],
+      meta:
+        s.id === 'anam' || s.id === 'red'
+          ? stamp(bulletin.published) +
+            ' · Río Mapocho · ' +
+            (s.id === 'anam' ? 'Gobierno de Chile' : 'SISS')
+          : category
+            ? 'Mediciones · ' + s.title
+            : 'Mediciones · ' + areas[s.area],
       href: s.id === 'sma' ? '/mediciones?estudio=sma' : studyURL(s.id),
-      keywords: s.info,
+      excerpt: s.info,
+      ...(s.id === 'anam'
+        ? {
+            day: bulletin.published,
+            document: bulletin.bulletin,
+            excerpt: gateUpdate(mapocho.gates.open),
+          }
+        : s.id === 'red'
+          ? {
+              day: bulletin.published,
+              document: waterReport,
+              excerpt: plantUpdate,
+            }
+          : {}),
+      keywords:
+        s.id === 'anam'
+          ? s.info + ' Río Mapocho ' + gateUpdate(mapocho.gates.open)
+          : s.id === 'red'
+            ? s.info + ' Río Mapocho ' + plantUpdate
+            : s.info,
     })
   }
   // El Maipo de la PUCV y la UPLA también aparece en la ficha regional.
@@ -158,6 +224,19 @@ export function measurements(edition: Publication, source: AddSource) {
     )
       continue
     source(r.url, r.documento, r.fuente)
+    const limit = regionalReference(r)
+    const [first, last] = limit.levels
+    const benchmark =
+      first === undefined
+        ? undefined
+        : {
+            use:
+              r.parametro === 'Coliformes fecales'
+                ? 'riego de frutas y verduras a ras de suelo que se comen crudas'
+                : 'riego',
+            max: last ?? first,
+            ...(last !== undefined && { min: first }),
+          }
     readings.push({
       day: r.fecha,
       time: r.hora ?? '',
@@ -165,10 +244,32 @@ export function measurements(edition: Publication, source: AddSource) {
         group: 'mediciones',
         title: valueLabel(r) + ' · ' + r.lugar,
         meta: stamp(r.fecha, r.hora) + ' · ' + study(r),
-        detail: readingText(r) + ' · ' + regionalReference(r).text,
+        detail: readingText(r) + ' · ' + limit.text,
         href: casePath(r.caso, r),
+        day: r.fecha,
+        measure: {
+          series: [
+            r.caso,
+            r.lugar,
+            r.parametro,
+            r.fraccion,
+            r.unidad,
+            study(r),
+          ].join('|'),
+          area: 'rio',
+          unit: r.unidad,
+          value: r.signo === '=' ? r.valor : null,
+          tone: limit.status,
+          reference: benchmark,
+          site: r.lugar,
+          parameter: r.parametro,
+          time: r.hora || undefined,
+          kind: 'sample',
+        },
+        document: r.url,
         keywords: [
           r.fecha,
+          r.caso,
           symbols.get(r.parametro.split(' ')[0]),
           r.muestra,
           r.fuente,

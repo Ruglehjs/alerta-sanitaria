@@ -23,6 +23,8 @@ import {
   render,
   searchIndex,
   selectNews,
+  timelineEntries,
+  timelinePageSize,
 } from '../.pages/server/entry-server.js'
 
 const base = '.pages/public'
@@ -146,6 +148,27 @@ try {
         page(route, 'ediciones/' + key + '-' + n + '.html')
     }
   }
+  // La URL pública es estable. Cada HTML contiene solo la ficha solicitada
+  // y los títulos de una página, incluso antes de que se cargue React.
+  const timelines = {}
+  for (const river of [undefined, ...edition.rivers.cases]) {
+    const path = (river ? '/rios/' + river.id : '') + '/cronologia'
+    const prefix = '/hitos/' + (river?.id ?? 'mapocho') + '-'
+    const entries = timelineEntries(edition.events, river)
+    const pages = Math.ceil(entries.length / timelinePageSize)
+    const ids = Object.create(null)
+    for (const { id, alias, number } of entries) {
+      for (const key of new Set([id, alias].filter(Boolean))) {
+        if (Object.hasOwn(ids, key))
+          throw Error('Hito repetido en ' + path + ': ' + key)
+        ids[key] = number
+      }
+      page(path + '?hito=' + id, prefix.slice(1) + number + '.html')
+    }
+    for (let n = 1; n <= pages; n++)
+      page(path + '?pagina=' + n, prefix.slice(1) + 'p' + n + '.html')
+    timelines[path] = { prefix, pages, ids }
+  }
   write(
     'robots.txt',
     'User-agent: *\nAllow: /\n\nSitemap: ' + origin + '/sitemap.xml\n',
@@ -165,14 +188,20 @@ try {
         .join('\n') +
       '\n</urlset>\n',
   )
-  for (const name of ['_headers', '_redirects', '_routes.json', '404.html'])
+  for (const name of ['_headers', '_redirects', '404.html'])
     write(name, read('cloudflare/' + name))
+  const routes = JSON.parse(read('cloudflare/_routes.json'))
+  for (const path of Object.keys(timelines))
+    routes.include.push(path, path + '/')
+  write('_routes.json', JSON.stringify(routes))
   const worker = read('cloudflare/worker.mjs')
   if (!worker.includes('/* NEWS_COUNTS */ {}'))
     throw Error('Falta el índice de noticias')
   write(
     '_worker.js',
-    worker.replace('/* NEWS_COUNTS */ {}', JSON.stringify(editions)),
+    worker
+      .replace('/* NEWS_COUNTS */ {}', JSON.stringify(editions))
+      .replace('/* TIMELINES */ {}', JSON.stringify(timelines)),
   )
   for (const file of readdirSync(stage, {
     recursive: true,

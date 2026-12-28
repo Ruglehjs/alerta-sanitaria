@@ -459,7 +459,39 @@
   text-decoration: underline;
 }
 
-.eventIndex button {
+.eventIndex {
+  scroll-margin-top: 16px;
+}
+.eventIndex h3 {
+  padding-bottom: 5px;
+}
+.eventIndex p {
+  color: var(--quiet);
+  font-size: 14px;
+}
+.eventIndex nav.pager a[data-slot] {
+  min-width: 44px;
+  height: 44px;
+  padding-inline: 8px;
+}
+.eventIndex nav.pager a[aria-current] {
+  background: var(--highlight);
+  color: var(--on-highlight);
+  font-weight: 700;
+}
+.eventIndex .eventLink:hover {
+  background: var(--lift);
+  text-decoration: none;
+}
+.storyControls[aria-busy='true'] button {
+  cursor: progress;
+}
+.eventIndex .eventLink strong {
+  display: block;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.eventIndex .eventLink {
   display: grid;
   grid-template-columns: 84px minmax(0, 1fr) 18px;
   gap: 8px;
@@ -475,7 +507,7 @@
   border-top: 1px solid var(--rule);
   border-radius: 0;
 }
-.eventIndex span {
+.eventIndex .eventLink span {
   color: var(--quiet);
   font-size: 12px;
 }
@@ -484,22 +516,22 @@
   overflow-wrap: anywhere;
   text-wrap: pretty;
 }
-.eventIndex [aria-pressed='true'] b {
+.eventIndex [aria-current='step'] b {
   color: var(--highlight);
   font-weight: 690;
 }
-.eventIndex button[aria-pressed='true'] {
+.eventIndex .eventLink[aria-current='step'] {
   background: color-mix(in srgb, var(--highlight) 6%, var(--paper));
   box-shadow: inset 3px 0 var(--highlight);
 }
-.eventIndex button svg {
+.eventIndex .eventLink svg {
   justify-self: end;
 }
 @media (min-width: 640px) {
-  .eventIndex button {
+  .eventIndex .eventLink {
     grid-template-columns: 104px minmax(0, 1fr) 18px;
   }
-  .eventIndex span {
+  .eventIndex .eventLink span {
     font-size: 14px;
   }
 }
@@ -549,8 +581,7 @@
     width: 49%;
     object-position: 69% center;
   }
-  .presidents small,
-  .storyControls button span {
+  .presidents small {
     display: none;
   }
   .caseLinks button {
@@ -570,13 +601,15 @@
     font-size: clamp(10px, 3vw, 13px);
   }
   .storyControls button {
-    padding-inline: 9px;
+    padding-inline: 7px;
+    font-size: 12px;
+    gap: 4px;
   }
   .storyControls {
     margin: 12px 0 16px;
-    grid-template-columns: 46px minmax(0, 1fr) 102px;
+    grid-template-columns: 1fr minmax(86px, 32%) 1fr;
     font-size: 12px;
-    gap: 12px;
+    gap: 5px;
   }
   .byline {
     font-size: 12px;
@@ -597,22 +630,26 @@
   .company .link {
     font-size: 13px;
   }
-  .eventIndex button {
+  .eventIndex .eventLink {
     font-size: 13px;
   }
 }
 
 @media (max-width: 480px) {
-  .eventIndex button {
+  .eventIndex .eventLink {
     grid-template-columns: minmax(0, 1fr) 18px;
     gap: 3px 12px;
     padding-block: 10px;
     font-size: 14px;
   }
-  .eventIndex button b {
+  .eventIndex .eventLink strong {
+    display: inline;
+    margin-right: 6px;
+  }
+  .eventIndex .eventLink b {
     grid-column: 1;
   }
-  .eventIndex button svg {
+  .eventIndex .eventLink svg {
     grid-column: 2;
     grid-row: 1 / 3;
   }

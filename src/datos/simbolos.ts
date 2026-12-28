@@ -60,7 +60,7 @@ export function drawSymbol(
       circle(129, 136, 98, ink)
       circle(129, 136, 80, bg)
       path('M129 136V71A65 65 0 0 1 190 158Z', accent, accent, 4)
-      line('M129 136 184 107', ink, 10)
+      line('M129 136 184 107', onAccent, 10)
       circle(129, 136, 14, ink)
       line('M20 100H73 M12 135H55 M22 170H73', bg, 24)
       line('M20 100H73 M12 135H55 M22 170H73', accent, 11)

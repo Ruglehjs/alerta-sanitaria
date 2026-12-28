@@ -4,6 +4,7 @@ import {
   standard,
   irrigationMaxima,
   metals,
+  smaSites,
   type Station,
   type Metal,
 } from '@/data'
@@ -85,11 +86,7 @@ const names: Record<string, string> = {
 }
 const locations: Record<string, string> = {
   ...Object.fromEntries(maipo.points.map((p) => [p.site, p.location])),
-  'RM-LA': 'Los Almendros',
-  'SF-AYL': 'San Francisco antes de Yerba Loca',
-  'SF-VTO': 'San Francisco · SF-VTO',
-  'SF-PMS': 'Paso Marchant · SF-PMS',
-  'YL-ASF': 'Yerba Loca · YL-ASF',
+  ...smaSites,
   'DGA-SF': 'San Francisco antes de Yerba Loca',
   'DGA-YL': 'Yerba Loca antes de San Francisco',
   'DGA-MO': 'Molina antes de San Francisco',

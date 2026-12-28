@@ -1,5 +1,11 @@
 {
   "version": 1,
-  "include": ["/api/aportes", "/api/visitas", "/noticias", "/noticias/"],
+  "include": [
+    "/api/aportes",
+    "/api/visitas",
+    "/api/preguntar",
+    "/noticias",
+    "/noticias/"
+  ],
   "exclude": []
 }

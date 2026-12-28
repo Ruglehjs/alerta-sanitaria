@@ -1,8 +1,21 @@
 // Sirve la misma edición estática para las pruebas y las capturas de documentación.
 import { preview } from 'vite'
+import { timelineAsset } from '../.pages/site/dist/_worker.js'
 
 const server = await preview({
   configFile: false,
+  plugins: [
+    {
+      name: 'cronologia-pages',
+      configurePreviewServer(server) {
+        server.middlewares.use((req, _res, next) => {
+          const asset = timelineAsset(new URL(req.url, 'http://localhost'))
+          if (asset) req.url = asset + '.html'
+          next()
+        })
+      },
+    },
+  ],
   build: { outDir: '.pages/site/dist' },
   preview: { host: '127.0.0.1', port: 0 },
 })

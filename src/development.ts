@@ -4,6 +4,7 @@ import { catalog } from './explorer/catalog'
 import { partition } from './explorer/partition'
 import type { Reading } from './explorer/types'
 import { events } from './events'
+import { prepareTimeline } from './timelinePages'
 import { selectNews, taggedArticles } from './reports'
 import { isInvestigation } from './aportes/informe'
 import { buildInsights } from './datos/hallazgos'
@@ -25,7 +26,6 @@ export async function development(url: URL): Promise<Initial> {
     search: searchParams.toString(),
   }
   if (page === 'noticias') props.news = selectNews(searchParams)
-  if (page === 'cronologia') props.timeline = events
   if (
     page === 'datos-importantes' ||
     (page === 'aportes-ciudadanos' && isInvestigation(path))
@@ -59,5 +59,7 @@ export async function development(url: URL): Promise<Initial> {
     props.explorer = { directory, blocks }
     props.data = data
   }
+  if (page === 'cronologia' || props.rivers?.section === 'cronologia')
+    prepareTimeline(props, events, searchParams)
   return props
 }

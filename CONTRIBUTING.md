@@ -23,6 +23,32 @@ npm run dev -- --host 127.0.0.1 --port 4297
 
 Abre [el sitio local](http://127.0.0.1:4297/). Puedes explorar la interfaz con los datos incluidos en el repositorio, sin credenciales.
 
+### Probar las preguntas con Workers AI
+
+Sin credenciales funcionan la búsqueda y las reglas locales. Para probar [GPT-OSS 20B](https://developers.cloudflare.com/workers-ai/models/gpt-oss-20b/) y [GPT-OSS 120B](https://developers.cloudflare.com/workers-ai/models/gpt-oss-120b/) en desarrollo, usa un perfil de Wrangler llamado `alerta-ia` con permiso para Workers AI en una sola cuenta. `npm ci` instala la versión de Wrangler que usa el adaptador. Si falta ese perfil, créalo una vez con `npm exec --offline -- wrangler auth create alerta-ia --scopes account:read user:read ai:write`. Conserva el perfil de publicación.
+
+El [adaptador de desarrollo](scripts/ia-local.ts) acepta las preguntas del propio equipo en localhost. Hay dos modalidades.
+
+- Para uso continuo, agrega `ALERTA_IA_LOCAL=1` en `.env.ia-respaldo.local` con permisos `0600`. Vite lee el archivo en cada consulta y conserva el permiso al cambiar el día o reiniciar el servidor. Con `ALERTA_IA_LOCAL=0` desactivas las llamadas incluso si hay un ensayo vigente. El modo continuo usa los cupos reales de las cuentas. Verifica el [plan gratuito de Cloudflare](https://developers.cloudflare.com/workers-ai/platform/pricing/) y el respaldo antes de habilitarlo. El permiso del equipo no pone un tope de facturación en un plan de pago.
+- Para un ensayo de un día, omite `ALERTA_IA_LOCAL` y ejecuta `TZ=America/Santiago date +%F > .dev.vars.preguntas`. El permiso vence al cambiar el día en Chile o eliminar el archivo. El máximo local del ensayo es de 4.000 neuronas por día UTC. Se puede indicar un límite entre 100 y 8.000 después de la fecha, separado por un espacio. Se reservan 100 neuronas por llamada en curso a 20B y 250 para 120B. Este límite local solo cubre Workers AI.
+
+El registro `.cache/preguntas/` contiene el consumo informado por las llamadas locales, sin preguntas y sin el uso de otras aplicaciones. La medianoche de Chile no reinicia las cuotas de los proveedores. Evita pegar documentos aún sin publicar en el chat del sitio, incluido el de Vite.
+
+El [Worker](cloudflare/worker.mjs) usa la vinculación `AI` de Pages en producción. El modelo interpreta la pregunta o selecciona una posición entre pasajes. El texto, las cifras y los enlaces provienen de la edición del sitio. «¿Y la anterior?» se resuelve con la serie y la ficha seleccionadas. Si el servicio falla, sigue disponible la búsqueda local.
+
+Prueba «¿Cuánto cobre total se midió en Los Almendros el 23 de diciembre de 2026?» y sigue con «Comparar con la anterior», «Ver evolución» o «¿Qué significa?». El [selector de series](src/search/compare.ts) conserva la toma y comprueba las fechas y las fracciones. Los [cálculos](src/search/analysis.ts) usan las referencias de las fichas. Una diferencia entre lugares del mismo día no es un cambio en el tiempo. Conserva los signos de los límites de detección y evita convertir diferencias de pH en porcentajes. Comprueba los casos con `node --test tests/analysis.test.mjs tests/comparaciones-chat.test.mjs`.
+
+### Vercel y respaldo opcional de IA
+
+Puedes configurar Vercel y Netlify juntos en los secretos de Pages de producción. Para desarrollo, usa las mismas variables en `.env.ia-respaldo.local`, excluido de Git y sin prefijo `VITE_`. Mantén el archivo con permisos de lectura y escritura solo para su dueño. Sin la vinculación de IA o con la prueba local desactivada, el chat usa el índice de la edición.
+
+- **Vercel AI Gateway**. Usa `ALERTA_IA_VERCEL` con una clave de AI Gateway del equipo gratuito. Comprueba que el equipo mantenga el nivel gratuito, sin recarga automática. Verifica el acceso a GPT-OSS 20B, 120B y [DeepSeek V4.1 Flash](https://vercel.com/ai-gateway/models/deepseek/deepseek-v4.1-flash). La elegibilidad varía y el crédito mensual de US$5 se comparte con el resto del equipo. Comprar créditos cancela el [beneficio mensual](https://vercel.com/docs/ai-gateway/pricing/).
+- **Netlify AI Gateway**. Usa un proyecto independiente en un equipo Free con créditos. El [servicio](deploy/netlify-ia/functions/preguntar.mjs) se publica desde [su propia carpeta](deploy/netlify-ia/) con las dependencias de npm del proyecto. No lo despliegues en el sitio de contingencia. En Pages configura `ALERTA_IA_SITIO` con el nombre del proyecto sin dominio y `ALERTA_IA_NETLIFY` con un secreto de 32 bytes aleatorios en hexadecimal. Netlify recibe solo el SHA-256 en hexadecimal del texto del secreto como `ALERTA_IA_NETLIFY_SHA256`. El Gateway suministra sus propias variables de OpenRouter. La función limita los intentos a 125 por día UTC y guarda únicamente el recuento. Una pregunta puede requerir dos llamadas.
+
+Para una pregunta simple se usa GPT-OSS 20B. Las consultas que necesitan distinguir autoridades, actos o fechas usan 120B si la edición no las resuelve directamente. En análisis, contrastes e investigaciones, el servidor pide a Vercel DeepSeek V4.1 Flash con `reasoning_effort` en `medium`. [AI Gateway](https://vercel.com/docs/ai-gateway/models-and-providers/reasoning) traduce el esfuerzo a los controles del proveedor. Si Vercel se queda sin saldo, está en pausa o falla, el Worker pide el mismo modelo a Netlify con `reasoning.effort` en `medium`. Si tampoco responde, intenta 120B en Cloudflare y después la búsqueda local. Las definiciones, los seguimientos con fecha y fuente inequívocas y las preguntas sugeridas se resuelven localmente.
+
+Solo el [error 3036 de Cloudflare](https://developers.cloudflare.com/workers-ai/platform/errors/) deriva las llamadas a GPT-OSS al respaldo. Vercel conserva el tamaño del modelo. Si también falla, se usa DeepSeek en Netlify. Con Netlify como único respaldo de GPT-OSS se conserva 20B. Cada instancia vuelve a probar Cloudflare a las 00:00 UTC. Una instancia nueva puede comprobar el cupo antes. Un error transitorio de Workers AI en una pregunta simple deja disponible la búsqueda local. Cada pasarela respeta su propia pausa. Si el contador diario de Netlify se agota, indica cuánto falta para las 00:00 UTC. Las pruebas de `npm test` simulan ambos proveedores sin gastar consultas.
+
 ## Dónde hacer un cambio
 
 - Los hitos y sus documentos están en [la cronología](src/events.ts). Las publicaciones por categoría se reúnen en [noticias](src/reports.ts).

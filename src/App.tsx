@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { Repository } from './Repository'
 import { Header } from './components/Header'
+import { Chat } from './search/Chat'
 import { RiverHero } from './components/RiverHero'
 import { useSnapshot } from './useSnapshot'
 import {
@@ -247,6 +248,7 @@ export function App({
           </div>
         </div>
       </footer>
+      <Chat section={section} river={river.nombre} />
     </>
   )
 }

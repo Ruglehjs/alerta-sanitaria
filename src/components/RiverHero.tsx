@@ -7,7 +7,14 @@ import type { RiverReport } from '@/riverReport'
 import { RiverShare } from './RiverShare'
 import { riverPath, visit } from '@/navigation'
 import { StationSelect } from './RiverFilters'
+import { Question } from '../search/Question'
 import { RiverWeek } from './RiverWeek'
+
+// Una misma propuesta durante toda la navegación de la pestaña local.
+const readingFirst =
+  import.meta.env.DEV &&
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('propuesta') === 'b'
 
 function Photo({ id }: { id: string }) {
   const photo = coverPhotos[id as keyof typeof coverPhotos]
@@ -53,15 +60,35 @@ export function HeroLayout({
   detailsPath: string
 }) {
   const { river, title, station, metal, result } = report
+  const question = (
+    <Question
+      key={'ask-' + river}
+      report={report}
+      readingFirst={readingFirst}
+    />
+  )
   const length = result
     ? (result.factor?.length ??
       result.amount.length + result.unit.length * 0.55)
     : 0
   return (
-    <div className="hero" data-river={river}>
+    <div
+      className="hero"
+      data-river={river}
+      data-question={readingFirst ? 'reading' : 'cover'}
+    >
       <Photo id={river} />
       <div className="wrap">
         <div className="riverHeading">
+          <h1
+            key={river}
+            className={title.length > 13 ? 'heroTitle longTitle' : 'heroTitle'}
+          >
+            {title}
+          </h1>
+          {!readingFirst && question}
+        </div>
+        <div className="heroSample">
           <div className="samplePlace">
             {place}
             {result && (
@@ -71,15 +98,7 @@ export function HeroLayout({
               </span>
             )}
           </div>
-          <h1
-            key={river}
-            className={title.length > 13 ? 'heroTitle longTitle' : 'heroTitle'}
-          >
-            {title}
-          </h1>
-        </div>
-        {result ? (
-          <>
+          {result ? (
             <div aria-live="polite" aria-atomic="true">
               <div className="heroReading" key={station + metal}>
                 <span className="sr-only">
@@ -128,18 +147,16 @@ export function HeroLayout({
                 {report.note && <p className="heroNote">{report.note}</p>}
               </div>
             </div>
-            {week}
-          </>
-        ) : loading ? (
-          <>
+          ) : loading ? (
             <Skeleton className="coverLoading" />
-            <Skeleton className="weekLoading" />
-          </>
-        ) : (
-          <div className="heroMessage">
-            Sin mediciones disponibles para esta estación.
-          </div>
-        )}
+          ) : (
+            <div className="heroMessage">
+              Sin mediciones disponibles para esta estación.
+            </div>
+          )}
+        </div>
+        {readingFirst && question}
+        {result ? week : loading && <Skeleton className="weekLoading" />}
         <div className="heroActions">
           {result && (
             <RiverShare key={sharePath} report={report} path={sharePath} />

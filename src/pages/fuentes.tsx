@@ -67,6 +67,8 @@ import {
 } from '@/sources'
 import { PortraitCredits } from '@/components/PortraitCredits'
 import { companyPhotos, minePhoto } from '@/company'
+import { glossary, glossaryTitle } from '@/glossary'
+import { presidentialHistory } from '@/portraits'
 
 const archivedPortraits = [
   [
@@ -269,10 +271,9 @@ export function sourceSections(data: Snapshot): [string, React.ReactNode][] {
           califican la seguridad sanitaria de un lugar.
         </p>
         <p>
-          La cifra se muestra en rojo si supera el máximo o está fuera del rango
-          y en verde si queda dentro de la referencia. Si la unidad, la fracción
-          o el umbral impiden comparar, se indica en el texto y se usa el color
-          normal.
+          La cifra aparece en rojo si supera el máximo o queda fuera del rango.
+          El texto indica si está dentro de la referencia o si la unidad, la
+          fracción o el umbral impiden comparar.
         </p>
         <Source href={irrigationStandard + '#page=7'}>
           NCh 1333 · Agua para riego, sección 6 y tabla 1
@@ -717,6 +718,20 @@ export function sourceSections(data: Snapshot): [string, React.ReactNode][] {
       </>,
     ],
     [
+      glossaryTitle,
+      <>
+        {glossary.map(({ title, excerpt, document, meta }) => (
+          <div key={title}>
+            <h3 id={'termino-' + slug(title)} tabIndex={-1} className="mt-5">
+              {title}
+            </h3>
+            <p>{excerpt}</p>
+            <Source href={document}>{meta}</Source>
+          </div>
+        ))}
+      </>,
+    ],
+    [
       'Créditos de fotografías',
       <>
         <h3>Ríos y esteros</h3>
@@ -774,6 +789,9 @@ export function sourceSections(data: Snapshot): [string, React.ReactNode][] {
           {minePhoto.name} · {minePhoto.author}
         </Source>
         <h3 className="mt-5">Retratos de la cronología</h3>
+        <Source href={presidentialHistory}>
+          Biblioteca del Congreso Nacional · Períodos presidenciales
+        </Source>
         <PortraitCredits />
         <p>
           Los retratos de representantes y ejecutivos se cargan desde sus
@@ -808,9 +826,18 @@ export default function Sources({
   search?: string
 }) {
   const items = sourceSections(data)
-  const selected = new URLSearchParams(search).get('seccion')
+  const params = new URLSearchParams(search)
+  const selected = params.get('seccion')
   const target = items.find(([title]) => slug(title) === selected)
-  useTarget(target ? 'fuente-' + selected : undefined)
+  const term = params.get('termino')
+  useTarget(
+    target?.[0] === glossaryTitle &&
+      glossary.some((entry) => slug(entry.title) === term)
+      ? 'termino-' + term
+      : target
+        ? 'fuente-' + selected
+        : undefined,
+  )
   return (
     <>
       <StudyNotes />
@@ -839,6 +866,7 @@ export default function Sources({
               GraduationCap,
               MapIcon,
               MapIcon,
+              LibraryBig,
               Images,
             ][i]
             // Los enlaces a las minutas y sus datos también deben estar en el HTML inicial.

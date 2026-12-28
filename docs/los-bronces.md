@@ -1,12 +1,20 @@
 # Los Bronces en los documentos
 
-Alerta Sanitaria cotejó los registros el 25 y el 26 de diciembre de 2026, hora de Chile. En **Más → Aportes ciudadanos → Ver hallazgos** cada tema parte con una conclusión y su alcance. Los documentos se refieren al plan de control de Los Bronces y a dos incidentes de 2019. El material se consulta dentro de Aportes ciudadanos.
+Alerta Sanitaria cotejó los registros entre el 25 y el 27 de diciembre de 2026, hora de Chile. En **Más → Aportes ciudadanos → Ver hallazgos** cada tema parte con una conclusión y su alcance. Los documentos se refieren al plan de control de Los Bronces y a dos incidentes de 2019. El material se consulta dentro de Aportes ciudadanos.
 
 En `/aportes-ciudadanos/los-bronces` se cambia de tema con Mapocho, Quilapilún o Colina. En Mapocho, **Mediciones, diferencias y fuentes** permite revisar las diferencias con las actas. En Quilapilún y Colina, **Análisis y fuentes** abre el detalle. La selección se conserva al compartir el enlace. Con `?ficha=monitoreo&vista=fuentes` se llega directamente a las referencias. Las vistas `terreno`, `redox-yl` y `redox-sf` abren el cotejo de las lecturas de terreno. Las vistas `manganeso`, `san-francisco` y `yerba-loca` abren el sector elegido para comparar los dos laboratorios. La vista `rotulos` contrasta dos informes de la DGA. Las vistas `cobre`, `unidad` y `plan` abren los demás apartados del Mapocho. Las fichas de los incidentes permiten revisar las medidas con `plazos` y comparar los registros de avance con `cierres`.
 
 Los gráficos reutilizan los componentes de Mediciones. La planilla de octubre identifica los lugares y los anexos de diciembre aportan las mediciones de agua superficial. Al preparar cada edición se verifican los resultados. Si falta un documento, hay muestras duplicadas o los valores dejan de respaldar una conclusión, se oculta el hallazgo afectado.
 
 ![Apartados del análisis del Mapocho en Aportes ciudadanos](imagenes/cruces-archivo.png)
+
+## Antecedentes revisados el 27 de diciembre de 2026
+
+Las [doce fichas](../src/aportes/antecedentes.json) identifican el documento, la página o las filas y el alcance de cada lectura. Para abrir el recuento de agua usa `/aportes-ciudadanos/los-bronces?antecedente=registro-agua`. La fecha de revisión corresponde al cotejo. Cuando se desconoce la fecha del documento, la ficha lo señala.
+
+En la planilla adjunta al documento 16112, hoja Data 2016-2020, 124 de 333 registros mencionan agua entre enero de 2016 y el 13 de mayo de 2020. La columna O contiene 26 menciones y la Q contiene 111. Se descontaron los 13 registros que aparecen en ambas. Una mención no acredita contaminación. Hay códigos repetidos y 2020 tiene cobertura parcial.
+
+El cotejo en Linux contrasta la planilla con un segundo lector y verifica por separado las páginas citadas de seis PDF. Gemini Neon ayudó a ordenar temas a partir de grupos y recuentos. El texto y las cifras de las fichas se revisaron con los originales. El archivo de trabajo y los extractos pendientes quedan fuera del índice del sitio.
 
 ## Tres lecturas de terreno difieren entre la planilla diaria y el acta
 

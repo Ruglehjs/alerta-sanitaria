@@ -7,6 +7,13 @@ export const stations = {
   'SF-VTO': 'San Francisco · SF-VTO',
   'YL-ASF': 'Estero Yerba Loca · YL-ASF',
 }
+export const smaSites = {
+  'RM-LA': 'Los Almendros',
+  'SF-AYL': 'San Francisco antes de Yerba Loca',
+  'SF-VTO': 'San Francisco · SF-VTO',
+  'SF-PMS': 'Paso Marchant · SF-PMS',
+  'YL-ASF': 'Yerba Loca · YL-ASF',
+} satisfies Record<Station, string>
 export const metals = {
   mn: ['Mn', 'Manganeso total'],
   mnd: ['Mn', 'Manganeso disuelto'],

@@ -1,0 +1,199 @@
+[
+  {
+    "id": "registro-agua",
+    "titulo": "¿Cuántos registros mencionan agua y en qué columna?",
+    "lugar": "Los Bronces",
+    "fecha": null,
+    "texto": "Entre enero de 2016 y el 13 de mayo de 2020, 124 de 333 registros mencionan agua en al menos una de dos columnas. Son 26 en «Medio afectado» y 111 en «Tipo de contaminante». Hay 13 que la mencionan en ambas.",
+    "alcance": "El recuento incluye «agua» y «aguas». Cada registro se cuenta una sola vez. La mención por sí sola no acredita contaminación ni identifica el curso de agua.",
+    "fuentes": [
+      {
+        "tipo": "Planilla adjunta",
+        "codigo": "16112",
+        "ubicacion": "Adjunto 0, hoja Data 2016-2020, filas 8–1152, columnas O y Q"
+      }
+    ],
+    "revision": "2026-12-27"
+  },
+  {
+    "id": "registro-anual",
+    "titulo": "¿Cuántos registros de incidentes hay por año?",
+    "lugar": "Los Bronces",
+    "fecha": null,
+    "texto": "La planilla reúne 333 registros. Hay 56 en 2016, 83 en 2017, 86 en 2018, 72 en 2019 y 36 en 2020 hasta el 13 de mayo.",
+    "alcance": "Contamos el inicio de cada registro con número, fecha, descripción e identificador. Algunos códigos se repiten. La cifra no confirma 333 incidentes distintos. El último año está incompleto.",
+    "fuentes": [
+      {
+        "tipo": "Planilla adjunta",
+        "codigo": "16112",
+        "ubicacion": "Adjunto 0, hoja Data 2016-2020, filas 8–1152, columnas B a E, I y X"
+      }
+    ],
+    "revision": "2026-12-27"
+  },
+  {
+    "id": "registro-agua-anual",
+    "titulo": "¿Cuántos registros mencionan agua por año?",
+    "lugar": "Los Bronces",
+    "fecha": null,
+    "texto": "En 2016 hubo 18 registros que mencionan agua, en 2017 hubo 42, en 2018 fueron 25 y en 2019 fueron 24. En 2020 hay 15 hasta el 13 de mayo.",
+    "alcance": "Contamos una vez cada registro con «agua» o «aguas» en «Medio afectado» o «Tipo de contaminante». Las menciones no prueban contaminación. La cobertura de 2020 es parcial.",
+    "fuentes": [
+      {
+        "tipo": "Planilla adjunta",
+        "codigo": "16112",
+        "ubicacion": "Adjunto 0, hoja Data 2016-2020, filas 8–1152, columnas C, O y Q"
+      }
+    ],
+    "revision": "2026-12-27"
+  },
+  {
+    "id": "registro-por-columna",
+    "titulo": "¿En qué años aparece agua como medio afectado y como tipo de contaminante?",
+    "lugar": "Los Bronces",
+    "fecha": null,
+    "texto": "Las menciones de agua en «Medio afectado» y «Tipo de contaminante», en ese orden, fueron 10 y 14 en 2016, 7 y 40 en 2017, 8 y 19 en 2018, 1 y 23 en 2019 y 0 y 15 en 2020. En la segunda columna el recuento más alto fue el de 2017.",
+    "alcance": "El registro de 2020 llega al 13 de mayo. Una fila puede mencionar agua en ambas columnas. El cero solo indica que faltó esa palabra en la columna.",
+    "fuentes": [
+      {
+        "tipo": "Planilla adjunta",
+        "codigo": "16112",
+        "ubicacion": "Adjunto 0, hoja Data 2016-2020, filas 8–1152, columnas C, O y Q"
+      }
+    ],
+    "revision": "2026-12-27"
+  },
+  {
+    "id": "registro-vacios",
+    "titulo": "¿Qué vacíos tiene la columna de medio afectado?",
+    "lugar": "Los Bronces",
+    "fecha": null,
+    "texto": "En el registro de 2016 al 13 de mayo de 2020 hay 100 entradas con la marca «N/A» en «Medio afectado». La misma columna está vacía en las filas 845 y 1096.",
+    "alcance": "La planilla no permite concluir que en esos casos se descartara una afectación del agua o del suelo.",
+    "fuentes": [
+      {
+        "tipo": "Planilla adjunta",
+        "codigo": "16112",
+        "ubicacion": "Adjunto 0, hoja Data 2016-2020, filas 8–1152, columna Q"
+      }
+    ],
+    "revision": "2026-12-27"
+  },
+  {
+    "id": "registro-lugares",
+    "titulo": "¿Qué lugares se mencionan en las descripciones del registro?",
+    "lugar": "Los Bronces",
+    "fecha": null,
+    "texto": "San Francisco aparece en 34 descripciones, Pérez Caldera en 20, Las Tórtolas en 13, Quilapilún en 4 y Colina en 3. El registro abarca desde enero de 2016 hasta el 13 de mayo de 2020.",
+    "alcance": "Buscamos cada lugar en las descripciones de 333 registros. Una misma descripción puede citar varios lugares. La mención no demuestra que el incidente haya ocurrido allí.",
+    "fuentes": [
+      {
+        "tipo": "Planilla adjunta",
+        "codigo": "16112",
+        "ubicacion": "Adjunto 0, hoja Data 2016-2020, filas 8–1152, columna I"
+      }
+    ],
+    "revision": "2026-12-27"
+  },
+  {
+    "id": "drenaje-acido",
+    "titulo": "¿Qué dicen los documentos sobre el drenaje ácido en Pérez Caldera?",
+    "lugar": "Pérez Caldera",
+    "fecha": null,
+    "texto": "Dos documentos del archivo de Los Bronces mencionan la prevención del drenaje ácido en un depósito de estériles. Pérez Caldera aparece en otras partes de esas páginas.",
+    "alcance": "Eso no permite ubicar el depósito en Pérez Caldera ni confirmar una descarga. Los textos son similares y podrían ser versiones del mismo antecedente.",
+    "fuentes": [
+      {
+        "tipo": "PDF",
+        "codigo": "285051",
+        "ubicacion": "Página 18"
+      },
+      {
+        "tipo": "PDF",
+        "codigo": "523163",
+        "ubicacion": "Página 14"
+      }
+    ],
+    "revision": "2026-12-27"
+  },
+  {
+    "id": "drenes-las-tortolas",
+    "titulo": "¿Para qué se mencionan los drenes del tranque Las Tórtolas?",
+    "lugar": "Las Tórtolas",
+    "fecha": null,
+    "texto": "En la página que menciona el tranque Las Tórtolas, el documento trata el riesgo de infiltración hacia las aguas subterráneas. Como medida de control describe el diseño, la operación y el monitoreo de los sistemas de drenes.",
+    "alcance": "La descripción de la medida no acredita su ejecución ni permite determinar la calidad actual del agua subterránea.",
+    "fuentes": [
+      {
+        "tipo": "PDF",
+        "codigo": "513506",
+        "ubicacion": "Página 82"
+      }
+    ],
+    "revision": "2026-12-27"
+  },
+  {
+    "id": "monitoreo-san-francisco",
+    "titulo": "¿Qué monitoreo de agua se describe en el estero San Francisco?",
+    "lugar": "San Francisco",
+    "fecha": null,
+    "texto": "El documento distingue el monitoreo de aguas superficiales del estero San Francisco y el muestreo de aguas subterráneas. Menciona el pH, los sulfatos y el cobre entre los parámetros revisados.",
+    "alcance": "El documento no permite trasladar un resultado del estero a las aguas subterráneas ni determinar la calidad actual del agua potable de la red.",
+    "fuentes": [
+      {
+        "tipo": "PDF",
+        "codigo": "1223",
+        "ubicacion": "Página 15"
+      }
+    ],
+    "revision": "2026-12-27"
+  },
+  {
+    "id": "riego-sulfatos",
+    "titulo": "¿Qué relación tienen los sulfatos y el agua de riego en los documentos?",
+    "lugar": "Los Bronces",
+    "fecha": null,
+    "texto": "El documento menciona la calidad del agua para riego, los sulfatos y los pozos de agua potable rural. Distingue el agua subterránea del agua superficial.",
+    "alcance": "Esta ficha no incluye una medición actual de los pozos. Una referencia para riego no permite decidir si el agua es potable.",
+    "fuentes": [
+      {
+        "tipo": "PDF",
+        "codigo": "1223",
+        "ubicacion": "Página 15"
+      }
+    ],
+    "revision": "2026-12-27"
+  },
+  {
+    "id": "pozos-monitoreo",
+    "titulo": "¿Qué dicen los archivos sobre los pozos de monitoreo y el río Mapocho?",
+    "lugar": "Mapocho",
+    "fecha": null,
+    "texto": "El documento menciona la vigilancia del río Mapocho y, por separado, el monitoreo de pozos para el control de aguas subterráneas.",
+    "alcance": "La página no establece que formen una sola red. No permite atribuir al río un resultado de un pozo ni saber si esos controles siguen activos.",
+    "fuentes": [
+      {
+        "tipo": "PDF",
+        "codigo": "15641",
+        "ubicacion": "Página 9"
+      }
+    ],
+    "revision": "2026-12-27"
+  },
+  {
+    "id": "escenarios-relaves",
+    "titulo": "¿Qué riesgos de derrames de relaves se mencionan en Colina y San Francisco?",
+    "lugar": "Colina y San Francisco",
+    "fecha": null,
+    "texto": "El documento enumera escenarios de derrame de pulpa de relave y menciona el río Colina y el río San Francisco. También identifica el muro del tranque de relaves Pérez Caldera.",
+    "alcance": "La lista de riesgos no acredita que esos derrames hayan ocurrido. Tampoco permite relacionarlos con una medición específica del río.",
+    "fuentes": [
+      {
+        "tipo": "PDF",
+        "codigo": "539080",
+        "ubicacion": "Página 15"
+      }
+    ],
+    "revision": "2026-12-27"
+  }
+]

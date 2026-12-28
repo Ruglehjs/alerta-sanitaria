@@ -5,10 +5,15 @@ import {
   RiFileList3Line,
 } from '@remixicon/react'
 import { Button } from '@/components/ui/button'
+import { date } from '@/data'
 import { Comparison, ShareSummary } from './Ficha'
-import { Section, type Selection } from './Desglose'
+import { Antecedente } from './Antecedente'
+import { antecedentes, antecedentPath } from './antecedentes'
+import { Disclosure, Section, type Selection } from './Desglose'
 import {
-  fieldViews,
+  archiveReview,
+  archiveSummary,
+  findingViews,
   findingPath,
   investigationPath,
   type View,
@@ -23,6 +28,14 @@ import { colinaPath, crossing } from './colina'
 
 export type Finding = (typeof findings)[number]
 
+function ArchiveDate() {
+  const updated = antecedentes.reduce(
+    (latest, { revision }) => (revision > latest ? revision : latest),
+    '2026-12-26',
+  )
+  return <time dateTime={updated}>{date(updated)}</time>
+}
+
 export function InvestigationPreview() {
   return (
     <article
@@ -34,13 +47,9 @@ export function InvestigationPreview() {
           <RiFileList3Line size={17} aria-hidden="true" /> {archiveLabel}
         </div>
         <h3 id="bronces-heading">¿Qué dicen los archivos de Los Bronces?</h3>
-        <p>
-          Revisamos el plan del Mapocho y dos incidentes de 2019. En los anexos
-          públicos encontramos dos valores de pH para una misma toma.
-        </p>
+        <p>{archiveSummary}</p>
         <p className="contributor">
-          <strong>Alerta Sanitaria</strong> ·{' '}
-          <time dateTime="2026-12-26">26 dic 2026</time>
+          <strong>Alerta Sanitaria</strong> · <ArchiveDate />
         </p>
       </div>
       <Button asChild className="broncesRead">
@@ -230,11 +239,7 @@ function Evidence({
           selection={selection}
           className="broncesSources"
         >
-          <p>
-            Alerta Sanitaria revisó las copias del ZIP el 25 y el 26 de
-            diciembre de 2026. Su origen y sus versiones carecen de
-            certificación independiente. Omitimos los datos personales.
-          </p>
+          <p>{archiveReview}</p>
           <ul>
             {item.fuentes.map(({ nombre, lugar }) => (
               <li key={nombre}>
@@ -258,22 +263,18 @@ export function Investigation({
   facts?: Comparisons
 }) {
   const params = new URLSearchParams(search)
+  const ids = params.getAll('antecedente')
+  if (ids.length) {
+    const record =
+      ids.length === 1 ? antecedentes.find((a) => a.id === ids[0]) : undefined
+    return <Antecedente item={record} />
+  }
   const id = params.get('ficha')
   const selected = findings.find((f) => f.id === id)
   const item = selected ?? findings[0]
-  const available: View[] = ['analisis', 'fuentes']
-  if (item.id === 'monitoreo') {
-    available.push('plan', 'unidad')
-    if (facts?.field) available.push(...fieldViews)
-    if (facts?.earlier || facts?.comparison) available.push('manganeso')
-    if (facts?.['san-francisco']) available.push('san-francisco')
-    if (facts?.['yerba-loca']) available.push('yerba-loca')
-    if (facts?.labels) available.push('rotulos')
-    if (facts?.copper) available.push('cobre')
-  }
-  if (item.plazos) available.push('plazos')
-  if (item.cierres) available.push('cierres')
+  const available = findingViews(item, facts)
   const view = available.find((mode) => mode === params.get('vista'))
+  const showRecords = params.get('vista') === 'antecedentes'
   return (
     <article
       className="broncesStudy"
@@ -290,8 +291,7 @@ export function Investigation({
         <div className="eyebrow">{archiveLabel}</div>
         <h1 id="study-title">Los Bronces</h1>
         <p>
-          Alerta Sanitaria · Actualizado el{' '}
-          <time dateTime="2026-12-26">26 dic 2026</time>
+          Alerta Sanitaria · Actualizado el <ArchiveDate />
         </p>
       </header>
       <nav className="broncesTopics" aria-label="Temas de Los Bronces">
@@ -301,7 +301,8 @@ export function Investigation({
             aria-current={entry === item ? 'page' : undefined}
             href={findingPath(entry.id)}
             onClick={(event) => {
-              if (entry === item && !view) event.preventDefault()
+              if (entry === item && !view && !showRecords)
+                event.preventDefault()
             }}
           >
             {entry.corto}
@@ -330,6 +331,24 @@ export function Investigation({
           <p>{item.alcance}</p>
         </div>
         <Evidence item={item} selection={{ id: item.id, view }} facts={facts} />
+        {antecedentes.length > 0 && (
+          <Disclosure
+            className="broncesArchive"
+            label="Otros antecedentes del archivo"
+            open={showRecords}
+            href={
+              findingPath(item.id) + (showRecords ? '' : '&vista=antecedentes')
+            }
+          >
+            <ul className="broncesSourcesList">
+              {antecedentes.map(({ id, titulo }) => (
+                <li key={id}>
+                  <a href={antecedentPath(id)}>{titulo}</a>
+                </li>
+              ))}
+            </ul>
+          </Disclosure>
+        )}
       </section>
     </article>
   )

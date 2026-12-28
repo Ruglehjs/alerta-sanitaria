@@ -1,6 +1,8 @@
 import { useId } from 'react'
 
 const media = 'https://commons.wikimedia.org/wiki/File:'
+export const presidentialHistory =
+  'https://www.bcn.cl/historiapolitica/presidentes_de_la_republica/index.html'
 
 function photo(id: string, width: number, height = 480, extension = 'jpg') {
   return { id, width, height, src: '/photos/' + id + '.' + extension }

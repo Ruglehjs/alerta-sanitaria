@@ -6,7 +6,7 @@
 
 [![Portada en modo oscuro con la última muestra del río Mapocho en Los Almendros y el gráfico de siete días](docs/imagenes/mapocho.png)](https://alertasanitaria.cl/)
 
-El sitio abre en el Mapocho. Puedes cambiar el río desde la cabecera sin salir de la sección que estás leyendo. En la portada puedes cambiar el punto de muestreo y el parámetro. **Compartir** genera una imagen y un enlace a la selección. Las capturas del 25 de diciembre usan el último corte incluido en el repositorio. El sitio muestra la fecha de cada muestra y la hora de la última revisión.
+El sitio abre en el Mapocho. En el teléfono, toca el mapa de la cabecera para elegir otro río. En escritorio, el selector permite cambiar de río sin salir de la sección. En la portada puedes cambiar el punto de muestreo y el parámetro. **Compartir** genera una imagen y un enlace a la selección. Las capturas usan el último corte incluido en el repositorio. El sitio muestra la fecha de cada muestra y la hora de la última revisión.
 
 [![Accesos ilustrados a Mediciones, Cronología y Aportes ciudadanos](docs/imagenes/accesos.png)](https://alertasanitaria.cl/)
 
@@ -58,11 +58,11 @@ El [registro de fuentes y cotejos](docs/los-bronces.md) detalla el cálculo del 
 
 ## Explorar otros ríos
 
-Cada río tiene su foto, última toma disponible, noticias y cronología por gobierno. Si estás leyendo el historial del Mapocho y eliges el Loa en la cabecera, sigues en Cronología. También puedes buscar por región en [Ríos de Chile](https://alertasanitaria.cl/rios).
+Cada río tiene su foto, última toma disponible, noticias y cronología por gobierno. En escritorio, si estás leyendo el historial del Mapocho y eliges el Loa en la cabecera, sigues en Cronología. También puedes buscar por región en [Ríos de Chile](https://alertasanitaria.cl/rios).
 
 ![Portada del Loa con la última toma de arsénico total a la salida del embalse Conchi](docs/imagenes/loa.png)
 
-**Lee la fecha y el uso de la referencia.** El número en rojo indica que el parámetro supera el límite o queda fuera del rango. El verde indica que está dentro de la referencia. Si faltan datos para comparar, la cifra mantiene el color del texto. Una muestra aislada no acredita la seguridad del agua. Consulta [cómo se compara](docs/referencias-riego.md) y el [registro de cotejo](docs/rios.md).
+**Lee la fecha y el uso de la referencia.** El número en rojo indica que el parámetro supera el límite o queda fuera del rango. La ficha indica si el resultado está dentro de la referencia. Si faltan datos para comparar, la cifra mantiene el color del texto. Una muestra aislada no acredita la seguridad del agua. Consulta [cómo se compara](docs/referencias-riego.md) y el [registro de cotejo](docs/rios.md).
 
 ![Mediciones del Loa en el mismo formato del Mapocho, con las tomas disponibles y el límite para riego](docs/imagenes/loa-mediciones.png)
 
@@ -70,7 +70,7 @@ Cada río tiene su foto, última toma disponible, noticias y cronología por gob
 
 ## Reconstruir el caso
 
-La [cronología](https://alertasanitaria.cl/cronologia) comienza por el hito más reciente. Elige un gobierno para consultar los antecedentes de ese período o abre un hito para leer sus documentos y ubicarlo en la cuenca.
+La [cronología](https://alertasanitaria.cl/cronologia) abre en el hito más reciente, que tiene el número mayor. **Anterior** retrocede en el tiempo y **Siguiente** avanza. El índice agrupa hasta diez hitos por página. Elige un gobierno para consultar los antecedentes de ese período o abre un hito para leer sus documentos y ubicarlo en la cuenca.
 
 [![Cronología de Los Bronces con el selector de gobiernos](docs/imagenes/cronologia.png)](https://alertasanitaria.cl/cronologia)
 

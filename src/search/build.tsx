@@ -8,27 +8,32 @@ import { FoodStudy } from '../components/FoodStudy'
 import { date, stations, type Snapshot } from '../data'
 import { newsPath, stationPath } from '../navigation'
 import { governments, presidentAt } from '../portraits'
+import { glossary, glossaryTitle } from '../glossary'
 import { newsPageSize } from '../newsPages'
 import { sectionPath, slug } from '../rios/model'
 import { insightPath } from '../datos/model'
 import { buildInsights } from '../datos/hallazgos'
-import { readingPath, readings } from '../aportes/referencias'
-import { findingPath, investigationPath } from '../aportes/informe'
-import { lawPath, lawSummary, lawTitle } from '../aportes/ley'
 import { lawVersion, topics } from '../aportes/guiaLey'
-import { colinaPath } from '../aportes/colina'
+import { article, dispute, analysis } from '../aportes/conflicto'
+import { contributions } from './contributions'
 import { measurements, type AddSource } from './measurements'
 import type { Entry } from './model'
-import findings from '../explorer/data/los-bronces.json'
 import map from '../../public/geo/map.json'
 
 // Leer también el contenido de los paneles que se entregan cerrados, sin
 // mantener una segunda lista de documentos, títulos o archivos descargables.
-function extract(content: React.ReactNode, context: string, source: AddSource) {
+function extract(
+  content: React.ReactNode,
+  context: string,
+  source: AddSource,
+  paragraphs: string[],
+) {
   function read(node: DefaultTreeAdapterTypes.Node): string {
     if ('value' in node) return node.value
     if (!('childNodes' in node) || node.nodeName === 'svg') return ''
     const text = node.childNodes.map(read).join(' ').replace(/\s+/g, ' ').trim()
+    if (node.nodeName === 'p' && text.length >= 45)
+      paragraphs.push(text.replace(/ +([.,)])/g, '$1'))
     if ('tagName' in node && node.tagName === 'a') {
       const href = node.attrs.find((a) => a.name === 'href')?.value
       if (href && text) source(href, text, context)
@@ -79,6 +84,7 @@ export function searchIndex(
     })
   }
 
+  const food: string[] = []
   const sections: [string, string, string, string?][] = [
     [
       'Mediciones',
@@ -114,29 +120,69 @@ export function searchIndex(
       'Alimentos',
       '/mediciones?estudio=alimentos',
       'Hortalizas y cultivos · Región Metropolitana',
-      extract(<FoodStudy />, 'Alimentos', source),
+      extract(<FoodStudy />, 'Alimentos', source, food),
     ],
   ]
   for (const [title, href, meta, keywords] of sections)
-    entries.push({ group: 'secciones', title, meta, href, keywords })
+    entries.push({
+      group: 'secciones',
+      title,
+      meta,
+      href,
+      keywords,
+      excerpt:
+        href === '/aportes-ciudadanos'
+          ? 'Lecturas de la comunidad sobre Los Bronces, el Mapocho, el Maipo y la ley ambiental en Chile.'
+          : href === '/contacto'
+            ? 'Comparte el documento original y cuéntanos qué aporta o qué dato debemos corregir. Revisamos los aportes antes de publicarlos.'
+            : href === '/zona'
+              ? 'Este mapa cubre la red de agua potable de la Región Metropolitana.'
+              : undefined,
+      passages: title === 'Alimentos' ? food : undefined,
+    })
 
   for (const [title, content] of sourceSections(snapshot)) {
-    const keywords = extract(content, title, source)
+    if (title === glossaryTitle) {
+      for (const definition of glossary) {
+        entries.push({
+          ...definition,
+          group: 'fuentes',
+          href:
+            '/fuentes?seccion=' +
+            slug(title) +
+            '&termino=' +
+            slug(definition.title),
+          keywords: definition.terms.join(' '),
+        })
+        source(definition.document, definition.meta, definition.title)
+      }
+      continue
+    }
+    const passages: string[] = []
+    const keywords = extract(content, title, source, passages)
     entries.push({
       group: 'fuentes',
       title,
       meta: 'Metodología y archivo',
+      passages,
       href: '/fuentes?seccion=' + slug(title),
       keywords,
     })
   }
-  const notes = extract(<StudyNotes />, 'Fuentes y datos pendientes', source)
+  const passages: string[] = []
+  const notes = extract(
+    <StudyNotes />,
+    'Fuentes y datos pendientes',
+    source,
+    passages,
+  )
   entries.push({
     group: 'fuentes',
     title: 'Fuentes y datos pendientes',
     meta: 'Estudios de agua y alimentos · Alerta sanitaria',
     href: '/fuentes',
     keywords: notes,
+    passages,
   })
 
   const { cases, samples, news = [], stations: network = [] } = edition.rivers
@@ -158,6 +204,8 @@ export function searchIndex(
       title: r.nombre,
       href: sectionPath(r.id),
       meta: r.region,
+      place: r.lugar + ' · ' + r.region,
+      excerpt: r.resumen,
       keywords: [r.lugar, r.resumen, ...gauges].join(' '),
     })
     for (const e of r.hitos) {
@@ -166,6 +214,10 @@ export function searchIndex(
         item: {
           group: 'cronologia',
           title: e.titulo,
+          day: e.fecha,
+          place: r.lugar + ' · ' + r.region,
+          excerpt: e.texto,
+          document: e.url,
           meta: date(e.fecha) + ' · ' + r.nombre,
           href: sectionPath(r.id, 'cronologia') + '?hito=' + slug(e.titulo),
           keywords: [
@@ -188,6 +240,11 @@ export function searchIndex(
       group: 'lugares',
       title,
       meta: 'Mi comuna · Región Metropolitana',
+      excerpt: town.providers.length
+        ? 'Prestadores registrados en la comuna: ' +
+          town.providers.join(', ') +
+          '. Verifica tu sector en el mapa.'
+        : undefined,
       keywords: town.providers.join(' '),
       href: '/zona?' + new URLSearchParams({ comuna: title }),
     })
@@ -199,6 +256,24 @@ export function searchIndex(
       item: {
         group: 'cronologia',
         title: e.title,
+        day,
+        milestone: e.anchor,
+        company: e.company,
+        place:
+          typeof e.place === 'string'
+            ? e.place
+            : e.place === 3
+              ? 'Cuenca del Mapocho'
+              : e.place === 2
+                ? 'San Francisco, cuenca del Mapocho'
+                : e.place === 1
+                  ? 'Los Bronces, cuenca alta del Mapocho'
+                  : undefined,
+        excerpt: [e.text, e.scope].filter(Boolean).join(' '),
+        passages: e.charges?.map(
+          (c) => 'Clasificación de la SMA · ' + c.severity + '. ' + c.detail,
+        ),
+        document: e.refs[0]?.[1],
         meta: e.date + ' · Río Mapocho',
         href: '/cronologia?hito=' + slug(e.title),
         keywords: [
@@ -209,6 +284,7 @@ export function searchIndex(
           e.text,
           e.scope,
           e.company?.name,
+          e.company?.role,
           e.company?.context,
           ...(e.charges?.map((c) => c.detail) ?? []),
           ...e.refs.map(([label]) => label),
@@ -237,6 +313,9 @@ export function searchIndex(
           meta: [date(day), river, author].join(' · '),
           href:
             page + (page.includes('?') ? '&' : '?') + 'noticia=' + slug(title),
+          day,
+          excerpt: body,
+          document: url,
           keywords: [day, kind, body].join(' '),
         },
       })
@@ -247,6 +326,12 @@ export function searchIndex(
     entries.push({
       group: 'datos',
       title: item.title,
+      place: item.place,
+      excerpt: [item.status, item.summary, item.scope]
+        .filter(Boolean)
+        .join(' · '),
+      passages: [item.method, item.caption].filter((s): s is string => !!s),
+      document: item.sources[0]?.url,
       href: insightPath(item.id),
       meta: item.place + ' · ' + item.date,
       keywords: [
@@ -261,95 +346,25 @@ export function searchIndex(
     for (const ref of item.sources) source(ref.url, ref.title, item.place)
   }
 
-  function contribution(
-    title: string,
-    href: string,
-    meta: string,
-    keywords = '',
-  ) {
-    entries.push({ group: 'aportes', title, href, meta, keywords })
-  }
-  contribution(
-    'Bibliografía del Mapocho y el Maipo',
-    readingPath('mapocho'),
-    'Lecturas de la comunidad',
-  )
-  for (const r of readings)
-    contribution(
-      r.titulo,
-      readingPath(
-        r.tema === 'Cuenca del Maipo' ? 'maipo' : 'mapocho',
-        r.numero,
-      ),
-      r.autor + ' · ' + r.fecha,
-      [
-        r.tema,
-        r.lugar,
-        r.resumen,
-        r.documento,
-        r.doi,
-        r.otroDoi,
-        r.alcance,
-      ].join(' '),
-    )
-  contribution(lawTitle, lawPath(), 'Guía ciudadana · Chile', lawSummary)
+  entries.push(...contributions(snapshot))
   source(
     lawVersion,
     'Ley 19.300 · Bases Generales del Medio Ambiente',
     'Biblioteca del Congreso Nacional',
   )
-  for (const topic of topics) {
-    contribution(
-      topic.titulo,
-      lawPath('mapocho', topic.id),
-      'Guía ciudadana · Ley 19.300',
-      [
-        topic.resumen,
-        topic.alcance,
-        topic.referencia,
-        topic.detalles?.join(' '),
-      ].join(' '),
-    )
+  for (const topic of topics)
     for (const [label, url] of topic.enlaces) source(url, label, 'Ley 19.300')
-  }
-  contribution(
-    '¿Qué dicen los archivos de Los Bronces?',
-    investigationPath,
-    'Alerta Sanitaria · Anglo American',
-  )
-  for (const f of findings) {
-    contribution(
-      f.titulo,
-      findingPath(f.id),
-      [f.lugar, f.fecha, f.tema].join(' · '),
-      [
-        'Los Bronces',
-        f.resumen,
-        f.metodo,
-        f.referencia,
-        ...f.fuentes.map((s) => s.nombre),
-      ].join(' '),
-    )
-    for (const view of ['plazos', 'cierres'] as const)
-      if (f[view])
-        contribution(
-          f[view].titulo,
-          findingPath(f.id, view),
-          f.lugar + ' · ' + f.fecha,
-          f[view].resumen,
-        )
-  }
-  contribution(
-    'Registro de caudal en Colina',
-    colinaPath(),
-    'Los Bronces · 2019',
-  )
-  contribution(
-    'La disputa por la empresa dueña de Los Bronces',
-    '/aportes-ciudadanos#conflicto',
-    'Javier Zúñiga Tapia · 2011–2012',
-    'Codelco Anglo American Mitsui Mitsubishi',
-  )
+  const conflict = 'La disputa por la empresa dueña de Los Bronces'
+  entries.push({
+    group: 'aportes',
+    title: conflict,
+    href: '/aportes-ciudadanos#conflicto',
+    meta: 'Javier Zúñiga Tapia · 2011–2012',
+    keywords: 'Codelco Anglo American Mitsui Mitsubishi',
+    excerpt: dispute + ' ' + analysis,
+    document: article,
+  })
+  source(article, conflict, 'Javier Zúñiga Tapia')
 
   dated.sort((a, b) => b.day.localeCompare(a.day))
   entries.push(

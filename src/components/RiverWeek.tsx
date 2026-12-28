@@ -1,11 +1,26 @@
-import { Fragment, type CSSProperties, type ReactNode } from 'react'
+import {
+  Fragment,
+  lazy,
+  Suspense,
+  type CSSProperties,
+  type ReactNode,
+} from 'react'
 import type { CoverPoint } from '@/hero'
-import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog'
-import { SampleDetail } from '@/components/SampleDetail'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog'
 import { riverPath, visit } from '@/navigation'
 import { MetalSelect } from './RiverFilters'
 import { date, ficha, metals, type Metal, type Station } from '@/data'
 import type { RiverResult } from '@/riverReport'
+
+const SampleDetail = lazy(async () => ({
+  default: (await import('./SampleDetail')).SampleDetail,
+}))
 
 export function RiverWeek({
   week,
@@ -47,7 +62,16 @@ export function RiverWeek({
                 </button>
               </DialogTrigger>
               <DialogContent className="max-h-[90dvh] overflow-y-auto">
-                <SampleDetail p={sample} metal={metal} />
+                <Suspense
+                  fallback={
+                    <>
+                      <DialogTitle>Detalle de la muestra</DialogTitle>
+                      <DialogDescription>Cargando medición…</DialogDescription>
+                    </>
+                  }
+                >
+                  <SampleDetail p={sample} metal={metal} />
+                </Suspense>
               </DialogContent>
             </Dialog>
           ) : (

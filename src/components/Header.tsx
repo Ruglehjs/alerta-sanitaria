@@ -2,13 +2,17 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import {
   RiArrowDownSLine,
   RiCloseLine,
+  RiHome5Line,
+  RiLineChartLine,
+  RiNewspaperLine,
   RiMenu3Line,
   RiMoonFill,
   RiMap2Line,
   RiSunFill,
 } from '@remixicon/react'
 import { Button } from '@/components/ui/button'
-import { Search } from '@/search/Search'
+import { AskMark } from '@/search/Question'
+import { openChat, useLastChat } from '@/search/conversation'
 import { logoUrl } from '@/logo'
 import { socialPath } from '@/share/identity'
 import {
@@ -31,6 +35,16 @@ type NavigationProps = {
   options: RiverOption[]
 }
 
+const phoneWidth = '(max-width: 680px)'
+const more: Section[] = [
+  'zona',
+  'datos-importantes',
+  'fuentes',
+  'aportes-ciudadanos',
+  'contacto',
+]
+const phonePages: Section[] = ['cronologia', ...more]
+
 function keyboard(event: KeyboardEvent<HTMLDetailsElement>) {
   const group = event.currentTarget
   if (event.key === 'Escape' && group.open) {
@@ -41,6 +55,10 @@ function keyboard(event: KeyboardEvent<HTMLDetailsElement>) {
   if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
   event.preventDefault()
   group.open = true
+  moveFocus(event, group)
+}
+
+function moveFocus(event: KeyboardEvent, group: HTMLElement) {
   const items = Array.from(group.querySelectorAll('a'))
   const index = items.findIndex((link) => link === event.target)
   const next = event.key === 'ArrowDown' ? index + 1 : Math.max(index, 0) - 1
@@ -48,12 +66,15 @@ function keyboard(event: KeyboardEvent<HTMLDetailsElement>) {
 }
 
 function Sections({ page, station, metal, river, reading }: NavigationProps) {
+  const last = useLastChat()
+  const chatLabel = last ? 'Retomar chat IA' : 'Abrir chat IA'
   const current =
     page === 'potable' || page === 'alimentos' ? 'mediciones' : page
   const nav = useRef<HTMLElement>(null)
-  const [open, setOpen] = useState(false)
+  const [menu, setMenu] = useState<'phone' | 'tablet' | null>(null)
+  const open = menu !== null
   function close() {
-    setOpen(false)
+    setMenu(null)
     nav.current
       ?.querySelectorAll('details[open]')
       .forEach((el) => el.removeAttribute('open'))
@@ -74,7 +95,23 @@ function Sections({ page, station, metal, river, reading }: NavigationProps) {
       document.removeEventListener('focusin', dismiss)
     }
   }, [])
-  function link(id: Section) {
+  // Solo cerrar si dejamos el formato en que se abrió el menú. Un cambio de
+  // ancho anterior al toque aún puede estar esperando su próximo cuadro.
+  useEffect(() => {
+    if (!menu) return
+    const layout = matchMedia(
+      menu === 'phone'
+        ? phoneWidth
+        : '(min-width: 681px) and (max-width: 1015px)',
+    )
+    function resize() {
+      if (!layout.matches) close()
+    }
+    resize()
+    layout.addEventListener('change', resize)
+    return () => layout.removeEventListener('change', resize)
+  }, [menu])
+  function link(id: Section, icon?: React.ReactNode) {
     return (
       <a
         href={
@@ -87,6 +124,7 @@ function Sections({ page, station, metal, river, reading }: NavigationProps) {
         aria-current={id === current ? 'page' : undefined}
         onClick={close}
       >
+        {icon}
         {links.find(([key]) => key === id)?.[1]}
       </a>
     )
@@ -98,48 +136,81 @@ function Sections({ page, station, metal, river, reading }: NavigationProps) {
           {title}
           <RiArrowDownSLine size={16} />
         </summary>
-        <div className="sectionMenu">{items.map(link)}</div>
+        <div className="sectionMenu">{items.map((id) => link(id))}</div>
       </details>
     )
   }
   return (
-    <nav
-      aria-label="Secciones"
-      className="sections"
-      ref={nav}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape' && open) {
-          close()
-          nav.current?.querySelector('button')?.focus()
-        }
-      }}
-    >
-      <Button
-        variant="ghost"
-        className="menuButton"
-        aria-expanded={open}
-        aria-controls="siteMenu"
-        aria-label="Menú"
-        onClick={() => setOpen(!open)}
+    <div className="siteTools">
+      <nav className="mobileTabs" aria-label="Accesos rápidos">
+        {link('rio', <RiHome5Line aria-hidden />)}
+        {link('mediciones', <RiLineChartLine aria-hidden />)}
+        {link('noticias', <RiNewspaperLine aria-hidden />)}
+      </nav>
+      <nav
+        aria-label="Secciones"
+        className="sections"
+        ref={nav}
+        onKeyDown={(e) => {
+          if (
+            menu === 'phone' &&
+            (e.key === 'ArrowDown' || e.key === 'ArrowUp')
+          ) {
+            e.preventDefault()
+            moveFocus(e, e.currentTarget)
+          }
+          if (e.key === 'Escape' && open) {
+            close()
+            nav.current?.querySelector('button')?.focus()
+          }
+        }}
       >
-        {open ? <RiCloseLine /> : <RiMenu3Line />}
-      </Button>
-      <ul id="siteMenu" data-open={open}>
-        <li>{link('rio')}</li>
-        <li>{link('mediciones')}</li>
-        <li>{link('cronologia')}</li>
-        <li>{link('noticias')}</li>
-        <li>
-          {group('Más', [
-            'zona',
-            'datos-importantes',
-            'fuentes',
-            'aportes-ciudadanos',
-            'contacto',
-          ])}
-        </li>
-      </ul>
-    </nav>
+        <Button
+          variant="ghost"
+          className="menuButton"
+          aria-expanded={open}
+          aria-controls="siteMenu"
+          aria-label="Menú"
+          data-current={phonePages.includes(current)}
+          onClick={() => {
+            if (open) close()
+            else setMenu(matchMedia(phoneWidth).matches ? 'phone' : 'tablet')
+          }}
+        >
+          {open ? <RiCloseLine /> : <RiMenu3Line />}
+          <span>Menú</span>
+        </Button>
+        {menu === 'phone' && (
+          <div className="menuShade" aria-hidden onClick={close} />
+        )}
+        <ul id="siteMenu" data-open={open}>
+          {menu === 'phone' ? (
+            phonePages.map((id) => <li key={id}>{link(id)}</li>)
+          ) : (
+            <>
+              <li>{link('rio')}</li>
+              <li>{link('mediciones')}</li>
+              <li>{link('cronologia')}</li>
+              <li>{link('noticias')}</li>
+              <li>{group('Más', more)}</li>
+            </>
+          )}
+        </ul>
+      </nav>
+      <button
+        id="chatTrigger"
+        type="button"
+        aria-label={chatLabel}
+        title={chatLabel}
+        aria-haspopup="dialog"
+        onClick={(event) => openChat(event.currentTarget, 'resume')}
+      >
+        <AskMark />
+        <span>
+          Chat<span> IA</span>
+        </span>
+      </button>
+    </div>
   )
 }
 
@@ -228,7 +299,6 @@ export function Header(props: NavigationProps) {
           </a>
         </div>
         <Sections {...props} />
-        <Search />
         <Button
           className="theme"
           variant="ghost"

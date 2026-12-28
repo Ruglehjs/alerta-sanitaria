@@ -186,6 +186,9 @@ html[data-filtros]
 .broncesFold {
   border-block: 1px solid var(--rule);
 }
+.broncesArchive {
+  border-bottom: 1px solid var(--rule);
+}
 .broncesStudy summary {
   min-height: 48px;
   cursor: pointer;
@@ -197,6 +200,7 @@ html[data-filtros]
   display: none;
 }
 .broncesFold > summary,
+.broncesArchive > summary,
 .broncesPart > summary {
   justify-content: space-between;
   font-size: 17px;

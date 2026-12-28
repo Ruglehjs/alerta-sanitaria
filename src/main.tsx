@@ -22,7 +22,7 @@ import './grafito.css'
 import './aportes/lectura.css'
 import './datos/lectura.css'
 import './motion.css'
-import './search/search.css'
+import './search/question.css'
 import './rios/visual.css'
 import './rios/atlas/atlas.css'
 
@@ -175,8 +175,7 @@ async function start() {
     const page = route(url.pathname).page
     const filters =
       page === 'rio' ||
-      page === 'rios' ||
-      page === 'cronologia' ||
+      (page === 'rios' && !active.timeline) ||
       page === 'datos-importantes' ||
       page === 'aportes-ciudadanos' ||
       (import.meta.env.MODE === 'pages' &&
@@ -202,11 +201,11 @@ async function start() {
       target.scrollIntoView({ block: 'start', behavior: 'instant' })
     } else main.focus({ preventScroll: true })
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    main.classList.add('searchArrival')
+    main.classList.add('chatArrival')
     const arrival = main
       .getAnimations()
-      .find((a) => a instanceof CSSAnimation && a.animationName === 'searchArrival')
-    const clear = () => main.classList.remove('searchArrival')
+      .find((a) => a instanceof CSSAnimation && a.animationName === 'chatArrival')
+    const clear = () => main.classList.remove('chatArrival')
     if (arrival) void arrival.finished.then(clear, clear)
     else clear()
   }
@@ -216,13 +215,13 @@ async function start() {
       url = new URL(landing, url.origin)
       if (pop) history.replaceState(null, '', landing)
     }
-    const fromSearch = !pop && location.hash.startsWith('#buscar=')
+    const fromChat = !pop && location.hash.startsWith('#buscar=')
     const id = ++serial
     const interrupted = !!transition
     transition?.abort()
     transition = undefined
     const key = url.pathname + url.search
-    if (key === current && !(fromSearch && start)) {
+    if (key === current && !(fromChat && start)) {
       document.body.removeAttribute('aria-busy')
       if (!pop && !url.hash && !interrupted) {
         if (location.hash) history.pushState(null, '', key)
@@ -239,21 +238,24 @@ async function start() {
       // La carga y la salida de la vista anterior ocurren en paralelo.
       const render = () => {
         if (id !== serial) return
-        if (!pop) history.pushState(null, '', fromSearch ? key + url.hash : key)
+        if (!pop) history.pushState(null, '', fromChat ? key + url.hash : key)
         current = key
         const pageBefore = active.path
         const previousSearch = active.search
         active = initial
         const page = route(initial.path).page
         const changedPage =
-          fromSearch ||
+          fromChat ||
           page !== currentPage ||
           (page === 'mediciones' && pageBefore !== initial.path) ||
           (page === 'rios' && pageBefore !== initial.path) ||
           (page === 'aportes-ciudadanos' &&
             (pageBefore !== initial.path ||
-              new URLSearchParams(previousSearch).get('aporte') !==
-                new URLSearchParams(initial.search).get('aporte')))
+              ['aporte', 'antecedente'].some(
+                (key) =>
+                  new URLSearchParams(previousSearch).get(key) !==
+                  new URLSearchParams(initial.search).get(key),
+              )))
         currentPage = page
         updateHead(initial)
         flushSync(() => app.render(<App initial={initial} Page={Page} />))
@@ -261,7 +263,7 @@ async function start() {
         if (!changedPage) return
         const main = document.querySelector('main')!
         window.scrollTo({ top: 0, behavior: 'instant' })
-        if (fromSearch) return revealResult(main)
+        if (fromChat) return revealResult(main)
         main.focus({ preventScroll: true })
         if (
           !change &&

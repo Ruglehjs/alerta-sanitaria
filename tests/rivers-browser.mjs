@@ -1,3 +1,4 @@
+import { chooseOnMap } from './river-navigation.mjs'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { runnerImport } from 'vite'
@@ -24,19 +25,27 @@ function path(id, section = '') {
   return '/rios/' + id + section
 }
 
-// A 320 px el selector ocupa otra fila. Solo se solapan dos controles
-// cuando se cruzan tanto sus proyecciones horizontales como las verticales.
+// En móvil la navegación se fija al pie. Revisar los dos límites de la pantalla.
 async function checkHeader(page) {
   const width = page.viewportSize().width
-  const { header, controls, clipped, pageWidth } = await page
+  assert.equal(
+    await page
+      .locator('.siteHeader .openSearch, .siteHeader [role="search"]')
+      .count(),
+    0,
+  )
+  const { header, dock, controls, clipped, pageWidth } = await page
     .locator('.siteHeader')
     .evaluate((bar) => {
       const controls = [
         '.brand',
         '.riverPicker',
         '.riverAtlasLink',
-        '.openSearch',
         '.theme',
+        '.mobileTabs a:nth-child(1)',
+        '.mobileTabs a:nth-child(2)',
+        '#chatTrigger',
+        '.mobileTabs a:nth-child(3)',
         '.menuButton',
         'nav ul',
       ]
@@ -48,6 +57,7 @@ async function checkHeader(page) {
       const name = bar.querySelector('.riverPicker span')
       return {
         header: bar.getBoundingClientRect().toJSON(),
+        dock: bar.querySelector('.siteTools').getBoundingClientRect().toJSON(),
         controls,
         clipped: name.scrollWidth > name.clientWidth + 1,
         pageWidth: bar.ownerDocument.documentElement.scrollWidth,
@@ -57,12 +67,29 @@ async function checkHeader(page) {
     !clipped && pageWidth <= width + 1,
     'Selector recortado o desborde a ' + width,
   )
+  if (width <= 680) {
+    assert(!controls.some((c) => c.selector === '.riverPicker'))
+    const brand = page.locator('.siteHeader .brand span')
+    assert(await brand.isVisible())
+    assert(
+      await brand.evaluate(
+        (el) =>
+          el.offsetHeight <=
+          parseFloat(globalThis.getComputedStyle(el).lineHeight) + 1,
+      ),
+    )
+    assert.equal(dock.bottom, page.viewportSize().height)
+    assert.equal(controls.filter((a) => a.top >= dock.top).length, 5)
+  }
   for (const [i, a] of controls.entries()) {
+    const below = width <= 680 && a.top >= dock.top
+    const bounds = below ? dock : header
+    if (below) assert(a.width >= 44 && a.height >= 44)
     assert(
       a.left >= -1 &&
         a.right <= width + 1 &&
-        a.top >= header.top - 1 &&
-        a.bottom <= header.bottom + 1,
+        a.top >= bounds.top - 1 &&
+        a.bottom <= bounds.bottom + 1,
       a.selector + ' fuera de la cabecera a ' + width,
     )
     for (const b of controls.slice(i + 1))
@@ -132,7 +159,7 @@ export async function checkRivers(base, browser) {
       const sampleDay = () =>
         main.locator('.caseSteps time').getAttribute('datetime')
       const focused = (el) => el.and(page.locator(':focus')).waitFor()
-      const picker = control('Cambiar río')
+      const picker = page.getByLabel('Cambiar río')
       const nav = page.getByRole('navigation', { name: 'Secciones' })
       const menu = nav.locator('.menuButton')
       const theme = page.getByRole('switch')
@@ -297,18 +324,29 @@ export async function checkRivers(base, browser) {
       }
       async function change(id, section) {
         const before = documents
-        await picker.selectOption(id)
-        await verify(id, section)
+        if (width <= 680) {
+          await chooseOnMap(page, id)
+          if (section) await navigate(id, section)
+          else await verify(id, section)
+        } else {
+          await picker.selectOption(id)
+          await verify(id, section)
+        }
         assert.equal(documents, before, 'El selector recargó el documento')
       }
       async function navigate(id, section) {
-        if (await menu.isVisible()) await menu.press('Enter')
-        if (['/fuentes', '/contacto'].includes(section))
+        const quick =
+          width <= 680 && ['', '/mediciones', '/noticias'].includes(section)
+        if (!quick && (await menu.isVisible())) await menu.press('Enter')
+        if (width > 680 && ['/fuentes', '/contacto'].includes(section))
           await button('Más').press('Enter')
-        const link = nav.getByRole('link', {
-          name: labels[section],
-          exact: true,
-        })
+        const link = (quick ? page.locator('.mobileTabs') : nav).getByRole(
+          'link',
+          {
+            name: labels[section],
+            exact: true,
+          },
+        )
         assert.equal(await link.getAttribute('href'), path(id, section))
         await link.press('Enter')
         await verify(id, section)
@@ -603,6 +641,12 @@ export async function checkRivers(base, browser) {
       assert.equal(await control('Estudio').count(), 0)
       assert.match(await main.locator('.ex-legend').innerText(), /Barrick/)
       await checkPage(width > 320)
+      if (width <= 680) {
+        await page.goBack()
+        await page.waitForURL(location('/rios/estrecho'))
+        await page.goBack()
+        await page.waitForURL(location('/rios?rio=damas'))
+      }
       await page.goBack()
       await page.waitForURL(damasUrl)
       await value.filter({ hasText: '>2.419,6 ger/100ml' }).waitFor()
@@ -675,9 +719,13 @@ export async function checkRivers(base, browser) {
         /0,764.*0,098/,
       )
       await main.getByRole('button', { name: 'Hito anterior' }).click()
-      await main.getByRole('button', { name: 'Siguiente', exact: true }).click()
+      await main
+        .getByRole('button', { name: 'Hito siguiente', exact: true })
+        .click()
       await page.waitForURL(
-        location('/rios/maipo/cronologia?hito=el-gobernador-difundio-el-informe-de-la-pucv-sobre-el-rio-y-el-pozo'),
+        location(
+          '/rios/maipo/cronologia?hito=el-gobernador-difundio-el-informe-de-la-pucv-sobre-el-rio-y-el-pozo',
+        ),
       )
       assert.match(await university.textContent(), /El gobernador difundió/)
       await change('loa', '/cronologia')
@@ -754,7 +802,9 @@ export async function checkRivers(base, browser) {
     await menu.press('Enter')
     await phone
       .locator(
-        '.siteHeader nav a[href="' + path(longest.id, '/mediciones') + '"]',
+        '.siteHeader .sections a[href="' +
+          path(longest.id, '/cronologia') +
+          '"]',
       )
       .waitFor()
     await phone.keyboard.press('Escape')
@@ -763,11 +813,16 @@ export async function checkRivers(base, browser) {
     // Mientras se descarga JavaScript, no presentar un filtro, una muestra
     // o una noticia distinta de la pedida en el enlace.
     await phone.route('**/assets/*.js', (request) => request.abort())
+    await phone.goto(location('/rios/loa/cronologia?pagina=1'))
+    await phone
+      .locator('main[data-ready="false"] .timeline .historyTitle')
+      .waitFor()
+    assert.equal(await phone.locator('.eventIndex time').count(), 10)
     for (const [url, selector] of [
       ['/rios/loa?dato=pendiente', '.riverCase'],
       ['/rios/loa/mediciones?dato=pendiente&vista=tabla', '.caseMeasurements'],
       ['/rios/loa/noticias?tipo=oficial', '.newsTabs'],
-      ['/rios/loa/cronologia?hito=anterior', '.timeline'],
+
       ['/rios?region=Antofagasta', '.atlasBody'],
     ]) {
       await phone.goto(location(url))

@@ -1,3 +1,11 @@
+import type { Comparisons } from './cotejo'
+import type { Finding } from './Investigacion'
+
+export const archiveSummary =
+  'Revisamos el plan del Mapocho y dos incidentes de 2019. En los anexos públicos encontramos dos valores de pH para una misma toma. También puedes preguntar por el registro de 2016 a 2020, el drenaje ácido y los controles en Las Tórtolas.'
+export const archiveReview =
+  'Alerta Sanitaria revisó las copias del ZIP entre el 25 y el 27 de diciembre de 2026. Su origen y sus versiones carecen de certificación independiente. Omitimos los datos personales.'
+
 export const investigationPath = '/aportes-ciudadanos/los-bronces'
 
 export const chartPath = investigationPath + '/graficos'
@@ -69,4 +77,21 @@ export function findingPath(id: string, view?: View) {
   const query = new URLSearchParams({ ficha: id })
   if (view) query.set('vista', view)
   return investigationPath + '?' + query
+}
+
+// El buscador y la página deben ofrecer las mismas vistas de la edición revisada.
+export function findingViews(item: Finding, facts?: Comparisons) {
+  const available: View[] = ['analisis', 'fuentes']
+  if (item.id === 'monitoreo') {
+    available.push('plan', 'unidad')
+    if (facts?.field) available.push(...fieldViews)
+    if (facts?.earlier || facts?.comparison) available.push('manganeso')
+    if (facts?.['san-francisco']) available.push('san-francisco')
+    if (facts?.['yerba-loca']) available.push('yerba-loca')
+    if (facts?.labels) available.push('rotulos')
+    if (facts?.copper) available.push('cobre')
+  }
+  if (item.plazos) available.push('plazos')
+  if (item.cierres) available.push('cierres')
+  return available
 }
