@@ -14,7 +14,7 @@ import {
   type RiverRecord,
   type RiverOption,
 } from './rios/model'
-import type { Event } from './events'
+import type { TimelinePage } from './timelinePages'
 import type { NewsPage } from './reports'
 import { isArchiveChart, isInvestigation } from './aportes/informe'
 import { isLaw, lawPath } from './aportes/ley'
@@ -51,7 +51,7 @@ export type PageComponent = ComponentType<{
   newsPages?: Record<string, number>
   explorer?: Explorer
   rivers?: RiverRecord
-  timeline?: Event[]
+  timeline?: TimelinePage
 }>
 
 export function route(path: string) {
@@ -73,7 +73,7 @@ export type Initial = {
   newsPages?: Record<string, number>
   explorer?: Explorer
   rivers?: RiverRecord
-  timeline?: Event[]
+  timeline?: TimelinePage
   clock: number
   data?: Snapshot
   insights?: Insight[]

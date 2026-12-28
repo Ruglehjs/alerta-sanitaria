@@ -15,6 +15,7 @@ import {
   type Publication,
 } from './edition'
 import { events } from './events'
+import { prepareTimeline } from './timelinePages'
 import {
   caseSections,
   riverOptions,
@@ -40,6 +41,7 @@ const pages = import.meta.glob<PageComponent>('./pages/*.tsx', {
 })
 
 export { origin, publication }
+export { timelineEntries, timelinePageSize } from './timelinePages'
 export { searchIndex } from './search/build'
 export { categories, selectNews } from './reports'
 export { newsPath }
@@ -102,7 +104,8 @@ export function render(
       snapshot,
       (source?.rivers ?? localRivers).samples,
     )
-  if (page === 'cronologia') props.timeline = source?.events ?? events
+  if (page === 'cronologia' || props.rivers?.section === 'cronologia')
+    prepareTimeline(props, source?.events ?? events, searchParams)
   if (page === 'rio' || page === 'mediciones')
     props.selection = riverSelection(pathname, searchParams.toString())
   if (['mediciones', 'alimentos', 'potable'].includes(page)) {

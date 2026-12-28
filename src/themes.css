@@ -394,6 +394,7 @@
   [data-paleta='carbon'],
   [data-paleta='nord'],
   [data-paleta='petroleo'],
+  [data-paleta='rojo'],
   [data-paleta='grafito']
 ) {
   --highlight: var(--primary);
@@ -427,7 +428,7 @@
 }
 
 /* IBM Carbon · grises neutros, grado 60 para acciones y 70/40 para datos. */
-:root:is([data-paleta='carbon'], [data-paleta='petroleo']) {
+:root:is([data-paleta='carbon'], [data-paleta='petroleo'], [data-paleta='rojo']) {
   --paper: #fff;
   --ink: #161616;
   --plot-surface: #f4f4f4;
@@ -515,6 +516,7 @@
   [data-paleta='carbon'],
   [data-paleta='nord'],
   [data-paleta='petroleo'],
+  [data-paleta='rojo'],
   [data-paleta='grafito']
 ) {
   --logo-fill: var(--primary);
@@ -582,4 +584,30 @@
     --trace-high: var(--high);
     --study-warm: var(--highlight);
   }
+}
+
+/* La base neutra de Petróleo con acentos rojos en ambos modos.
+   El límite se distingue de la curva por el tono y el trazo discontinuo. */
+:root[data-paleta='rojo'] {
+  --primary: #b31224;
+  --action: #cc172b;
+  --reading-ok: var(--ink);
+  --within: var(--ink);
+  --chart-limit: var(--quiet);
+  --atlas-water: var(--primary);
+  --waterway: var(--atlas-water);
+  --basin-river: var(--atlas-water);
+  --marker-station: var(--action);
+}
+:root.dark[data-paleta='rojo'] {
+  --paper: #0b0b0b;
+  --night: var(--paper);
+  --plot-surface: #191919;
+  --primary: #ff6068;
+  --chart-limit: var(--quiet);
+  --atlas-water: #ffb2b5;
+  --atlas-land: #8c1422;
+  --marker-cluster: var(--atlas-land);
+  --marker-focus: var(--primary);
+  --marker-active: var(--atlas-water);
 }

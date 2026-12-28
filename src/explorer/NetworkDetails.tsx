@@ -1,3 +1,4 @@
+import { plantUpdate } from '@/search/updates'
 import { useEffect, useRef, useState } from 'react'
 import {
   RiDownload2Fill,
@@ -129,9 +130,9 @@ export function NetworkDetails() {
         Del 1 de noviembre al 26 de diciembre de 2026, la planilla de las tres
         comunas reúne <strong>{num(report.resultados)} resultados</strong> de{' '}
         <strong>{num(report.muestras)} muestras</strong>. De ellos, {total}{' '}
-        corresponden a estos tres metales. El 27 de diciembre la SISS agregó
-        21 resultados del día 26 y cuatro de manganeso de los días 24 y 25.
-        Son datos preliminares de la red de agua potable.
+        corresponden a estos tres metales. El 27 de diciembre la SISS agregó 21
+        resultados del día 26 y cuatro de manganeso de los días 24 y 25. Son
+        datos preliminares de la red de agua potable.
       </p>
       <div className="tapMetals" key={town}>
         {keys.map((k) => {
@@ -280,11 +281,10 @@ export function NetworkDetails() {
       <div className="sectionIntro">
         <h3>¿De dónde viene el agua de mi casa?</h3>
         <p>
-          El 27 de diciembre la SISS informó que las plantas que tratan agua del
-          Mapocho seguían cerradas. El 14 de diciembre había indicado que Aguas
-          Andinas usaba alternativas como el Maipo, aguas subterráneas y el
-          estero Arrayán. Las captaciones pueden cambiar. Verifica la sanitaria
-          en tu boleta y consulta con ella cuáles están en uso.
+          {plantUpdate} El 14 de diciembre había indicado que Aguas Andinas
+          usaba alternativas como el Maipo, aguas subterráneas y el estero
+          Arrayán. Las captaciones pueden cambiar. Verifica la sanitaria en tu
+          boleta y consulta con ella cuáles están en uso.
         </p>
         <div className="citations">
           <a

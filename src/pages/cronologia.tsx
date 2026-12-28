@@ -7,8 +7,9 @@ import {
   RiMapPin2Fill as MapPin,
 } from '@remixicon/react'
 import { Button } from '@/components/ui/button'
-import { Portrait, governments, presidentAt } from '@/portraits'
-import { date } from '@/data'
+import { Portrait, governments } from '@/portraits'
+import { Pages } from '@/Pages'
+import type { TimelinePage } from '@/timelinePages'
 import { scopedPath, visit } from '@/navigation'
 import { sectionPath, slug, type RiverCase } from '@/rios/model'
 import type { Event } from '@/events'
@@ -16,7 +17,6 @@ import { companyPhotos, minePhoto, type CompanyRecord } from '@/company'
 import rivers from '../../public/geo/rios.json'
 import { gauges } from '@/geo'
 
-// El lector y el índice siguen el mismo orden, del presente al pasado.
 function project([x, y]: number[]) {
   return [Math.round((x + 70.78) * 940), Math.round((-33.135 - y) * 1126)]
 }
@@ -25,9 +25,9 @@ function Basin({
   go,
   places,
 }: {
-  places: { label: string; point: number[]; step: number }[]
+  places: { label: string; point: number[]; step?: string }[]
   selected: Event['place']
-  go: (i: number) => void
+  go: (id?: string) => void
 }) {
   return (
     <figure className="basin">
@@ -183,18 +183,15 @@ function EventSources({ item }: { item: Event }) {
 function Governments({
   current,
   go,
-  events,
+  terms,
 }: {
-  events: Event[]
+  terms: TimelinePage['terms']
   current: number
-  go: (step: number) => void
+  go: (id: string) => void
 }) {
-  const presidents = Array.from(new Set(events.map((e) => e.president)))
-    .filter((index) => governments[index])
-    .sort((a, b) => governments[a].from.localeCompare(governments[b].from))
+  const presidents = terms.map(({ president }) => president)
   const activeIndex = presidents.indexOf(current)
-  const select = (index: number) =>
-    go(events.findIndex((e) => e.president === presidents[index]))
+  const select = (index: number) => go(terms[index].id)
   return (
     <div
       className="presidents"
@@ -260,84 +257,75 @@ function Governments({
   )
 }
 
-function riverTimeline(current: RiverCase): Event[] {
-  return current.hitos.map((item) => ({
-    president: presidentAt(item.fecha),
-    date: date(item.fecha),
-    title: item.titulo,
-    previousTitle: item.tituloAnterior,
-    text: item.texto,
-    scope: [
-      item.ubicacion.replace(/([^.!?])$/, '$1.'),
-      item.publicacion
-        ? 'Publicado el ' + date(item.publicacion) + '.'
-        : 'Sin fecha exacta de publicación.',
-      'Consultado el ' + date(item.consulta) + '.',
-    ].join(' '),
-    place: current.lugar,
-    refs: [[item.fuente + ' · ' + item.documento, item.url]],
-  }))
-}
-
 export default function Timeline({
-  timeline: history,
+  timeline,
   current,
-  search,
 }: {
-  timeline?: Event[]
+  timeline?: TimelinePage
   current?: RiverCase
-  search?: string
 }) {
-  const events = current ? riverTimeline(current) : history!.toReversed()
-  const spill = events.findIndex((e) => e.anchor === 'spill')
-  const charges = events.findIndex((e) => e.anchor === 'charges')
+  const {
+    item,
+    number,
+    total,
+    terms,
+    spill,
+    charges,
+    sanFrancisco,
+    almendros,
+    previous,
+    next,
+    rows,
+    current: page,
+    pages,
+  } = timeline!
+  const path = sectionPath(current?.id ?? 'mapocho', 'cronologia')
   const places = [
     { label: 'Pérez Caldera 2', point: [-70.343229, -33.221139], step: spill },
-    {
-      label: 'San Francisco',
-      point: gauges['SF-AYL'],
-      step: events.findLastIndex((e, i) => i < spill && e.place === 2),
-    },
-    {
-      label: 'Los Almendros',
-      point: gauges['RM-LA'],
-      step: events.findLastIndex((e) => e.place === 3),
-    },
+    { label: 'San Francisco', point: gauges['SF-AYL'], step: sanFrancisco },
+    { label: 'Los Almendros', point: gauges['RM-LA'], step: almendros },
   ]
-
-  const selected = new URLSearchParams(search).get('hito')
-  const step = Math.max(
-    0,
-    // Los enlaces ya compartidos también deben abrir el hito rectificado.
-    events.findIndex(
-      (e) =>
-        slug(e.title) === selected ||
-        (e.previousTitle && slug(e.previousTitle) === selected),
-    ),
-  )
+  const [loading, setLoading] = useState(false)
   const reader = useRef<HTMLDivElement>(null)
-  const item = events[step]
+  const archive = useRef<HTMLDivElement>(null)
   const person = governments[item.president]
-  function move(i: number) {
-    if (!events[i]) return
-    const path = sectionPath(current?.id ?? 'mapocho', 'cronologia')
-    visit(path + '?hito=' + slug(events[i].title))
-    // Al elegir un gobierno conserva la fila de retratos junto al texto.
-    if (
-      reader.current &&
-      Math.abs(reader.current.getBoundingClientRect().top - 8) > 12
-    ) {
-      reader.current.scrollIntoView({
+  const pagePath = (n: number) => path + '?pagina=' + n
+  function move(id?: string, focus = false) {
+    if (!id) return
+    const href = path + '?hito=' + id
+    function reveal() {
+      const target = reader.current
+      if (!target) return
+      if (focus || !target.contains(document.activeElement))
+        target.focus({ preventScroll: true })
+      target.scrollIntoView({
         block: 'start',
         behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
           ? 'instant'
           : 'smooth',
       })
     }
+    if (location.pathname + location.search === href) return reveal()
+    // Una segunda pulsación no debe usar los vecinos de la ficha anterior.
+    visit(href, (signal) => {
+      setLoading(true)
+      signal.addEventListener('abort', () => setLoading(false), { once: true })
+      return async (render) => {
+        render()
+        setLoading(false)
+        reveal()
+      }
+    })
   }
-  function jump(i: number) {
-    reader.current?.focus({ preventScroll: true })
-    move(i)
+  function jump(id?: string) {
+    move(id, true)
+  }
+  function turnPage(n: number) {
+    if (n === page) return
+    visit(pagePath(n), () => async (render) => {
+      render()
+      archive.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    })
   }
   return (
     <section className="timeline">
@@ -355,7 +343,7 @@ export default function Timeline({
             width="1240"
             height="886"
           />
-          <div className="eyebrow">Cronología · 2026 — 2000</div>
+          <div className="eyebrow">Cronología · 2000 — 2026</div>
           <h2>Los Bronces y la crisis del Mapocho</h2>
           <div className="caseLinks">
             <button onClick={() => jump(spill)}>
@@ -374,39 +362,48 @@ export default function Timeline({
         role="group"
         aria-label="Cronología por gobierno"
       >
-        <Governments events={events} current={item.president} go={move} />
-        <div className="storyControls">
+        <Governments terms={terms} current={item.president} go={move} />
+        <div className="storyControls" aria-busy={loading}>
           <Button
             variant="outline"
             aria-label="Hito anterior"
-            disabled={!step}
-            onClick={() => move(step - 1)}
+            disabled={!previous}
+            aria-disabled={loading || !previous}
+            onClick={() => !loading && move(previous)}
           >
             <ArrowLeft />
             <span>Anterior</span>
           </Button>
-          <div className="storyProgress">
+          <div className="storyProgress" role="status">
             <span>
-              Hito {step + 1} de {events.length}
+              Hito {number} de {total}
             </span>
             <div className="rail" aria-hidden="true">
               <div
                 style={{
-                  transform: 'scaleX(' + (step + 1) / events.length + ')',
+                  transform: 'scaleX(' + number / total + ')',
                 }}
               />
             </div>
           </div>
           <Button
             variant="outline"
-            onClick={() => move((step + 1) % events.length)}
+            aria-label="Hito siguiente"
+            disabled={!next}
+            aria-disabled={loading || !next}
+            onClick={() => !loading && move(next)}
           >
-            {step === events.length - 1 ? 'Reiniciar' : 'Siguiente'}
+            <span>Siguiente</span>
             <ArrowRight />
           </Button>
         </div>
-        <div id="hito" aria-live="polite" aria-atomic="true">
-          <div className="story" key={step}>
+        <div
+          id="hito"
+          data-chat-source={path + '?hito=' + slug(item.title)}
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          <div className="story" key={number}>
             <article>
               <div className="byline">
                 <time>{item.date}</time>
@@ -458,19 +455,43 @@ export default function Timeline({
         </p>
       </div>
       <div className="caseArchive">
-        <div className="eventIndex">
+        <div className="eventIndex" ref={archive}>
           <h3>Todos los hitos</h3>
-          {events.map((event, index) => (
-            <Button
-              key={event.title}
-              variant="ghost"
-              aria-pressed={step === index}
-              onClick={() => jump(index)}
+          <p role="status">
+            Página {page} de {pages} · Más recientes primero
+          </p>
+          <Pages
+            current={page}
+            total={pages}
+            href={pagePath}
+            change={turnPage}
+            label="Páginas de hitos"
+          />
+          {rows.map((event) => (
+            <a
+              key={event.id}
+              className="eventLink"
+              href={path + '?hito=' + event.id}
+              aria-current={number === event.number ? 'step' : undefined}
+              onClick={(e) => {
+                if (
+                  e.ctrlKey ||
+                  e.shiftKey ||
+                  e.altKey ||
+                  e.metaKey ||
+                  e.button !== 0
+                )
+                  return
+                e.preventDefault()
+                jump(event.id)
+              }}
             >
-              <span>{event.date}</span>
+              <span>
+                <strong>Hito {event.number}</strong> <time>{event.date}</time>
+              </span>
               <b>{event.title}</b>
-              <ChevronRight />
-            </Button>
+              <ChevronRight size={16} />
+            </a>
           ))}
         </div>
         {current ? (

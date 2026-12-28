@@ -695,9 +695,9 @@ function RiverSources({ data }: { data: RiverRecord }) {
         <div>
           <p>
             La cifra en rojo indica que ese resultado supera un máximo o queda
-            fuera del rango. El verde indica un valor bajo el máximo, en el
-            límite o dentro del rango. Si falta una referencia comparable, la
-            cifra queda sin color de alerta.
+            fuera del rango. La ficha indica si el valor está bajo el máximo,
+            en el límite o dentro del rango. También señala cuando falta una
+            referencia comparable.
           </p>
           <p>
             La comparación es para riego. No describe la calidad de toda el
@@ -777,13 +777,13 @@ function Overview({ data, search }: { data: RiverRecord; search?: string }) {
   )
 }
 
-const Rivers: PageComponent = ({ rivers, search, data: snapshot }) => {
+const Rivers: PageComponent = ({ rivers, timeline, search, data: snapshot }) => {
   const data = rivers!
   const { current, samples, section } = data
   if (!current)
     return <Atlas data={data} snapshot={snapshot} search={search ?? ''} />
   if (section === 'cronologia')
-    return <Timeline current={current} search={search} />
+    return <Timeline current={current} timeline={timeline} />
   if (section === 'noticias') return <News rivers={data} search={search} />
   if (section === 'fuentes') return <RiverSources data={data} />
   if (section === 'rio') return <Overview data={data} search={search} />

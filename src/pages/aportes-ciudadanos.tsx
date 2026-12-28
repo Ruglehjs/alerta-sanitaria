@@ -12,9 +12,8 @@ import { Investigation, InvestigationPreview } from '@/aportes/Investigacion'
 import type { Comparisons } from '@/aportes/cotejo'
 import { isInvestigation } from '@/aportes/informe'
 import { Bibliography, BibliographyPreview } from '@/aportes/Bibliografia'
+import { article, dispute, analysis } from '@/aportes/conflicto'
 
-const article =
-  'https://revistas.academia.cl/index.php/esp/article/view/1116/1234'
 const agreement =
   'https://www.codelco.com/prontus_codelco/site/docs/20111110/20111110104055/01comunicado_aac_230812.pdf'
 
@@ -90,19 +89,8 @@ export default function Contributions({
             <strong>Javier Zúñiga Tapia</strong> · Historiador y autor del
             artículo
           </p>
-          <p>
-            En 2011, Codelco anunció que ejercería su opción de compra por el
-            49&nbsp;% de Anglo American Sur, propietaria de Los Bronces. Poco
-            después, Anglo American vendió un 24,5&nbsp;% a Mitsubishi. La
-            disputa sobre cuántas acciones podía comprar la estatal llegó a
-            tribunales.
-          </p>
-          <p>
-            Zúñiga examina cómo ambas empresas usaron la prensa para influir en
-            el debate público durante el juicio. Sostiene que el acuerdo de 2012
-            consolidó el control de Anglo American sobre el yacimiento y limitó
-            la participación del Estado chileno en la renta del cobre.
-          </p>
+          <p>{dispute}</p>
+          <p>{analysis}</p>
           <Button asChild>
             <a href={article} target="_blank" rel="noreferrer">
               Leer el artículo completo

@@ -1,3 +1,4 @@
+import { gateUpdate } from '@/search/updates'
 import { date, hour } from '@/data'
 import { Source } from '@/components/Source'
 import december24 from '@/explorer/data/gob-2026-12-24.json'
@@ -176,12 +177,9 @@ export function GatesReport() {
   return (
     <>
       <p>
-        <strong>
-          El Gobierno informó el 27 de diciembre que las {gates.open} bocatomas
-          de riego seguían abiertas.
-        </strong>{' '}
-        Según el Gobierno, la DGA confirmó la reapertura el{' '}
-        {date(gates.confirmed)}. La apertura comenzó el 25 de diciembre a las{' '}
+        <strong>{gateUpdate(gates.open)}</strong> Según el Gobierno, la DGA
+        confirmó la reapertura el {date(gates.confirmed)}. La apertura comenzó
+        el 25 de diciembre a las{' '}
         <time dateTime={gates.started}>{hour(gates.started)}</time> h. El
         balance no detalla la hora de cada bocatoma.
       </p>

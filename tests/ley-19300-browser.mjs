@@ -38,7 +38,12 @@ export async function checkLawGuide(base, browser) {
       assert.equal(await page.evaluate(() => globalThis.scrollY), 0)
       await guide.locator('summary').filter({ hasText: /pido/ }).press('Space')
       await current.locator('summary:focus').waitFor()
-      await page.getByLabel('Cambiar río').selectOption('maipo')
+      if (width <= 680) {
+        const maipo = new URL(page.url())
+        maipo.searchParams.set('rio', 'maipo')
+        await page.goto(maipo.href)
+        await current.locator('summary:focus').waitFor()
+      } else await page.getByLabel('Cambiar río').selectOption('maipo')
       await page.waitForURL((url) => url.searchParams.get('rio') === 'maipo')
       await button('Copiar ejemplo').press('Enter')
       await page.getByText(/Ejemplo copiado/).waitFor()

@@ -16,6 +16,38 @@ export type Entry = {
   meta: string
   href: string
   detail?: string
+  day?: string
+  measure?: {
+    series: string
+    site?: string
+    parameter?: string
+    time?: string
+    kind?: 'sample' | 'daily' | 'preliminary'
+    uncertain?: boolean
+    reference?: {
+      use: string
+      max: number
+      min?: number
+      preliminary?: boolean
+    }
+    value: number | null
+    unit: string
+    area: string
+    tone: string
+  }
+  sections?: string[]
+  terms?: string[]
+  place?: string
+  eventDay?: string
+  eventEnd?: string
+  milestone?: 'spill' | 'charges'
+  company?: import('../company').CompanyRecord
+  referenceLink?: [string, string]
+  passages?: string[]
+  questions?: string[]
+  excerpt?: string
+  limitationAt?: number
+  document?: string
   keywords?: string
 }
 
@@ -34,7 +66,7 @@ const months: Record<string, string> = {
   diciembre: 'dic',
 }
 
-function normalize(text: string) {
+export function normalize(text: string) {
   return text
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
@@ -120,7 +152,8 @@ export function matches(index: Index, query: string) {
                 ? 2
                 : 1
       const rows = groups.get(entry.group) ?? []
-      rows.push({ entry, score })
+      // Una definición también coincide con el nombre de la serie.
+      rows.push({ entry, score: entry.terms ? Math.min(score, 3) : score })
       groups.set(entry.group, rows)
     }
   }
@@ -134,4 +167,21 @@ export function matches(index: Index, query: string) {
   }).sort(
     (a, b) => b.score - a.score || order.indexOf(a.id) - order.indexOf(b.id),
   )
+}
+
+// La URL identifica la cita, nunca lleva el texto elegido por el modelo.
+// La página de una noticia cambia al publicarse otras, su slug se conserva.
+export function passageId(entry: Entry, text: string) {
+  const key = [
+    entry.href.replace(/([?&])pagina=\d+&/, '$1'),
+    entry.title,
+    entry.meta,
+    entry.day,
+    entry.document,
+    text,
+  ].join('\n')
+  let id = 2166136261
+  for (let i = 0; i < key.length; i++)
+    id = Math.imul(id ^ key.charCodeAt(i), 16777619)
+  return (id >>> 0).toString(36)
 }

@@ -146,7 +146,6 @@ html[data-filtros]
     .explorer,
     .caseMeasurements,
     .atlasBody,
-    .timeline,
     .newsTabs,
     .riverCase
   ) {
@@ -669,10 +668,4 @@ footer > div:last-child {
 }
 .intakeReport summary:hover {
   text-decoration: underline;
-}
-
-@media (max-width: 680px) {
-  :root {
-    --header: 103px;
-  }
 }

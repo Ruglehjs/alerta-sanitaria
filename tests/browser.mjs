@@ -1,4 +1,5 @@
-import { checkSearch } from './search-browser.mjs'
+import { chooseOnMap } from './river-navigation.mjs'
+import { checkChat } from './chat-browser.mjs'
 import { checkBibliography } from './bibliografia-browser.mjs'
 import { checkRivers } from './rivers-browser.mjs'
 import { checkAtlas } from './atlas-browser.mjs'
@@ -90,8 +91,11 @@ async function checkInterface() {
     const sections = p.getByRole('navigation', { name: 'Secciones' })
     const nav = async (name) => {
       const menu = sections.getByRole('button', { name: 'Menú' })
-      if (await menu.isVisible()) await menu.click()
+      const quick =
+        width <= 680 && ['Inicio', 'Mediciones', 'Noticias'].includes(name)
+      if (!quick && (await menu.isVisible())) await menu.click()
       if (
+        width > 680 &&
         [
           'Mi comuna',
           'Datos importantes',
@@ -101,7 +105,8 @@ async function checkInterface() {
         ].includes(name)
       )
         await sections.getByRole('button', { name: 'Más' }).click()
-      await sections.getByRole('link', { name, exact: true }).click()
+      const links = quick ? p.locator('.mobileTabs') : sections
+      await links.getByRole('link', { name, exact: true }).click()
       await sections.locator('details[open]').waitFor({ state: 'hidden' })
     }
     const overflow = async (step) => {
@@ -209,6 +214,15 @@ async function checkInterface() {
       await p.locator('.shortcuts a').last().getAttribute('href'),
       '/aportes-ciudadanos',
     )
+    assert.equal(await p.locator('.hero .askExamples').count(), 0)
+    assert.deepEqual(
+      await p
+        .locator('.heroSample, .riverWeek figcaption')
+        .evaluateAll((els) =>
+          els.map((el) => getComputedStyle(el).borderTopWidth),
+        ),
+      ['0px', '0px'],
+    )
     const amount = await p.locator('.weekDay b').last().innerText()
     const headline = await p.locator('.heroNumber').innerText()
     assert.equal(await p.locator('.weekDay').count(), 7)
@@ -248,11 +262,25 @@ async function checkInterface() {
       assert(
         await p.locator('.skip').evaluate((e) => document.activeElement === e),
       )
-      if (width === 390) await btn('Menú').click()
-      const archiveMenu = btn('Más')
+      const archiveMenu = btn(width === 390 ? 'Menú' : 'Más')
       await archiveMenu.focus()
       await p.keyboard.press('Enter')
       await sections.getByRole('link', { name: 'Mi comuna' }).waitFor()
+      if (width === 390) {
+        assert.deepEqual(await sections.locator('li > a').allTextContents(), [
+          'Cronología',
+          'Mi comuna',
+          'Datos importantes',
+          'Fuentes',
+          'Aportes ciudadanos',
+          'Contacto',
+        ])
+        await p.keyboard.press('ArrowDown')
+        assert.equal(
+          await sections.locator('a:focus').getAttribute('href'),
+          '/cronologia',
+        )
+      }
       await p.keyboard.press('ArrowDown')
       assert.equal(
         await sections.locator('a:focus').getAttribute('href'),
@@ -261,6 +289,7 @@ async function checkInterface() {
       await shot('secciones')
       if (width === 390) await audit('menú')
       await p.keyboard.press('ArrowUp')
+      if (width === 390) await p.keyboard.press('ArrowUp')
       assert.equal(
         await sections.locator('a:focus').getAttribute('href'),
         '/contacto',
@@ -268,7 +297,8 @@ async function checkInterface() {
       await p.keyboard.press('Escape')
       assert.equal(await sections.locator('details[open]').count(), 0)
       assert(await archiveMenu.evaluate((el) => document.activeElement === el))
-      if (width === 390) await p.keyboard.press('Escape')
+      if (width === 390)
+        assert.equal(await archiveMenu.getAttribute('aria-expanded'), 'false')
       assert(await p.getByRole('switch').isChecked())
       await p.getByRole('switch').click()
       await p.reload()
@@ -858,9 +888,12 @@ async function checkInterface() {
     }
     // La sección común conserva la selección de Maipo. Los cinco estudios
     // de agua, riego y alimentos de Santiago pertenecen a la vista Mapocho.
-    const picker = p.getByRole('combobox', { name: 'Cambiar río' })
+    const picker = p.getByLabel('Cambiar río')
     if ((await picker.inputValue()) !== 'mapocho') {
-      await picker.selectOption('mapocho')
+      if (width <= 680) {
+        await chooseOnMap(p, 'mapocho')
+        await nav('Mi comuna')
+      } else await picker.selectOption('mapocho')
       await p.waitForURL(
         (url) => url.pathname === '/zona' && !url.searchParams.has('rio'),
       )
@@ -1319,38 +1352,60 @@ async function checkInterface() {
     await nav('Cronología')
     const archive = p.locator('.eventIndex')
     await archive.getByText('Todos los hitos').waitFor()
-    const dates = await archive.locator('button span').allTextContents()
-    const months = 'ene feb mar abr may jun jul ago sep oct nov dic'.split(' ')
-    const timestamps = dates.map((date) => {
-      const [day, month, year] = date.split(' ')
-      assert(months.includes(month))
-      return Date.UTC(Number(year), months.indexOf(month), Number(day))
-    })
-    assert.deepEqual(
-      timestamps,
-      timestamps.toSorted((a, b) => b - a),
-    )
-    assert.equal(dates.at(-1), '30 may 2000')
-    assert.equal(dates[0], '26 dic 2026')
-    const atStep = async (date) => {
+    const progress = p.locator('.storyProgress span')
+    const total = Number((await progress.innerText()).split(' de ')[1])
+    const pager = archive.getByRole('navigation', { name: 'Páginas de hitos' })
+    const pages = Math.ceil(total / 10)
+    const goPage = async (n) => {
+      const current = () => pager.locator('a[aria-current=page]')
+      if (Number(await current().innerText()) === n) return
+      while (
+        !(await pager.getByLabel('Página ' + n, { exact: true }).isVisible())
+      ) {
+        const older = Number(await current().innerText()) > n
+        const target = Number(await current().innerText()) + (older ? -1 : 1)
+        await pager
+          .getByLabel(older ? 'Página anterior' : 'Página siguiente')
+          .press('Enter')
+        await pager
+          .locator('[aria-current=page][aria-label="Página ' + target + '"]')
+          .waitFor()
+      }
+      await pager.getByLabel('Página ' + n, { exact: true }).press('Enter')
+      await pager
+        .locator('[aria-current=page][aria-label="Página ' + n + '"]')
+        .waitFor()
+      assert.equal(new URL(p.url()).searchParams.get('pagina'), String(n))
+    }
+    const atStep = async (date, expected) => {
       await p.locator('.story time').filter({ hasText: date }).waitFor()
-      const index = await archive
-        .locator('button')
-        .evaluateAll(
-          (els) =>
-            els.findIndex((el) => el.getAttribute('aria-pressed') === 'true') +
-            1,
-        )
-      assert(index > 0)
-      assert.equal(dates[index - 1], date)
-      await p.getByText('Hito ' + index + ' de ' + dates.length).waitFor()
-      assert.equal(await p.locator('.story time').innerText(), date)
-      assert.equal(
-        await p
-          .locator('.eventIndex button[aria-pressed=true] span')
-          .innerText(),
-        date,
+      await p.locator('.storyControls[aria-busy="false"]').waitFor()
+      const activeRow = archive.locator('.eventLink[aria-current=step]')
+      const index = Number(
+        (await activeRow.locator('strong').innerText()).split(' ')[1],
       )
+      if (expected) assert.equal(index, expected)
+      const current = Math.ceil(index / 10)
+      const end = Math.min(current * 10, total)
+      assert.equal(
+        Number(await pager.locator('[aria-current]').innerText()),
+        current,
+      )
+      assert.deepEqual(
+        await archive.locator('.eventLink strong').allTextContents(),
+        Array.from(
+          { length: end - (current - 1) * 10 },
+          (_, i) => 'Hito ' + (end - i),
+        ),
+      )
+      assert.equal(await progress.innerText(), 'Hito ' + index + ' de ' + total)
+      assert.equal(await activeRow.locator('time').innerText(), date)
+      assert.equal(
+        await activeRow.locator('b').textContent(),
+        await p.locator('.historyTitle').textContent(),
+      )
+      assert.equal(await btn('Hito anterior').isDisabled(), index === 1)
+      assert.equal(await btn('Hito siguiente').isDisabled(), index === total)
       const portraits = await p
         .locator('.presidents button')
         .evaluateAll((nodes) =>
@@ -1372,9 +1427,14 @@ async function checkInterface() {
       )
       return portraits
     }
-    await atStep('26 dic 2026')
+    await atStep('26 dic 2026', total)
+    await btn('Hito anterior').press('Enter')
+    await progress.getByText('Hito ' + (total - 1) + ' de ' + total).waitFor()
+    await btn('Hito siguiente').press('Enter')
+    await progress.getByText('Hito ' + total + ' de ' + total).waitFor()
+    await goPage(1)
     await archive.getByText('30 may 2000').click()
-    const firstPositions = await atStep('30 may 2000')
+    const firstPositions = await atStep('30 may 2000', 1)
     await shot('historia')
     await btn(/Michelle Bachelet/).click()
     await atStep('26 nov 2007')
@@ -1396,7 +1456,7 @@ async function checkInterface() {
     ])
     await p.locator('.story a[href$="/Sancionatorio/Ficha/3981"]').waitFor()
     assert.equal(await p.locator('.mapEvent[aria-pressed=true]').count(), 0)
-    await btn('Hito anterior').click()
+    await btn('Hito siguiente').click()
     await atStep('2 jun 2025')
     await p.locator('.story a[href$="/if_61.pdf#page=2"]').waitFor()
     await archive.getByText('26 sep 2025').click()
@@ -1410,10 +1470,15 @@ async function checkInterface() {
     await btn(/José Antonio Kast/).click()
     const lastPositions = await atStep('26 dic 2026')
     assert(lastPositions[2].x < firstPositions[2].x)
+    await goPage(1)
     await archive.getByText('12 mar 2026').click()
     await atStep('12 mar 2026')
-    await btn('Hito anterior').click()
-    await atStep('25 nov 2026')
+    await btn('Hito siguiente').click()
+    await atStep('25 nov 2026', 11)
+    await p.goBack()
+    await atStep('12 mar 2026', 10)
+    await p.goForward()
+    await atStep('25 nov 2026', 11)
     assert.match(await p.locator('.company').innerText(), /Arman Singh Barha/)
     await btn('Ir al hito de Los Almendros').click()
     await atStep('17 dic 2026')
@@ -1424,10 +1489,11 @@ async function checkInterface() {
       .waitFor()
     await archive.getByText(/Salud anuncia la alerta/).click()
     await atStep('19 dic 2026')
+    await goPage(3)
     await archive.getByText('20 dic 2026').click()
     await atStep('20 dic 2026')
     assert.match(await p.locator('.company').innerText(), /Carla Carreño Ramos/)
-    await btn('Hito anterior').click()
+    await btn('Hito siguiente').click()
     await atStep('21 dic 2026')
     await shot('kst')
     await archive.getByText(/El CDE anuncia/).click()
@@ -1437,9 +1503,8 @@ async function checkInterface() {
       /Cuarto Juzgado de Garantía/,
     )
     if (width === 390) await audit('cronologia')
-    await archive.getByText('30 may 2000').click()
-    await btn('Reiniciar').click()
-    await atStep('26 dic 2026')
+    await goPage(pages)
+    await atStep('26 dic 2026', total)
     await btn('Ir al derrame de 2026').click()
     await atStep('25 nov 2026')
     await btn('Ver los tres cargos').click()
@@ -1593,7 +1658,7 @@ async function checkInterface() {
         await Promise.all(el.getAnimations().map((a) => a.finished))
       })
     const marks = new Set()
-    const accents = ['carbon', 'nord', 'petroleo', 'grafito']
+    const accents = ['carbon', 'nord', 'petroleo', 'grafito', 'rojo']
     const palettes = [
       'fiordo',
       'cordillera',
@@ -1694,7 +1759,7 @@ async function checkInterface() {
       await checkContrast(locate)
     }
     console.log('Paletas, marca y descarga OK')
-    await checkSearch(base, browser)
+    await checkChat(base, browser)
   }
 }
 
@@ -1711,7 +1776,7 @@ async function checkSections(target) {
 try {
   if (process.env.PAGES_TEST && process.env.QA_PARALLEL === '1') {
     // Dos instancias de Chrome para que el foco, el teclado y las descargas
-    // de las secciones no interfieran con las pruebas de la portada y el buscador.
+    // de las secciones no interfieran con las pruebas de la portada y el chat.
     const sections = await chromium.launch(options)
     try {
       await Promise.all([checkInterface(), checkSections(sections)])
