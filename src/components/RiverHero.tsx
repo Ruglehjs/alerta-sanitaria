@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { RiArrowRightLine } from '@remixicon/react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ficha } from '@/data'
@@ -189,6 +189,26 @@ export function RiverHero({
   loading: boolean
 }) {
   const { station, metal, result } = report
+  type Selection = Pick<RiverReport, 'station' | 'metal'>
+  const pending = useRef<Selection | null>(null)
+
+  function choose(change: Partial<Selection>) {
+    // La estación puede estar en camino cuando se elige el parámetro.
+    // Combinar ambos cambios antes de cancelar la navegación anterior.
+    const next = { ...(pending.current ?? { station, metal }), ...change }
+    visit(riverPath(next.station, next.metal), (signal) => {
+      pending.current = next
+      const clear = () => {
+        pending.current = null
+      }
+      signal.addEventListener('abort', clear, { once: true })
+      return async (render) => {
+        clear()
+        render()
+      }
+    })
+  }
+
   return (
     <HeroLayout
       report={report}
@@ -199,7 +219,7 @@ export function RiverHero({
         <StationSelect
           compact
           station={station}
-          onChange={(next) => visit(riverPath(next, metal))}
+          onChange={(station) => choose({ station })}
         />
       }
       week={
@@ -207,6 +227,7 @@ export function RiverHero({
           <RiverWeek
             station={station}
             metal={metal}
+            onMetalChange={(metal) => choose({ metal })}
             week={result.week}
             limits={result.limits}
           />
