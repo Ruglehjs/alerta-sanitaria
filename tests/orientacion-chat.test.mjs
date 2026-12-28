@@ -102,7 +102,7 @@ test('Sin lugar se puede partir por las novedades, cambiar a la red o ir a los a
   const fresh = await ask('¿Qué onda con el agua hoy?')
   assert.match(
     fresh.plan.note,
-    /No encontré novedades.*28 de diciembre.*27 de diciembre/,
+    /Lo último registrado corresponde al 28 de diciembre/,
   )
   assert.equal((await ask('¿Cómo vamos?', undefined, '')).plan.mode, 'resumen')
   const contrast = await ask('Comparar las mediciones', summary.turn)

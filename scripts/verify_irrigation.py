@@ -157,7 +157,7 @@ def verify_extract(data, minute15, minute12):
         evening, = match(minute12, 2, r"cadmio total de la bocatoma del 20 de diciembre a las 17:40, "
                                        r".*?la medición resultó ([\d,]+) mg/L")
         site = ("Las Mercedes", "BC7", "Serie histórica BC7")
-        metadata = ("2026-12-20", None, "Abiertas")
+        metadata = ("2026-12-20", None, "Cerradas")
         codes = ["Mn", "Cd"]
         expected = [("06:15", 9, 15, [mn, cd]), ("17:40", 2, 12, [None, evening])]
     else:
@@ -166,12 +166,12 @@ def verify_extract(data, minute15, minute12):
         match(minute15, 28, r"bocatoma de Las Mercedes del 25 de diciembre a las 05:40, analizada por ANAM")
         mn, cu, cd = match(minute15, 8, r"bocatoma de Las Mercedes: la mañana del 25 de diciembre a las 05:40, "
                            r".*?manganeso total es ([\d,]+) mg/L, el cobre ([\d,]+) mg/L y el cadmio ([\d,]+) mg/L")
-        last, = match(minute15, 9, r"manganeso total en Las Mercedes .*?" + re.escape(mn) +
+        match(minute15, 9, r"manganeso total en Las Mercedes .*?" + re.escape(mn) +
                       r" y ([\d,]+) mg/L en las jornadas sucesivas hasta la tarde del 25\.")
         site = ("Bocatoma Las Mercedes", None, "Bocatoma")
-        metadata = ("2026-12-25", "Mañana" if key == "C38" else "Tarde", "Cerradas")
-        codes = ["Mn", "Cux", "Cd"] if key == "C38" else ["Mn"]
-        expected = [("05:40", 8, 15, [mn, cu, cd])] if key == "C38" else [("", 9, 15, [last])]
+        metadata = ("2026-12-25", "Mañana", "Abiertas por supuesto del modelo. Hora de apertura sin confirmar")
+        codes = ["Mn", "Cux", "Cd"]
+        expected = [("05:40", 8, 15, [mn, cu, cd])]
 
     point, = data["sites"]
     if (point["name"], point["code"], point["pointType"]) != site:
@@ -189,6 +189,51 @@ def verify_extract(data, minute15, minute12):
                 or source["dated"] != ("2026-12-26" if number == 15 else "2026-12-22")):
             raise ValueError(f"{key} · revisar la muestra y su fuente en la página {page}")
     return sum(value is not None for *_, values in expected for value in values)
+
+
+def verify_revision(data, reader, first_edition=None):
+    """Comprobar los tres anclajes consecutivos, sin estimaciones de figuras."""
+    key = data["campaign"]
+    sequence = {"C39": (25, "Tarde", "", 14, 266), "C40": (26, "Mañana", "", 16, 304),
+                "C41": (26, "Tarde", "17:00", 16, 304)}
+    day, slot, time, points, rows = sequence[key]
+    for page, text in [
+        (1, "27 de diciembre de 2026"),
+        (7, f"{key} {day} dic, {slot.lower()} {points} {rows}"),
+        (7, "Completa tras la entrega del laboratorio del 27 de diciembre; compuertas abiertas"),
+        (8, "C19 y C20 del 19 y 20 de diciembre"),
+        (8, "se las trata como abiertas por supuesto"),
+        (9, "bocatoma de Las Mercedes: la tarde del 26 de diciembre a las 17:00"),
+        (10, "Figura 1. Manganeso y cadmio totales en la bocatoma de Las Mercedes"),
+        (31, "bocatoma de Las Mercedes del 26 de diciembre a las 17:00, analizada por ANAM"),
+    ]:
+        if text not in page_text(reader, page):
+            raise ValueError(f"{key} · revisar el original, página {page}")
+    table = re.search(
+        r"anclajes sucesivos son: manganeso ([\d,]+), ([\d,]+) y ([\d,]+) mg/L; "
+        r"cobre ([\d,]+), ([\d,]+) y ([\d,]+); cadmio ([\d,]+), ([\d,]+) y ([\d,]+) "
+        r"\(tarde del 25 y mañana y tarde del 26 de diciembre\)", page_text(reader, 9))
+    if not table:
+        raise ValueError("Revisar orden y fracciones de los anclajes")
+    expected = list(table.groups()[list(sequence).index(key)::3])
+    if key == "C39":
+        # El resumen redondea 0,230 a 0,23. La serie y la primera edición dan tres decimales.
+        if (expected[0] != "0,23" or "0,312, 0,230, 0,231" not in page_text(reader, 9)
+                or "0,312 y 0,230 mg/L" not in page_text(first_edition, 9)
+                or "C39 25 dic, tarde 14 123" not in page_text(first_edition, 7)):
+            raise ValueError("Revisar continuidad de C39")
+        expected[0] = "0,230"
+    point, = data["sites"]
+    sample, = point["samples"]
+    if ((point["name"], point["pointType"], point["code"]) != ("Bocatoma Las Mercedes", "Bocatoma", None)
+            or (data["day"], data["slot"], sample["time"]) != (f"2026-12-{day}", slot, time)
+            or data["matrix"] != "Agua de riego" or data["timeZone"] != "America/Santiago"
+            or data["laboratory"] != "Análisis Ambientales S.A. (ANAM)" or data["gatesCalendar"] != "Abiertas"
+            or data["source"]["dated"] != "2026-12-27" or data["source"]["published"] is not None
+            or sample["values"] != expected or sample["page"] != 9
+            or [(p["code"], p["unit"]) for p in data["parameters"]] != [(k, "mg/L") for k in ("Mn", "Cux", "Cd")]):
+        raise ValueError(f"{key} · revisar punto, turno, fuente, fracciones y cifras")
+    return len(expected)
 
 
 def verify_later(folder, files, pdfs):
@@ -209,7 +254,10 @@ def verify_later(folder, files, pdfs):
         if name != f'riego-{data["day"]}-{key.lower()}.json':
             raise ValueError(f"{name} · fecha o campaña distinta del índice")
         reader = original(data["source"])
-        if key in {"C20", "C38", "C39"}:
+        if key in {"C39", "C40", "C41"}:
+            initial = original(data["parameters"][0]["source"]) if key == "C39" else None
+            count = verify_revision(data, reader, initial)
+        elif key in {"C20", "C38"}:
             if key == "C20":
                 source = data["sites"][0]["samples"][1]["source"]
                 if any(source[k] != first["source"][k] for k in ("pdf", "sha256", "dated")):
@@ -223,7 +271,7 @@ def verify_later(folder, files, pdfs):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("first", type=Path, help="Minuta 12 de ACHIPIA")
-    parser.add_argument("later", type=Path, nargs="*", help="Minutas 13, 14 y 15 de ACHIPIA")
+    parser.add_argument("later", type=Path, nargs="*", help="Minutas 13, 14 y ambas versiones de la 15 de ACHIPIA")
     args = parser.parse_args()
     folder = Path(__file__).resolve().parents[1] / "public/data"
     first = json.loads((folder / "riego.json").read_text(encoding="utf-8"))

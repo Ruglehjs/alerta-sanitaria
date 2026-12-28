@@ -69,13 +69,14 @@ test('La planilla del 26 conserva los enlaces a las 669 filas de la edición del
   assert.equal(chosen.time, '08:23')
   assert.equal(chosen.raw, '0,0057')
   for (const [prev, row] of [
-    [735, 1412],
-    [1478, 1416],
+    [735, 1416],
+    [1478, 1412],
   ]) {
     const duplicate = open(
       '?estudio=red&punto=Las+Condes&fecha=2026-12-08&hora=10:30&muestra=Fila+' +
         prev,
     )
+    assert.equal(duplicate.display.selected.raw, '<0,016')
     assert.equal(duplicate.display.selected.sample, 'Hoja1 · Fila ' + row)
     const shared = link({
       ...duplicate.state,
@@ -221,14 +222,18 @@ test('El 11 de diciembre se distinguen el cauce, la captación y los datos pendi
     '0,795',
   )
   const latestIntake = open('?estudio=siss').display.selected
-  assert.equal(latestIntake.raw, '0,470')
-  assert.match(latestIntake.note, /14:13 h de Chile/)
-  assert.equal(latestIntake.day, '2026-12-27')
+  assert.equal(
+    open('?estudio=siss&fecha=2026-12-27').display.selected.raw,
+    '0,470',
+  )
+  assert.equal(latestIntake.raw, '0,391')
+  assert.match(latestIntake.note, /13:13 h de Chile/)
+  assert.equal(latestIntake.day, '2026-12-28')
   assert.equal(latestIntake.time, '07:00')
   assert.equal(latestIntake.source, 'SISS vía Gob.cl')
-  assert.match(latestIntake.url, /extienden-paralizacion/)
+  assert.match(latestIntake.url, /gr-28dic\.jpeg$/)
   assert.equal(latestIntake.parameter, 'mnx')
-  assert.equal(latestIntake.published, '2026-12-27')
+  assert.equal(latestIntake.published, '2026-12-28')
   assert.match(latestIntake.note, /mantenerse bajo 0,6 mg.L/)
   assert.equal(
     open('?estudio=siss&fecha=2026-12-25&hora=07:00').display.selected.raw,
@@ -271,12 +276,13 @@ test('San Enrique conserva las dos horas del 25 sin inventar lecturas ni fusiona
   assert.equal(reference.value, 0.6)
   assert.match(selected.note, /hora del dato.*17:00 y 18:00.*sin dar cifras/)
   assert.equal(open(link(evening.state)).display.selected.time, '19:00')
-  assert.equal(open('?estudio=siss').display.selected.day, '2026-12-27')
+  assert.equal(open('?estudio=siss').display.selected.day, '2026-12-28')
 })
 
 test('Los Almendros conserva las tomas y los métodos de ambos estudios', () => {
   for (const [peer, day, first, second] of [
     ['dga', '2026-12-10', '3,47', '1,460'],
+    ['dga', '2026-12-19', '94,10', '32,400'],
     ['nsca', '2026-12-17', '2,44', '1,180'],
   ]) {
     const { display } = open(
@@ -355,7 +361,7 @@ test('Maipo y Cuncumén separan puntos, laboratorios y resultados preliminares',
 
 test('ANAM separa BC7 de la bocatoma y conserva los turnos, los vacíos y la medición directa', () => {
   const study = studies.find((s) => s.id === 'anam')
-  assert.equal(study.points.length, 159)
+  assert.equal(study.points.length, 167)
   assert.equal(
     open('?estudio=anam&fecha=2026-12-23').display.selected.day,
     '2026-12-23',
@@ -384,7 +390,11 @@ test('ANAM separa BC7 de la bocatoma y conserva los turnos, los vacíos y la med
     fresh.every(
       (p) =>
         p.site === 'Bocatoma Las Mercedes' &&
-        p.published === '2026-12-26' &&
+        p.published ===
+          (p.sample.startsWith('C38') ||
+          (p.sample.startsWith('C39') && p.parameter === 'mn')
+            ? '2026-12-26'
+            : '2026-12-27') &&
         p.dateLabel === 'Documento fechado',
     ),
   )
@@ -397,7 +407,15 @@ test('ANAM separa BC7 de la bocatoma y conserva los turnos, los vacíos y la med
       p.url.split('#')[1],
     ]),
     [
+      ['C41 · Tarde', '17:00', 'mn', '0,21', 'page=9'],
+      ['C41 · Tarde', '17:00', 'cux', '0,254', 'page=9'],
+      ['C41 · Tarde', '17:00', 'cd', '0,0002', 'page=9'],
+      ['C40 · Mañana', '', 'mn', '0,231', 'page=9'],
+      ['C40 · Mañana', '', 'cux', '0,211', 'page=9'],
+      ['C40 · Mañana', '', 'cd', '0,00025', 'page=9'],
       ['C39 · Tarde', '', 'mn', '0,230', 'page=9'],
+      ['C39 · Tarde', '', 'cux', '0,196', 'page=9'],
+      ['C39 · Tarde', '', 'cd', '0,0004', 'page=9'],
       ['C38 · Mañana', '05:40', 'mn', '0,312', 'page=8'],
       ['C38 · Mañana', '05:40', 'cux', '0,290', 'page=8'],
       ['C38 · Mañana', '05:40', 'cd', '0,00103', 'page=8'],
@@ -406,15 +424,98 @@ test('ANAM separa BC7 de la bocatoma y conserva los turnos, los vacíos y la med
   const url = '?estudio=anam&punto=Bocatoma+Las+Mercedes'
   const latest = open(url)
   assert.equal(latest.display.selected, fresh[0])
-  const shared = link({ ...latest.state, ...keyAt(fresh[0]) })
-  assert(!shared.includes('hora='))
-  assert.equal(open(shared).display.selected, fresh[0])
+  for (const row of [fresh[0], fresh[3], fresh[6]]) {
+    const shared = link({ ...latest.state, ...keyAt(row) })
+    assert.equal(shared.includes('hora='), Boolean(row.time))
+    assert.equal(open(shared).display.selected, row)
+  }
   assert.equal(
     open(url + '&fecha=2026-12-25&hora=05:40').display.selected,
-    fresh[1],
+    fresh[9],
   )
   assert.equal(open(url + '&parametro=cux').display.reference, undefined)
   assert.equal(open(url + '&parametro=cd').display.reference.value, 0.01)
   assert.equal(latest.display.reference.value, 0.2)
   assert.equal(latest.pairs.length, 0)
+})
+
+test('Los preliminares 429 y 430 conservan los siete puntos, el método y la censura', async () => {
+  const { verdict } = await vite.ssrLoadModule('/src/explorer/verdict.ts')
+  const points = studies
+    .find((s) => s.id === 'dga')
+    .points.filter((p) => p.preliminary)
+  assert.equal(points.length, 241)
+  assert.equal(points.filter((p) => p.limit !== null).length, 57)
+  assert.equal(
+    new Set(
+      points.map((p) =>
+        [p.source, p.sample, p.site, p.time, p.parameter, p.method].join('|'),
+      ),
+    ).size,
+    241,
+  )
+  const expected = [
+    ['429/26', 1, '14:11', '22,300', '<0,007'],
+    ['429/26', 2, '14:50', '32,400', '32,400'],
+    ['429/26', 3, '15:29', '145,000', '145,000'],
+    ['429/26', 4, '16:31', '0,147', '0,141'],
+    ['429/26', 5, '17:21', '214,000', '211,000'],
+    ['430/26', 1, '10:12', '0,482', '0,039'],
+    ['430/26', 2, '12:27', '0,438', '0,031'],
+  ]
+  for (const [report, n, time, total, dissolved] of expected) {
+    const selected = points.filter(
+      (p) => p.source.includes(report) && p.sample === 'Muestra ' + n,
+    )
+    const first = report === '429/26'
+    assert(
+      selected.every(
+        (p) =>
+          p.time === time &&
+          p.day === (first ? '2026-12-19' : '2026-12-20') &&
+          p.published === (first ? '2026-12-24' : '2026-12-28') &&
+          p.dateLabel === 'Emitido',
+      ),
+    )
+    const metals = selected.filter((p) => ['mn', 'mnd'].includes(p.parameter))
+    assert.deepEqual(
+      metals.map((p) => p.raw),
+      [total, dissolved],
+    )
+    assert(
+      metals.every(
+        (p) =>
+          p.url.endsWith('.pdf#page=3') &&
+          p.ld === 0.007 &&
+          p.method === 'SM 3120 B',
+      ),
+    )
+  }
+  assert(
+    !points.some((p) => p.raw.includes('*') || p.parameter === 'alcalinidad'),
+  )
+  assert(
+    !points.some(
+      (p) => p.time === '16:31' && ['co', 'cod'].includes(p.parameter),
+    ),
+  )
+  const arsenic = points.filter(
+    (p) => p.time === '17:21' && p.parameter.startsWith('as'),
+  )
+  assert.deepEqual(
+    arsenic.map((p) => [p.parameter, p.raw, p.method, p.ld]),
+    [
+      ['as', '0,038', 'SM 3120B', 0.03],
+      ['asdicp', '<0,030', 'SM 3120B', 0.03],
+      ['asd', '0,007', 'LADGA-ITM-17', 0.001],
+    ],
+  )
+  assert.equal(arsenic[1].value, null)
+  const display = open('?estudio=dga&punto=RM-LA&parametro=mn').display
+  assert.equal(display.selected.raw, '32,400')
+  assert.match(verdict(display).detail, /Preliminar/)
+  assert.equal(
+    open('?estudio=nsca&punto=RM-LA').display.selected.day,
+    '2026-12-17',
+  )
 })

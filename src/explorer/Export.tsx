@@ -41,7 +41,7 @@ function series({ primary, secondary }: Display) {
 }
 
 function observation(study: Study, point: Reading) {
-  if (study.mode === 'labs') return 'Puntual · Preliminar'
+  if (study.mode === 'labs' || point.preliminary) return 'Puntual · Preliminar'
   if (study.mode === 'max') return point.sample || 'Máximo diario'
   return 'Puntual'
 }
@@ -207,7 +207,7 @@ export function measurementSummary(display: Display) {
   const last = primary.points.at(-1)!.day
   const range =
     first === last ? '' : ` Período del ${date(first)} al ${date(last)}.`
-  const text = `${reference?.preliminary ? 'Preliminar · ' : ''}${area} · ${parameter} · ${date(selected.day)}. ${description}. ${norm}.${range}`
+  const text = `${selected.preliminary || reference?.preliminary ? 'Preliminar · ' : ''}${area} · ${parameter} · ${date(selected.day)}. ${description}. ${norm}.${range}`
   return { place, area, parameter, norm, text }
 }
 

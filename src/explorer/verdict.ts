@@ -84,7 +84,11 @@ export function verdict(
 
   const irrigation =
     primary.study.area === 'rio' || primary.study.area === 'riego'
-  if (reference && unit === 'mg/L') return compareLimit(reference, reading)
+  if (reference && unit === 'mg/L')
+    return compareLimit(
+      reading.preliminary ? { ...reference, preliminary: true } : reference,
+      reading,
+    )
 
   if (irrigation) {
     const guide = referenceFor({ code: parameter, unit })

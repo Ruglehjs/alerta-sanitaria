@@ -15,7 +15,7 @@
     "pdf": "https://www.achipia.gob.cl/wp-content/uploads/2026/12/Minuta-Tecnica-N%C2%B015_-seguimiento-de-los-riesgos-agronomicos-y-de-inocuidad-evento-Los-Bronces.pdf",
     "sha256": "a9c09efa46040de6047edb98678bef9c9e4ae5de6760c90f371b3b5428d1a56e"
   },
-  "gatesCalendar": "Abiertas",
+  "gatesCalendar": "Cerradas",
   "note": "BC7 es el punto histórico de Las Mercedes. La minuta 15 (pp. 6 y 9) informa los valores de la mañana. La minuta 12 (pp. 2 y 16) identifica el cadmio medido en la tarde. La estimación de 0,00839 mg/L quedó reemplazada por el análisis.",
   "parameters": [
     {
@@ -62,5 +62,6 @@
         }
       ]
     }
-  ]
+  ],
+  "previousCalendar": "Abiertas"
 }

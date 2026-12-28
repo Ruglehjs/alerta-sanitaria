@@ -320,7 +320,11 @@ test('El índice de riego del bot incluye las mismas campañas que el explorador
     assert.equal(c.matrix, 'Agua de riego')
     assert.equal(
       c.source.dated,
-      ['C20', 'C38', 'C39'].includes(c.campaign) ? '2026-12-26' : '2026-12-23',
+      ['C39', 'C40', 'C41'].includes(c.campaign)
+        ? '2026-12-27'
+        : ['C20', 'C38'].includes(c.campaign)
+          ? '2026-12-26'
+          : '2026-12-23',
     )
     if (c.source.dated === '2026-12-26') {
       assert.equal(c.source.published, null)
@@ -329,6 +333,20 @@ test('El índice de riego del bot incluye las mismas campañas que el explorador
         c.source.sha256,
         'a9c09efa46040de6047edb98678bef9c9e4ae5de6760c90f371b3b5428d1a56e',
       )
+    }
+    if (c.source.dated === '2026-12-27') {
+      assert.equal(c.source.published, null)
+      assert.match(c.source.checkedAt, /^2026-12-28T.*-03:00$/)
+      assert.equal(
+        c.source.sha256,
+        '081900d6a153983ef815524a6b2cdde66e8d0dc6bc00fd3bcb1b6240a2ba1fe6',
+      )
+      assert.equal(c.gatesCalendar, 'Abiertas')
+      if (c.campaign === 'C39')
+        assert.deepEqual(
+          c.parameters[0].source,
+          json('data/riego-2026-12-25-c38').source,
+        )
     }
     assert.match(c.source.sha256, /^[a-f0-9]{64}$/)
     for (const canal of c.sites)
@@ -376,7 +394,7 @@ test('Cada resultado de riego conserva su identidad, sin duplicar réplicas ni c
       }
     }
   }
-  assert.equal(keys.size, 159)
+  assert.equal(keys.size, 167)
   assert.equal(censored, 4)
 })
 

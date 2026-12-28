@@ -4,6 +4,7 @@ import { irrigationStandard } from '@/rios/measurements'
 import { IrrigationFindings } from '@/explorer/WaterContext'
 import { PhotoCredits } from '@/rios/PhotoCredits'
 import maipo from '@/explorer/data/maipo-2026-12-20.json'
+import preliminaryDga from '../../public/data/dga-2026-12-28.json'
 import analyses from '@/explorer/data/analisis-mapocho.json'
 import report from '../../public/data/reporte-mapocho.json'
 import { Source } from '@/components/Source'
@@ -198,8 +199,9 @@ export function sourceSections(data: Snapshot): [string, React.ReactNode][] {
           reporte del 27 mantiene el recuento del 26 de 14 campañas. La descarga
           original reúne siete informes con 25 muestras de ríos, esteros y
           canales entre el 26 de noviembre y el 10 de diciembre. A esos informes
-          se suman el 418/26 y el 423/26 en Mediciones. Cada PDF se coteja por
-          separado de la serie que entregó la empresa.
+          se suman el 418/26, el 423/26 y los dos preliminares del 19 y 20 en
+          Mediciones. Cada PDF se coteja por separado de la serie que entregó la
+          empresa.
         </p>
         <p>
           En doce informes de la DGA se cotejaron 288 resultados de 13 tomas en
@@ -208,11 +210,31 @@ export function sourceSections(data: Snapshot): [string, React.ReactNode][] {
           estaban en otro estudio se conservan allí.
         </p>
         <p>
-          El 27 de diciembre a las 14:12 h de Chile, el índice tenía 33
-          informes. La última toma del seguimiento del derrame seguía siendo la
-          del 15. Los controles del 17, incluidos el 423/26 en Los Almendros y
-          el 424/26 después del estero Hualtatas, se emitieron el 22. Las cuatro
-          entradas adicionales corresponden a 2024 y 2025. El índice no permite
+          El índice del 28 de diciembre a las 13:12 h de Chile tenía 35
+          informes. Lo consultamos a las 13:13 h. En el seguimiento del derrame,
+          el 429/26 reúne cinco muestras del 19 en la cuenca del Mapocho. El
+          430/26 registra dos del 20 en el Maipo. La DGA los emitió el 24 y el
+          28, respectivamente. No consta cuándo publicó cada PDF.
+        </p>
+        <p>
+          Ambos informes son preliminares. De 241 resultados, 57 llevan el signo
+          «&lt;». El catálogo identifica la fracción total y la disuelta. En la
+          muestra 5 del 429/26 conservamos los dos métodos de arsénico disuelto.
+          Dejamos fuera la alcalinidad sin unidad y dos valores de cobalto de la
+          muestra 4 bajo el límite de detección sin «&lt;». Los asteriscos
+          remiten a otro método o a análisis pendientes o suspendidos.
+        </p>
+        {preliminaryDga.reports.map((r) => (
+          <div key={r.report}>
+            <Source href={r.pdf}>DGA · {r.report} preliminar</Source>
+          </div>
+        ))}
+        <Source href="/data/dga-2026-12-28.json">
+          Ambos informes y exclusiones · JSON
+        </Source>
+        <p>
+          Los controles del 17, incluidos el 423/26 en Los Almendros y el 424/26
+          después del estero Hualtatas, se emitieron el 22. El índice no permite
           saber si hay tomas posteriores sin publicar.
         </p>
         <p>
@@ -408,8 +430,10 @@ export function sourceSections(data: Snapshot): [string, React.ReactNode][] {
         <p>
           El {date(mapocho.day)} a las {mapocho.time} h, la captación registró{' '}
           {mapocho.reading} mg/L de manganeso en agua cruda. Gob.cl atribuye la
-          lectura a la SISS. El balance del 27 consigna la hora. La cifra está
-          bajo 0,6 mg/L. Para captar debe mantenerse bajo ese valor. El 26 a las{' '}
+          lectura a la SISS. El gráfico de Aguas Andinas del 28 consigna la
+          hora. El 27 a las {mapocho.intake27.time} h se informaron{' '}
+          {mapocho.intake27.value} mg/L. Ambas lecturas están bajo 0,6 mg/L. Para
+          captar debe mantenerse bajo ese valor. El 26 a las{' '}
           {mapocho.intake26.time} h se registraron {mapocho.intake26.value}{' '}
           mg/L. La SISS informó el 27 que las plantas que tratan agua del
           Mapocho seguían cerradas.
@@ -456,6 +480,10 @@ export function sourceSections(data: Snapshot): [string, React.ReactNode][] {
         <Source href={mapocho.url}>Gob.cl · Reporte Mapocho</Source>
         <br />
         <Source href={mapocho.balance27}>Gob.cl · Balance del 27 dic</Source>
+        <br />
+        <Source href={mapocho.figure28}>
+          Gráfico del 28 dic · San Enrique
+        </Source>
         <br />
         <Source href={mapocho.figure27}>
           Gráfico del 27 dic · San Enrique
@@ -509,10 +537,10 @@ export function sourceSections(data: Snapshot): [string, React.ReactNode][] {
           el 27 a las 15:17.
         </p>
         <p>
-          La SISS reordenó las filas. Los enlaces anteriores conservan la
-          comuna, la hora y el resultado. En dos pares de muestras de Las
-          Condes estos datos coinciden. Falta el original del 26 para
-          confirmar qué fila corresponde a cada muestra de esos pares.
+          El 28 a las 13:31 h cotejamos las planillas del 26 y del 27 por
+          identificador de muestra. Corregimos dos enlaces de Las Condes del 8
+          de diciembre a las 10:30. Son muestras distintas con el mismo
+          resultado de manganeso total, &lt;0,016 mg/L. Las cifras se mantienen.
         </p>
         <p>
           Los máximos se calculan con valores cuantificados y se comparan con
@@ -580,7 +608,10 @@ export function sourceSections(data: Snapshot): [string, React.ReactNode][] {
           Según el Gobierno, la DGA confirmó el 26 de diciembre la reapertura de
           las 19 bocatomas de riego. El Minsal mantuvo la restricción de venta
           de lechugas solo para el predio de María Pinto donde se detectó la
-          muestra con más cobre de lo esperado.
+          muestra con más cobre de lo esperado. El{' '}
+          <Source href={mapocho.balance27}>balance del 27</Source> precisó que
+          las cerca de 800 plantas se destinaban al autoconsumo familiar. No
+          informó el resultado de la contramuestra.
         </p>
         <Source href={governmentUpdate26}>
           Gobierno · Reapertura del riego

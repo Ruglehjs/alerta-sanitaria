@@ -12,7 +12,10 @@ type Reading = Omit<InitialSite['samples'][number], 'values'> & {
   values: (string | null)[]
   source?: Minute
 }
-type Analyte = (typeof first)['parameters'][number] & { page?: number }
+type Analyte = (typeof first)['parameters'][number] & {
+  page?: number
+  source?: Minute
+}
 type Report = Omit<
   typeof first,
   'sites' | 'parameters' | 'additional' | 'source'
@@ -53,14 +56,15 @@ export function campaignSources(c: Campaign, column?: number) {
   const sources = new Map<string, { source: Minute; href: string }>()
   for (const site of c.sites) {
     for (const sample of site.samples) {
-      if (column !== undefined && sample.values[column] == null) continue
-      const source = sample.source ?? c.source
-      if (sources.has(source.pdf)) continue
-      const page =
-        column === undefined
-          ? sample.page
-          : (c.parameters[column].page ?? sample.page)
-      sources.set(source.pdf, { source, href: source.pdf + '#page=' + page })
+      for (const [i, parameter] of c.parameters.entries()) {
+        if ((column !== undefined && i !== column) || sample.values[i] == null)
+          continue
+        const source = parameter.source ?? sample.source ?? c.source
+        if (sources.has(source.pdf)) continue
+        const page =
+          column === undefined ? sample.page : (parameter.page ?? sample.page)
+        sources.set(source.pdf, { source, href: source.pdf + '#page=' + page })
+      }
     }
   }
   return [...sources.values()]

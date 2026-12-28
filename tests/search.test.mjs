@@ -361,7 +361,12 @@ test('Novedades usa el día de Chile, incluye la portada y avisa si falta un dí
   assert.equal(today.mode, 'resumen')
   assert(today.options.every((e) => e.document && e.day === '2026-12-27'))
   assert(today.options.some((e) => e.measure?.area === 'captacion'))
-  assert(today.options.some((e) => e.title === 'Riego'))
+  const updated = questionPlan(index, q, undefined, '2026-12-28')
+  assert(
+    updated.options.some((e) => e.title === 'Riego' && e.day === '2026-12-28'),
+  )
+  assert(updated.options.some((e) => e.measure?.area === 'captacion'))
+  assert(!updated.options.some((e) => e.title === 'Agua potable'))
   assert(today.options.some((e) => e.title === 'Agua potable'))
   const later = questionPlan(index, q, undefined, '2030-01-01')
   assert.match(later.note, /No encontré novedades/)
@@ -371,6 +376,18 @@ test('Novedades usa el día de Chile, incluye la portada y avisa si falta un dí
     yesterday.options.length &&
       yesterday.options.every((e) => e.day === '2026-12-26'),
   )
+})
+
+test('Una edición con varias noticias conserva los controles del día', () => {
+  const day = '2026-12-27'
+  const stories = entries.filter(e => e.group === 'noticias' && e.document)
+    .slice(0, 5).map(e => ({...e, day}))
+  const sample = prepare([...stories, ...entries.filter(e => e.group !== 'noticias')])
+  const reply = questionPlan(sample, 'Novedades de hoy', undefined, day)
+  assert.equal(reply.options.length, 4)
+  assert(reply.options.some(e => e.title === 'Agua potable'))
+  assert(reply.options.some(e => e.measure?.area === 'captacion'))
+  assert(reply.options.some(e => e.group === 'noticias'))
 })
 
 test('El resumen semanal incluye distintos días y conserva el río al cambiar de fecha', async () => {
@@ -477,7 +494,7 @@ test('La continuación respeta lugar, fracción y serie aunque la IA confunda co
 
 test('La consulta de portada admite el nombre completo del río sin perder los reportes del día', () => {
   const q = '¿Qué hay de nuevo sobre el Mapocho hoy?'
-  const day = '2026-12-27'
+  const day = '2026-12-28'
   const reply = questionPlan(
     index,
     q,
@@ -485,7 +502,7 @@ test('La consulta de portada admite el nombre completo del río sin perder los r
     day,
   )
   assert(reply.options.some((e) => e.measure?.area === 'captacion'))
-  assert(reply.options.some((e) => e.title === 'Agua potable'))
+  assert(!reply.options.some((e) => e.title === 'Agua potable'))
   assert(reply.options.some((e) => e.title === 'Riego'))
   assert(reply.options.every((e) => e.day === day && e.document))
   assert(!reply.note.includes('No encontré'))

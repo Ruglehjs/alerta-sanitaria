@@ -138,7 +138,14 @@ function check(text, tone) {
 }
 
 test('La ronda sin hora mantiene el turno en el PNG y el enlace de riego', async () => {
-  const d = display('anam', 'mn', 'Bocatoma Las Mercedes')
+  const d = selectData(studies, {
+    study: 'anam',
+    metal: 'mn',
+    site: 'Bocatoma Las Mercedes',
+    day: '2026-12-25',
+    sample: 'C39 · Tarde',
+    period: 'todo',
+  }).display
   const labels = await draw(d)
   check('0,230 mg/L', 'high')
   assert.match(labels.text, /Tarde sin hora publicada.*0,230 mg.L.*C39/)
@@ -147,14 +154,20 @@ test('La ronda sin hora mantiene el turno en el PNG y el enlace de riego', async
   const ticks = calls.filter((c) => c.y === 1029)
   assert.deepEqual(
     ticks.map((c) => c.text),
-    ['05:40', 'Tarde'],
+    ['25 · 05:40', '25 · Tarde', '26 · Mañana', '26 · 17:00'],
   )
-  assert(ticks[0].x < ticks[1].x)
+  assert(ticks.slice(1).every((tick, i) => tick.x > ticks[i].x))
   const copper = await draw(display('anam', 'cux', 'Bocatoma Las Mercedes'))
   assert.match(copper.parameter, /Fracción sin informar/)
   assert.equal(copper.norm, 'Sin límite aplicado')
   await draw(display('siss', 'mnx'))
-  check('0,470 mg/L', 'ok')
+  check('0,391 mg/L', 'ok')
+  const preliminary = await draw(display('dga', 'mn', 'RM-LA'))
+  check('32,400 mg/L', 'high')
+  assert.match(
+    preliminary.text,
+    /Preliminar.*14:50 h.*32,400.*Muestra 2.*429\/26/,
+  )
 })
 
 test('La imagen del explorador distingue cifras exactas, cotas y fracciones', async () => {

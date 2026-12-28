@@ -168,6 +168,19 @@ header.siteHeader {
     gap: 16px;
   }
 }
+/* Con fuentes del sistema en Linux, reservar el ancho del nombre del río. */
+@media (min-width: 1016px) and (max-width: 1100px) {
+  .siteHeader .bar {
+    gap: 6px;
+  }
+  .bar .sections ul {
+    gap: 10px;
+  }
+  .siteHeader .riverNav {
+    padding-left: 8px;
+    gap: 4px;
+  }
+}
 @media (max-width: 1015px) {
   .bar .menuButton {
     display: flex;

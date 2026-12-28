@@ -66,7 +66,9 @@ async function checkHeader(page) {
     })
   assert(
     !clipped && pageWidth <= width + 1,
-    'Selector recortado o desborde a ' + width,
+    'Selector recortado o desborde a ' +
+      width +
+      JSON.stringify({ clipped, pageWidth, controls }),
   )
   if (width <= 680) {
     assert(!controls.some((c) => c.selector === '.riverPicker'))
@@ -800,7 +802,8 @@ export async function checkRivers(base, browser) {
     const menu = phone.locator('.siteHeader .menuButton')
     for (const width of [
       320, 335, 360, 364, 365, 375, 390, 415, 416, 430, 540, 541, 680, 681, 768,
-      819, 820, 1015, 1016, 1160, 1161, 1199, 1200, 1269, 1270, 1440,
+      819, 820, 1015, 1016, 1100, 1101, 1160, 1161, 1199, 1200, 1269, 1270,
+      1440,
     ]) {
       await phone.setViewportSize({ width, height: 680 })
       await checkHeader(phone)

@@ -77,7 +77,10 @@ function result(study: Study, point: Reading) {
   const kind: NonNullable<Entry['measure']>['kind'] =
     study.mode === 'max'
       ? 'daily'
-      : study.mode === 'labs' || ref?.preliminary || study.id === 'pre'
+      : point.preliminary ||
+          study.mode === 'labs' ||
+          ref?.preliminary ||
+          study.id === 'pre'
         ? 'preliminary'
         : 'sample'
   const site = place(point.site)
@@ -137,7 +140,9 @@ function result(study: Study, point: Reading) {
       study.title,
       areas[study.area],
       Object.hasOwn(stations, point.site) && stations[point.site as Station],
-      study.area === 'rio' && study.id !== 'maipo' && 'Cuenca del río Mapocho',
+      study.area === 'rio' &&
+        study.id !== 'maipo' &&
+        (/Maipo/i.test(point.site) ? 'Río Maipo' : 'Cuenca del río Mapocho'),
       study.area === 'captacion' && 'agua cruda antes del tratamiento',
       study.id === 'siss' && 'Río Mapocho',
       study.area === 'riego' && 'canal',
@@ -177,8 +182,8 @@ export function measurements(edition: Publication, source: AddSource) {
       excerpt: s.info,
       ...(s.id === 'anam'
         ? {
-            day: bulletin.published,
-            document: bulletin.bulletin,
+            day: mapocho.day,
+            document: mapocho.url,
             excerpt: gateUpdate(mapocho.gates.open),
           }
         : s.id === 'red'

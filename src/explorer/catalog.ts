@@ -9,6 +9,7 @@ import potable from '../../public/data/potable.json'
 import report from '../../public/data/reporte-mapocho.json'
 import irrigation from '../../public/data/riego.json'
 import schema from '../../public/data/schema.json'
+import preliminaryDga from '../../public/data/dga-2026-12-28.json'
 import additionalReports from './data/dga-2026-12-22.json'
 import laboratory from './data/laboratorio-mapocho-2026.json'
 import maipo from './data/maipo-2026-12-20.json'
@@ -16,6 +17,7 @@ import government from './data/gob-2026-12-24.json'
 import update from './data/gob-2026-12-25.json'
 import update26 from './data/gob-2026-12-26.json' with { type: 'json' }
 import update27 from './data/gob-2026-12-27.json' with { type: 'json' }
+import update28 from './data/gob-2026-12-28.json' with { type: 'json' }
 
 const archive = import.meta.glob<typeof archiveFile>(
   '../../public/data/archivo/*.json',
@@ -129,7 +131,10 @@ function daily(snapshot: Snapshot) {
 
 function dgaSite(name: string, id: string) {
   if (/Los Almendros/i.test(name)) return 'RM-LA'
-  if (/San Francisco antes/i.test(name) || id === '391/26') return 'DGA-SF'
+  if (/^P cabimbao /.test(name)) return 'Maipo en Cabimbao'
+  if (/^P desemboca /.test(name)) return 'Desembocadura del Maipo'
+  if (/San Francisco antes|^FRA NSCA OBS/i.test(name) || id === '391/26')
+    return 'DGA-SF'
   if (/Yerba Loca antes/i.test(name)) return 'DGA-YL'
   if (/Molina antes/i.test(name)) return 'DGA-MO'
   return name.replace(/^P\d+\s*[-–]?\s*/, '').replace(/\s*\(Bidón.*$/, '')
@@ -193,6 +198,47 @@ function dgaStudies() {
           { ...sample, method },
           key.toLowerCase().replace('-', ''),
           raw,
+        )
+      }
+    }
+  }
+  for (const r of preliminaryDga.reports) {
+    const columns: Partial<
+      Record<
+        string,
+        { page: number; method: string | null; ld: number | null; unit: string }
+      >
+    > = r.parameters
+    for (const s of r.samples) {
+      for (const [key, value] of Object.entries(s.values)) {
+        const p = columns[value.column]
+        if (!p) throw Error('Falta la columna DGA ' + value.column)
+        add(
+          spill,
+          {
+            site: dgaSite(s.station, r.report),
+            fullSite: s.station,
+            day: s.day,
+            time: s.time,
+            sample: 'Muestra ' + s.number,
+            preliminary: true,
+            source: 'Informe preliminar DGA ' + r.report + ' · pág. ' + p.page,
+            url: r.pdf + '#page=' + p.page,
+            published: r.issued,
+            dateLabel: 'Emitido',
+            method: p.method ?? 'Parámetro de terreno · ' + p.unit,
+            ld: p.ld ?? undefined,
+            note:
+              'Control ' +
+              r.control +
+              '. El catálogo de la DGA distingue metales totales y disueltos. Consulta del ' +
+              date(r.checkedAt) +
+              ' a las ' +
+              hour(r.checkedAt) +
+              ' h de Chile. No consta la primera publicación.',
+          },
+          key,
+          value.raw,
         )
       }
     }
@@ -469,6 +515,17 @@ function intakeStudies() {
         hour(update27.bulletinCheckedAt) +
         ' h de Chile.',
     },
+    {
+      ...update28.intake,
+      url: update28.figure,
+      note:
+        update28.note +
+        ' Consulta del ' +
+        date(update28.figureCheckedAt) +
+        ' a las ' +
+        hour(update28.figureCheckedAt) +
+        ' h de Chile.',
+    },
   ]
   for (const { day, time, value, url, note } of readings) {
     add(
@@ -504,7 +561,7 @@ function irrigationStudies() {
     'riego',
     'ANAM · Minuta de ACHIPIA',
     'ANAM · ACHIPIA',
-    'La Seremi de Agricultura RM encargó los análisis a ANAM. La bocatoma de Las Mercedes y la toma dentro del canal se muestran por separado. El canal Esperanza Bajo estaba seco el 23. Quedan cinco conductividades del 22 en revisión.',
+    'La Seremi de Agricultura RM encargó los análisis a ANAM. La bocatoma de Las Mercedes y la toma dentro del canal se muestran por separado. Esperanza Bajo estaba seco el 23 y volvió a tener agua el 26. Quedan lecturas de conductividad del 22 y del 26 en revisión.',
   )
   for (const campaign of campaigns) {
     const canals = [...campaign.sites].sort(
@@ -515,37 +572,38 @@ function irrigationStudies() {
         time,
         page,
         values,
-        source = campaign.source,
+        source: sampleSource = campaign.source,
       } of canal.samples) {
-        const sample = {
-          site: canal.name,
-          day: campaign.day,
-          time,
-          sample: canal.pointType
-            ? [campaign.campaign, canal.code, campaign.slot]
-                .filter(Boolean)
-                .join(' · ')
-            : 'Canal ' + canal.code,
-          source: source.title + ' · pág. ' + page,
-          url: source.pdf + '#page=' + page,
-          published: source.dated,
-          ...(source.checkedAt && {
-            dateLabel: 'Documento fechado',
-            slot: campaign.slot,
-            note: [
-              campaign.note,
-              'Compuertas según el calendario general de ACHIPIA (p. 28 de la minuta 15) · ' +
-                campaign.gatesCalendar +
-                '.',
-              'Consulta del ' +
-                date(source.checkedAt) +
-                ' a las ' +
-                hour(source.checkedAt) +
-                ' h de Chile. Sin fecha confirmada de primera publicación.',
-            ].join(' '),
-          }),
-        }
         for (const [i, parameter] of campaign.parameters.entries()) {
+          const source = parameter.source ?? sampleSource
+          const sample = {
+            site: canal.name,
+            day: campaign.day,
+            time,
+            sample: canal.pointType
+              ? [campaign.campaign, canal.code, campaign.slot]
+                  .filter(Boolean)
+                  .join(' · ')
+              : 'Canal ' + canal.code,
+            source: source.title + ' · pág. ' + page,
+            url: source.pdf + '#page=' + page,
+            published: source.dated,
+            ...(source.checkedAt && {
+              dateLabel: 'Documento fechado',
+              slot: campaign.slot,
+              note: [
+                campaign.note,
+                'Compuertas según el calendario revisado de ACHIPIA (minuta 15 del 27 dic, pp. 8 y 31) · ' +
+                  campaign.gatesCalendar +
+                  '.',
+                'Consulta del ' +
+                  date(source.checkedAt) +
+                  ' a las ' +
+                  hour(source.checkedAt) +
+                  ' h de Chile. Sin fecha confirmada de primera publicación.',
+              ].join(' '),
+            }),
+          }
           const extra = parameter.page
           const origin = extra
             ? {

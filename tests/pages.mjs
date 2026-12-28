@@ -705,8 +705,10 @@ test('Solo los aportes válidos y guardados en KV se envían al formulario de Ne
   assert.equal(send.mock.calls.at(-1).arguments[1].body.get('fuente'), '')
 })
 
-test('Las 159 lecturas de riego y sus turnos están disponibles sin JavaScript', () => {
+test('Las 167 lecturas de riego y sus turnos están disponibles sin JavaScript', () => {
   const reports = [
+    'riego-2026-12-26-c41',
+    'riego-2026-12-26-c40',
     'riego-2026-12-25-c39',
     'riego-2026-12-25-c38',
     'riego-2026-12-23-c26',
@@ -720,19 +722,20 @@ test('Las 159 lecturas de riego y sus turnos están disponibles sin JavaScript',
   const section = html.match(/<section class="irrigation".*?<\/section>/s)[0]
   const original = section.match(/<noscript>(.*?)<\/noscript>/s)[1]
   const tables = [...original.matchAll(/<details\b.*?<\/details>/gs)]
-  assert.equal(sites.length, 18)
+  assert.equal(sites.length, 20)
   assert.equal(
     sites
       .flatMap((c) => c.samples.flatMap((s) => s.values))
       .filter((v) => v != null).length,
-    159,
+    167,
   )
   assert.equal(tables.length, sites.length)
   for (const [i, { code, samples }] of sites.entries()) {
     const table = tables[i][0]
     if (code) assert(table.includes(code))
     else assert(table.includes('Bocatoma Las Mercedes'))
-    if (!samples[0].time) assert.match(table, /Tarde · Sin hora/)
+    if (!samples[0].time)
+      assert.match(table, i === 1 ? /Mañana · Sin hora/ : /Tarde · Sin hora/)
     assert.deepEqual(
       [...table.matchAll(/<time [^>]*>([^<]+)<\/time>/g)].map((m) => m[1]),
       samples.map((s) => s.time).filter(Boolean),
@@ -784,7 +787,7 @@ test('San Enrique mantiene su fuente y sus horas fuera de las series de laborato
   const details = words(intakeCard)
   assert.match(
     details,
-    /Bocatoma San Enrique.*Agua cruda.*27 dic 2026.*0,470 mg\/L.*SISS.*07:00/,
+    /Bocatoma San Enrique.*Agua cruda.*28 dic 2026.*0,391 mg\/L.*SISS.*07:00/,
   )
   assert.match(
     details,
@@ -836,7 +839,20 @@ test('San Enrique mantiene su fuente y sus horas fuera de las series de laborato
   assert.match(words(food), /El 27 ya no se mostraba/)
   for (const section of [food, file('fuentes.html')]) {
     assert.match(words(section), /0,312 mg.L.*05:40.*0,230 mg.L.*tarde/)
-    assert.match(words(section), /788 filas de análisis.*14 muestras.*C39/)
+    assert.match(
+      words(section),
+      /14 muestras.*C39.*788 filas de análisis.*1.539.*C35 a C41/,
+    )
+    assert.match(
+      words(section),
+      /0,21 mg.L el 26 de diciembre a las 17:00.*0,0002 mg.L.*0,254 mg.L/,
+    )
+    assert.match(
+      words(section),
+      /29,6 % en Mallarauco.*29,5 % en Lo Aguirre.*52,1 % en Las Mercedes.*57,4 %/,
+    )
+    assert.match(section, /B015-actualizada-27-12.pdf#page=9/)
+    assert.match(words(section), /800 (?:plantas|lechugas).*consumo.*contramuestra/)
     assert.match(
       words(section),
       /Mallarauco pasó de 2,2 % a 44,9 %.*66,8 % a 44,8 %/,
@@ -853,6 +869,8 @@ test('San Enrique mantiene su fuente y sus horas fuera de las series de laborato
     /prmID=38112&amp;prmTipo=DOCUMENTO_COMISIONDOCUMENTO#page=3/,
   )
   assert.match(sources, /B014_[^"]+pdf#page=1"/)
+  assert.match(words(sources), /dos enlaces de Las Condes.*muestras distintas/)
+  assert.match(words(sources), /35 informes.*429.26.*430.26.*241 resultados.*57 llevan el signo/)
   assert.match(words(food), /36 productores.*18 hectáreas/)
   assert.match(
     words(food),

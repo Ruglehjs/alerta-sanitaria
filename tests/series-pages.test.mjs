@@ -218,13 +218,14 @@ test('Los períodos de 7 y 30 días usan fechas de la serie y no cantidades de f
       if (
         group.study === 'anam' &&
         group.site === 'Bocatoma Las Mercedes' &&
-        group.metal === 'mn'
+        ['mn', 'cux', 'cd'].includes(group.metal)
       ) {
         assert.deepEqual(
-          model.entries.map((r) => r.raw),
-          ['0,312', '0,230'],
+          model.entries.map((r) => r.sample.slice(0, 3)),
+          ['C38', 'C39', 'C40', 'C41'],
         )
-        positions.reverse()
+        // El 25 la tarde carece de hora. El 26 ocurre lo inverso.
+        positions.splice(0, 2, 2, 3)
       }
       assert.deepEqual(
         model.entries.map((r) => r.position),

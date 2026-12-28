@@ -1,0 +1,21 @@
+{
+  "checkedAt": "2026-12-28T13:13:17-03:00",
+  "url": "https://www.gob.cl/reportemapocho/",
+  "section": "Estado del día, apartado 3. El pie del gráfico de Aguas Andinas indica la hora de la lectura.",
+  "published": "2026-12-28",
+  "timeZone": "America/Santiago",
+  "matrix": "Agua cruda de captación",
+  "intake": {
+    "day": "2026-12-28",
+    "time": "07:00",
+    "value": "0,391",
+    "unit": "mg/L",
+    "fraction": null,
+    "method": null,
+    "sampleId": null
+  },
+  "figure": "https://d3902enfq7h2m2.cloudfront.net/public_files/Campa%C3%B1as/Contingencia-Mapocho/gr-28dic.jpeg",
+  "sha256": "70cc74aac874d4fbff6ca76a451a49f1521cfe84e25f0edb1707a7566717621f",
+  "figureCheckedAt": "2026-12-28T13:13:51-03:00",
+  "note": "El Gobierno atribuye la lectura a la SISS. Las 07:00 corresponden al gráfico de Aguas Andinas. No se publica el acta de muestreo. Para retomar la captación, el manganeso debe mantenerse bajo 0,6 mg/L."
+}

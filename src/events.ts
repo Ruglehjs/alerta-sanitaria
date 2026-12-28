@@ -715,7 +715,7 @@ export const events: Event[] = [
     president: 4,
     date: '23 dic 2026',
     title: 'Sernageomin ordena detener la producción en Los Bronces',
-    text: 'El servicio constató que la empresa había detenido el ingreso de soluciones al tranque Pérez Caldera, pero aún tenía exigencias pendientes. La clausura temporal permite mantener el manejo del agua y el control de la emergencia.',
+    text: 'El servicio constató que la empresa había detenido el ingreso de soluciones al tranque Pérez Caldera, pero aún tenía exigencias pendientes. La clausura temporal de la actividad productiva permite mantener el manejo del agua, el control de la emergencia y las labores de estabilidad del tranque.',
     scope:
       'El comunicado está fechado el 23 y se publicó el 24. Esta medida se suma a la paralización que la SMA solicitó el 19 de diciembre.',
     place: 'Los Bronces, Lo Barnechea',
@@ -866,13 +866,19 @@ export const events: Event[] = [
   {
     president: 4,
     date: '26 dic 2026',
-    title: 'La SMA presenta la solicitud para extender la paralización de Los Bronces',
-    text: 'La Superintendencia del Medio Ambiente pidió al Segundo Tribunal Ambiental autorización para renovar la paralización por hasta 30 días corridos. La medida vigente llega hasta el 28 de diciembre.',
+    title:
+      'La SMA presenta la solicitud para extender la paralización de Los Bronces',
+    text: 'La Superintendencia del Medio Ambiente pidió al Segundo Tribunal Ambiental autorización para renovar la paralización por hasta 30 días corridos. La medida inicial llegaba hasta el 28 de diciembre.',
     scope:
-      'El ingreso de la solicitud se confirmó el 26. La prórroga requiere una decisión del tribunal. La clausura de Sernageomin responde a motivos de seguridad minera y se tramita por separado.',
+      'El ingreso de la solicitud se confirmó el 26. A las 17:00 de ese día se comunicó la autorización del tribunal por 18 días, del 29 de diciembre al 15 de enero de 2027 inclusive. El Gobierno la informó el 27. La clausura de Sernageomin responde a motivos de seguridad minera y se tramita por separado.',
     place: 'Los Bronces',
     refs: [
       ['SMA · Ingreso y plazo solicitado', renewalRequest],
+      [
+        'Segundo Tribunal Ambiental · Autorización del 26',
+        sma + '2072600009435',
+      ],
+      ['Gobierno · Prórroga informada el 27', mapocho.balance27],
       ['SMA · Diferencia con la medida de Sernageomin', renewalScope],
       ['Clausura temporal · Sernageomin', miningClosure],
     ],
@@ -883,11 +889,12 @@ export const events: Event[] = [
     title: 'El Minsal acota la restricción de venta de lechugas a un predio',
     text: 'La medida sigue solo en el predio de María Pinto donde se detectó una lechuga con más cobre de lo esperado. Salud suspendió la restricción para los demás predios.',
     scope:
-      'La muestra se tomó el 11 de diciembre y el resultado se informó el 24. Al 26 se esperaba el resultado de la contramuestra. Se desconoce si el cobre provenía del agua de riego o del suelo.',
+      'La muestra se tomó el 11 de diciembre y el resultado se informó el 24. Al 26 se esperaba el resultado de la contramuestra. El 27, Agricultura precisó que las cerca de 800 plantas eran para autoconsumo familiar y no se vendían. Ese dato no indica cuántas estaban afectadas. Se desconoce si el cobre provenía del agua de riego o del suelo.',
     place: 'María Pinto',
     refs: [
       ['Minsal · Alcance de la restricción', healthUpdate26],
       ['Gobierno · Ubicación del predio', governmentUpdate26],
+      ['Gobierno · Autoconsumo familiar, 27 dic', mapocho.balance27],
       ['Resultado del estudio', '/alimentos?tab=alimentos'],
     ],
   },

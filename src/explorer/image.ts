@@ -10,6 +10,7 @@ import {
 } from '@/aportes/monitoreo'
 import {
   parameter as parameterName,
+  roundAxis,
   labName,
   dayNumber,
   order,
@@ -161,12 +162,9 @@ function chart(
   )
   const labs = primary.study.mode === 'labs' ? unique(points.map(labName)) : []
   const timed = (single || multiple) && points.every((p) => p.time)
-  const rounds =
-    single && points.some((p) => !p.time && p.slot)
-      ? unique(points.map((p) => p.time || p.slot))
-      : []
+  const rounds = roundAxis(points)
   function position(p: Reading) {
-    if (rounds.length) return rounds.indexOf(p.time || p.slot)
+    if (rounds.length) return rounds.findIndex((r) => r.point === p)
     const day = dayNumber(p.day)
     if (!timed) return day
     const [h, m] = p.time.split(':').map(Number)
@@ -286,25 +284,26 @@ function chart(
     palette.paper,
     muted,
   )
-  const ticks = labs.length
-    ? primary.points
-    : start === end
-      ? [first]
-      : single && timed && secondary
-        ? [first, last]
-        : !multiple && (!secondary || display.monitoring) && end - start <= 6
-          ? primary.points
-          : display.monitoring &&
-              x(selected) - x(first) >= 128 &&
-              x(last) - x(selected) >= 128
-            ? [first, selected, last]
-            : [first, last]
+  const ticks =
+    labs.length || (rounds.length > 0 && rounds.length <= 4)
+      ? primary.points
+      : start === end
+        ? [first]
+        : single && timed && secondary
+          ? [first, last]
+          : !multiple && (!secondary || display.monitoring) && end - start <= 6
+            ? primary.points
+            : display.monitoring &&
+                x(selected) - x(first) >= 128 &&
+                x(last) - x(selected) >= 128
+              ? [first, selected, last]
+              : [first, last]
   for (const p of ticks) {
     text(
       labs.length
         ? labName(p)
         : rounds.length
-          ? p.time || p.slot!
+          ? rounds[position(p)].label
           : single && timed
             ? p.time
             : short(p.day),
@@ -313,7 +312,7 @@ function chart(
       26,
       ink,
       520,
-      labs.length ? 220 : 125,
+      labs.length ? 220 : rounds.length ? 190 : 125,
       'center',
     )
   }
@@ -358,7 +357,7 @@ export async function measurementImage(display: Display, labels: Labels) {
   ctx.fillRect(0, 0, canvas.width, canvas.height)
 
   const maxima = primary.study.mode === 'max'
-  const preliminary = reference?.preliminary
+  const preliminary = selected.preliminary || reference?.preliminary
   const labs = primary.study.mode === 'labs'
   const partial =
     maxima && primary.points.find((p) => p.sample?.includes('hasta'))
@@ -489,7 +488,7 @@ export async function measurementImage(display: Display, labels: Labels) {
     )
     text(qualifier(display, result), 64, 619, 34, ink, 590)
     sources.push(sourceOf(selected))
-    if (!maxima && !preliminary && selected.sample)
+    if (!maxima && !reference?.preliminary && selected.sample)
       sources.push(
         selected.study === 'sma'
           ? 'Muestra ' + selected.sample

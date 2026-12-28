@@ -13,6 +13,8 @@ import {
 import dgaReports from '@/explorer/data/dga-2026-12-22.json'
 import government from '@/explorer/data/gob-2026-12-24.json'
 import irrigation from '../../public/data/riego.json'
+import revised from '../../public/data/riego-2026-12-26-c41.json'
+import preliminaryDga from '../../public/data/dga-2026-12-28.json'
 import morning25 from '../../public/data/riego-2026-12-25-c38.json'
 import morning23 from '../../public/data/riego-2026-12-23-c26.json'
 import morning22 from '../../public/data/riego-2026-12-22-c24.json'
@@ -189,7 +191,7 @@ function DecemberEleven() {
           a las 06:15. Es la hora del documento. La minuta 14 de ACHIPIA lleva
           fecha del 23. El 24 se mostró en televisión una minuta con el número
           15. Falta identificar el original. La minuta 15 de ACHIPIA está
-          fechada el 26.
+          fechada el 26 y se actualizó el 27.
         </p>
         <p>
           La lámina 5 identifica la Minuta 174 de Salud RM y los informes 2374 a
@@ -267,13 +269,14 @@ export function StudyNotes() {
                 gráfico del 26 muestra 1,6 mg/L para el 22. Falta confirmar si
                 corresponde al máximo de ese día. El gráfico del 27 distingue
                 las lecturas puntuales desde el 23. La última es de{' '}
-                {mapocho.reading} mg/L a las {mapocho.time} h del 27.
+                {mapocho.reading} mg/L a las {mapocho.time} h del 28.
               </p>
               <div className="studyLinks">
                 <Source href={ficha}>SMA · Ficha 536</Source>
                 <Source href={studyDocuments.annex}>Anexo del 11 dic</Source>
                 <Source href={mapocho.chart}>Gráfico del 24 dic</Source>
                 <Source href={mapocho.figure}>Gráfico del 25 dic</Source>
+                <Source href={mapocho.figure28}>Gráfico del 28 dic</Source>
                 <Source href={mapocho.figure27}>Gráfico del 27 dic</Source>
                 <Source href={mapocho.balance27}>Hora de la toma del 27</Source>
                 <Source href={mapocho.figure26}>Gráfico del 26 dic</Source>
@@ -290,7 +293,12 @@ export function StudyNotes() {
               </div>
             </article>
             <article>
-              <h3>DGA · Dos campañas distintas</h3>
+              <h3>DGA · Seguimiento del derrame y control de la norma</h3>
+              <p>
+                La DGA agregó siete muestras al seguimiento del derrame. Tomó
+                cinco el 19 de diciembre en la cuenca del Mapocho y dos el 20 en
+                el Maipo. Los informes son preliminares.
+              </p>
               <p>
                 El informe 418/26 contiene siete muestras del 15 de diciembre
                 para el seguimiento del derrame. El 423/26 registra la toma del
@@ -299,6 +307,11 @@ export function StudyNotes() {
                 toma.
               </p>
               <div className="studyLinks">
+                {preliminaryDga.reports.map((r) => (
+                  <Source key={r.report} href={r.pdf}>
+                    Informe {r.report}
+                  </Source>
+                ))}
                 <Source href={studyDocuments.spill}>Informe 418/26</Source>
                 <Source href={studyDocuments.maipo}>Informe 423/26</Source>
                 <Source href={dgaLab}>Laboratorio Ambiental DGA</Source>
@@ -314,12 +327,15 @@ export function StudyNotes() {
               <h3>Agua de riego · Bocatomas y canales</h3>
               <p>
                 La minuta 15 de ACHIPIA distingue la bocatoma de Las Mercedes de
-                la toma dentro del canal. Los resultados del 25 son anteriores a
-                la reapertura. Faltan cinco metales de la tarde y el detalle por
+                la toma dentro del canal. La revisión del 27 completa la tarde
+                del 25 y añade las dos rondas del 26. Falta el detalle por
                 muestra de ANAM. Gob.cl difundió cifras preliminares del 22 y
                 23.
               </p>
               <div className="studyLinks">
+                <Source href={revised.source.pdf + '#page=9'}>
+                  ACHIPIA · Minuta 15 revisada
+                </Source>
                 <Source href={morning25.source.pdf + '#page=8'}>
                   ACHIPIA · Minuta 15
                 </Source>

@@ -1,0 +1,56 @@
+{
+  "campaign": "C41",
+  "slot": "Tarde",
+  "matrix": "Agua de riego",
+  "day": "2026-12-26",
+  "timeZone": "America/Santiago",
+  "laboratory": "Análisis Ambientales S.A. (ANAM)",
+  "commissionedBy": "Seremi de Agricultura de la Región Metropolitana",
+  "method": "La minuta no detalla la técnica instrumental, el certificado ni los límites de detección y cuantificación de estas lecturas.",
+  "source": {
+    "title": "ACHIPIA · Minuta técnica N.º 15 revisada",
+    "dated": "2026-12-27",
+    "published": null,
+    "checkedAt": "2026-12-28T13:13:16-03:00",
+    "index": "https://www.achipia.gob.cl/evaluacion-de-riesgos-durante-la-crisis-de-los-bronces/",
+    "pdf": "https://www.achipia.gob.cl/wp-content/uploads/2026/12/Minuta-Tecnica-N%C2%B015-actualizada-27-12.pdf",
+    "sha256": "081900d6a153983ef815524a6b2cdde66e8d0dc6bc00fd3bcb1b6240a2ba1fe6"
+  },
+  "gatesCalendar": "Abiertas",
+  "note": "La figura 1 de la página 10 identifica manganeso y cadmio totales. ACHIPIA compara el cobre con 0,20 mg/L para riego sin precisar su fracción.",
+  "parameters": [
+    {
+      "code": "Mn",
+      "name": "Manganeso total",
+      "unit": "mg/L"
+    },
+    {
+      "code": "Cux",
+      "name": "Cobre sin fracción informada",
+      "unit": "mg/L"
+    },
+    {
+      "code": "Cd",
+      "name": "Cadmio total",
+      "unit": "mg/L"
+    }
+  ],
+  "sites": [
+    {
+      "code": null,
+      "name": "Bocatoma Las Mercedes",
+      "pointType": "Bocatoma",
+      "samples": [
+        {
+          "time": "17:00",
+          "page": 9,
+          "values": [
+            "0,21",
+            "0,254",
+            "0,0002"
+          ]
+        }
+      ]
+    }
+  ]
+}

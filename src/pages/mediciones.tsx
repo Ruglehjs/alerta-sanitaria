@@ -721,6 +721,10 @@ function StudyChoice({
 function Controls({ model, change }: { model: Model; change: Change }) {
   const { state, study, pairs, pair, days, daysLong } = model
   const { view, period, from, to } = state
+  // Conservar el día al comparar cuando hay más de un programa en el punto.
+  const sameDay = pairs.findIndex(
+    (p) => p.site === state.site && p.days.has(model.display.selected.day),
+  )
   const compare = (i: number) =>
     change({
       view: 'comparar',
@@ -742,7 +746,9 @@ function Controls({ model, change }: { model: Model; change: Change }) {
           {!!pairs.length && (
             <button
               aria-pressed={view === 'comparar'}
-              onClick={() => compare(pair ? pairs.indexOf(pair) : 0)}
+              onClick={() =>
+                compare(pair ? pairs.indexOf(pair) : Math.max(0, sameDay))
+              }
             >
               <RiArrowLeftRightLine />
               Comparar
@@ -971,9 +977,11 @@ export default function Measurements({
       ? 'El CEA tomó una muestra diaria por punto del 9 al 23 de diciembre de 2026.'
       : study.mode !== 'labs'
         ? study.id === 'anam' && selected.slot
-          ? selected.slot === 'Tarde'
-            ? 'Ronda parcial del 25 de diciembre, antes de la reapertura. ACHIPIA no precisó la hora.'
-            : 'Muestra de la mañana, antes de la reapertura. La ronda de la tarde está incompleta.'
+          ? selected.time
+            ? 'Agua de riego en la bocatoma. La hora corresponde a la toma en Chile.'
+            : 'Ronda de la ' +
+              selected.slot.toLowerCase() +
+              '. ACHIPIA no precisó la hora.'
           : study.id === 'siss'
             ? 'Agua cruda. Para volver a captar, el manganeso debe mantenerse bajo 0,6 mg/L.'
             : topics[topic].text
