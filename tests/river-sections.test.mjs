@@ -251,3 +251,21 @@ test('La ficha conjunta sigue abriendo las muestras de cada cauce sin reenviar u
     '/rios/loa/cronologia',
   )
 })
+
+test('Los símbolos de cada portada regional usan la referencia y la cota de la toma original', () => {
+  const byId = new Map(samples.map((r) => [r.caso + '/' + sampleId(r), r]))
+  for (const c of cases) {
+    const { cover } = get(c.id)
+    for (const option of cover) {
+      const { result } = regionalReport(c, option, cover)
+      for (const point of result.week) {
+        const row = byId.get(c.id + '/' + point.id)
+        assert.equal(point.mark.tone, reference(row).tone)
+        assert.equal(
+          point.mark.qualifier,
+          row.signo === '=' ? undefined : row.signo,
+        )
+      }
+    }
+  }
+})

@@ -173,6 +173,7 @@ export function RegionalHero({
                     type="button"
                     className="weekDay"
                     data-selected={point.selected}
+                    data-tone={point.mark?.tone}
                     title={[
                       r.parametro,
                       point.label + ' ' + result.unit,

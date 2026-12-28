@@ -130,20 +130,31 @@ export function regionalReport(
   const scale =
     Math.max(...entries.map((p) => p.amount ?? p.bound ?? 0), ...levels, 0) || 1
   const y = (n: number) => 100 * (1 - n / scale)
-  const week = entries.map(({ day, hour, id, label, amount, bound }, i) => ({
-    day,
-    id,
-    label,
-    selected: id === sampleId(r),
-    tick: independent
-      ? laboratory(peers[i].sample)
-      : sameDay && hour
-        ? hour + ' h'
-        : date(day, false),
-    secondLine: differentYears ? day.slice(0, 4) : undefined,
-    top: amount == null ? null : y(amount),
-    boundary: bound === undefined ? undefined : y(bound),
-  }))
+  const week = entries.map(
+    ({ day, hour, id, label, amount, bound, qualifier }, i) => ({
+      mark: {
+        tone: reference({
+          ...r,
+          valor: amount ?? bound!,
+          signo: qualifier ?? '=',
+        }).tone,
+        qualifier,
+      },
+      atLimit: levels.length === 1 && amount === levels[0],
+      day,
+      id,
+      label,
+      selected: id === sampleId(r),
+      tick: independent
+        ? laboratory(peers[i].sample)
+        : sameDay && hour
+          ? hour + ' h'
+          : date(day, false),
+      secondLine: differentYears ? day.slice(0, 4) : undefined,
+      top: amount == null ? null : y(amount),
+      boundary: bound === undefined ? undefined : y(bound),
+    }),
+  )
   return {
     title: current.nombre,
     place: shortPlace(r, current.nombre),

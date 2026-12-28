@@ -175,7 +175,7 @@ function Values({ display }: { display: Display }) {
                         ? labName(p)
                         : p.time || 'Sin hora'}
                     </span>
-                    <b>{pretty(p)}</b>
+                    <b data-tone={verdict(display, p).tone}>{pretty(p)}</b>
                     <PairStatus display={display} reading={p} />
                   </div>
                 ))}

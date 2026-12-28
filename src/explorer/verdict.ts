@@ -1,3 +1,4 @@
+import type { Mark, ReadingTone } from '@/readingMarks'
 import { exceedance, num } from '@/data'
 import { assess, referenceFor } from '@/irrigation'
 import { unconfirmedFraction } from '@/aportes/monitoreo'
@@ -127,5 +128,27 @@ export function verdict(
       : irrigation && (parameter === 'mnd' || parameter === 'cud')
         ? 'El límite de riego se aplica al total.'
         : 'No se indica un límite para este parámetro.',
+  }
+}
+
+const tones: Record<Verdict['tone'], ReadingTone> = {
+  above: 'high',
+  within: 'ok',
+  neutral: 'unknown',
+}
+
+export function readingMark(
+  display: Display,
+  reading: Reading,
+  regionalTone?: ReadingTone,
+): Mark {
+  return {
+    tone: regionalTone ?? tones[verdict(display, reading).tone],
+    qualifier:
+      reading.value === null
+        ? reading.raw.startsWith('>')
+          ? '>'
+          : '<'
+        : undefined,
   }
 }

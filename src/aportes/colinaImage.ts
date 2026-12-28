@@ -4,6 +4,7 @@ import { describe, format, type Moment, type Record2019 } from './colina'
 export async function colinaImage(data: Record2019, at: Moment) {
   const { ctx, color, first, second, ink, muted, text, line, header, finish } =
     await chartCanvas()
+  const curve = color('chart-first')
   const { when, readings, unit, detail } = describe(data, at)
   header('Archivo histórico')
   text('Archivos filtrados de Anglo American', 64, 197, 35, first)
@@ -17,7 +18,7 @@ export async function colinaImage(data: Record2019, at: Moment) {
       x,
       538,
       75,
-      i ? second : first,
+      i ? second : curve,
       460,
       true,
     )
@@ -50,7 +51,7 @@ export async function colinaImage(data: Record2019, at: Moment) {
     ? [data.entrada, data.salida]
     : [data.acumulado]
   ).entries()) {
-    ctx.strokeStyle = ctx.fillStyle = j ? second : first
+    ctx.strokeStyle = ctx.fillStyle = j ? second : curve
     ctx.beginPath()
     ctx.setLineDash(j ? [12, 8] : [])
     ctx.lineWidth = 4

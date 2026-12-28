@@ -1,3 +1,6 @@
+import { MarkKey } from '@/components/MarkKey'
+import { markLabels, type ReadingTone } from '@/readingMarks'
+import { readingMark } from './verdict'
 import { useMemo, type InputHTMLAttributes, type ReactNode } from 'react'
 import {
   PlotFrame,
@@ -18,6 +21,7 @@ type Props = {
   display: Display
   seriesKey: string
   onCloseCompare?: () => void
+  regionalTones?: Map<Reading, ReadingTone>
   entries: Reading[]
   onPick: (r: Reading) => void
 }
@@ -36,6 +40,7 @@ function MeasurementPlot({
   entries,
   onPick,
   onCloseCompare,
+  regionalTones,
 }: Props) {
   const { primary, secondary, selected, reference } = display
   const guide =
@@ -57,6 +62,12 @@ function MeasurementPlot({
   const { width, height, id } = size
   const sets = secondary ? [primary, secondary] : [primary]
   const rows = sets.flatMap((s) => s.points)
+  const marks = new Map(
+    rows.map((r) => [r, readingMark(display, r, regionalTones?.get(r))]),
+  )
+  const atLimit = rows.some((r) => r.value === reference?.value)
+  const labelsByTone = markLabels(!!range, atLimit)
+  const colorFor = (r: Reading) => 'var(--reading-' + marks.get(r)!.tone + ')'
   const a = primary.points[0],
     b = primary.points.at(-1)!
   const days = dayNumber(b.day) - dayNumber(a.day) + 1
@@ -202,7 +213,9 @@ function MeasurementPlot({
           (labs.length ? selected.sample + ' · ' : '') +
           stamp(selected) +
           ' · ' +
-          measurement(selected),
+          measurement(selected) +
+          ' · ' +
+          labelsByTone[marks.get(selected)!.tone],
         onKeyDown: (e) => {
           const moves: Record<string, number> = {
             Home: 0,
@@ -256,7 +269,7 @@ function MeasurementPlot({
                     textAnchor="middle"
                     fontWeight="650"
                     fontSize={small ? 10.5 : 14}
-                    fill={picked ? 'var(--sun)' : 'var(--ink)'}
+                    fill={r ? colorFor(r) : 'var(--silver)'}
                   >
                     {r?.raw ?? '—'}
                   </text>
@@ -265,7 +278,8 @@ function MeasurementPlot({
                     y={base + 40}
                     textAnchor="middle"
                     fontSize={small ? 10 : 13}
-                    fill={picked ? 'var(--sun)' : undefined}
+                    fill={picked ? 'var(--ink)' : undefined}
+                    fontWeight={picked ? 700 : undefined}
                   >
                     {short(d)}
                   </text>
@@ -294,7 +308,7 @@ function MeasurementPlot({
                   y={base + 24}
                   fontSize={small ? 11 : 13}
                   fontWeight={v === selectedTick ? 700 : undefined}
-                  fill={v === selectedTick ? 'var(--highlight)' : undefined}
+                  fill={v === selectedTick ? 'var(--ink)' : undefined}
                   textAnchor={
                     labs.length ||
                     ticks.length === 1 ||
@@ -340,6 +354,11 @@ function MeasurementPlot({
               Rango de riego · {num(range.min, 1)} a {num(range.max, 1)}
             </span>
           )}
+          <MarkKey
+            marks={[...marks.values()]}
+            range={!!range}
+            atLimit={atLimit}
+          />
           {secondary ? (
             <button className="ex-closeCompare" onClick={onCloseCompare}>
               Volver a una serie
@@ -428,18 +447,13 @@ function MeasurementPlot({
                     labs.length ? r.sample : study.short,
                     stamp(r),
                     measurement(r),
+                    labelsByTone[marks.get(r)!.tone],
                   ].join(' · ')}
                   layer={layer}
                   base={base}
                   size={size}
                   selected={selectedDay}
-                  qualifier={
-                    r.value === null
-                      ? r.raw.startsWith('>')
-                        ? '>'
-                        : '<'
-                      : undefined
-                  }
+                  mark={marks.get(r)}
                 >
                   {!!labs.length && !secondary && !selectedDay && (
                     <text
@@ -450,7 +464,7 @@ function MeasurementPlot({
                           ? -36
                           : -12
                       }
-                      fill="var(--ink)"
+                      fill={colorFor(r)}
                       paintOrder="stroke"
                       stroke="var(--graph)"
                       strokeWidth={5}
@@ -472,6 +486,7 @@ function MeasurementPlot({
           key={seriesKey + ':' + cursor}
           label={label}
           w={w}
+          color={colorFor(selected)}
           warning={compressed ? selectedX : undefined}
           annotation={annotation}
         />

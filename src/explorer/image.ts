@@ -1,3 +1,5 @@
+import { drawMark, drawMarkKey } from '@/share/marks'
+import { referenceFor } from '@/irrigation'
 import { shareFrame } from '@/share/frame'
 import { date, exceedance, num } from '@/data'
 import {
@@ -15,7 +17,7 @@ import {
   unique,
 } from './model'
 import type { Display, Reading } from './types'
-import { verdict } from './verdict'
+import { readingMark, verdict } from './verdict'
 
 const sans = '"IBM Plex Sans", sans-serif'
 const condensed = '"Barlow Condensed", sans-serif'
@@ -89,34 +91,17 @@ function painter(ctx: CanvasRenderingContext2D) {
     ctx.stroke()
     ctx.setLineDash([])
   }
-  function mark(
-    x: number,
-    y: number,
-    radius: number,
-    second: boolean,
-    below = false,
-  ) {
+  function mark(x: number, y: number, radius: number, second: boolean) {
     const color = second ? comparison : first
     ctx.beginPath()
-    if (below) {
-      ctx.moveTo(x - radius, y - radius * 0.65)
-      ctx.lineTo(x + radius, y - radius * 0.65)
-      ctx.lineTo(x, y + radius)
-      ctx.closePath()
-    } else if (second) {
-      ctx.moveTo(x, y - radius)
-      ctx.lineTo(x + radius, y)
-      ctx.lineTo(x, y + radius)
-      ctx.lineTo(x - radius, y)
-      ctx.closePath()
-    } else {
-      ctx.arc(x, y, radius, 0, 2 * Math.PI)
-    }
+    if (second) ctx.setLineDash([6, 4])
+    ctx.arc(x, y, radius, 0, 2 * Math.PI)
     ctx.lineWidth = 3
     ctx.strokeStyle = color
     ctx.fillStyle = color
-    if (below || second) ctx.stroke()
+    if (second) ctx.stroke()
     else ctx.fill()
+    ctx.setLineDash([])
   }
 
   const fade = ctx.createLinearGradient(0, 734, 0, 974)
@@ -132,12 +117,12 @@ function painter(ctx: CanvasRenderingContext2D) {
     ctx.fill()
     line(x, y, endX, endY, first, 4)
   }
-  return { text, line, mark, segment, palette }
+  return { ctx, color, text, line, mark, segment, palette }
 }
 
 function chart(
   display: Display,
-  { text, line, mark, segment, palette }: ReturnType<typeof painter>,
+  { ctx, color, text, line, segment, palette }: ReturnType<typeof painter>,
 ) {
   const { primary, secondary, selected, reference } = display
   const { ink, muted, grid, limit } = palette
@@ -188,8 +173,18 @@ function chart(
   }
   const start = position(first)
   const end = position(last)
+  const guide =
+    primary.study.area === 'rio' || primary.study.area === 'riego'
+      ? referenceFor({ code: selected.parameter, unit: display.unit })
+      : undefined
+  const levels = reference
+    ? [reference.value]
+    : guide?.kind === 'range'
+      ? [guide.min, guide.max]
+      : []
   const peak = Math.max(
-    reference?.value ?? 0,
+    0,
+    ...levels,
     ...points.map((p) => p.value ?? p.limit ?? 0),
   )
   const x = (p: Reading) =>
@@ -204,12 +199,12 @@ function chart(
     line(147, y(tick), 961, y(tick), grid, 2, [5, 7])
     text(num(tick), 128, y(tick) + 8, 24, muted, 500, 118, 'right')
   }
-  if (reference)
+  for (const level of levels)
     line(
       147,
-      y(reference.value),
+      y(level),
       agencyPair(display) ? 554 : 961,
-      y(reference.value),
+      y(level),
       limit,
       3,
       [12, 9],
@@ -248,12 +243,13 @@ function chart(
       segment(x(prev), y(prev.value), x(p), y(p.value))
     })
   }
+  const marks = []
   for (const [index, group] of series.entries()) {
     for (const p of group.points) {
       const level = p.value ?? p.limit
       if (level === null) continue
       const active = secondary ? p.day === selected.day : p === selected
-      const radius = active ? 11 : points.length > 40 ? 4 : 7
+      const radius = active ? 13 : points.length > 40 ? 5 : 10
       if (labs.length && !secondary)
         text(
           p.raw,
@@ -265,15 +261,30 @@ function chart(
           210,
           'center',
         )
-      mark(
+      const mark = readingMark(display, p)
+      marks.push(mark)
+      drawMark(
+        ctx,
+        mark,
         x(p),
         y(level),
-        index ? radius + 4 : radius,
-        !!index,
-        p.limit !== null,
+        radius,
+        color('--reading-' + mark.tone),
+        palette.paper,
+        active,
+        index ? palette.second : undefined,
       )
     }
   }
+  drawMarkKey(
+    ctx,
+    marks,
+    levels.length === 2,
+    points.some((p) => p.value === reference?.value),
+    1074,
+    palette.paper,
+    muted,
+  )
   const ticks = labs.length
     ? primary.points
     : start === end
@@ -340,7 +351,7 @@ export async function measurementImage(display: Display, labels: Labels) {
   const { area, parameter, norm } = labels
   const { canvas, ctx, header, finish } = await shareFrame()
   const draw = painter(ctx)
-  const { text, mark } = draw
+  const { text } = draw
   const { paper, ink, muted, first, second, limit, readings } = draw.palette
   ctx.fillStyle = paper
   ctx.fillRect(0, 0, canvas.width, canvas.height)
@@ -416,7 +427,7 @@ export async function measurementImage(display: Display, labels: Labels) {
           ? series.label
           : series.study.title
       const color = index ? second : first
-      mark(x + 12, 430, 11, !!index)
+      draw.mark(x + 12, 430, 11, !!index)
       text(name, x + 38, 441, 33, color, 650, 418)
       if (day.length <= 5) {
         const compact = day.length > 2
@@ -486,14 +497,21 @@ export async function measurementImage(display: Display, labels: Labels) {
   }
 
   chart(display, draw)
-  text(norm, 64, 1097, 30, reference ? limit : muted, 590)
-  const censored = (p: Reading) => p.limit !== null
-  if (primary.points.some(censored) || secondary?.points.some(censored)) {
-    mark(76, 1140, 10, false, true)
+  text(norm, 64, 1117, 30, reference ? limit : muted, 590)
+  const bounds = [...primary.points, ...(secondary?.points ?? [])].filter(
+    (p) => p.limit !== null,
+  )
+  if (bounds.length) {
+    const gt = bounds.some((p) => p.raw.startsWith('>'))
+    const lt = bounds.some((p) => !p.raw.startsWith('>'))
     text(
-      '«<» indica un valor menor que la cota marcada.',
-      105,
-      1150,
+      gt && lt
+        ? '«<» y «>» indican cotas, no valores exactos.'
+        : gt
+          ? '«>» indica un valor mayor que la cota marcada.'
+          : '«<» indica un valor menor que la cota marcada.',
+      64,
+      1160,
       28,
       muted,
       500,
@@ -508,7 +526,7 @@ export async function measurementImage(display: Display, labels: Labels) {
             agencyColumn(selected.parameter) +
             '» de la DGA no especifica la fracción.',
       64,
-      1150,
+      1160,
       27,
       muted,
     )
@@ -520,7 +538,7 @@ export async function measurementImage(display: Display, labels: Labels) {
       partial && partial !== selected
         ? short(partial.day) + ' · ' + partialMaximum(partial)
         : 'Máximos diarios'
-    text(missing > 0 ? note + ' · ' + gaps : note, 64, 1150, 28, muted)
+    text(missing > 0 ? note + ' · ' + gaps : note, 64, 1160, 28, muted)
   } else {
     const note = labs
       ? 'Resultados por laboratorio · Sin hora informada'
@@ -530,7 +548,7 @@ export async function measurementImage(display: Display, labels: Labels) {
           ? 'Lecturas puntuales'
           : 'Muestras puntuales'
     const local = selected.time && (!secondary || differentSites)
-    text(local ? note + ' · Hora de Chile' : note, 64, 1150, 28, muted)
+    text(local ? note + ' · Hora de Chile' : note, 64, 1160, 28, muted)
   }
   const context = display.monitoring
     ? 'Lugares según planilla filtrada 544889 · Fila 70'

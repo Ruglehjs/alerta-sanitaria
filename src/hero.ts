@@ -1,13 +1,15 @@
 import { date, exceedance } from './data'
+import type { Mark, ReadingTone } from './readingMarks'
 import photos from './riverPhotos.json'
 import landscapes from './rios/paisajes.json'
 
 export const coverPhotos = { ...photos, ...landscapes }
-export type CoverTone = 'high' | 'ok' | 'unknown'
 export type CoverPoint = {
   day: string
   label: string
   top: number | null
+  mark?: Mark
+  atLimit?: boolean
   boundary?: number
   tick?: string
   secondLine?: string
@@ -51,7 +53,7 @@ export function coverReading({
   name: string
   amount: string
   unit: string
-  tone: CoverTone
+  tone: ReadingTone
   status: 'above' | 'below' | 'within' | 'unknown'
   limit: string | null
   maximum?: number

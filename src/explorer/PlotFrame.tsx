@@ -1,3 +1,4 @@
+import { markShape, type Mark } from '@/readingMarks'
 import {
   useEffect,
   useId,
@@ -103,7 +104,7 @@ export function PlotFrame({
         >
           <defs>
             <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-              <stop stopColor="var(--sun)" stopOpacity=".28" />
+              <stop stopColor="var(--sun)" stopOpacity=".15" />
               <stop offset="1" stopColor="var(--sun)" stopOpacity=".02" />
             </linearGradient>
           </defs>
@@ -227,7 +228,7 @@ export function PlotPoint({
   selected,
   size,
   title,
-  qualifier,
+  mark,
   children,
 }: {
   x: number
@@ -237,15 +238,18 @@ export function PlotPoint({
   selected: boolean
   size: number
   title: string
-  qualifier?: '<' | '>'
+  mark?: Mark
   children?: ReactNode
 }) {
-  const color = layer ? 'var(--sky)' : 'var(--sun)'
+  const series = layer ? 'var(--sky)' : 'var(--sun)'
+  const color = mark ? 'var(--reading-' + mark.tone + ')' : series
+  const shape = mark ? markShape(mark) : layer ? 'diamond' : 'circle'
+  const hollow = shape === 'open' || !!mark?.qualifier
   return (
     <g
       style={{ '--rise': base - y + 'px' } as CSSProperties}
       transform={`translate(${x} ${y})`}
-      fill={selected ? color : 'var(--graph)'}
+      fill={hollow || (!mark && !selected) ? 'var(--graph)' : color}
     >
       <title>{title}</title>
       {children}
@@ -258,15 +262,30 @@ export function PlotPoint({
           fill={color}
         />
       )}
-      <g className="ex-point">
-        {qualifier ? (
+      <g
+        className="ex-point"
+        data-tone={mark?.tone}
+        data-shape={shape}
+        stroke={hollow || !mark ? color : 'var(--graph)'}
+        strokeWidth={hollow || !mark ? 2 : 1}
+      >
+        {layer > 0 && mark && (
+          <circle
+            r={size + 3.5}
+            fill="none"
+            stroke={series}
+            strokeWidth={1.7}
+            strokeDasharray="4 2"
+          />
+        )}
+        {mark?.qualifier ? (
           <path
             d="M-4 -3 H4 L0 4 Z"
-            transform={qualifier === '>' ? 'rotate(180)' : undefined}
+            transform={mark.qualifier === '>' ? 'rotate(180)' : undefined}
             fill="var(--graph)"
             strokeWidth={1.5}
           />
-        ) : layer ? (
+        ) : shape === 'diamond' ? (
           <rect
             transform="rotate(45)"
             x={-size}
@@ -287,10 +306,12 @@ export function PlotAnnotation({
   w,
   annotation,
   warning,
+  color = 'var(--sun)',
 }: {
   label: { x: number; y: number }
   w: number
   annotation: string
+  color?: string
   warning?: number
 }) {
   return (
@@ -301,12 +322,12 @@ export function PlotAnnotation({
         width={w}
         height="23"
         rx="4"
-        fill={warning !== undefined ? 'var(--chart-warning)' : 'var(--sun)'}
+        fill={color}
       />
       {warning !== undefined && (
         <path
           d={'M' + (warning - 4) + ' ' + (label.y + 22) + 'h8l-4 5z'}
-          fill="var(--chart-warning)"
+          fill={color}
         />
       )}
       <text

@@ -10,13 +10,13 @@ Ejemplos de descarga en [Inicio](imagenes/compartir-inicio.png) y [Mediciones](i
 
 ## Cambiar los colores
 
-La paleta activa es **Rojo**. Los atributos `data-paleta="rojo"` y `class="dark"` de [index.html](../index.html) activan el modo oscuro en todas las rutas, salvo si el visitante ya eligió el modo claro. Los colores se editan en [src/themes.css](../src/themes.css). La cabecera, el icono de la pestaña, las curvas y las descargas de **Compartir** siguen el modo claro u oscuro. La base de Petróleo pasa a blanco en claro y negro en oscuro. El rojo identifica la marca y las acciones. La cifra se destaca en rojo si el resultado queda fuera de la referencia.
+La paleta activa es **Rojo**. Los atributos `data-paleta="rojo"` y `class="dark"` de [index.html](../index.html) activan el modo oscuro en todas las rutas, salvo si el visitante ya eligió el modo claro. Los colores se editan en [src/themes.css](../src/themes.css). La cabecera, el icono de la pestaña, las curvas y las descargas de **Compartir** siguen el modo claro u oscuro. La base de Petróleo pasa a blanco en claro y negro en oscuro. El rojo identifica la marca y las acciones. En los gráficos, la línea gris azulada une las muestras y la línea discontinua marca la referencia. Cada cifra y cada símbolo describen solo esa toma. El rombo rojo indica que está fuera de la referencia. El círculo verde indica que está dentro, incluido el límite. Un círculo vacío en gris indica que no se puede concluir. Los triángulos huecos conservan la dirección de «<» y «>» y no se unen a la curva. Al comparar, un anillo discontinuo identifica las muestras de la segunda serie.
 
 Con `npm run dev`, abre por ejemplo `/?paleta=carbon`. Puedes navegar y cambiar de modo. La prueba dura mientras esté abierto ese documento. Abre `/` de nuevo para volver a Rojo. La edición pública ignora el parámetro y Compartir lo omite.
 
-Estas cinco paletas usan una base neutra. El logo y la curva principal comparten color. El botón usa otro tono para que el texto siga siendo legible. Los colores son adaptaciones de las siguientes escalas.
+Estas cinco paletas usan una base neutra. En Rojo, la curva usa #526477 en claro y #A6B9CA en oscuro. En las otras cuatro, el logo y la curva principal comparten color. El botón usa otro tono para que el texto siga siendo legible. Los colores son adaptaciones de las siguientes escalas.
 
-| Valor de `paleta` | Gráfico y logo en claro / oscuro | Botón en claro / oscuro | Referencia |
+| Valor de `paleta` | Logo en claro / oscuro | Botón en claro / oscuro | Referencia |
 | --- | --- | --- | --- |
 | `rojo` | `#B31224` / `#FF6068` | `#CC172B` en ambos modos | Adaptación de Petróleo |
 | `carbon` | `#0043CE` / `#78A9FF` | `#0F62FE` en ambos modos | [IBM Carbon · azul](https://carbondesignsystem.com/data-visualization/color-palettes/) |
@@ -44,8 +44,9 @@ Para cambiar la paleta del sitio, modifica `data-paleta` en la etiqueta `<html>`
 | Fondo, paneles y texto | `--paper`, `--panel`, `--ink` y `--quiet` |
 | Bordes de controles y separadores | `--input-border`, `--rule` y `--line2` |
 | Cifra de portada, lectura y valor compartido, según la comparación | `--reading-high`, `--reading-ok` y `--reading-unknown` |
-| Curva principal, ilustraciones y gráfico del PNG | `--highlight` y `--on-highlight` |
+| Ilustraciones y acentos de marca | `--highlight` y `--on-highlight` |
 | Botones de Compartir y descarga | `--action`, `--on-action` y `--action-hover` |
+| Curva principal en pantalla y en el PNG | `--chart-first` |
 | Segunda serie | `--chart-second` |
 | Cauces y prestadores del mapa | `--waterway`, `--basin-river` y `--provider-1` a `--provider-10` |
 
