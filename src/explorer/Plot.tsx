@@ -12,7 +12,7 @@ import {
   usePlotSize,
 } from './PlotFrame'
 import { date, exceedance, num } from '@/data'
-import { labName, dayNumber, refLabel, short, unique } from './model'
+import { roundAxis, labName, dayNumber, refLabel, short, unique } from './model'
 import { agencyPair } from '@/aportes/monitoreo'
 import { referenceFor } from '@/irrigation'
 import type { Display, Reading } from './types'
@@ -85,13 +85,10 @@ function MeasurementPlot({
   const small = width < 490
   const labs = primary.study.mode === 'labs' ? unique(rows.map(labName)) : []
   // Si falta la hora de una ronda, mostrar las categorías en orden, sin interpolar.
-  const rounds =
-    days === 1 && rows.some((p) => !p.time && p.slot)
-      ? unique(rows.map((p) => p.time || p.slot))
-      : []
+  const rounds = roundAxis(rows)
   const axis = (p: Reading) =>
     rounds.length
-      ? rounds.indexOf(p.time || p.slot)
+      ? rounds.findIndex((r) => r.point === p)
       : labs.length
         ? labs.indexOf(labName(p))
         : position(p, times)
@@ -117,7 +114,8 @@ function MeasurementPlot({
   // La distancia entre fechas de muestreo es irregular. Reservamos siempre
   // ambos extremos y dejamos espacio para el texto entre dos marcas.
   const ticks: number[] = []
-  const gap = years ? (small ? 74 : 84) : small ? 46 : 57
+  const gap =
+    years || (rounds.length && days > 1) ? (small ? 74 : 84) : small ? 46 : 57
   for (const v of labels) {
     const prev = ticks.at(-1)
     if (
@@ -321,7 +319,7 @@ function MeasurementPlot({
                           : 'middle'
                   }
                 >
-                  {rounds[v] ||
+                  {rounds[v]?.label ||
                     labs[v] ||
                     time ||
                     date(

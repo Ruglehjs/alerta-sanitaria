@@ -17,6 +17,7 @@ import report from '../../public/data/reporte-mapocho.json'
 import maipo from './data/maipo-2026-12-20.json'
 import government from './data/gob-2026-12-24.json'
 import readings from './data/gob-2026-12-25.json'
+import report28 from './data/gob-2026-12-28.json' with { type: 'json' }
 import report27 from './data/gob-2026-12-27.json' with { type: 'json' }
 import report26 from './data/gob-2026-12-26.json' with { type: 'json' }
 import { assemble, loadSeries, type Explorer } from './series'
@@ -322,6 +323,7 @@ export function Sources({
                 url={report27.bulletin}
                 label="Lectura del 27 a las 07:00"
               />
+              <Original url={report28.figure} label="Gráfico del 28 · 07:00" />
               <Original url={report27.figure} label="Gráfico del 27" />
               <Original url={report26.figure} label="Gráfico del 26" />
               <Original
@@ -368,9 +370,9 @@ export function Sources({
               <h2>Reabrieron las 19 bocatomas de riego</h2>
               <p>
                 Según el Gobierno, la DGA confirmó la reapertura el 26 de
-                diciembre. Mallarauco reabrió el 24. La apertura de las demás
-                comenzó el 25 a las 21:50. El balance no precisa cuándo empezó
-                el riego en cada predio.
+                diciembre. Salud autorizó la apertura de Mallarauco el 24. La
+                apertura de las demás comenzó el 25 a las 21:50. El balance no
+                precisa cuándo empezó el riego en cada predio.
               </p>
               <div className="ex-links">
                 <Original url={governmentUpdate26} label="Gobierno · 26 dic" />
@@ -384,21 +386,27 @@ export function Sources({
             </aside>
           </>
         )}
-        {study.id === 'dga' && site === 'RM-LA' && (
-          <aside className="ex-call">
-            <h2>DGA · Siete tomas en afluentes</h2>
-            <p>
-              El informe 418/26 incluye siete puntos del 15 de diciembre. Los
-              Almendros no figura en esa campaña.
-            </p>
-            <a
-              className="ex-action"
-              href={studyURL('dga', 'Estero Plomito', metal)}
-            >
-              Explorar esta campaña <RiArrowRightLine />
-            </a>
-          </aside>
-        )}
+        {study.id === 'dga' &&
+          site === 'RM-LA' &&
+          ['mn', 'mnd', 'cu', 'cud', 'cd', 'as', 'fe', 'mo', 'ph'].includes(
+            metal,
+          ) && (
+            <aside className="ex-call">
+              <h2>DGA · Siete tomas en afluentes</h2>
+              <p>
+                El informe 418/26 incluye siete puntos del 15 de diciembre. Los
+                Almendros no figura en esa campaña.
+              </p>
+              <a
+                className="ex-action"
+                href={
+                  studyURL('dga', 'Estero Plomito', metal) + '&fecha=2026-12-15'
+                }
+              >
+                Explorar esta campaña <RiArrowRightLine />
+              </a>
+            </aside>
+          )}
         {study.mode !== 'labs' && ['riego', 'rio'].includes(study.area) && (
           <a className="ex-action ex-jump" href="/fuentes#once">
             11 de diciembre · ¿Por qué hay tres cifras de manganeso?
@@ -455,7 +463,7 @@ export function Sources({
                     {src.id === 'nsca'
                       ? ' · Informe 423/26'
                       : src.id === 'dga'
-                        ? ' · Incluye 418/26'
+                        ? ' · Incluye 418/26, 429/26 y 430/26'
                         : ''}
                   </small>
                 </span>

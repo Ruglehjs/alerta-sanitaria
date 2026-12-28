@@ -4,7 +4,8 @@ import { Source } from '@/components/Source'
 import december24 from '@/explorer/data/gob-2026-12-24.json'
 import december25 from '@/explorer/data/gob-2026-12-25.json'
 import december26 from '@/explorer/data/gob-2026-12-26.json' with { type: 'json' }
-import current from '@/explorer/data/gob-2026-12-27.json' with { type: 'json' }
+import current from '@/explorer/data/gob-2026-12-28.json' with { type: 'json' }
+import december27 from '@/explorer/data/gob-2026-12-27.json' with { type: 'json' }
 import previous from '../../public/data/reporte-mapocho.json'
 
 // La edición del 23 permanece disponible con su noticia y su descarga original.
@@ -35,8 +36,10 @@ export const mapocho = {
   chart: december24.peak.url,
   figure: december25.figure,
   figure26: december26.figure,
-  figure27: current.figure,
-  balance27: current.bulletin,
+  figure28: current.figure,
+  intake27: december27.intake,
+  figure27: december27.figure,
+  balance27: december27.bulletin,
   intake26: december26.intake,
   balance:
     'https://www.gob.cl/noticias/los-bronces-gobierno-presenta-querella-contra-anglo-american-y-o/',
@@ -109,6 +112,10 @@ export function IntakeReport() {
         <details>
           <summary>Lecturas anteriores y fuentes</summary>
           <p>
+            El {date(mapocho.intake27.day, false)} a las {mapocho.intake27.time}{' '}
+            h, la SISS informó {mapocho.intake27.value} {unit}.
+          </p>
+          <p>
             El {date(mapocho.intake26.day, false)} a las{' '}
             <ReportTime on={mapocho.intake26.day} at={mapocho.intake26.time} />{' '}
             h, la SISS informó {mapocho.intake26.value} {unit}.
@@ -145,7 +152,8 @@ export function IntakeReport() {
           </p>
           <div className="flex flex-wrap gap-x-4">
             <Source href={mapocho.url}>Reporte Mapocho · Gob.cl</Source>
-            <Source href={current.bulletin}>Gobierno · 27 dic, 07:00</Source>
+            <Source href={mapocho.figure28}>Gráfico del 28 dic · 07:00</Source>
+            <Source href={mapocho.balance27}>Gobierno · 27 dic, 07:00</Source>
             <Source href={mapocho.figure27}>Gráfico del 27 dic</Source>
             <Source href={december26.bulletin}>Gobierno · 26 dic, 07:00</Source>
             <Source href={mapocho.figure26}>Gráfico del 26 dic</Source>

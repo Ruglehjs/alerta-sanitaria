@@ -18,6 +18,19 @@ class ReaderTests(unittest.TestCase):
         self.feed = 'https://dga.mop.gob.cl/feed/'
         self.note = 'https://dga.mop.gob.cl/loa-2026/'
 
+    def test_preliminary_reports_keep_their_own_river(self):
+        data = Path(__file__).resolve().parents[1] / 'public/data/dga-2026-12-28.json'
+        a, b = json.loads(data.read_bytes())['reports']
+        catalog = self.root / 'catalog.json'
+        points = [{'site': 'RM-LA', 'url': a['pdf'] + '#page=3'},
+                  {'site': 'Maipo en Cabimbao', 'url': b['pdf'] + '#page=1'},
+                  {'site': 'Desembocadura del Maipo', 'url': b['pdf'] + '#page=3'}]
+        catalog.write_text(json.dumps(dict(reports=[], events=[], studies=[dict(id='dga', points=points)])))
+        result = registry(catalog)
+        self.assertEqual(result['references'][a['pdf']], ['mapocho'])
+        self.assertEqual(result['references'][b['pdf']], ['maipo'])
+        self.assertNotIn('mapocho', result['lastSample'])
+
     def test_registry_contains_only_reviewed_river_ids(self):
         index = registry()
         self.assertEqual(set(index['rivers']), set(watch.RULES))

@@ -6,6 +6,7 @@ export interface Reading {
   day: string
   time: string
   slot?: string
+  preliminary?: boolean
   parameter: string
   raw: string
   // For censored results keep the reporting threshold, never a substitute value.

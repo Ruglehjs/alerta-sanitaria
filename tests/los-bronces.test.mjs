@@ -457,6 +457,7 @@ test('El plan señala el lugar y el comparador conserva los dos informes del 17 
   const prior = open(agencyPath('mnd', '2026-12-10'))
   assert(agencyPair(prior.display))
   assert.equal(prior.state.peer, 'dga')
+  assert.deepEqual(prior.display.secondary.points.map(p => p.day), ['2026-12-10'])
   assert.equal(prior.display.selected.time, '10:43')
   assert.equal(prior.display.secondary.points[0].time, '11:35')
   assert.equal(prior.display.secondary.points[0].source, 'Informe DGA 411-A/26')

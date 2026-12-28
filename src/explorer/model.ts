@@ -45,6 +45,7 @@ const names: Record<string, string> = {
   fex: 'Hierro',
   as: 'Arsénico total',
   asd: 'Arsénico disuelto',
+  asdicp: 'Arsénico disuelto · ICP-OES',
   asx: 'Arsénico',
   cd: 'Cadmio total',
   cdd: 'Cadmio disuelto',
@@ -64,8 +65,10 @@ const names: Record<string, string> = {
   co: 'Cobalto total',
   cod: 'Cobalto disuelto',
   cox: 'Cobalto',
+  cr: 'Cromo total',
   crd: 'Cromo disuelto',
   crx: 'Cromo',
+  pb: 'Plomo total',
   pbd: 'Plomo disuelto',
   pbx: 'Plomo',
   seleniox: 'Selenio',
@@ -138,6 +141,17 @@ export const order = (a: Reading, b: Reading) =>
   a.day === b.day && a.slot && b.slot && a.slot !== b.slot
     ? a.slot.localeCompare(b.slot, 'es')
     : storageOrder(a, b)
+
+// Un turno sin hora se sitúa por orden de campaña, nunca a medianoche.
+// La misma escala categórica sirve al gráfico y a la descarga.
+export function roundAxis(points: Reading[]) {
+  if (!points.some((p) => p.slot && !p.time)) return []
+  const singleDay = points.every((p) => p.day === points[0].day)
+  return [...points].sort(order).map((p) => ({
+    point: p,
+    label: (singleDay ? '' : p.day.slice(-2) + ' · ') + (p.time || p.slot),
+  }))
+}
 
 export function reference(study: Study, key: string): Reference | undefined {
   // La figura 2 aplica la misma referencia de riego al río y al pozo.
@@ -379,6 +393,7 @@ function matches(
   site: string,
   key: string,
   days: Set<string>,
+  monitoring: boolean,
 ) {
   const pairs: Pair[] = []
   for (const peer of catalog) {
@@ -395,12 +410,20 @@ function matches(
       continue
     for (const other of same ? sitesOf(peer) : [site]) {
       if (same && other === site) continue
-      const shared = calendar(peer, other, key).filter((d) => days.has(d))
+      const shared = calendar(peer, other, key).filter(
+        (d) =>
+          days.has(d) &&
+          (!monitoring ||
+            same ||
+            agencyDates.some((a) => a.peer === peer.id && a.day === d)),
+      )
       if (shared.length)
         pairs.push({
           study: peer,
           site: other,
-          points: series(peer, other, key).filter((p) => days.has(p.day)),
+          points: series(peer, other, key).filter((p) =>
+            shared.includes(p.day),
+          ),
           days: new Set(shared.reverse()),
         })
     }
@@ -479,7 +502,14 @@ export function resolveQuery(catalog: Study[], input: Partial<Selection>) {
     input.to >= from
       ? input.to
       : last
-  const pairs = matches(catalog, study, site, metal, new Set(days)).filter(
+  const pairs = matches(
+    catalog,
+    study,
+    site,
+    metal,
+    new Set(days),
+    monitoring,
+  ).filter(
     (pair) =>
       !monitoring ||
       (pair.site === 'RM-LA' &&

@@ -1188,7 +1188,14 @@ export function questionPlan(
       ...base,
       digest: true,
       note,
-      options: show.filter((e) => e.day === day).slice(0, 4),
+      // Una nueva noticia no debe desplazar las lecturas de portada del mismo día.
+      options: show
+        .filter((e) => e.day === day)
+        .sort(
+          (a, b) =>
+            Number(a.group === 'noticias') - Number(b.group === 'noticias'),
+        )
+        .slice(0, 4),
     }
   }
   if (!query) return base

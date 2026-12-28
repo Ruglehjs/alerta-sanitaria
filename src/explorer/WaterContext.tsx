@@ -1,5 +1,7 @@
 import morning from '../../public/data/riego-2026-12-25-c38.json'
 import evening from '../../public/data/riego-2026-12-25-c39.json'
+import nextMorning from '../../public/data/riego-2026-12-26-c40.json'
+import latest from '../../public/data/riego-2026-12-26-c41.json'
 import previous from '../../public/data/riego-2026-12-23-c26.json'
 import { date, hour } from '@/data'
 import { Irrigation } from '@/components/Irrigation'
@@ -29,9 +31,11 @@ export function GateDetails({ opened = false }: { opened?: boolean }) {
       <div className="ex-provenance">
         <GatesReport />
         <p>
-          ACHIPIA usa un calendario general de cierre del 21 hasta la noche del
-          25. El Gobierno informó que Mallarauco reabrió el 24. Ese calendario
-          no permite fijar la hora de apertura de cada compuerta.
+          ACHIPIA corrigió el calendario del modelo. Considera cierre del 19 al
+          24 y apertura desde el 25. Para la toma del 25 a las 05:40 (C38) es un
+          supuesto. Clasifica C39 a C41 como abiertas. Salud autorizó Mallarauco
+          el 24. La vigencia general desde el 25 no precisa la hora física de
+          cada compuerta.
         </p>
         <p>
           El aviso que pedía evitar el riego con agua de los canales afectados
@@ -39,6 +43,20 @@ export function GateDetails({ opened = false }: { opened?: boolean }) {
           un predio específico, confirma las instrucciones con la autoridad.
         </p>
         <div className="ex-links">
+          <a
+            target="_blank"
+            rel="noreferrer"
+            href="https://www.bcn.cl/leychile/navegar?idNorma=1232077"
+          >
+            DGA · Resolución 2469
+          </a>
+          <a
+            target="_blank"
+            rel="noreferrer"
+            href={latest.source.pdf + '#page=8'}
+          >
+            ACHIPIA · Calendario revisado
+          </a>
           <a target="_blank" rel="noreferrer" href={mapocho.balance27}>
             Gobierno · Estado del riego al 27 dic
           </a>
@@ -83,28 +101,30 @@ export function GateDetails({ opened = false }: { opened?: boolean }) {
 }
 
 const point =
-  '/mediciones?estudio=anam&punto=Bocatoma+Las+Mercedes&fecha=' + morning.day
+  '/mediciones?estudio=anam&punto=Bocatoma+Las+Mercedes&fecha=' + latest.day
 const minute = morning.source.pdf
+const revision = latest.source
 
 export function IrrigationFindings() {
-  const [mn, cu, cd] = morning.sites[0].samples[0].values
-  const [last] = evening.sites[0].samples[0].values
+  const [mn, cu, cd] = latest.sites[0].samples[0].values
+  const [early] = morning.sites[0].samples[0].values
+  const [late, copper] = evening.sites[0].samples[0].values
+  const [intermediate] = nextMorning.sites[0].samples[0].values
   return (
     <>
       <p>
-        En la bocatoma de Las Mercedes, el manganeso total seguía sobre los 0,20
-        mg/L para riego el 25 de diciembre. ANAM midió {mn} mg/L a las 05:40 y{' '}
-        {last} mg/L en la tarde. ACHIPIA no precisó la hora de la segunda toma.
-        Ambas son anteriores a la reapertura.
+        En la bocatoma de Las Mercedes, el manganeso total seguía sobre el
+        límite de riego de 0,20 mg/L. ANAM midió {mn} mg/L el 26 de diciembre a
+        las 17:00.
       </p>
       <p>
-        En la mañana, el cadmio total fue de {cd} mg/L, bajo el límite de 0,010
-        mg/L para riego. Para el cobre, ACHIPIA compara {cu} mg/L con 0,20 mg/L.
-        La cifra es mayor, pero el texto de la toma no identifica la fracción.
+        El cadmio total fue de {cd} mg/L, bajo el límite de 0,010 mg/L. El cobre
+        fue de {cu} mg/L, sobre los 0,20 mg/L que usa ACHIPIA para riego. La
+        minuta no precisa la fracción de cobre de esta toma.
       </p>
       <div className="ex-links">
         <a className="link" href={point + '&parametro=mn&vista=tabla'}>
-          Ver las dos tomas
+          Ver las cuatro tomas
         </a>
         <a className="link" href={point + '&parametro=cux'}>
           Ver cobre
@@ -114,48 +134,75 @@ export function IrrigationFindings() {
         </a>
         <a
           className="link"
-          href={minute + '#page=8'}
+          href={revision.pdf + '#page=9'}
           target="_blank"
           rel="noreferrer"
         >
-          Minuta 15 · pp. 8 y 9
+          Minuta 15 revisada · p. 9
         </a>
       </div>
+      <h3>Qué completó la revisión del 27</h3>
+      <p>
+        El 25, el manganeso total fue de {early} mg/L a las 05:40 y {late} mg/L
+        por la tarde. La entrega del 27 completó las mismas 14 muestras de la
+        tarde (C39). El cobre en esta bocatoma fue de {copper} mg/L, bajo la
+        referencia que usa ACHIPIA. El 26 por la mañana (C40), el manganeso
+        total fue de {intermediate} mg/L. No se precisó la hora de C39 ni de
+        C40.
+      </p>
+      <p>
+        La primera versión resumía 788 filas de análisis en cinco campañas. La
+        revisión reúne 1.539 en siete campañas (C35 a C41). De los resultados
+        cuantificados, superaron los 0,20 mg/L para riego 68 de 80 de manganeso
+        total y 58 de 81 de cobre total. Ninguno de los 78 de cadmio superó
+        0,010 mg/L.
+      </p>
       <h3>Qué falta por conocer</h3>
       <p>
-        La minuta resume 788 filas de análisis de cinco campañas. Un análisis de
-        varios metales aporta varias filas por muestra. El índice público no
-        incluye la planilla ni los certificados de ANAM para identificar cada
-        resultado por punto y hora.
+        El consolidado de ACHIPIA reúne 5.800 registros de análisis en 42
+        campañas. Una muestra puede aportar varias filas. El índice no incluye
+        la planilla ni los certificados de ANAM para identificar cada resultado.
+        El máximo de manganeso de 1,18 mg/L en Mallarauco carece de punto y hora
+        precisos.
       </p>
       <p>
-        En las 14 muestras de la tarde (C39) faltaban arsénico, cadmio, cobre,
-        plomo y zinc. El canal Esperanza Bajo estaba seco desde el 23. Eso no
-        indica una concentración de cero. La minuta no incluye tomas posteriores
-        a la reapertura.
+        La toma de Las Mercedes del 26 a las 00:00 sigue sin resultado. La
+        planilla que describe la minuta llega al 26 a las 20:20. Esperanza Bajo
+        volvió a tener agua esa mañana. Los días en que el canal estaba seco
+        quedan sin valor. Hay lecturas de conductividad que ACHIPIA pide revisar
+        con el laboratorio.
       </p>
       <p>
-        Según ACHIPIA, superaron los 0,20 mg/L de la NCh 1333 para riego 40 de
-        48 resultados cuantificados de manganeso total y 26 de 35 de cobre
-        total. El máximo de manganeso de 1,18 mg/L en Mallarauco no tiene hora
-        ni punto preciso en ese resumen.
+        ACHIPIA distingue la bocatoma de la toma dentro del canal aunque
+        compartan identificador en C37 y C38. El duplicado del 24 a las 15:15
+        sirve para control. En Lo Aguirre los metales totales difieren entre un
+        43 % y un 143 % en ambos puntos a la misma hora. En los disueltos la
+        diferencia alcanza un 20 %.
       </p>
       <div className="ex-links">
         <a
           className="link"
-          href={minute + '#page=6'}
+          href={revision.pdf + '#page=7'}
           target="_blank"
           rel="noreferrer"
         >
-          Campañas y vacíos · pp. 6 y 7
+          Campañas y vacíos · pp. 7 y 8
         </a>
         <a
           className="link"
-          href={minute + '#page=11'}
+          href={revision.pdf + '#page=12'}
           target="_blank"
           rel="noreferrer"
         >
-          Recuento · p. 11
+          Recuento · p. 12
+        </a>
+        <a
+          className="link"
+          href={minute + '#page=8'}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Versión del 26 · pp. 8 y 9
         </a>
       </div>
       <h3>Qué corrigió ACHIPIA en Mallarauco</h3>
@@ -168,11 +215,17 @@ export function IrrigationFindings() {
         mañana, el manganeso total había sido de 0,081 mg/L.
       </p>
       <p>
-        El cuadro de la minuta 15 corrige la probabilidad estimada de superar el
-        límite de manganeso para riego. En Mallarauco pasó de 2,2 % a 44,9 % y
-        en Lo Aguirre de 66,8 % a 44,8 %. La minuta 14 pública agrupaba ambos
-        canales. Para Las Mercedes, el modelo del 25 por la mañana estima 68,5 %
-        para manganeso y 61,5 % para cobre.
+        Para el escenario del 25, ACHIPIA corrigió la probabilidad estimada de
+        superar el límite de manganeso para riego. En Mallarauco pasó de 2,2 % a
+        44,9 % y en Lo Aguirre de 66,8 % a 44,8 %. La minuta 14 pública agrupaba
+        ambos canales. Para Las Mercedes, el modelo del 25 por la mañana estima
+        68,5 % para manganeso y 61,5 % para cobre.
+      </p>
+      <p>
+        Con la toma de la tarde del 26, el modelo estima para manganeso 29,6 %
+        en Mallarauco, 29,5 % en Lo Aguirre y 52,1 % en Las Mercedes. Para cobre
+        en Las Mercedes estima 57,4 %. ACHIPIA advierte que el modelo puede
+        subestimar las concentraciones observadas aguas abajo.
       </p>
       <p>
         Estos porcentajes se refieren al agua de riego. No indican la
@@ -181,6 +234,22 @@ export function IrrigationFindings() {
         cosecha.
       </p>
       <div className="ex-links">
+        <a
+          className="link"
+          href={revision.pdf + '#page=22'}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Corrección revisada · p. 22
+        </a>
+        <a
+          className="link"
+          href={revision.pdf + '#page=10'}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Modelo del 26 · pp. 10 y 11
+        </a>
         <a
           className="link"
           href={minute + '#page=20'}
@@ -213,10 +282,13 @@ export function IrrigationFindings() {
         </a>
       </div>
       <p>
-        La minuta 15 está fechada el {date(morning.source.dated)}. La
-        consultamos el {date(morning.source.checkedAt)} a las{' '}
-        {hour(morning.source.checkedAt)} h de Chile. El índice no precisa la
-        fecha de publicación.
+        La primera versión de la minuta 15 está fechada el{' '}
+        {date(morning.source.dated)}. La consultamos el{' '}
+        {date(morning.source.checkedAt)} a las {hour(morning.source.checkedAt)}{' '}
+        h de Chile. La revisión está fechada el {date(revision.dated)}. La
+        consultamos el {date(revision.checkedAt)} a las{' '}
+        {hour(revision.checkedAt)} h de Chile. El índice no precisa la fecha de
+        publicación.
       </p>
     </>
   )

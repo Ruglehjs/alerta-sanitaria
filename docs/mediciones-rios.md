@@ -220,7 +220,7 @@ La planilla contiene 2.821 resultados de 626 muestras. El sitio muestra 800 resu
 | 24 | 13:19 | Las Condes | <0,016 | — | — | 136 |
 | 24 | 06:53 | Las Condes | <0,016 | — | — | 205 |
 
-El [mapa de filas](../src/explorer/data/red-filas-2026-12-26.json) conserva los 775 resultados de la versión anterior. Hay 771 correspondencias únicas por comuna, minuto, metal, operador y valor. En Las Condes, dos muestras del 27 de noviembre a las 12:20 y dos del 8 de diciembre a las 10:30 coinciden en esos campos. Todos esos resultados son de manganeso <0,016 mg/L. Los enlaces conservan las cuatro lecturas por orden de fila. Falta el original del 26 para confirmar la identidad dentro de cada par. El enlace anterior ya devuelve los bytes del 27. Quedan fuera de la web los identificadores y domicilios.
+El [mapa de filas](../src/explorer/data/red-filas-2026-12-26.json) conserva los 775 resultados de la versión anterior. Hay 771 correspondencias únicas por comuna, minuto, metal, operador y valor. En Las Condes, dos muestras del 27 de noviembre a las 12:20 y dos del 8 de diciembre a las 10:30 coinciden en esos campos. Todos esos resultados son de manganeso <0,016 mg/L. El 27 se usó el orden de fila para distinguir estas lecturas. El 28 se recuperó la copia del 26 y se verificaron los 775 identificadores de muestra y parámetro contra la planilla del 27. Se confirmó el par de noviembre y se corrigió el de diciembre. La fila 971 remite a la 1416 y la 1778 a la 1412. Quedan fuera de la web los identificadores y domicilios.
 
 Huellas SHA-256 de la edición del 27
 
@@ -292,7 +292,9 @@ El procedimiento de esa edición se conserva en el commit `0f85734` y en la [cor
 
 ### Riego
 
-El [cotejo del 27 de diciembre](cotejo-2026-12-27.md) incorpora tres resultados históricos de BC7 del 20 y cuatro de la bocatoma del 25. Son 159 lecturas de riego de ANAM, incluidas las 152 del corte anterior. La última ronda es parcial. El registro distingue la fecha de cada toma de la fecha de la minuta.
+El [cotejo del 28 de diciembre](cotejo-2026-12-28.md) completa la C39 sobre las mismas muestras y agrega C40 y C41. Las 167 lecturas de ANAM llegan al 26 por la tarde. La fuente de manganeso de C39 se conserva en `parameters[].source`. Las otras dos cifras de esa toma vienen de la revisión del 27.
+
+El [cotejo del 27 de diciembre](cotejo-2026-12-27.md) incorpora tres resultados históricos de BC7 del 20 y cuatro de la bocatoma del 25. Son 159 lecturas de riego de ANAM, incluidas las 152 del corte anterior. En ese corte la última ronda era parcial. El registro distingue la fecha de cada toma de la fecha de la minuta.
 
 #### Corte hasta la mañana del 23 de diciembre
 

@@ -159,6 +159,9 @@ export async function checkSeries(base, browser) {
         'main[data-ready=true] .ex-step label > span',
       )
       const earlier = page.getByRole('button', { name: 'Medición anterior' })
+      await current.filter({ hasText: '28 dic · 07:00' }).waitFor()
+      await page.locator('.ex-reading').filter({ hasText: '0,391' }).waitFor()
+      await earlier.press('Enter')
       await current.filter({ hasText: '27 dic · 07:00' }).waitFor()
       await page.locator('.ex-reading').filter({ hasText: '0,470' }).waitFor()
       await earlier.press('Enter')
@@ -180,8 +183,23 @@ export async function checkSeries(base, browser) {
       await current.filter({ hasText: '25 dic · 19:00' }).waitFor()
 
       await page.goto(new URL('/alimentos?tab=muestreos', base).href)
-      await current.filter({ hasText: '25 dic · Tarde' }).waitFor()
       const plot = page.locator('.ex-graph')
+      await current.filter({ hasText: '26 dic · 17:00' }).waitFor()
+      // Las rondas sin hora ocupan posiciones propias en vez de caer a medianoche.
+      const coords = await plot
+        .locator('svg .ex-point')
+        .evaluateAll((nodes) =>
+          nodes.map(
+            (n) => n.parentElement.getAttribute('transform').split(' ')[0],
+          ),
+        )
+      assert.equal(new Set(coords).size, 4)
+      await plot.locator('.ex-reading').filter({ hasText: '0,21' }).waitFor()
+      await earlier.press('Enter')
+      await current.filter({ hasText: '26 dic · Mañana' }).waitFor()
+      await plot.locator('.ex-reading').filter({ hasText: '0,231' }).waitFor()
+      await earlier.press('Enter')
+      await current.filter({ hasText: '25 dic · Tarde' }).waitFor()
       await plot.locator('.ex-reading').filter({ hasText: '0,230' }).waitFor()
       await earlier.press('Enter')
       await current.filter({ hasText: '25 dic · 05:40' }).waitFor()
@@ -209,7 +227,9 @@ export async function checkSeries(base, browser) {
       const waterCsv = (await readFile(await water.path(), 'utf8'))
         .trim()
         .split(/\r?\n/)
-      assert.equal(waterCsv.length, 3)
+      assert.equal(waterCsv.length, 5)
+      assert.match(waterCsv[3], /"2026-12-26";"".*"0,231".*C40.*#page=9/)
+      assert.match(waterCsv[4], /"2026-12-26";"17:00".*"0,21".*C41.*#page=9/)
       assert.match(waterCsv[1], /"05:40".*"0,312".*C38.*#page=8/)
       assert.match(waterCsv[2], /"2026-12-25";"".*"0,230".*C39.*#page=9/)
       assert.deepEqual(errors, [])

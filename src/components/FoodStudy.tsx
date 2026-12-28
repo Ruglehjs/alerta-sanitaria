@@ -112,6 +112,16 @@ export function FoodStudy() {
         <div className="foodScope">
           <div>
             <p>
+              El{' '}
+              <Source href={mapocho.balance27}>
+                balance del 27 de diciembre
+              </Source>{' '}
+              aclaró que las cerca de 800 lechugas del predio de María Pinto se
+              destinaban al consumo familiar. No se vendían. Esa cifra describe
+              el cultivo. El balance no informó el resultado de la
+              contramuestra.
+            </p>
+            <p>
               El 26 de diciembre, el Minsal informó que la restricción seguía
               solo en el predio de María Pinto donde se tomó la muestra de
               lechuga. Para los demás predios, la medida quedó suspendida.

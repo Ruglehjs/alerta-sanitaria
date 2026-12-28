@@ -1202,7 +1202,7 @@ async function checkInterface() {
         await topic('Riego')
         await p.locator('.ex-graph').waitFor()
         assert.equal(await p.locator('.ex-canals').isVisible(), false)
-        await p.locator('.ex-reading').filter({ hasText: '0,230' }).waitFor()
+        await p.locator('.ex-reading').filter({ hasText: '0,21' }).waitFor()
         await p
           .getByRole('combobox', { name: 'Canal', exact: true })
           .selectOption({ label: 'Mallarauco' })
@@ -1239,10 +1239,10 @@ async function checkInterface() {
         const irrigation = p.getByRole('region', { name: 'Agua de riego' })
         const tab = (name) => p.getByRole('tab', { name, exact: true }).click()
         assert.equal(await irrigation.locator('.barRow').count(), 1)
-        assert.match(await irrigation.innerText(), /0,230/)
+        assert.match(await irrigation.innerText(), /0,21/)
         assert.equal(
           await irrigation.locator('.channelBar time').innerText(),
-          'Tarde',
+          '17:00',
         )
         assert.equal(await irrigation.locator('.channelBar span').count(), 1)
         await btn(/Historial de muestreos/).click()
