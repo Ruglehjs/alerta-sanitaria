@@ -40,7 +40,9 @@ export function RiverWeek({
           metal={metal}
           onChange={(next) => visit(riverPath(station, next))}
         />
-        <small>mg/L</small>
+        <small>
+          <span className="weekDuration">7 días · </span>mg/L
+        </small>
         <a href={ficha} target="_blank" rel="noreferrer">
           Expediente SMA
         </a>

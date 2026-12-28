@@ -101,11 +101,6 @@
     height: 48%;
   }
 }
-@media (max-width: 384px) {
-  #askWater > span > span {
-    display: none;
-  }
-}
 @media (max-width: 375px) {
   .hero[data-question] .wrap {
     gap: 22px;
@@ -164,6 +159,168 @@
   }
   .heroActions :is(.share, a) {
     min-height: 44px;
+  }
+}
+.weekDuration {
+  display: none;
+}
+/* En teléfono, los dos controles comparten fila por encima de la lectura.
+   Conservan el mismo valor y el mismo menú al cambiar la orientación. */
+@media (max-width: 680px) {
+  #askWater {
+    font-size: clamp(14px, 3.86vw, 16px);
+    letter-spacing: -0.018em;
+    gap: 8px;
+    padding-left: 14px;
+  }
+  #askWater > svg {
+    flex: none;
+    width: 23px;
+  }
+  .hero[data-question='cover']:has(.riverWeek) {
+    min-height: calc(100svh - var(--header) - var(--dock));
+  }
+  .hero[data-question='cover'] .riverWeek {
+    --plot: clamp(55px, 27svh - 155px, 116px);
+  }
+  .weekDuration {
+    display: inline;
+  }
+  .hero[data-question='cover'] .wrap {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'title title'
+      'place parameter'
+      'date actions'
+      'reading reading'
+      'unit source'
+      'plot plot';
+    gap: 0 10px;
+    padding-block: clamp(26px, 4.3svh, 48px) 30px;
+  }
+  .hero[data-question='cover'] .riverHeading {
+    grid-area: title;
+    padding-bottom: clamp(44px, 7svh, 80px);
+  }
+  .askCover {
+    margin-top: clamp(24px, 3.8svh, 44px);
+  }
+  .hero[data-question='cover']
+    :is(.heroSample, .samplePlace, .riverWeek, .riverWeek figcaption) {
+    display: contents;
+  }
+  .hero[data-question='cover']
+    :is(.samplePlace, figcaption)
+    > :is([data-slot='select-trigger'], .singleReading) {
+    width: 100%;
+    height: auto;
+    min-height: 46px;
+    justify-content: flex-start;
+    gap: 6px;
+    font-size: clamp(12px, 3.45vw, 15px);
+    text-transform: none;
+    letter-spacing: normal;
+    line-height: 1.22;
+    text-align: left;
+  }
+  .hero .samplePlace > :is([data-slot='select-trigger'], .singleReading) {
+    grid-area: place;
+  }
+  .hero figcaption > :is([data-slot='select-trigger'], .singleReading) {
+    grid-area: parameter;
+  }
+  .hero [data-slot='select-value'] {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    -webkit-line-clamp: unset;
+  }
+  .hero [data-slot='select-trigger'] svg:last-child {
+    margin-left: auto;
+  }
+  .hero .samplePlace .sampleDate {
+    grid-area: date;
+    grid-column: 1 / -1;
+    justify-self: start;
+    align-self: center;
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    letter-spacing: 0;
+    font-size: 13px;
+    text-transform: none;
+    margin-top: 16px;
+  }
+  .hero .sampleDate > span {
+    font-size: 13px;
+    letter-spacing: 0;
+  }
+  .hero[data-question='cover'] .heroActions {
+    grid-area: actions;
+    width: auto;
+    justify-self: end;
+    margin-top: 16px;
+  }
+  .heroActions .share {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: 50%;
+  }
+  .heroActions :is(.shareLabel, .measurementLink) {
+    display: none;
+  }
+  .hero .sampleResult,
+  .hero .coverLoading,
+  .hero .heroMessage {
+    grid-area: reading;
+  }
+  .hero[data-question='cover'] .heroNumber {
+    margin-top: 0;
+  }
+  .hero .riverWeek figcaption small {
+    grid-area: unit;
+    align-self: center;
+  }
+  .hero .riverWeek figcaption a {
+    grid-area: source;
+    justify-self: end;
+  }
+  .hero .riverWeek figcaption :is(small, a) {
+    margin-top: clamp(12px, 2.2svh, 24px);
+  }
+  .hero .weekPlot {
+    grid-area: plot;
+    margin-top: 6px;
+  }
+}
+@media (min-width: 380px) and (max-width: 680px) {
+  .hero .riverWeek figcaption [data-slot='select-trigger'] svg:first-child {
+    display: block;
+  }
+}
+@media (max-width: 379px) {
+  #askWater > svg,
+  .hero .samplePlace [data-slot='select-trigger'] svg:first-child {
+    display: none;
+  }
+}
+@media (max-width: 680px) and (max-height: 740px) {
+  .hero[data-question='cover'] .wrap {
+    padding-block: 18px;
+  }
+  .hero[data-question='cover'] .riverHeading {
+    padding-bottom: 34px;
+  }
+  .askCover {
+    margin-top: 20px;
+  }
+  .hero[data-question='cover'] .heroActions,
+  .hero .samplePlace .sampleDate {
+    margin-top: 9px;
+  }
+  .hero .riverWeek figcaption :is(small, a) {
+    margin-top: 5px;
   }
 }
 @media (min-width: 850px) {

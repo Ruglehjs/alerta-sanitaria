@@ -101,7 +101,9 @@ En el teléfono, la [barra fija al pie](imagenes/mapocho-movil.png) permite ir a
 
 El chat se abre desde cualquier sección. Si ya conversaste, se abre el último hilo con su borrador. Puedes cambiar de sección o de río y seguir la conversación. Para preguntar sobre la nueva selección, usa **Nuevo chat**.
 
-En Inicio, **Pregunta a la IA** abre una consulta a pantalla completa sobre el río y el lugar seleccionados. El campo queda listo para escribir. Hay tres sugerencias para empezar. En las estaciones de la SMA con suficientes tomas, **Analizar gráfico** usa el parámetro y las fechas del gráfico visible.
+En celular, la estación y el parámetro comparten una fila bajo el acceso al chat. El botón de compartir queda al lado de la fecha. **Mediciones** en la barra inferior conserva la selección al abrir el detalle.
+
+En Inicio, **Pregunta a la IA sobre este caso…** abre una consulta a pantalla completa sobre el río y el lugar seleccionados. El campo queda listo para escribir. Hay tres sugerencias para empezar. En las estaciones de la SMA con suficientes tomas, **Analizar gráfico** usa el parámetro y las fechas del gráfico visible.
 
 En desarrollo, [A](http://127.0.0.1:4297/?propuesta=a) centra la entrada bajo el nombre del río. [B](http://127.0.0.1:4297/?propuesta=b) muestra primero la medición. Ambas conservan la selección de lugar y parámetro, el gráfico y **Compartir medición**.
 

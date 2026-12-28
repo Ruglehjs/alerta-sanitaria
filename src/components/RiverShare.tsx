@@ -23,7 +23,8 @@ export function RiverShare({ report, path }: Props) {
           aria-label="Compartir medición"
           disabled={!report.result}
         >
-          <Share2 /> Compartir <span>medición</span>
+          <Share2 /> <span className="shareLabel">Compartir</span>{' '}
+          <span>medición</span>
         </Button>
       </DialogTrigger>
       <DialogContent className="shareSheet">

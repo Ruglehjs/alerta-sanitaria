@@ -194,7 +194,7 @@ try {
     if ((await theme.getAttribute('aria-checked')) !== String(dark))
       await theme.click()
     await page.locator('#askWater').click()
-    const field = page.getByRole('textbox', { name: 'Tu pregunta sobre el agua' })
+    const field = page.getByRole('textbox', { name: 'Tu pregunta sobre este caso' })
     await field.waitFor()
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })

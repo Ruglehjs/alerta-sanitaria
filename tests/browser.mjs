@@ -67,6 +67,7 @@ async function checkInterface() {
   for (const [width, height] of [
     [390, 844],
     [1440, 900],
+    [440, 956],
     [375, 812],
     [768, 1024],
     [320, 680],
@@ -245,7 +246,38 @@ async function checkInterface() {
     }
     assert.equal(await sections.locator('ul > li').count(), 5)
     assert.equal(await p.locator('a[href="/links"]').count(), 0)
-    assert.equal(await p.locator('.bullet svg:first-child').count(), 1)
+    assert.equal(await p.locator('.bullet, .hero .intakeReport').count(), 0)
+    assert.equal(
+      await p.locator('.hero .measurementLink').isVisible(),
+      width > 680,
+    )
+    const shareButton = btn('Compartir medición')
+    assert.equal(
+      await shareButton.locator('.shareLabel').isVisible(),
+      width > 680,
+    )
+    if (width <= 680) {
+      const boxes = async (selector) =>
+        p.locator(selector).evaluateAll((nodes) =>
+          nodes.map((el) => {
+            const { x, y, width, height } = el.getBoundingClientRect()
+            return { x, y, width, height }
+          }),
+        )
+      const [place, parameter] = await boxes(
+        '.hero [data-slot="select-trigger"]',
+      )
+      assert.equal(place.y, parameter.y)
+      assert(place.x + place.width < parameter.x)
+      const [ask] = await boxes('#askWater')
+      assert(place.y - ask.y - ask.height >= 32)
+      const button = await shareButton.boundingBox()
+      assert(button.height >= 44 && button.width >= 44)
+      const [author, github] = await boxes('footer .projectLinks a')
+      assert.equal(author.y, github.y)
+      assert(github.width >= 44 && github.height >= 44)
+      assert(github.x + github.width <= width)
+    }
     assert(
       await p.evaluate(() =>
         ['IBM Plex Sans', 'Barlow Condensed'].every((name) =>
@@ -440,7 +472,10 @@ async function checkInterface() {
         /SF-PMS\?metal=cu/,
       )
       await p.keyboard.press('Escape')
-      const full = p.getByRole('link', { name: 'Ver mediciones', exact: true })
+      const full =
+        width <= 680
+          ? p.locator('.mobileTabs').getByRole('link', { name: 'Mediciones' })
+          : p.getByRole('link', { name: 'Ver mediciones', exact: true })
       await full.click()
       await p.waitForURL('**/mediciones?estacion=SF-PMS&metal=cu')
       const advanced = p.locator('.ex-advanced > summary')
@@ -595,6 +630,14 @@ async function checkInterface() {
           innerHeight,
       )
       await study.waitFor()
+      // Esperar el ajuste de la fecha al abrir el panel antes de medir
+      // el desplazamiento de un cambio de vista independiente.
+      await p.evaluate(
+        () =>
+          new Promise((done) =>
+            requestAnimationFrame(() => requestAnimationFrame(done)),
+          ),
+      )
       if (width === 390) {
         await audit('opciones de mediciones')
         const header = await p.locator('header.siteHeader').boundingBox()

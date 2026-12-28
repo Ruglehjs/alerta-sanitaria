@@ -442,7 +442,12 @@ export async function checkRivers(base, browser) {
       )
       await page.keyboard.press('Escape')
       await focused(button('Compartir medición'))
-      await hero.locator('.dataLink').press('Enter')
+      const measurements =
+        width <= 680
+          ? page.locator('.mobileTabs a[href*="mediciones"]')
+          : hero.locator('.dataLink')
+      assert.equal(await measurements.getAttribute('href'), details)
+      await measurements.press('Enter')
       await page.waitForURL(location(details))
       assert.equal(await value.textContent(), '<0,007 mg/L')
       await page.goBack()

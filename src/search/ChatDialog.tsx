@@ -317,7 +317,7 @@ export default function ChatDialog({
                 <AskMark />
                 {originLabel}
               </p>
-              <h3>¿Qué quieres saber del agua?</h3>
+              <h3>¿Qué quieres saber de este caso?</h3>
               <ChatForm
                 key={query}
                 first

@@ -32,12 +32,14 @@ export function ChatForm({
         rows={1}
         name="texto"
         aria-label={
-          first ? 'Tu pregunta sobre el agua' : 'Continuar la conversación'
+          first ? 'Tu pregunta sobre este caso' : 'Continuar la conversación'
         }
         autoComplete="off"
         maxLength={140}
         enterKeyHint="send"
-        placeholder={first ? 'Escribe tu pregunta…' : 'Sigue preguntando…'}
+        placeholder={
+          first ? 'Pregunta a la IA sobre este caso…' : 'Sigue preguntando…'
+        }
         defaultValue={first ? (prefill ?? draft) : ''}
         onInput={
           first
