@@ -13,14 +13,13 @@ import {
   type Initial,
   type PageComponent,
 } from './navigation'
-import { RiMegaphoneFill, RiTimeFill as Clock3 } from '@remixicon/react'
+import { RiTimeFill as Clock3 } from '@remixicon/react'
 import { Button } from '@/components/ui/button'
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
 import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Separator } from '@/components/ui/separator'
 import { date, hour, ficha } from './data'
-import { alertDecree } from './sources'
 import { riverReport } from './riverReport'
 import { sampleId } from './rios/model'
 import { isInvestigation } from './aportes/informe'
@@ -129,26 +128,6 @@ export function App({
             {links.find((l) => l[0] === page)?.[1]} · {river.nombre}
           </h1>
         ) : null}
-        {id === 'mapocho' &&
-          page !== 'contacto' &&
-          page !== 'rios' &&
-          page !== 'datos-importantes' && (
-            <aside className="bullet">
-              <a
-                className="wrap"
-                href={alertDecree}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <RiMegaphoneFill size={20} />
-                <span>
-                  <b>Alerta sanitaria en la Región Metropolitana</b>
-                  <small>Decreto 100 · 22 dic 2026</small>
-                </span>
-                <strong>Ver decreto</strong>
-              </a>
-            </aside>
-          )}
         <div className={regionalCover ? 'regionalLanding' : 'wrap'}>
           {page === 'zona' && river.id !== 'mapocho' && (
             <aside className="notice" aria-label="Cobertura de Mi comuna">
@@ -231,20 +210,22 @@ export function App({
         <Separator />
         <div>
           <span>
-            Alerta Sanitaria · Proyecto ciudadano independiente · Hora de
-            Santiago, Chile
+            Alerta Sanitaria · Proyecto ciudadano independiente{' '}
+            <span className="footerTime">Hora de Santiago, Chile</span>
           </span>
           <div className="footerLinks">
             <a href={scopedPath(id, 'fuentes')}>Fuentes y metodología</a>
             <a href={scopedPath(id, 'contacto')}>Contacto</a>
-            <a
-              href="https://www.instagram.com/elrulodev/"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Un proyecto de <b>@elrulodev</b>
-            </a>
-            <Repository compact />
+            <div className="projectLinks">
+              <a
+                href="https://www.instagram.com/elrulodev/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Un proyecto de <b>@elrulodev</b>
+              </a>
+              <Repository compact />
+            </div>
           </div>
         </div>
       </footer>

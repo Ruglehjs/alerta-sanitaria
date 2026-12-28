@@ -493,7 +493,7 @@ export async function checkChat(base, browser) {
       if (width === 390 || width === 768) await page.getByRole('switch').click()
       const launch = page.locator('#askWater')
       const first = page.getByRole('textbox', {
-        name: 'Tu pregunta sobre el agua',
+        name: 'Tu pregunta sobre este caso',
       })
       const chat = page.locator('dialog[data-chat]')
       const center = async (el) => {
@@ -513,8 +513,15 @@ export async function checkChat(base, browser) {
         0,
       )
       await center(launch)
+      const prompt = 'Pregunta a la IA sobre este caso…'
+      assert.equal(await launch.innerText(), prompt)
       const home = page.url()
       await launch.click()
+      assert.equal(await first.getAttribute('placeholder'), prompt)
+      assert.equal(
+        await chat.locator('.askIntro h3').innerText(),
+        '¿Qué quieres saber de este caso?',
+      )
       await page.keyboard.type('Mi borrador')
       await first.waitFor()
       assert(await focus(first))

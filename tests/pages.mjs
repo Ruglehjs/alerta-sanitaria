@@ -808,7 +808,9 @@ test('San Enrique mantiene su fuente y sus horas fuera de las series de laborato
   assert.match(intakeCard, /Contingencia-Mapocho\/e5\.png/)
   assert.match(intakeCard, /Grafico_25dic\.png/)
   assert.match(intakeCard, /Grafico_manganeso_web\.png/)
-  assert(!home.split('class="bullet"')[0].includes('intakeReport'))
+  assert(!home.includes('class="bullet"'))
+  assert(home.indexOf('class="hero"') >= 0)
+  assert(home.indexOf('class="hero"') < home.indexOf('class="intakeReport"'))
   for (const name of ['snapshot', 'dga', 'riego', 'potable']) {
     assert(!file('data/' + name + '.json').includes(url))
   }

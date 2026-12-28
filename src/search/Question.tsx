@@ -79,9 +79,7 @@ export function Question({
         onClick={(event) => openChat(event.currentTarget, 'new')}
       >
         <AskMark />
-        <span>
-          Pregunta a la IA<span> sobre el agua</span>…
-        </span>
+        <span>Pregunta a la IA sobre este caso…</span>
         <span className="askArrow">
           <RiArrowUpLine size={23} aria-hidden />
         </span>

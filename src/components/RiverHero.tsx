@@ -99,7 +99,7 @@ export function HeroLayout({
             )}
           </div>
           {result ? (
-            <div aria-live="polite" aria-atomic="true">
+            <div className="sampleResult" aria-live="polite" aria-atomic="true">
               <div className="heroReading" key={station + metal}>
                 <span className="sr-only">
                   Última medición de {report.name}
@@ -162,7 +162,7 @@ export function HeroLayout({
             <RiverShare key={sharePath} report={report} path={sharePath} />
           )}
           {result || loading ? (
-            <a className="dataLink" href={detailsPath}>
+            <a className="dataLink measurementLink" href={detailsPath}>
               Ver mediciones <RiArrowRightLine />
             </a>
           ) : (

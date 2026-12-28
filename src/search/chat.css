@@ -407,6 +407,10 @@ dialog[data-chat] .askEdit {
   .chatCaption button span {
     display: none;
   }
+  .askIntro textarea::placeholder {
+    font-size: clamp(13px, 4vw, 16px);
+    letter-spacing: -0.015em;
+  }
   .askIntro {
     padding-bottom: 12dvh;
   }

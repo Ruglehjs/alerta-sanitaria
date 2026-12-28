@@ -559,7 +559,7 @@ header.siteHeader {
     color: var(--color-primary);
   }
 }
-.heroActions .share span {
+.heroActions .share span:last-child {
   margin-left: -5px;
 }
 .heroActions :is(a, .share) svg {
@@ -595,7 +595,7 @@ header.siteHeader {
   }
 }
 @media (max-width: 1040px) {
-  .heroActions .share span {
+  .heroActions .share span:last-child {
     display: none;
   }
   .heroActions {
