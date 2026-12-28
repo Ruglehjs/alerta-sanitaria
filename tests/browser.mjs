@@ -444,6 +444,40 @@ async function checkInterface() {
           })
           .click()
       }
+      if (process.env.PAGES_TEST && width === 390) {
+        // El primer documento llega después de la elección del parámetro.
+        const slow = '**/rio/SF-PMS'
+        const release = Promise.withResolvers()
+        const lateResponse = p.waitForResponse(slow)
+        await p.route(
+          slow,
+          async (route) => {
+            await release.promise
+            await route.continue()
+          },
+          { times: 1 },
+        )
+        try {
+          const changing = p.waitForRequest(slow)
+          await choose('Estación de monitoreo', /SF-PMS/)
+          await changing
+          await choose('Parámetro del río', 'Cobre total')
+          await p.waitForURL('**/rio/SF-PMS?metal=cu')
+        } finally {
+          release.resolve()
+        }
+        await (await lateResponse).finished()
+        assert.match(await p.locator('.samplePlace').innerText(), /SF-PMS/)
+        assert.equal(
+          await p
+            .locator('.mobileTabs a[href*="mediciones"]')
+            .getAttribute('href'),
+          '/mediciones?estacion=SF-PMS&metal=cu',
+        )
+        await p.goBack()
+        await p.waitForURL(base)
+        await p.locator('.samplePlace').getByText('Los Almendros').waitFor()
+      }
       await choose('Parámetro del río', 'Cobre total')
       await p.waitForURL('**/?metal=cu')
       assert.notEqual(await p.locator('.weekDay b').last().innerText(), amount)
