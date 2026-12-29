@@ -2,7 +2,7 @@ import test from 'node:test'
 import { strict as assert } from 'node:assert'
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { join, relative, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { checkFoodBalance } from './food-balance.mjs'
 import {
@@ -33,6 +33,31 @@ const assets = {
     )
   },
 }
+
+test('Pages incluye los estáticos originales sin duplicarlos en la salida de Vite', () => {
+  const client = '.pages/public'
+  assert(existsSync(join(client, 'index.html')))
+  assert(existsSync(join(client, 'assets')))
+  assert(!existsSync(join(client, 'data')))
+  assert(!existsSync(join(client, 'gota.svg')))
+  const same = (name) =>
+    assert.deepEqual(
+      readFileSync(join(dist, name)),
+      readFileSync(join('public', name)),
+      name,
+    )
+  same('gota.svg')
+  for (const folder of ['territorio', 'geo', 'photos', 'social']) {
+    assert(!existsSync(join(client, folder)), folder)
+    const files = readdirSync(join('public', folder), {
+      recursive: true,
+      withFileTypes: true,
+    })
+    for (const entry of files) {
+      if (entry.isFile()) same(relative('public', join(entry.parentPath, entry.name)))
+    }
+  }
+})
 
 test('Los JSON publicados en data coinciden con el inventario de fuentes de Linux', () => {
   const inventory = (folder) =>

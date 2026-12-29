@@ -27,8 +27,9 @@ import {
   timelinePageSize,
 } from '../.pages/server/entry-server.js'
 
-const base = '.pages/public'
-const data = process.env.ALERTA_DATA || join(base, 'data')
+const client = '.pages/public'
+const publicData = join('public', 'data')
+const data = process.env.ALERTA_DATA || publicData
 const work = resolve(process.env.ALERTA_WORK || '.pages/site')
 const output = join(work, 'dist')
 const read = (file) => readFileSync(file, 'utf8')
@@ -66,7 +67,7 @@ if (
   )
 
 const edition = publication(live, database)
-const template = read(join(base, 'index.html'))
+const template = read(join(client, 'index.html'))
 mkdirSync(work, { recursive: true })
 const stage = mkdtempSync(join(work, 'release-'))
 function write(name, value) {
@@ -82,15 +83,18 @@ function page(path, filename) {
 }
 
 try {
-  for (const name of ['assets', 'territorio', 'data', 'geo', 'photos', 'social', 'gota.svg'])
-    cpSync(join(base, name), join(stage, name), { recursive: true })
+  cpSync(join(client, 'assets'), join(stage, 'assets'), { recursive: true })
+  const files = ['territorio', 'data', 'geo', 'photos', 'social', 'gota.svg']
+  for (const name of files) {
+    cpSync(join('public', name), join(stage, name), { recursive: true })
+  }
   if (release) {
     for (const name of Object.keys(release.files)) {
       if (
         /^data\/(?:archivo\/)?[\w-]+\.json$/.test(name) &&
         name !== 'data/snapshot.json'
       )
-        write(name, source(name.slice(5), join(base, 'data')))
+        write(name, source(name.slice(5), publicData))
     }
   }
   for (const [id, body] of edition.lookups)
@@ -98,7 +102,7 @@ try {
   for (const [id, body] of edition.files) write('series/' + id + '.json', body)
   writeRiverDownloads(edition.rivers, write)
   writeNetworkPages(
-    JSON.parse(source('potable.json', join(base, 'data'))),
+    JSON.parse(source('potable.json', publicData)),
     write,
   )
   write(
