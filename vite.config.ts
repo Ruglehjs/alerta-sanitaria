@@ -18,7 +18,7 @@ function localEdition() {
     return folder
 }
 
-export default defineConfig(({ isSsrBuild }) => ({
+export default defineConfig(({ isSsrBuild, mode }) => ({
   plugins: [
     react(),
     tailwindcss(),
@@ -78,6 +78,7 @@ export default defineConfig(({ isSsrBuild }) => ({
       },
     },
   ],
-  build: { copyPublicDir: !isSsrBuild },
+  // Pages incorpora los archivos públicos una sola vez al armar la edición.
+  build: { copyPublicDir: !isSsrBuild && mode !== 'pages' },
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
 }))
