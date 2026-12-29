@@ -9,6 +9,7 @@ import { date, num, type Metal, type Station } from '@/data'
 import { governmentUpdate25, governmentUpdate26, healthUpdate } from '@/sources'
 import { riverPath } from '@/navigation'
 import { agencyColumn, unconfirmedFraction } from '@/aportes/monitoreo'
+import { magnitude } from '@/irrigation'
 import { Dga } from '@/components/Dga'
 import { Regional } from '@/History'
 import { SampleDetail } from '@/components/SampleDetail'
@@ -26,6 +27,8 @@ import {
   keyAt,
   parameter,
   pretty,
+  reference as studyReference,
+  unit,
   short,
   sitesOf,
   span,
@@ -38,7 +41,8 @@ import {
   type Model,
   type Selection,
 } from './model'
-import type { Reading, Study } from './types'
+import { verdict } from './verdict'
+import type { Display, Reading, Study } from './types'
 
 interface Props {
   model: Model
@@ -83,6 +87,25 @@ function SourceNote({ study, row: r }: { study: Study; row: Reading }) {
   )
 }
 
+// La ficha compacta guarda cada parámetro con su valor original. Para
+// comparar una segunda fila hay que usar su propia fracción, unidad y límite.
+function SampleValue({ display, row }: { display: Display; row: Reading }) {
+  const result = verdict({
+    ...display,
+    selected: row,
+    unit: unit(row.parameter),
+    reference: studyReference(display.primary.study, row.parameter),
+  })
+  return (
+    <td data-tone={result.tone}>
+      {pretty(row)}
+      {result.tone === 'above' && (
+        <small className="block">{result.title}</small>
+      )}
+    </td>
+  )
+}
+
 export function StudyDetails({
   model,
   explorer,
@@ -93,11 +116,17 @@ export function StudyDetails({
   const [open, setOpen] = useState(false)
   const [download, setDownload] = useState<'idle' | 'loading' | 'error'>('idle')
   const point = selected.certificate
-  const samples = selected.siblings?.map(([parameter, raw, row]) =>
-    parameter === selected.parameter
-      ? selected
-      : { ...selected, parameter, raw, row },
-  ) ?? [selected]
+  const samples = selected.siblings?.map(([parameter, raw, row]) => {
+    if (parameter === selected.parameter) return selected
+    return {
+      ...selected,
+      parameter,
+      raw,
+      row,
+      value: magnitude(raw),
+      limit: raw.startsWith('<') ? magnitude(raw.slice(1).trim()) : null,
+    }
+  }) ?? [selected]
   async function exportPeriod() {
     if (state.view !== 'tabla' || model.pages < 2) return downloadCsv(display)
     setDownload('loading')
@@ -160,7 +189,7 @@ export function StudyDetails({
                       {parameter(p.parameter)}
                     </button>
                   </td>
-                  <td>{pretty(p)}</td>
+                  <SampleValue row={p} display={display} />
                 </tr>
               ))}
             </tbody>

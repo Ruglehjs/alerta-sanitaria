@@ -1,36 +1,61 @@
 import { useRef, type ReactNode } from 'react'
-import { RiArrowRightLine } from '@remixicon/react'
+import {
+  RiArrowDownSLine,
+  RiArrowRightLine,
+  RiCalendarLine,
+} from '@remixicon/react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ficha } from '@/data'
-import { coverPhotos, type CoverReport } from '@/hero'
+import type { CoverReport } from '@/hero'
+import { RiverScene } from './RiverScene'
+import type { RiverOption } from '@/rios/model'
 import type { RiverReport } from '@/riverReport'
 import { RiverShare } from './RiverShare'
-import { riverPath, visit } from '@/navigation'
+import { riverPath, switchRiver, visit } from '@/navigation'
 import { MetalSelect, StationSelect } from './RiverFilters'
 import { RiverWeek } from './RiverWeek'
 
-function Photo({ id }: { id: string }) {
-  const photo = coverPhotos[id as keyof typeof coverPhotos]
-  if (!photo) return null
+export function RiverHeading({
+  river,
+  title,
+  options,
+}: {
+  river: string
+  title: string
+  options: RiverOption[]
+}) {
+  const selected = options.find((o) => o.id === river)
   return (
-    <div className="picture" key={id}>
-      <picture>
-        {id === 'mapocho' && (
-          <source
-            type="image/webp"
-            srcSet="/photos/mapocho-680.webp 680w, /photos/mapocho.webp 1159w"
-            sizes="(max-width: 849px) 100vw, 57vw"
-          />
+    <div className="riverHeading">
+      <div className="riverName">
+        <h1
+          key={river}
+          className={title.length > 13 ? 'heroTitle longTitle' : 'heroTitle'}
+        >
+          {title}
+        </h1>
+        {options.length > 1 && (
+          <label className="coverRiverSelect">
+            <RiArrowDownSLine aria-hidden />
+            <select
+              aria-label="Elegir otro río"
+              value={river}
+              onChange={(e) => visit(switchRiver(e.target.value, 'rio'))}
+            >
+              {!selected && (
+                <option disabled value={river}>
+                  {title}
+                </option>
+              )}
+              {options.map(({ id, nombre }) => (
+                <option key={id} value={id}>
+                  {nombre}
+                </option>
+              ))}
+            </select>
+          </label>
         )}
-        {id === 'yerba-loca' && (
-          <source type="image/webp" srcSet="/photos/yerba-loca.webp" />
-        )}
-        <img
-          src={'/photos/' + id + '.jpg'}
-          alt={photo.name}
-          fetchPriority="high"
-        />
-      </picture>
+      </div>
     </div>
   )
 }
@@ -38,6 +63,7 @@ function Photo({ id }: { id: string }) {
 // La portada del Mapocho y las de los demás ríos usan exactamente la misma
 // composición. Solo cambian las opciones, el período disponible y la fuente.
 export function HeroLayout({
+  options,
   report,
   loading,
   place,
@@ -46,6 +72,7 @@ export function HeroLayout({
   sharePath,
   detailsPath,
 }: {
+  options: RiverOption[]
   report: CoverReport
   loading?: boolean
   place: ReactNode
@@ -55,22 +82,12 @@ export function HeroLayout({
   detailsPath: string
 }) {
   const { river, title, station, metal, result } = report
-  const length = result
-    ? (result.factor?.length ??
-      result.amount.length + result.unit.length * 0.55)
-    : 0
+  const length = result ? result.amount.length + result.unit.length * 0.55 : 0
   return (
-    <div className="hero" data-river={river}>
-      <Photo id={river} />
+    <div className="hero" data-river={river} tabIndex={-1} id="resultado-rio">
       <div className="wrap">
-        <div className="riverHeading">
-          <h1
-            key={river}
-            className={title.length > 13 ? 'heroTitle longTitle' : 'heroTitle'}
-          >
-            {title}
-          </h1>
-        </div>
+        <RiverHeading river={river} title={title} options={options} />
+        <RiverScene key={river} river={river} />
         <div className="heroSample">
           <div className="samplePlace">
             <div className="sampleFilters">
@@ -79,6 +96,7 @@ export function HeroLayout({
             </div>
             {result && (
               <span className="sampleDate">
+                <RiCalendarLine aria-hidden size={16} />
                 <span>Última toma</span>
                 <time dateTime={result.day}>{result.date}</time>
               </span>
@@ -101,36 +119,34 @@ export function HeroLayout({
                       : undefined
                   }
                 >
-                  {result.factor ? (
-                    <>
-                      {result.factor}
-                      <span aria-hidden="true">×</span>
-                      <span className="sr-only"> veces </span>
-                    </>
-                  ) : (
-                    <>
-                      {result.amount}
-                      {result.unit && <small> {result.unit}</small>}
-                    </>
-                  )}
+                  {result.amount}
+                  {result.unit && <small>{' ' + result.unit}</small>}
                 </strong>
-                <div className="heroCaption">{result.caption}</div>
-                <div className="heroReference">
-                  {result.factor && (
-                    <>
-                      En el río <b>{result.measured}</b>
-                      <i />
-                    </>
-                  )}
-                  {result.limit ? (
-                    <>
-                      {result.kind} <b>{result.limit}</b>
-                    </>
-                  ) : (
-                    report.name + ' · Agua superficial'
-                  )}
+                <div className="heroVerdict">
+                  <div className="heroCaption">{result.caption}</div>
+                  <div
+                    className="heroReference"
+                    data-limit={Boolean(result.limit)}
+                  >
+                    {result.factor ? (
+                      <>
+                        <b className="heroFactor">
+                          {result.factor}
+                          <span aria-hidden="true">×</span>
+                          <span className="sr-only"> veces</span>
+                        </b>{' '}
+                        el límite de <b>{result.limit}</b>
+                      </>
+                    ) : result.limit ? (
+                      <>
+                        {result.kind} <b>{result.limit}</b>
+                      </>
+                    ) : (
+                      report.name + ' · Agua superficial'
+                    )}
+                  </div>
+                  {report.note && <p className="heroNote">{report.note}</p>}
                 </div>
-                {report.note && <p className="heroNote">{report.note}</p>}
               </div>
             </div>
           ) : loading ? (
@@ -167,9 +183,11 @@ export function HeroLayout({
 }
 
 export function RiverHero({
+  options,
   report,
   loading,
 }: {
+  options: RiverOption[]
   report: RiverReport
   loading: boolean
 }) {
@@ -196,9 +214,10 @@ export function RiverHero({
 
   return (
     <HeroLayout
+      options={options}
       report={report}
       loading={loading}
-      sharePath={riverPath(station, metal)}
+      sharePath={riverPath(station, metal) + '#resultado-rio'}
       detailsPath={riverPath(station, metal, 'mediciones')}
       place={
         <StationSelect

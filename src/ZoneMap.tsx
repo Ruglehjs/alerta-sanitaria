@@ -4,7 +4,6 @@ import {
   RiSubtractFill as Minus,
   RiAddLine as Plus,
   RiTriangleFill as Triangle,
-  RiWaterFlashFill as Waves,
 } from '@remixicon/react'
 import { Popover as Popup } from 'radix-ui'
 import { Button } from '@/components/ui/button'
@@ -198,6 +197,9 @@ export function ZoneMap({ geo, town, select, point, water, river }: Props) {
   )
   return (
     <figure className="zoneFigure">
+      {water?.areas && !point && (
+        <p className="serviceKey">Cada color identifica una empresa de agua.</p>
+      )}
       <div
         className="zoneMap"
         ref={ref}
@@ -343,9 +345,7 @@ export function ZoneMap({ geo, town, select, point, water, river }: Props) {
                 <Triangle />
               ) : first.id === 'home' ? (
                 <LocateFixed />
-              ) : (
-                <Waves />
-              )}
+              ) : null}
             </button>
           )
           return (
@@ -377,7 +377,7 @@ export function ZoneMap({ geo, town, select, point, water, river }: Props) {
                 {town}
               </span>
               <span>
-                <Waves /> Estación
+                <i className="stationKey" aria-hidden="true" /> Estación
               </span>
               <span>
                 <Triangle /> Tranque

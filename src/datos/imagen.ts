@@ -1,6 +1,6 @@
 import { shareFrame } from '@/share/frame'
 import { drawFigure } from './graficos'
-import { posterFor, type Poster } from './lamina'
+import { countsExceedances, posterFor, type Poster } from './lamina'
 import { left, width, right, type Painter } from './lienzo'
 import type { Insight } from './model'
 import { drawSymbol } from './simbolos'
@@ -29,21 +29,22 @@ function background({ ctx, colors, box }: Painter) {
   ctx.restore()
 }
 
-function mainNumber(p: Painter, poster: Poster, metric: string) {
+function mainNumber(p: Painter, poster: Poster, item: Insight) {
   const { ctx, text, paragraph, colors: c } = p
   const { motif, caption } = poster
   if (!caption) return
-  const value = poster.metric ?? metric
+  const value = poster.metric ?? item.metric
+  const color = countsExceedances(item) ? c.above : c.accent
   if (!motif) {
     // Las barras de cuatro canales y los relojes necesitan más altura.
     const span = poster.figure.kind === 'clocks' ? 390 : 342
-    text(value, left - 2, 500, 148, span, { heading: true, color: c.accent })
+    text(value, left - 2, 500, 148, span, { heading: true, color })
     paragraph(caption, left + span + 34, 502, 51, width - span - 34, {
       weight: 620,
     })
     return
   }
-  text(value, left - 2, 495, 156, 690, { heading: true, color: c.accent })
+  text(value, left - 2, 495, 156, 690, { heading: true, color })
   paragraph(caption, left, 627, 48, 703, { weight: 600 })
   ctx.save()
   ctx.translate(right - 236, 431)
@@ -69,7 +70,7 @@ export async function insightImage(item: Insight, path: string) {
     { weight: 550 },
   )
 
-  mainNumber(p, poster, item.metric)
+  mainNumber(p, poster, item)
   drawFigure(p, poster.figure)
 
   box(left, 1071, width, 2, c.rule)

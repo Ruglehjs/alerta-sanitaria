@@ -312,6 +312,26 @@ html[data-filtros]
   height: 100%;
   background: var(--highlight);
 }
+.insightBars dd small {
+  display: block;
+  text-align: right;
+  font-weight: 550;
+}
+.insightBars [data-tone='high'] dd,
+.insightStory [data-exceedances='true'] figcaption strong,
+.insightStory [data-exceedances='true'] .insightRows dd {
+  color: var(--adverse);
+}
+.insightBars [data-tone='high'] .insightTrack span,
+.insightStory [data-exceedances='true'] .insightMarks span[data-marked='true'] {
+  background: var(--adverse);
+}
+.insightBars [data-tone='ok'] .insightTrack span {
+  background: var(--reading-ok);
+}
+.insightBars [data-tone='equal'] .insightTrack span {
+  background: var(--ink);
+}
 .insightTrack i {
   position: absolute;
   top: -4px;
@@ -521,12 +541,17 @@ html[data-filtros]
   }
   .insightIntro {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 6px 8px;
     padding-bottom: 12px;
   }
   .insightIntro > div {
     display: contents;
+  }
+  .insightIntro .sectionArt {
+    position: static;
+    width: clamp(40px, 11vw, 52px);
+    translate: none;
   }
   .insightIntro h1 {
     margin: 0;
@@ -535,7 +560,7 @@ html[data-filtros]
     grid-column: 1/-1;
   }
   .insightIntro a {
-    grid-area: 1/2;
+    grid-area: 1/3;
     font-size: 14px;
   }
   .insightPlace {

@@ -1,19 +1,22 @@
-import { useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import {
   RiArrowDownLine as ArrowDown,
   RiArrowLeftLine as ArrowLeft,
   RiArrowRightLine as ArrowRight,
   RiArrowRightSLine as ChevronRight,
+  RiArrowUpLine as ArrowUp,
+  RiListUnordered as List,
   RiMapPin2Fill as MapPin,
 } from '@remixicon/react'
 import { Button } from '@/components/ui/button'
+import { SectionArt } from '@/components/TopicArt'
 import { Portrait, governments } from '@/portraits'
 import { Pages } from '@/Pages'
 import type { TimelinePage } from '@/timelinePages'
 import { scopedPath, visit } from '@/navigation'
 import { sectionPath, type RiverCase } from '@/rios/model'
 import type { Event } from '@/events'
-import { companyPhotos, minePhoto, type CompanyRecord } from '@/company'
+import { companyPhotos, type CompanyRecord } from '@/company'
 import rivers from '../../public/geo/rios.json'
 import { gauges } from '@/geo'
 
@@ -288,6 +291,22 @@ export default function Timeline({
   const [loading, setLoading] = useState(false)
   const reader = useRef<HTMLDivElement>(null)
   const archive = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    // Al volver con Atrás, el navegador restaura el desplazamiento pero
+    // puede dejar el foco en el extremo opuesto de la cronología.
+    function restoreFocus() {
+      if (location.pathname !== path) return
+      const id = location.hash.slice(1)
+      if (id === 'indice-hitos' || id === 'lector-hitos')
+        document.getElementById(id)?.focus({ preventScroll: true })
+      else if (!id && document.activeElement?.id === 'indice-hitos')
+        reader.current
+          ?.querySelector<HTMLElement>('.storyProgress')
+          ?.focus({ preventScroll: true })
+    }
+    window.addEventListener('popstate', restoreFocus)
+    return () => window.removeEventListener('popstate', restoreFocus)
+  }, [path])
   const person = governments[item.president]
   const pagePath = (n: number) => path + '?pagina=' + n
   function move(id?: string, focus = false) {
@@ -305,7 +324,10 @@ export default function Timeline({
           : 'smooth',
       })
     }
-    if (location.pathname + location.search === href) return reveal()
+    if (location.pathname + location.search === href) {
+      if (location.hash === '#indice-hitos') location.hash = 'lector-hitos'
+      return reveal()
+    }
     // Una segunda pulsación no debe usar los vecinos de la ficha anterior.
     visit(href, (signal) => {
       setLoading(true)
@@ -331,18 +353,14 @@ export default function Timeline({
     <section className="timeline">
       {current ? (
         <div className="sectionIntro regionalIntro">
+          <SectionArt name="cronologia" />
           <div className="eyebrow">Cronología · {current.region}</div>
           <h1>{current.nombre}</h1>
           <p>Elige un gobierno para ver qué ocurrió durante ese período.</p>
         </div>
       ) : (
         <div className="sectionIntro caseIntro">
-          <img
-            src="/photos/los-bronces.webp"
-            alt={minePhoto.name}
-            width="1240"
-            height="886"
-          />
+          <SectionArt name="cronologia" />
           <div className="eyebrow">Cronología · 2000 — 2026</div>
           <h2>Los Bronces y la crisis del Mapocho</h2>
           <div className="caseLinks">
@@ -356,6 +374,7 @@ export default function Timeline({
         </div>
       )}
       <div
+        id="lector-hitos"
         ref={reader}
         className="reader"
         tabIndex={-1}
@@ -374,8 +393,8 @@ export default function Timeline({
             <ArrowLeft />
             <span>Anterior</span>
           </Button>
-          <div className="storyProgress" role="status">
-            <span>
+          <a className="storyProgress" href="#indice-hitos">
+            <span role="status">
               Hito {number} de {total}
             </span>
             <div className="rail" aria-hidden="true">
@@ -385,7 +404,10 @@ export default function Timeline({
                 }}
               />
             </div>
-          </div>
+            <strong>
+              <List aria-hidden size={15} /> Ver índice
+            </strong>
+          </a>
           <Button
             variant="outline"
             aria-label="Hito siguiente"
@@ -451,7 +473,14 @@ export default function Timeline({
       </div>
       <div className="caseArchive">
         <div className="eventIndex" ref={archive}>
-          <h3>Todos los hitos</h3>
+          <div className="indexHeading">
+            <h3 id="indice-hitos" tabIndex={-1}>
+              Todos los hitos
+            </h3>
+            <a href="#lector-hitos">
+              Volver al hito {number} <ArrowUp aria-hidden size={16} />
+            </a>
+          </div>
           <p role="status">
             Página {page} de {pages} · Más recientes primero
           </p>

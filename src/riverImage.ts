@@ -112,6 +112,7 @@ export async function riverImage(report: CoverReport, url: string) {
     965,
     -9,
   )
+  const statusInk = result.tone === 'high' ? color('--reading-high') : ink
   const hasDetail = !!report.note && report.note.length > 30
   const longCaption = result.caption.length > 44
   if (longCaption) {
@@ -121,6 +122,7 @@ export async function riverImage(report: CoverReport, url: string) {
       63,
       789,
       '590 42px "IBM Plex Sans", sans-serif',
+      statusInk,
     )
   } else {
     text(
@@ -128,7 +130,7 @@ export async function riverImage(report: CoverReport, url: string) {
       63,
       hasDetail ? 744 : 776,
       '615 60px "IBM Plex Sans", sans-serif',
-      ink,
+      statusInk,
       954,
       -1.4,
     )

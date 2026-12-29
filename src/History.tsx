@@ -19,6 +19,8 @@ import {
   SelectItem,
 } from '@/components/ui/select'
 import { Pages } from './Pages'
+import { IrrigationCell } from './components/IrrigationCell'
+import { municipalCodes, referenceFor } from './irrigation'
 import municipal from '../public/data/lo-barnechea.json'
 import {
   date,
@@ -27,6 +29,7 @@ import {
   metals,
   sma,
   gore,
+  irrigationMaxima,
   regionalPoints,
   type Station,
   type Metal,
@@ -231,32 +234,32 @@ export function Regional() {
         de riego de 0,2 mg/L que cita el propio informe.
       </p>
       <div className="regionalGrid">
-        {regionalPoints.map(({ station, value }) => (
-          <figure key={station}>
-            <h4>{station}</h4>
-            <figcaption>Manganeso · 4 dic 2026</figcaption>
-            <strong>{num(value)} mg/L</strong>
-            <div
-              className="barplot"
-              role="img"
-              aria-label={
-                num(value) +
-                ' mg/L, supera la referencia de riego citada por el GORE'
-              }
-            >
-              <i style={{ width: (value / 20) * 100 + '%' }} />
-              <span />
-            </div>
-            <div className="scale">
-              <span>0</span>
-              <span>10</span>
-              <span>20 mg/L</span>
-            </div>
-            <a className="link" href={gore} target="_blank" rel="noreferrer">
-              GORE Santiago · 15 dic 2026
-            </a>
-          </figure>
-        ))}
+        {regionalPoints.map(({ station, value }) => {
+          const high = value > irrigationMaxima.mn
+          const status = high
+            ? 'Sobre la referencia de riego citada por el GORE'
+            : 'En o bajo la referencia de riego citada por el GORE'
+          return (
+            <figure key={station}>
+              <h4>{station}</h4>
+              <figcaption>Manganeso · 4 dic 2026</figcaption>
+              <strong>{num(value)} mg/L</strong>
+              <p>{status}</p>
+              <div className="barplot" aria-hidden="true">
+                <i style={{ width: (value / 20) * 100 + '%' }} />
+                <span />
+              </div>
+              <div className="scale">
+                <span>0</span>
+                <span>10</span>
+                <span>20 mg/L</span>
+              </div>
+              <a className="link" href={gore} target="_blank" rel="noreferrer">
+                GORE Santiago · 15 dic 2026
+              </a>
+            </figure>
+          )
+        })}
       </div>
       <div id="lo-barnechea" className="border-t pt-4">
         <h4>Monitoreo de Lo Barnechea · {date(followUp.day)}</h4>
@@ -330,7 +333,7 @@ export function Regional() {
           </ol>
           <table className="tabular-nums">
             <caption className="py-2 text-left">
-              Metales totales en mg/L y pH sin unidad
+              Metales totales en mg/L y pH sin unidad · Referencias de riego
             </caption>
             <thead className="bg-muted">
               <tr>
@@ -345,11 +348,17 @@ export function Regional() {
             <tbody>
               {municipal.results.map(({ parameter, values }) => (
                 <tr key={parameter} className="border-b">
-                  <th scope="row">{parameter}</th>
+                  <th scope="row">
+                    {parameter}
+                    <small className="block font-normal">
+                      {referenceFor({
+                        code: municipalCodes[parameter],
+                        unit: parameter === 'pH' ? '' : municipal.metalUnit,
+                      }).label}
+                    </small>
+                  </th>
                   {values.map((v, index) => (
-                    <td className="text-right" key={index}>
-                      {v}
-                    </td>
+                    <IrrigationCell key={index} code={municipalCodes[parameter]} value={v} />
                   ))}
                 </tr>
               ))}

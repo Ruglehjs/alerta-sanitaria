@@ -44,6 +44,10 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .weekPlot[data-awaiting] > svg,
+  .weekPlot[data-awaiting] .weekGuide i {
+    animation-play-state: paused;
+  }
   .weekGuide i,
   .ex-point,
   .ex-marker {

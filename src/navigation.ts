@@ -20,6 +20,7 @@ import { isArchiveChart, isInvestigation } from './aportes/informe'
 import { isLaw, lawPath } from './aportes/ley'
 import { selectInsight, type Insight } from './datos/model'
 import type { Comparisons } from './aportes/cotejo'
+import type { Actualidad } from './actualidad'
 
 export const links = [
   ['rio', 'Inicio'],
@@ -38,8 +39,10 @@ export const links = [
 
 export type Section = (typeof links)[number][0]
 export type PageComponent = ComponentType<{
+  actualidad?: Actualidad
   path?: string
   river?: RiverOption
+  options?: RiverOption[]
   data: Snapshot
   insights?: Insight[]
   findings?: Comparisons
@@ -65,6 +68,7 @@ export function route(path: string) {
   }
 }
 export type Initial = {
+  actualidad?: Actualidad
   options?: RiverOption[]
   path: string
   selection?: ReturnType<typeof riverSelection>
@@ -76,6 +80,7 @@ export type Initial = {
   timeline?: TimelinePage
   clock: number
   data?: Snapshot
+  journeyData?: Snapshot
   insights?: Insight[]
   findings?: Comparisons
 }

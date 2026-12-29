@@ -1,10 +1,10 @@
+import { SectionArt } from '@/components/TopicArt'
 import { Repository } from '@/Repository'
 import { useState } from 'react'
 import { scopedPath } from '@/navigation'
 import type { RiverOption } from '@/rios/model'
 import {
   RiArrowRightLine as ArrowRight,
-  RiContactsFill as ContactRound,
   RiSendPlaneFill as Send,
   RiShieldCheckFill as ShieldCheck,
 } from '@remixicon/react'
@@ -59,29 +59,21 @@ export default function Contact({ river }: { river?: RiverOption }) {
   return (
     <section className="contact sectionIntro">
       <div>
-        <div className="eyebrow">
-          <ContactRound size={15} />
-          Contacto
+        <div className="illustratedIntro">
+          <SectionArt name="contacto" />
+          <div className="eyebrow">Contacto</div>
+          <h2>Comparte una fuente</h2>
         </div>
-        <h2>Comparte una fuente</h2>
         <p>
           ¿Encontraste una medición, una resolución o una noticia sobre el{' '}
           {river?.nombre ?? 'Río Mapocho'}? Comparte el documento original y
           cuéntanos qué aporta o qué dato debemos corregir.
         </p>
-        <p className="note">
-          <ShieldCheck className="inline size-4" /> Revisamos los aportes antes
-          de publicarlos. Evita incluir domicilios, datos médicos o información
-          privada.
-        </p>
+
         <a className="link" href={scopedPath(id, 'aportes-ciudadanos')}>
           Ver aportes ciudadanos <ArrowRight />
         </a>
-        <p>
-          También puedes proponer cambios al código o a las fuentes mediante un
-          pull request. Revisamos cada propuesta antes de incorporarla.
-        </p>
-        <Repository />
+
       </div>
       <form name="aportes" method="POST" action={endpoint} onSubmit={submit}>
         <input type="hidden" name="form-name" value="aportes" />
@@ -109,13 +101,17 @@ export default function Contact({ river }: { river?: RiverOption }) {
         </Label>
         <Textarea
           id="mensaje"
+          aria-describedby="contact-privacy"
           name="mensaje"
           required
           maxLength={3500 - context.length}
           minLength={10}
           className="min-h-32"
         />
-        <p className="note">
+        <p className="note" id="contact-privacy">
+          <ShieldCheck className="inline size-4" /> Revisamos los aportes antes
+          de publicarlos. Evita incluir domicilios, datos médicos o información
+          privada.{' '}
           {pages
             ? 'Guardamos tu aporte y tu correo en Cloudflare KV. Netlify los envía al equipo para que podamos responderte.'
             : 'Netlify recibirá el aporte y tu correo para que podamos responderte.'}{' '}
@@ -145,6 +141,10 @@ export default function Contact({ river }: { river?: RiverOption }) {
           </Alert>
         )}
       </form>
+      <aside className="codeContributions">
+        <p>También puedes proponer cambios al código o a las fuentes mediante un pull request.</p>
+        <Repository />
+      </aside>
     </section>
   )
 }

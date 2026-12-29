@@ -1,0 +1,29 @@
+{
+  "bounds": [
+    -68.68694444444445,
+    -22.072777777777777,
+    -68.54472222222222,
+    -21.930555555555557
+  ],
+  "width": 513,
+  "height": 513,
+  "focus": [
+    -68.61583333333333,
+    -22.001666666666665
+  ],
+  "site": "Embalse Conchi y vado Santa Bárbara",
+  "heightMap": "loa-altitud",
+  "tiles": [
+    {
+      "id": "loa-color",
+      "bounds": [
+        -68.68694444444445,
+        -22.072777777777777,
+        -68.54472222222222,
+        -21.930555555555557
+      ]
+    }
+  ],
+  "date": "2026-09-24",
+  "source": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-c1-l2a/items/S2B_T19KER_20260924T144451_L2A"
+}

@@ -1,5 +1,33 @@
+import {
+  RiBookOpenLine,
+  RiChatQuoteLine,
+  RiHistoryLine,
+  RiLineChartLine,
+  RiMailLine,
+  RiMap2Line,
+  RiNewspaperLine,
+} from '@remixicon/react'
 import { Portrait, presidents, governments } from '@/portraits'
 import './topic-art.css'
+
+const sectionIcons = {
+  mediciones: RiLineChartLine,
+  cronologia: RiHistoryLine,
+  aportes: RiChatQuoteLine,
+  noticias: RiNewspaperLine,
+  comuna: RiMap2Line,
+  fuentes: RiBookOpenLine,
+  contacto: RiMailLine,
+}
+
+export function SectionArt({ name }: { name: keyof typeof sectionIcons }) {
+  const Icon = sectionIcons[name]
+  return (
+    <span className="sectionArt" aria-hidden="true">
+      <Icon focusable="false" />
+    </span>
+  )
+}
 
 // Los tres dibujos son decorativos. La gráfica no representa una serie del río.
 export function MeasurementArt() {
@@ -13,7 +41,7 @@ export function MeasurementArt() {
             height="6"
             patternUnits="userSpaceOnUse"
           >
-            <circle cx="3" cy="3" r="1.25" fill="var(--highlight)" />
+            <circle cx="3" cy="3" r="1.25" fill="var(--atlas-water)" />
           </pattern>
           <clipPath id="lens">
             <circle cx="205" cy="68" r="45" />
@@ -66,7 +94,7 @@ export function MeasurementArt() {
               cx="205"
               cy="52"
               r="20"
-              fill="var(--highlight)"
+              fill="var(--atlas-water)"
               opacity=".16"
               stroke="none"
             />

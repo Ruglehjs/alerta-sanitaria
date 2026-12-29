@@ -238,12 +238,9 @@ export async function checkRivers(base, browser) {
             const newest = latest(samples.filter((r) => r.caso === id))
             if (newest && !section) {
               assert.equal(await hero.getAttribute('data-river'), id)
-              const image = hero.locator('.picture img')
-              await image.evaluate((el) => el.decode())
-              assert.equal(
-                await image.getAttribute('src'),
-                '/photos/' + id + '.jpg',
-              )
+              assert.equal(await hero.locator('.heroBackdrop').getAttribute('src'), '/photos/' + id + '.jpg')
+              await hero.evaluate(el=>el.scrollIntoView({behavior:'instant'}))
+              await hero.locator('.heroBackdrop').evaluate((el) => el.decode())
               assert.equal(
                 await hero
                   .locator('.samplePlace time')
@@ -396,10 +393,10 @@ export async function checkRivers(base, browser) {
       if (width > 320) await theme.press('Space')
       assert.equal(await theme.isChecked(), width === 320)
       await change('loa', '')
-      assert.match(await number.textContent(), /1,86×/)
+      assert.equal(await number.textContent(), '0,186 mg/L')
       assert.match(
         await hero.locator('.heroReference').textContent(),
-        /0,186 mg\/L.*0,10 mg\/L/,
+        /1,86×.*0,10 mg\/L/,
       )
       assert.match(
         await hero.locator('.heroCaption').innerText(),
@@ -564,10 +561,8 @@ export async function checkRivers(base, browser) {
       await page.waitForURL(tableUrl)
       const currentRow = advanced.locator('tbody tr[aria-current=true]')
       await currentRow.filter({ hasText: 'CESMEC' }).waitFor()
-      assert.equal(
-        await currentRow.locator('td').last().textContent(),
-        '<0,2 ppm',
-      )
+      const readingCell = currentRow.locator('td').last()
+      assert.equal(await readingCell.innerText(), '<0,2 ppm\nSin referencia')
       await open(tableUrl, 'loa')
       await currentRow.filter({ hasText: 'CESMEC' }).waitFor()
       assert.equal(await advanced.evaluate((el) => el.open), true)
@@ -690,6 +685,9 @@ export async function checkRivers(base, browser) {
       })
       assert.equal(covered, false)
       await change('loa', '/mediciones')
+      const selectedStudy = main.locator('.ex-study span')
+      assert.equal(await selectedStudy.textContent(), await control('Estudio').inputValue())
+      assert(await selectedStudy.evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
       await navigate('loa', '/cronologia')
       const presidents = main.locator('.presidents button')
       const frei = presidents.filter({ hasText: 'Frei' })
@@ -777,8 +775,15 @@ export async function checkRivers(base, browser) {
       await navigate('damas', '')
 
       // Cada opción debe abrir su propia portada con la toma más reciente.
-      for (const item of cases)
-        if ((await picker.inputValue()) !== item.id) await change(item.id, '')
+      for (const { id } of cases) {
+        if ((await picker.inputValue()) !== id) await change(id, '')
+        if (!samples.some((row) => row.caso === id)) continue
+        const image = hero.locator('.heroBackdrop')
+        await image.evaluate((el) => el.decode())
+        assert.equal(await image.getAttribute('src'), '/photos/' + id + '.jpg')
+        assert.equal(await image.getAttribute('alt'), '')
+        assert.equal(await hero.locator('.riverScene :is(a,button)').count(), 0)
+      }
       await change('mapocho', '')
       await main.locator('.heroNumber').waitFor()
       assert.equal(await theme.isChecked(), width === 320)

@@ -12,7 +12,7 @@ const browser = await chromium.launch({
 })
 try {
   const page = await browser.newPage({
-    viewport: { width: 1200, height: 2800 },
+    viewport: { width: 1200, height: 980 },
     locale: 'es-CL',
     timezoneId: 'America/Santiago',
     colorScheme: 'light',
@@ -21,9 +21,12 @@ try {
   page.setDefaultTimeout(12000)
   async function shot(name, start, end = start) {
     await page.evaluate(() => document.fonts.ready)
+    await page
+      .locator('.sectionPhoto img')
+      .evaluateAll((images) => Promise.all(images.map((img) => img.decode())))
     const first = await page.locator(start).boundingBox()
     const last = await page.locator(end).boundingBox()
-    const margin = start === 'header.siteHeader' ? 0 : 16
+    const margin = ['header.siteHeader', '.caseIntro'].includes(start) ? 0 : 16
     const clip = {
       x: 0,
       y: first.y - margin,
@@ -35,6 +38,33 @@ try {
       clip,
       animations: 'disabled',
     })
+  }
+  async function waitForLandscape() {
+    await page
+      .locator(
+        'main[data-ready=true] .landscape[data-state=ready] canvas[data-streams=true][data-detail=true]',
+      )
+      .waitFor()
+    await page.evaluate(() => document.fonts.ready)
+    await page.evaluate(
+      () =>
+        new Promise((done) =>
+          requestAnimationFrame(() => requestAnimationFrame(done)),
+        ),
+    )
+  }
+  async function waitForReading() {
+    await waitForLandscape()
+    await page.locator('.journeyStage a[href="#resultado-rio"]').first().click()
+    await page
+      .locator('.journeyStage[data-leaving]')
+      .waitFor({ state: 'detached' })
+    await page.locator('.heroBackdrop').evaluate((img) => img.decode())
+    await page
+      .locator('#resultado-rio')
+      .evaluate((el) =>
+        el.scrollIntoView({ block: 'start', behavior: 'instant' }),
+      )
   }
   async function waitForPlot() {
     await page.waitForFunction(() => {
@@ -67,11 +97,22 @@ try {
   }
   await page.goto(base.href)
   await page.locator('.heroNumber').waitFor()
-  await page.locator('.picture img').evaluate((img) => img.decode())
+  await waitForReading()
   await shot('mapocho', 'header.siteHeader', '.hero')
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.locator('.picture img').evaluate((img) => img.decode())
+  await page.waitForFunction(
+    () =>
+      Math.abs(
+        document.querySelector('#resultado-rio').getBoundingClientRect().top -
+          document.querySelector('header.siteHeader').offsetHeight,
+      ) < 2,
+  )
+  await page.mouse.move(0, 0)
   await page.screenshot({ path: dir + '/mapocho-movil.png' })
+  const mode = page.getByRole('switch')
+  await mode.click()
+  await page.screenshot({ path: dir + '/mapocho-movil-claro.png' })
+  await mode.click()
   await page.getByRole('button', { name: 'Más' }).click()
   await page.locator('#siteMenu[data-open=true]').waitFor()
   await page.screenshot({ path: dir + '/menu-movil.png' })
@@ -79,24 +120,54 @@ try {
   await page.setViewportSize({ width: 1200, height: 2800 })
   await page.locator('.topicArt').first().waitFor()
   await page.waitForLoadState('load')
+  await page
+    .locator('.riverUpdates')
+    .evaluate((el) =>
+      el.scrollIntoView({ block: 'center', behavior: 'instant' }),
+    )
+  await shot('novedades', '.riverUpdates')
   await shot('accesos', '.topics')
   await saveShare('Compartir medición', 'compartir-inicio.png')
   await page.goto(new URL('/datos-importantes', base).href)
   await page.locator('.insightArticle').waitFor()
   await shot('datos-importantes', 'header.siteHeader', '.insightFoot')
   await savePoster('aviso-los-bronces')
+  await page.setViewportSize({ width: 1200, height: 980 })
   await page.goto(new URL('/rios/loa', base).href)
   await page.locator('.heroNumber').waitFor()
-  await page.locator('.picture img').evaluate((img) => img.decode())
+  await waitForReading()
   await shot('loa', 'header.siteHeader', '.hero')
   // Las capturas documentan ambos temas con la misma edición local.
   await page.getByRole('switch').click()
+  await page.setViewportSize({ width: 1200, height: 2800 })
   await savePoster('cobre-maipo')
   await page.goto(new URL('/mediciones', base).href)
   await page.locator('.ex-reading').waitFor()
   await waitForPlot()
   await shot('mediciones', '.ex-intro', '.ex-advanced')
   await saveShare('Compartir', 'compartir-mediciones.png')
+  const phone = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    locale: 'es-CL',
+    timezoneId: 'America/Santiago',
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: 'reduce',
+  })
+  await phone.goto(new URL('/mediciones', base).href)
+  await phone.locator('main[data-ready=true] .ex-plot svg').first().waitFor()
+  await phone.evaluate(() => document.fonts.ready)
+  await phone.locator('.sectionPhoto img').evaluate((img) => img.decode())
+  await phone.screenshot({ path: dir + '/mediciones-movil.png' })
+  await phone.setViewportSize({ width: 667, height: 375 })
+  const intake = phone
+    .locator('.ex-nav')
+    .getByRole('link', { name: 'Captación' })
+  await intake.tap()
+  await intake.and(phone.locator('[aria-current=page]')).waitFor()
+  await phone.locator('.sectionPhoto img').evaluate((img) => img.decode())
+  await phone.screenshot({ path: dir + '/mediciones-horizontal.png' })
+  await phone.close()
   await page.goto(
     new URL(
       '/aportes-ciudadanos/los-bronces/graficos?estudio=monitoreo&punto=RM-LA&parametro=mnd&vista=comparar&con=nsca&otro=RM-LA&fecha=2026-12-17',
@@ -166,32 +237,59 @@ try {
   await shot('estaciones', '.zoneViews')
   await page.route('https://**', (route) => route.abort())
   await page.goto(new URL('/cronologia', base).href)
-  await page.locator('.caseIntro img').evaluate((img) => img.decode())
+  await page.locator('.sectionPhoto img').evaluate((img) => img.decode())
   await page.waitForLoadState('load')
   await shot('cronologia', '.caseIntro', '.storyControls')
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(new URL('/cronologia?pagina=2', base).href)
-  await page.locator('main[data-ready=true] .eventIndex').evaluate((el) => el.scrollIntoView({ block: 'start' }))
-  await page.screenshot({ path: dir + '/cronologia-indice-movil.png', animations: 'disabled' })
+  await page
+    .locator('main[data-ready=true] .eventIndex')
+    .evaluate((el) => el.scrollIntoView({ block: 'start' }))
+  await page.screenshot({
+    path: dir + '/cronologia-indice-movil.png',
+    animations: 'disabled',
+  })
   await page.setViewportSize({ width: 1200, height: 2800 })
   await page.goto(base.href)
-  await page.locator('main[data-ready=true] .picture img').evaluate((img) => img.decode())
+  await waitForLandscape()
   for (const dark of [true, false]) {
     if ((await theme.getAttribute('aria-checked')) !== String(dark))
       await theme.click()
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
       await page.mouse.move(0, 0)
-      await page.locator('main').focus()
+      await page
+        .locator('main')
+        .evaluate((el) => el.focus({ preventScroll: true }))
       const suffix =
         (width === 390 ? '-movil' : '') + (dark ? '-oscuro' : '-claro')
-      await page.locator('.picture img').evaluate((img) => img.decode())
-      // La captura móvil oscura ya está en mapocho-movil.png.
-      if (width !== 390 || !dark)
+      await waitForLandscape()
+      await page.screenshot({
+        path: dir + '/inicio' + suffix + '.png',
+        animations: 'disabled',
+      })
+      if ((width === 390) === dark) {
+        const select = page.locator('.choosePlace select')
+        await select.selectOption(width === 390 ? '5' : '3')
+        await page
+          .locator(
+            width === 390
+              ? '[data-position=neutralizacion]'
+              : '[data-position=muro]',
+          )
+          .waitFor()
+        await page
+          .locator('main')
+          .evaluate((el) => el.focus({ preventScroll: true }))
+        await waitForLandscape()
         await page.screenshot({
-          path: dir + '/inicio' + suffix + '.png',
+          path: dir + '/cuenca' + suffix + '.png',
           animations: 'disabled',
         })
+        await select.selectOption('0')
+        await page.locator('[data-position=bronces]').waitFor()
+        await waitForLandscape()
+      }
       await page.locator('.openSearch').click()
       await page.getByRole('searchbox').fill('Manganeso')
       await page.locator('#group-mediciones').waitFor()

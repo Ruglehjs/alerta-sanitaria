@@ -24,6 +24,9 @@ import {
 } from './rios/model'
 import { selectNews, newsPageCounts } from './reports'
 import { type Snapshot, stations } from './data'
+import { catalog } from './explorer/catalog'
+import { actualidadMapocho } from './actualidad.server'
+import { actualidadRegional } from './actualidad'
 
 import { head, origin, sectionPaths } from './seo'
 import {
@@ -73,6 +76,22 @@ export function addHead(template: string, initial: Initial) {
     head(initial),
   )
 }
+
+// La semana del gráfico pertenece solo a la estación elegida. El recorrido
+// necesita además la última muestra disponible de cada lugar, con su propia
+// fecha, incluso si falta en el anexo más reciente.
+function lastAtEachStation({ batches, checkedAt }: Snapshot): Snapshot {
+  const pending = new Set(Object.keys(stations))
+  const results: Snapshot['batches'] = []
+  for (let i = batches.length - 1; i >= 0 && pending.size; i--) {
+    const batch = batches[i]
+    const samples = batch.samples.filter((sample) =>
+      pending.delete(sample.station),
+    )
+    if (samples.length) results.unshift({ ...batch, samples })
+  }
+  return { checkedAt, batches: results }
+}
 export function render(
   url: string,
   snapshot: Snapshot,
@@ -98,6 +117,11 @@ export function render(
         batches: snapshot.batches.slice(-1),
       }
     props.rivers = riverRecord(source?.rivers ?? localRivers, pathname)
+    if (props.rivers.current && props.rivers.section === 'rio') {
+      props.actualidad = actualidadRegional(props.rivers)
+      // Noticias y Fuentes conservan la edición regional completa.
+      props.rivers.news = []
+    }
   }
   if (page === 'datos-importantes')
     props.insights = buildInsights(
@@ -108,6 +132,10 @@ export function render(
     prepareTimeline(props, source?.events ?? events, searchParams)
   if (page === 'rio' || page === 'mediciones')
     props.selection = riverSelection(pathname, searchParams.toString())
+  if (page === 'rio') {
+    props.journeyData = lastAtEachStation(snapshot)
+    props.actualidad = actualidadMapocho(catalog(snapshot), source?.reports)
+  }
   if (['mediciones', 'alimentos', 'potable'].includes(page)) {
     const live = snapshot ?? { batches: [], checkedAt: '' }
     props.explorer = initialExplorer(

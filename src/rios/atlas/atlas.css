@@ -18,7 +18,34 @@
   align-items: end;
   padding-bottom: clamp(20px, 2.5vw, 30px);
 }
+.atlasHeading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+.atlasJump {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding-inline: 12px;
+  color: var(--highlight);
+  background: var(--lift);
+  border-radius: 11px;
+  font: 620 14px/1.2 var(--font-sans);
+}
+.atlasJump:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.atlasJump:focus-visible,
+.atlasCaption:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 3px;
+}
 .atlasIntro p {
+  flex-basis: 100%;
   margin: 10px 0 0;
   font-size: clamp(16px, 1.45vw, 19px);
   color: var(--quiet);
@@ -40,7 +67,7 @@
   max-width: 100%;
   background-color: var(--panel);
   border: 1px solid var(--input-border);
-  border-radius: 5px;
+  border-radius: 11px;
   min-height: 44px;
   padding: 8px 36px 8px 12px;
   cursor: pointer;
@@ -84,7 +111,7 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
-  border-radius: 5px;
+  border-radius: 16px;
 }
 .atlasViewport::after {
   content: '';
@@ -180,10 +207,10 @@ main[data-ready='false'] .atlasTag span {
   stroke-linejoin: round;
 }
 .atlasStreams a,
+.atlasStreams [data-active='true'],
 .atlasLines a {
   color: var(--atlas-water);
 }
-.atlasStreams [data-active='true'],
 .atlasLines [data-active='true'] {
   color: var(--highlight);
 }
@@ -211,7 +238,7 @@ main[data-ready='false'] .atlasTag span {
   pointer-events: none;
 }
 .dark :is(.atlasFlow, .atlasTrail) {
-  stroke: var(--ink);
+  stroke: var(--night);
 }
 .atlasTrail {
   opacity: 0.55;
@@ -226,9 +253,6 @@ main[data-ready='false'] .atlasTag span {
 }
 .atlasStreams [data-active='true'] .atlasFlow {
   stroke-width: 3.4px;
-}
-.dark .atlasStreams [data-active='true'] .atlasWater {
-  stroke: color-mix(in srgb, var(--highlight) 78%, var(--night));
 }
 .atlasViewport[data-zoomed='true'] .atlasFlow {
   stroke-dasharray: 0.1 25.9;
@@ -364,7 +388,7 @@ body[aria-busy='true'] .atlasDetail {
 .atlasPause {
   right: 14px;
   background: var(--panel);
-  border-radius: 4px;
+  border-radius: 11px;
   box-shadow: 0 2px 8px color-mix(in srgb, var(--night) 14%, transparent);
 }
 .atlasTools {
@@ -392,7 +416,7 @@ body[aria-busy='true'] .atlasDetail {
   bottom: 14px;
   font-size: 13px;
   font-weight: 550;
-  min-height: 40px;
+  min-height: 44px;
   gap: 6px;
   padding-inline: 12px;
 }
@@ -417,7 +441,8 @@ body[aria-busy='true'] .atlasDetail {
   text-underline-offset: 3px;
 }
 .atlasCaption {
-  min-height: 43px;
+  min-height: 46px;
+  scroll-margin-top: 14px;
   align-items: center;
   color: var(--quiet);
   font-weight: 600;
@@ -429,7 +454,7 @@ body[aria-busy='true'] .atlasDetail {
 .atlasCaption button {
   color: var(--highlight);
   font-size: 15px;
-  min-height: 42px;
+  min-height: 44px;
 }
 .atlasDirectory {
   min-width: 0;
@@ -451,7 +476,7 @@ body[aria-busy='true'] .atlasDetail {
 .atlasLocate {
   display: grid;
   place-items: center;
-  width: 42px;
+  width: 44px;
   height: 44px;
   flex: none;
   color: var(--quiet);
@@ -503,8 +528,8 @@ body[aria-busy='true'] .atlasDetail {
   font-weight: 670;
   white-space: nowrap;
 }
-.atlasValue [data-tone='high'] {
-  color: var(--reading-high);
+.atlasReading [data-tone='high'] {
+  color: var(--adverse);
 }
 .atlasValue [data-tone='ok'] {
   color: var(--reading-ok);
@@ -584,6 +609,16 @@ body[aria-busy='true'] .atlasDetail {
   }
 }
 @media (max-width: 739px) {
+  .atlasHeading {
+    gap: 0 8px;
+    justify-content: space-between;
+  }
+  .atlas h1 {
+    font-size: clamp(36px, 11vw, 46px);
+  }
+  .atlasJump {
+    padding-inline: 10px;
+  }
   .atlasIntro {
     display: grid;
     gap: 14px;

@@ -82,7 +82,7 @@ function page(path, filename) {
 }
 
 try {
-  for (const name of ['assets', 'data', 'geo', 'photos', 'social', 'gota.svg'])
+  for (const name of ['assets', 'territorio', 'data', 'geo', 'photos', 'social', 'gota.svg'])
     cpSync(join(base, name), join(stage, name), { recursive: true })
   if (release) {
     for (const name of Object.keys(release.files)) {

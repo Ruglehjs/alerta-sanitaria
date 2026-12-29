@@ -1,3 +1,4 @@
+import { SectionArt } from '@/components/TopicArt'
 import {
   RiArrowRightLine as ArrowRight,
   RiBookOpenFill as BookOpen,
@@ -42,7 +43,8 @@ export default function Contributions({
     return (
       <>
         <div className="station sectionIntro">
-          <div>
+          <div className="illustratedIntro">
+            <SectionArt name="aportes" />
             <h2>Aportes ciudadanos · {river.nombre}</h2>
             <p>
               {id === 'maipo'
@@ -63,7 +65,8 @@ export default function Contributions({
   return (
     <>
       <div className="station sectionIntro">
-        <div>
+        <div className="illustratedIntro">
+          <SectionArt name="aportes" />
           <h2>Aportes ciudadanos</h2>
           <p>
             Lecturas de la comunidad sobre Los Bronces, el Mapocho, el Maipo y

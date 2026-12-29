@@ -486,7 +486,14 @@ export async function measurementImage(display: Display, labels: Labels) {
       'left',
       condensed,
     )
-    text(qualifier(display, result), 64, 619, 34, ink, 590)
+    text(
+      qualifier(display, result),
+      64,
+      619,
+      34,
+      result.tone === 'above' ? readings.above : ink,
+      590,
+    )
     sources.push(sourceOf(selected))
     if (!maxima && !reference?.preliminary && selected.sample)
       sources.push(

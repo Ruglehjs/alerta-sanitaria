@@ -12,7 +12,6 @@ import {
   type Visit,
 } from './navigation'
 import River from './pages/rio'
-import { head } from './seo'
 import { newsPageAsset } from './newsPages'
 import { countVisit } from './visits'
 import './edition.css'
@@ -25,6 +24,8 @@ import './motion.css'
 import './search/search.css'
 import './rios/visual.css'
 import './rios/atlas/atlas.css'
+import './interface.css'
+import './recorrido/territorio.css'
 
 // Pruebas locales de color. La navegación y los enlaces compartidos conservan
 // sus propios parámetros y la edición pública no lee esta opción.
@@ -57,7 +58,9 @@ async function local(url: URL): Promise<Initial> {
   const { development } = await import('./development')
   return development(url)
 }
-function updateHead(initial: Initial) {
+// La portada ya trae los metadatos en el HTML. El generador se necesita
+// al navegar dentro de la aplicación o al aplicar filtros antes de hidratar.
+function updateHead(initial: Initial, { head }: typeof import('./seo')) {
   const tags = document.createElement('template')
   tags.innerHTML = head(initial)
   document.head.querySelectorAll('[data-seo]').forEach((node) => node.remove())
@@ -150,7 +153,7 @@ async function start() {
   const hydrate = embedded && server.search === first.search
   const app = hydrate ? hydrateRoot(root, initialView) : createRoot(root)
   if (!hydrate) {
-    updateHead(first)
+    updateHead(first, await import('./seo'))
     app.render(initialView)
   }
   if (import.meta.env.MODE === 'pages') {
@@ -165,6 +168,7 @@ async function start() {
     return Promise.all([
       prepare(url, first.newsPages).then((base) => applyFilters(base, url)),
       loadPage(url.pathname),
+      import('./seo'),
     ])
   }
   const cache = new Map<
@@ -181,7 +185,11 @@ async function start() {
       (import.meta.env.MODE === 'pages' &&
         ['mediciones', 'potable', 'alimentos'].includes(page))
     if (filters && active.path === url.pathname)
-      return Promise.all([applyFilters(active, url), loadPage(url.pathname)])
+      return Promise.all([
+        applyFilters(active, url),
+        loadPage(url.pathname),
+        import('./seo'),
+      ])
     const key = url.pathname + url.search
     const found = cache.get(key)
     if (found && Date.now() - found.at < 30000) return found.result
@@ -235,7 +243,7 @@ async function start() {
     try {
       if (start) transition = new AbortController()
       const change = transition && start?.(transition.signal)
-      const [initial, Page] = await preload(url)
+      const [initial, Page, seo] = await preload(url)
       if (id !== serial) return
       // La carga y la salida de la vista anterior ocurren en paralelo.
       const render = () => {
@@ -259,12 +267,13 @@ async function start() {
                   new URLSearchParams(initial.search).get(key),
               )))
         currentPage = page
-        updateHead(initial)
+        updateHead(initial, seo)
         flushSync(() => app.render(<App initial={initial} Page={Page} />))
         if (import.meta.env.MODE === 'pages') void countVisit()
         if (!changedPage) return
         const main = document.querySelector('main')!
-        window.scrollTo({ top: 0, behavior: 'instant' })
+        const hasStop = pop && (url.hash.startsWith('#recorrido/') || url.hash === '#resultado-rio')
+        if (!hasStop) window.scrollTo({ top: 0, behavior: 'instant' })
         if (fromSearch) return revealResult(main)
         main.focus({ preventScroll: true })
         if (

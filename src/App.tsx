@@ -2,6 +2,8 @@ import { useMemo } from 'react'
 import { Repository } from './Repository'
 import { Header } from './components/Header'
 import { RiverHero } from './components/RiverHero'
+import { InteriorPhoto } from './components/InteriorPhoto'
+import { Territory } from './recorrido/Territory'
 import { useSnapshot } from './useSnapshot'
 import {
   route,
@@ -76,12 +78,14 @@ export function App({
       }
       path={initial.path}
       river={river}
+      options={options}
       data={data ?? { batches: [], checkedAt: '' }}
       findings={initial.findings}
       insights={initial.insights}
       clock={clock}
       station={station}
       metal={metal}
+      actualidad={initial.actualidad}
       news={initial.news}
       search={initial.search}
       explorer={initial.explorer}
@@ -117,10 +121,24 @@ export function App({
         data-ready={mounted}
         tabIndex={-1}
       >
+        {page === 'rio' || regionalCover ? (
+          <Territory
+            mounted={mounted}
+            river={id}
+            title={river.nombre}
+            station={station}
+            metal={metal}
+            search={initial.search}
+            data={initial.journeyData ?? data}
+            rivers={initial.rivers}
+          />
+        ) : (
+          <InteriorPhoto page={page} river={id} station={station} initial={initial} />
+        )}
         {page === 'rios' ||
         page === 'datos-importantes' ||
         isInvestigation(initial.path) ? null : report ? (
-          <RiverHero report={report} loading={!data && !error} />
+          <RiverHero options={options} report={report} loading={!data && !error} />
         ) : !['mediciones', 'alimentos', 'potable'].includes(page) ||
           (page === 'mediciones' && !data) ? (
           <h1 className="sr-only">

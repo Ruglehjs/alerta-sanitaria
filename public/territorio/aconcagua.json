@@ -1,0 +1,29 @@
+{
+  "bounds": [
+    -71.545,
+    -32.99305555555556,
+    -71.40277777777777,
+    -32.850833333333334
+  ],
+  "width": 513,
+  "height": 513,
+  "focus": [
+    -71.4738888888889,
+    -32.92194444444444
+  ],
+  "site": "Puente Colmo y Concón",
+  "heightMap": "aconcagua-altitud",
+  "tiles": [
+    {
+      "id": "aconcagua-color",
+      "bounds": [
+        -71.545,
+        -32.99305555555556,
+        -71.40277777777777,
+        -32.850833333333334
+      ]
+    }
+  ],
+  "date": "2026-09-14",
+  "source": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-c1-l2a/items/S2B_T19HBD_20260914T144413_L2A"
+}

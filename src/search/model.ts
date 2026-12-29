@@ -123,10 +123,48 @@ const connectors = new Set([
   'una',
   'para',
 ])
+
+// Una fecha puede coincidir también con una hora o una fila del informe.
+function requestedDay(phrase: string) {
+  const iso = phrase.match(/\b\d{4} \d\d \d\d\b/)
+  if (iso) return iso[0].replaceAll(' ', '-')
+  const numeric = phrase.match(/\b(\d{1,2}) (\d{1,2}) (\d{4})\b/)
+  const date =
+    numeric ??
+    phrase.match(/\b(\d{1,2}) (?:de )?([a-z]{3,4})(?: (?:de )?(\d{4}))?\b/)
+  if (!date) return
+  const month = numeric
+    ? Number(date[2])
+    : Object.values(months).indexOf(date[2]) + 1
+  if (month >= 1 && month <= 12)
+    return [
+      date[3] ?? '',
+      String(month).padStart(2, '0'),
+      date[1].padStart(2, '0'),
+    ].join('-')
+}
+
+function measurementPriority(query: string, phrase: string) {
+  const day = requestedDay(phrase)
+  const words = new Set(phrase.split(' '))
+  const codes = query
+    .split(/\s+/)
+    .filter((word) => /[\d-]/.test(word))
+    .map(normalize)
+    .filter((code) => !day || requestedDay(code) !== day)
+  return (entry: Entry, text: string) => {
+    if (day && !entry.day?.endsWith(day)) return -2
+    // Un código completo como M3 tiene prioridad sobre un prefijo de M30.
+    if (!codes.every((code) => text.includes(' ' + code + ' '))) return -1
+    const study = entry.measure?.series.split('|', 1)[0]
+    return Number(!!study && words.has(study))
+  }
+}
+
 export function matches(index: Index, query: string) {
-  const phrase = normalize(query.slice(0, 140)).replace(
-    /\b[a-z]+\b/g,
-    (word) => (Object.hasOwn(months, word) ? months[word] : word),
+  const input = query.slice(0, 140)
+  const phrase = normalize(input).replace(/\b[a-z]+\b/g, (word) =>
+    Object.hasOwn(months, word) ? months[word] : word,
   )
   const order = Object.keys(labels)
   const terms = phrase
@@ -136,11 +174,14 @@ export function matches(index: Index, query: string) {
       (word) =>
         ' ' + word + (/^\d+$/.test(word) || symbols.has(word) ? ' ' : ''),
     )
-  const groups = new Map<Group, { entry: Entry; score: number }[]>()
+  const priority = measurementPriority(input, phrase)
+  const groups = new Map<
+    Group,
+    { entry: Entry; score: number; priority: number }[]
+  >()
   if (terms.length) {
     for (const { entry, title, visible, text } of index) {
       if (!terms.every((term) => text.includes(term))) continue
-      // A igual relevancia se conserva el orden editorial o la hora de muestreo.
       const score =
         title === phrase || title === 'rio ' + phrase
           ? 5
@@ -153,15 +194,32 @@ export function matches(index: Index, query: string) {
                 : 1
       const rows = groups.get(entry.group) ?? []
       // Una definición también coincide con el nombre de la serie.
-      rows.push({ entry, score: entry.terms ? Math.min(score, 3) : score })
+      rows.push({
+        entry,
+        score: entry.terms ? Math.min(score, 3) : score,
+        priority: entry.group === 'mediciones' ? priority(entry, text) : 0,
+      })
       groups.set(entry.group, rows)
     }
   }
   return Array.from(groups, ([id, rows]) => {
-    rows.sort((a, b) => b.score - a.score)
+    // La relevancia del grupo se conserva aunque cambie la primera medición.
+    const top = rows.reduce((best, row) => Math.max(best, row.score), 0)
+    if (id === 'mediciones') {
+      rows.sort(
+        (a, b) =>
+          b.priority - a.priority ||
+          (b.entry.day ?? '').localeCompare(a.entry.day ?? '') ||
+          (b.entry.measure?.time ?? '').localeCompare(
+            a.entry.measure?.time ?? '',
+          ) ||
+          Number(b.entry.measure?.parameter === 'Manganeso total') -
+            Number(a.entry.measure?.parameter === 'Manganeso total') ||
+          b.score - a.score,
+      )
+    } else rows.sort((a, b) => b.score - a.score)
     // Los nombres de parámetros, el lugar y el estudio tienen prioridad
     // sobre una mención incidental en una nota o una referencia.
-    const top = rows[0].score
     const score = id === 'mediciones' && top >= 2 ? Math.min(4, top + 1) : top
     return { id, score, items: rows.map((row) => row.entry) }
   }).sort(

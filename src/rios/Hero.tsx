@@ -6,9 +6,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { HeroLayout } from '@/components/RiverHero'
+import { HeroLayout, RiverHeading } from '@/components/RiverHero'
 import { CoverPlot } from '@/components/RiverWeek'
 import { date } from '@/data'
+import { markLabels } from '@/readingMarks'
 import { visit } from '@/navigation'
 import { regionalReport } from './cover'
 import { valueLabel } from './measurements'
@@ -19,6 +20,7 @@ import {
   sampleId,
   laboratory,
   type RiverRecord,
+  type RiverOption,
 } from './model'
 
 type Choice = { value: string; label: string }
@@ -72,9 +74,11 @@ function SelectReading({
 }
 
 export function RegionalHero({
+  rivers,
   data,
   search,
 }: {
+  rivers: RiverOption[]
   data: RiverRecord
   search?: string
 }) {
@@ -84,8 +88,8 @@ export function RegionalHero({
     cover.find(({ sample }) => sampleId(sample) === target) ?? cover[0]
   if (!current || !selected)
     return (
-      <div className="wrap sectionIntro">
-        <h1>{current?.nombre}</h1>
+      <div className="wrap sectionIntro" tabIndex={-1} id="resultado-rio">
+        {current && <RiverHeading river={current.id} title={current.nombre} options={rivers} />}
         <p>{current?.pendiente}</p>
       </div>
     )
@@ -95,7 +99,9 @@ export function RegionalHero({
   const id = sampleId(r)
   const places = [...new Set(cover.map((s) => s.sample.lugar))]
   const options = cover.map((s) => s.sample).filter((s) => s.lugar === r.lugar)
-  const go = (key: string) => visit(sectionPath(r.caso) + '?lectura=' + key)
+  function go(key: string) {
+    if (key !== id) visit(sectionPath(r.caso) + '?lectura=' + key)
+  }
   function changePlace(place: string) {
     const rows = cover.map((s) => s.sample).filter((s) => s.lugar === place)
     const same = rows.find(
@@ -122,6 +128,7 @@ export function RegionalHero({
         </p>
       )}
       <HeroLayout
+        options={rivers}
         report={report}
         detailsPath={measurements}
         sharePath={measurements}
@@ -160,26 +167,34 @@ export function RegionalHero({
                 {report.source}
               </a>
             </figcaption>
+            {/* Al cambiar de laboratorio, las mismas tomas conservan el foco. */}
             <CoverPlot
-              key={id}
+              key={result.independent ? result.week[0].id : id}
               week={result.week}
               independent={result.independent}
               limits={result.limits}
               empty="Sin valores exactos en estas tomas"
               render={(i, children) => {
                 const point = result.week[i]
+                const status = point.atLimit
+                  ? 'En el límite'
+                  : markLabels(result.limits?.length === 2, false)[
+                      point.mark?.tone ?? 'unknown'
+                    ]
                 return (
                   <button
                     type="button"
                     className="weekDay"
                     data-selected={point.selected}
                     data-tone={point.mark?.tone}
+                    aria-pressed={result.independent ? point.selected : undefined}
                     title={[
                       r.parametro,
-                      point.label + ' ' + result.unit,
+                      [point.label, result.unit].filter(Boolean).join(' '),
                       date(point.day),
-                      point.tick,
-                    ].join(' · ')}
+                      point.tick !== date(point.day, false) && point.tick,
+                      status,
+                    ].filter(Boolean).join(' · ')}
                     onClick={() =>
                       result.independent
                         ? go(point.id!)
@@ -191,6 +206,10 @@ export function RegionalHero({
                     }
                   >
                     {children}
+                    <span className="sr-only">
+                      {' '}· {r.parametro}{result.unit && ' en ' + result.unit}
+                      {' '}· {result.independent ? 'Mostrar laboratorio' : 'Ver medición'}
+                    </span>
                   </button>
                 )
               }}

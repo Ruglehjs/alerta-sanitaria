@@ -1,0 +1,29 @@
+{
+  "bounds": [
+    -73.22166666666666,
+    -39.67666666666667,
+    -73.07944444444445,
+    -39.534444444444446
+  ],
+  "width": 513,
+  "height": 513,
+  "focus": [
+    -73.15055555555556,
+    -39.605555555555554
+  ],
+  "site": "Entrada al humedal",
+  "heightMap": "cruces-altitud",
+  "tiles": [
+    {
+      "id": "cruces-color",
+      "bounds": [
+        -73.22166666666666,
+        -39.67666666666667,
+        -73.07944444444445,
+        -39.534444444444446
+      ]
+    }
+  ],
+  "date": "2026-12-03",
+  "source": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-c1-l2a/items/S2B_T18HXB_20261203T145139_L2A"
+}

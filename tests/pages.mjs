@@ -41,6 +41,66 @@ test('Los JSON publicados en data coinciden con el inventario de fuentes de Linu
   assert.deepEqual(inventory(join(dist, 'data')), inventory('public/data'))
 })
 
+test('Los 21 encuadres 3D y sus corrientes se sirven localmente bajo demanda', () => {
+  function webp(path, max) {
+    const image = readFileSync(join(dist,path+'.webp'))
+    assert.equal(image.toString('ascii',8,12),'WEBP',path)
+    assert(image.length < max,path)
+  }
+  const cameras = JSON.parse(readFileSync('src/recorrido/encuadres.json'))
+  assert.equal(Object.keys(cameras).length,12)
+  const rivers = ['mapocho','aconcagua','blanco','choapa','cruces','damas','estrecho','la-ligua','loa','maipo']
+  for(const river of rivers) {
+    const model = parse('territorio/'+river+'.json')
+    webp('territorio/'+model.heightMap,250000)
+    for(const tile of model.tiles) {
+      webp('territorio/'+tile.id,520000)
+      if (tile.origin) webp('territorio/'+tile.id+'-altitud',250000)
+    }
+    const paths = parse('territorio/'+(river==='mapocho'?'':river+'-')+'cauces.json')
+    assert(paths.lines.some(line=>line.role==='main'),river)
+    for (const name of river==='mapocho'?Object.keys(cameras):[river]) {
+      webp('territorio/vistas/'+name,450000)
+      const view = parse('territorio/vistas/agua/' + name + '.json')
+      assert(view.paths.length > 0 && view.paths.every(path => path.d.startsWith('M')), name)
+      assert.equal(view.paths.some(path => path.role === 'conduccion'), name === 'neutralizacion', name)
+      assert.equal(view.pins.length > 0, river === 'mapocho', name)
+      if (name === 'yerba-loca') assert.equal(view.pins.length, 2)
+    }
+  }
+  webp('territorio/sombras', 60000)
+  const shadows = parse('territorio/sombras.json')
+  assert.equal(shadows.northUp, true)
+  assert.equal(shadows.bounds.length, 4)
+  const mine = parse('territorio/mina.json')
+  assert.equal(mine.groups.length,19)
+  assert(mine.groups.some(g=>g.id==='perez-caldera'))
+  assert.deepEqual(parse('territorio/obras.json').lines.map(l=>[l.role,l.points.length]),[['disputada',119],['conduccion',187]])
+  const html = file('index.html')
+  assert(html.includes('/territorio/vistas/bronces.webp'))
+  assert.doesNotMatch(html,/territorio\/(?:vistas\/muro|mina\.json|panorama|francisco-altitud)/)
+  assert(file('fuentes.html').includes('fuente-recorrido-en-3d'))
+})
+
+test('Cada estación del recorrido mantiene la última muestra y su propia fecha', () => {
+  const snapshot = parse('data/snapshot.json')
+  const byStation = new Map()
+  for (const {samples, ...batch} of snapshot.batches)
+    for (const sample of samples) byStation.set(sample.station, {...batch, ...sample})
+  assert.equal(byStation.size,5)
+  for (const key of byStation.keys()) {
+    const html = file(key === 'RM-LA' ? 'index.html' : 'rio/' + key + '.html')
+    const {journeyData, data} = state(html)
+    assert.equal(journeyData.checkedAt,data.checkedAt)
+    const actual = journeyData.batches.flatMap(({samples,...batch})=>
+      samples.map(sample=>({...batch,...sample})),
+    )
+    assert.equal(actual.length,byStation.size)
+    assert.deepEqual(new Map(actual.map(a=>[a.station,a])),byStation)
+    assert(data.batches.every(b=>b.samples.every(s=>s.station===key)))
+  }
+})
+
 test('El índice del buscador se genera con la edición y no viaja en la portada', () => {
   const entries = parse('series/busqueda.json')
   assert(

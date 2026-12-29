@@ -1,5 +1,7 @@
 // Local Vite only. Cloudflare and Netlify both provide a server-side state.
 import { route, type Initial } from './navigation'
+import { actualidadMapocho } from './actualidad.server'
+import { actualidadRegional } from './actualidad'
 import { catalog } from './explorer/catalog'
 import { partition } from './explorer/partition'
 import type { Reading } from './explorer/types'
@@ -25,6 +27,13 @@ export async function development(url: URL): Promise<Initial> {
     clock: Date.now(),
     search: searchParams.toString(),
   }
+  if (page === 'rio') {
+    const data = await fetchSnapshot(AbortSignal.timeout(12000)).catch(() => undefined)
+    if (data) {
+      props.data = data
+      props.actualidad = actualidadMapocho(catalog(data))
+    }
+  }
   if (page === 'noticias') props.news = selectNews(searchParams)
   if (
     page === 'datos-importantes' ||
@@ -48,6 +57,8 @@ export async function development(url: URL): Promise<Initial> {
       { cases, samples, stations, news: [...news, ...taggedArticles()] },
       path,
     )
+  if (props.rivers?.section === 'rio' && props.rivers.current)
+    props.actualidad = actualidadRegional(props.rivers)
   if (['mediciones', 'alimentos', 'potable'].includes(page)) {
     const data = await fetchSnapshot(AbortSignal.timeout(12000))
     const blocks: Record<string, Reading[]> = {}

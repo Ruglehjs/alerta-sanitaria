@@ -1,3 +1,4 @@
+import { SectionArt } from '@/components/TopicArt'
 import { useCallback, type MouseEvent } from 'react'
 import {
   RiArrowDownSLine,
@@ -16,12 +17,11 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog'
 import { visit, type PageComponent } from '@/navigation'
-import { posterText } from '@/datos/lamina'
+import { countsExceedances, limitStatus, posterText } from '@/datos/lamina'
 import {
   insightPath,
   selectInsight,
   type Insight,
-  type EvidenceChart,
 } from '@/datos/model'
 
 function Share({ item, path }: { item: Insight; path: string }) {
@@ -56,7 +56,8 @@ function Share({ item, path }: { item: Insight; path: string }) {
   )
 }
 
-function Chart({ chart }: { chart: EvidenceChart }) {
+function Chart({ item }: { item: Insight }) {
+  const { chart } = item
   if (chart.kind === 'bars') {
     const max = Math.max(
       ...chart.rows.map((row) => row[2]),
@@ -66,9 +67,25 @@ function Chart({ chart }: { chart: EvidenceChart }) {
       <>
         <dl className="insightBars">
           {chart.rows.map(([label, value, amount]) => (
-            <div key={label}>
+            <div
+              key={label}
+              data-tone={
+                !chart.limit
+                  ? undefined
+                  : amount > chart.limit.value
+                    ? 'high'
+                    : amount < chart.limit.value
+                      ? 'ok'
+                      : 'equal'
+              }
+            >
               <dt>{label}</dt>
-              <dd>{value}</dd>
+              <dd>
+                {value}
+                {chart.limit && countsExceedances(item) && (
+                  <small>{limitStatus(amount, chart.limit.value)}</small>
+                )}
+              </dd>
               <dd className="insightTrack" aria-hidden>
                 <span style={{ width: (100 * amount) / max + '%' }} />
                 {chart.limit && (
@@ -285,7 +302,8 @@ const ImportantData: PageComponent = ({ insights: items = [], search }) => {
   return (
     <section className="insights enter" aria-labelledby="insightHeading">
       <header className="insightIntro">
-        <div>
+        <div className="illustratedIntro">
+          <SectionArt name="mediciones" />
           <h1 id="insightHeading">Datos importantes</h1>
           <p>
             Avisos tardíos, errores y diferencias entre los informes y las
@@ -341,12 +359,12 @@ const ImportantData: PageComponent = ({ insights: items = [], search }) => {
             </h2>
             <p className="insightSummary">{item.summary}</p>
           </div>
-          <figure>
+          <figure data-exceedances={countsExceedances(item)}>
             <figcaption>
               <strong>{item.metric}</strong>
               {item.caption}
             </figcaption>
-            <Chart chart={item.chart} />
+            <Chart item={item} />
           </figure>
           <div className="insightScope">
             <strong>{item.status}</strong>

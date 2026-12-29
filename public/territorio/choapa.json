@@ -1,0 +1,29 @@
+{
+  "bounds": [
+    -71.60527777777777,
+    -31.662222222222223,
+    -71.46305555555556,
+    -31.52
+  ],
+  "width": 513,
+  "height": 513,
+  "focus": [
+    -71.53416666666666,
+    -31.59111111111111
+  ],
+  "site": "Huentelauquén",
+  "heightMap": "choapa-altitud",
+  "tiles": [
+    {
+      "id": "choapa-color",
+      "bounds": [
+        -71.60527777777777,
+        -31.662222222222223,
+        -71.46305555555556,
+        -31.52
+      ]
+    }
+  ],
+  "date": "2026-07-03",
+  "source": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-c1-l2a/items/S2A_T19JBF_20260703T145055_L2A"
+}

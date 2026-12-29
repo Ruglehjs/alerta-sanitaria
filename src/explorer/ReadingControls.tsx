@@ -6,6 +6,30 @@ import {
   RiInformationLine,
 } from '@remixicon/react'
 
+export function ViewModes({
+  label,
+  children,
+}: {
+  label: string
+  children: ReactNode
+}) {
+  return (
+    <div
+      className="ex-modes"
+      role="group"
+      aria-label={label}
+      onClickCapture={({ target }) => {
+        // Safari no enfoca el botón al tocarlo. Mantener el foco aquí
+        // permite cambiar de vista sin volver al inicio del gráfico.
+        if (target instanceof Element)
+          target.closest('button')?.focus({ preventScroll: true })
+      }}
+    >
+      {children}
+    </div>
+  )
+}
+
 export function InlineChoice({
   label,
   choices,

@@ -1,0 +1,29 @@
+{
+  "bounds": [
+    -71.38972222222222,
+    -32.515,
+    -71.2475,
+    -32.37277777777778
+  ],
+  "width": 513,
+  "height": 513,
+  "focus": [
+    -71.31861111111111,
+    -32.443888888888885
+  ],
+  "site": "Quinquimo",
+  "heightMap": "la-ligua-altitud",
+  "tiles": [
+    {
+      "id": "la-ligua-color",
+      "bounds": [
+        -71.38972222222222,
+        -32.515,
+        -71.2475,
+        -32.37277777777778
+      ]
+    }
+  ],
+  "date": "2026-11-08",
+  "source": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-c1-l2a/items/S2C_T19HBE_20261108T143942_L2A"
+}

@@ -48,6 +48,7 @@ export function FoodStudy() {
             {Array.from({ length: 12 }, (_, index) => (
               <span
                 key={index}
+                data-level={index === 0 ? 'high' : undefined}
                 style={{ '--delay': index * 24 + 'ms' } as CSSProperties}
               />
             ))}
@@ -55,7 +56,9 @@ export function FoodStudy() {
           <figcaption>
             <b>12 muestras de suelo y hortalizas</b>
             <ul>
-              <li>1 de lechuga con más cobre de lo esperado</li>
+              <li data-level="high">
+                1 de lechuga con más cobre de lo esperado
+              </li>
               <li>11 dentro de rango</li>
             </ul>
           </figcaption>

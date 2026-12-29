@@ -1,3 +1,4 @@
+import { SectionArt } from '@/components/TopicArt'
 import { useEffect, useRef } from 'react'
 import { Source } from '@/components/Source'
 import { mapocho } from '@/components/MapochoReport'
@@ -220,12 +221,15 @@ export function StudyNotes() {
   return (
     <div className="studyNotes">
       <section aria-labelledby="study-documents">
-        <h2 id="study-documents">Fuentes y datos pendientes</h2>
+        <div className="illustratedIntro">
+          <SectionArt name="fuentes" />
+          <h2 id="study-documents">Fuentes y datos pendientes</h2>
         <p className="studyNote">
           Revisión del {date(mapocho.checkedAt)} a las {hour(mapocho.checkedAt)}{' '}
           h de Chile. El Reporte Mapocho y su gráfico cambian con cada
           actualización.
         </p>
+        </div>
         <details className="studyFold">
           <summary>Estudios de agua y alimentos</summary>
           <div className="studyTiles">

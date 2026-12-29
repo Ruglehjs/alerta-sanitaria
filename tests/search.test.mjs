@@ -136,6 +136,58 @@ test('Se ordenan las coincidencias sin perder tildes, signos, fechas, grupos ni 
   assert.deepEqual(matches(index, 'xyzsincoincidencia'), [])
 })
 
+test('La búsqueda muestra primero la toma más reciente y respeta las consultas específicas', () => {
+  const readings = (query) => find(query, 'mediciones')
+  const latest = snapshot.batches.at(-1)
+  const [total, dissolved] = readings('manganeso Los Almendros')
+  assert.equal(total.day, latest.day)
+  assert.equal(total.measure.series, 'sma|RM-LA|mn|')
+  assert.equal(dissolved.day, total.day)
+  assert.equal(dissolved.measure.time, total.measure.time)
+  assert.equal(dissolved.measure.series, 'sma|RM-LA|mnd|')
+  assert.equal(
+    readings('manganeso disuelto Los Almendros')[0].href,
+    dissolved.href,
+  )
+  assert.equal(
+    readings('manganeso NSCA')[0].measure.series.split('|')[0],
+    'nsca',
+  )
+  for (const day of ['17 de diciembre', '17/12/2026', '2026-12-17'])
+    assert.equal(readings(day + ' Los Almendros')[0].day, '2026-12-17')
+  assert.equal(readings('manganeso SF-AYL')[0].measure.series, 'sma|SF-AYL|mn|')
+  const sample = snapshot.batches[0].samples[0]
+  const result = readings(sample.sample)[0]
+  assert.equal(
+    new URL(result.href, 'http://localhost').searchParams.get('muestra'),
+    sample.sample,
+  )
+})
+
+test('Se prioriza el código exacto y se conserva el orden editorial de otros grupos', () => {
+  const first = { title: 'M3', meta: 'Estación', day: '2026-12-01' }
+  const recent = { title: 'M30', meta: 'Estación', day: '2026-12-02' }
+  const rows = prepare([
+    { ...first, group: 'mediciones', href: '/m3' },
+    { ...recent, group: 'mediciones', href: '/m30' },
+    { ...first, group: 'noticias', href: '/nota' },
+    { ...recent, group: 'noticias', href: '/otra' },
+  ])
+  assert.deepEqual(
+    matches(rows, 'M3').map(({ id, items }) => [
+      id,
+      ...items.map((entry) => entry.href),
+    ]),
+    [
+      ['noticias', '/nota', '/otra'],
+      ['mediciones', '/m3', '/m30'],
+    ],
+  )
+  const [readings, news] = matches(rows, 'Estación')
+  assert.equal(readings.items[0].href, '/m30')
+  assert.equal(news.items[0].href, '/nota')
+})
+
 const ask = (text) => questionPlan(index, text)
 
 test('Las preguntas conservan la toma, la fracción y la fuente original', () => {

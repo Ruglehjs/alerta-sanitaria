@@ -1,25 +1,17 @@
 import {
   Fragment,
-  lazy,
-  Suspense,
+  useLayoutEffect,
+  useRef,
   type CSSProperties,
   type ReactNode,
 } from 'react'
 import { coverShape, markLabels } from '@/readingMarks'
 import type { CoverPoint } from '@/hero'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog'
 import { date, ficha, metals, type Metal, type Station } from '@/data'
 import type { RiverResult } from '@/riverReport'
 
-const SampleDetail = lazy(async () => ({
-  default: (await import('./SampleDetail')).SampleDetail,
-}))
+import { SampleDetail } from './SampleDetail'
 
 export function RiverWeek({
   week,
@@ -39,6 +31,7 @@ export function RiverWeek({
           Semana al {date(week[week.length - 1].day, false)}{' '}
           <small>· mg/L</small>
         </span>
+        <small className="weekHint">Elige una toma</small>
         <a href={ficha} target="_blank" rel="noreferrer">
           Expediente SMA
         </a>
@@ -58,19 +51,14 @@ export function RiverWeek({
                   title={`Ver muestra del ${date(day)}, ${label} mg/L de ${metals[metal][1].toLowerCase()}`}
                 >
                   {content}
+                  <span className="sr-only">
+                    {' '}
+                    · {metals[metal][1]} en mg/L · Ver muestra
+                  </span>
                 </button>
               </DialogTrigger>
-              <DialogContent className="max-h-[90dvh] overflow-y-auto">
-                <Suspense
-                  fallback={
-                    <>
-                      <DialogTitle>Detalle de la muestra</DialogTitle>
-                      <DialogDescription>Cargando medición…</DialogDescription>
-                    </>
-                  }
-                >
-                  <SampleDetail p={sample} metal={metal} />
-                </Suspense>
+              <DialogContent className="sampleSheet">
+                <SampleDetail p={sample} metal={metal} preview />
               </DialogContent>
             </Dialog>
           ) : (
@@ -99,11 +87,63 @@ export function CoverPlot({
   empty?: string
 }) {
   const labels = markLabels(limits.length === 2, false)
+  const plot = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const element = plot.current
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    if (!element || reduced.matches) return
+    // Esperar a que se pueda ver la serie antes de iniciar el trazado.
+    element.dataset.awaiting = ''
+    const reveal = () => {
+      observer.disconnect()
+      reduced.removeEventListener('change', reveal)
+      delete element.dataset.awaiting
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.intersectionRatio >= 0.15) reveal()
+      },
+      { threshold: 0.15 },
+    )
+    observer.observe(element)
+    reduced.addEventListener('change', reveal)
+    return reveal
+  }, [])
   return (
     <div
+      ref={plot}
       className="weekPlot"
       style={{ '--days': week.length } as CSSProperties}
       data-independent={independent || undefined}
+      onKeyDown={(event) => {
+        const keys = ['ArrowLeft', 'ArrowRight', 'Home', 'End']
+        if (
+          !keys.includes(event.key) ||
+          event.altKey ||
+          event.metaKey ||
+          event.ctrlKey
+        )
+          return
+        const days = Array.from(
+          event.currentTarget.querySelectorAll<HTMLButtonElement>(
+            'button.weekDay',
+          ),
+        )
+        const index = days.findIndex((el) => el === event.target)
+        if (index < 0) return
+        event.preventDefault()
+        const last = days.length - 1
+        const next =
+          event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+              ? last
+              : Math.min(
+                  last,
+                  Math.max(0, index + (event.key === 'ArrowRight' ? 1 : -1)),
+                )
+        days[next].focus({ preventScroll: true })
+      }}
     >
       {week.every(
         ({ top, boundary }) => top === null && boundary === undefined,
@@ -173,6 +213,14 @@ export function CoverPlot({
                 {tick ?? date(day, false)}
                 {secondLine && <span>{secondLine}</span>}
               </time>
+              {/* El nombre empieza con la cifra y la fecha o el laboratorio visibles. */}
+              {!secondLine && (
+                <span className="sr-only">
+                  {tick && tick !== date(day, false)
+                    ? ' · ' + date(day)
+                    : ' ' + day.slice(0, 4)}
+                </span>
+              )}
               {mark && (
                 <span className="sr-only">
                   {' '}

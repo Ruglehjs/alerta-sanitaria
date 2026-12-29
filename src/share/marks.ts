@@ -70,16 +70,17 @@ export function drawMarkKey(
   const width = 952 / Math.max(entries.length, 1)
   for (const [index, { tone, text }] of entries.entries()) {
     const x = 64 + index * width
+    const paint = style.getPropertyValue('--reading-' + tone).trim()
     drawMark(
       ctx,
       markShape({ tone }),
       x + 12,
       y - 10,
       10,
-      style.getPropertyValue('--reading-' + tone).trim(),
+      paint,
       paper,
     )
-    ctx.fillStyle = ink
+    ctx.fillStyle = tone === 'high' ? paint : ink
     ctx.fillText(text, x + 38, y, width - 48)
   }
   ctx.restore()

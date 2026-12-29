@@ -1,3 +1,4 @@
+import { SectionArt } from '@/components/TopicArt'
 import { useLayoutEffect, useRef, useState } from 'react'
 import {
   RiGovernmentFill as Landmark,
@@ -149,7 +150,8 @@ export default function News({
           river ? 'station sectionIntro regionalIntro' : 'station sectionIntro'
         }
       >
-        <div>
+        <div className="illustratedIntro">
+          <SectionArt name="noticias" />
           {river ? (
             <>
               <div className="eyebrow">Noticias</div>

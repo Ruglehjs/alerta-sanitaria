@@ -53,6 +53,7 @@ function ReportTime({ at, on = day }: { at: string; on?: string }) {
 
 export function IntakeReport() {
   const measured = Number(mapocho.reading.replace(',', '.'))
+  const peak = Number(mapocho.peak.replace(',', '.'))
   const limit = Number(intake.intakeLimit.replace(',', '.'))
   const status =
     measured > limit
@@ -78,7 +79,10 @@ export function IntakeReport() {
         </div>
       </div>
       <div>
-        <p className="intakeReading">
+        <p
+          className="intakeReading"
+          data-level={measured > limit ? 'high' : undefined}
+        >
           <strong>
             {mapocho.reading} {unit}
           </strong>
@@ -89,10 +93,14 @@ export function IntakeReport() {
         </p>
         <details>
           <summary>Máximo parcial del {date(mapocho.peakDay, false)}</summary>
-          <p className="intakeReading">
+          <p
+            className="intakeReading"
+            data-level={peak > limit ? 'high' : undefined}
+          >
             <strong>
               {mapocho.peak} {unit}
             </strong>
+            {peak > limit && 'Sobre el límite de captación'}
           </p>
           <p>
             Aguas Andinas · Máximo hasta las{' '}
@@ -102,7 +110,10 @@ export function IntakeReport() {
       </div>
       <div>
         <p>
-          <strong className="text-foreground">
+          <strong
+            className="text-foreground"
+            data-level={measured > limit ? 'high' : undefined}
+          >
             {status} de {intake.intakeLimit} {unit}
           </strong>
           <br />

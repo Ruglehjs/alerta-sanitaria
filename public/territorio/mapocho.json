@@ -1,0 +1,63 @@
+{
+  "bounds": [
+    -70.63,
+    -33.49,
+    -70.11,
+    -33.01
+  ],
+  "width": 1873,
+  "height": 1729,
+  "heightMap": "panorama",
+  "tiles": [
+    {
+      "id": "cordillera",
+      "bounds": [
+        -70.63,
+        -33.49,
+        -70.11,
+        -33.01
+      ]
+    },
+    {
+      "id": "bronces",
+      "bounds": [
+        -70.384,
+        -33.22,
+        -70.217,
+        -33.087
+      ],
+      "origin": [
+        862,
+        253
+      ]
+    },
+    {
+      "id": "francisco",
+      "bounds": [
+        -70.422,
+        -33.368,
+        -70.285,
+        -33.196
+      ],
+      "origin": [
+        725,
+        646
+      ]
+    },
+    {
+      "id": "mapocho",
+      "bounds": [
+        -70.53,
+        -33.426,
+        -70.345,
+        -33.317
+      ],
+      "origin": [
+        336,
+        1081
+      ]
+    }
+  ],
+  "date": "2026-11-28",
+  "source": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-c1-l2a/items/S2C_T19HCD_20261128T144108_L2A"
+}

@@ -34,6 +34,14 @@ export type Poster = {
 
 const copperLimit = limitLabel(irrigationMaxima.cu)
 
+// El recuento de alzas entre dos fechas y el cociente entre laboratorios
+// no indican cuántas muestras superaron un límite.
+export function countsExceedances({ id }: Insight) {
+  return (
+    id === 'dos-metales' || id === 'arsenico-loa' || id === 'sulfato-canales'
+  )
+}
+
 // El formato para redes puede priorizar las mediciones en lugar del cociente
 // o del porcentaje de la página. Se usan los resultados de la misma ficha.
 export function posterFor(item: Insight): Poster | undefined {

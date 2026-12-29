@@ -1,3 +1,4 @@
+import { SectionArt } from '@/components/TopicArt'
 import {
   RiArrowRightLine,
   RiArrowDropDownLine,
@@ -25,7 +26,8 @@ import { PortraitCredits } from '@/components/PortraitCredits'
 import { Topics } from '@/components/Topics'
 import { RegionalHero } from '@/rios/Hero'
 import { PhotoCredits } from '@/rios/PhotoCredits'
-import landscapes from '@/rios/paisajes.json'
+import { RiverUpdates } from '@/components/RiverUpdates'
+import type { Actualidad } from '@/actualidad'
 import Timeline from './cronologia'
 import News from './noticias'
 import {
@@ -40,7 +42,7 @@ import {
 } from '@/rios/measurements'
 import { Chart } from '@/rios/Chart'
 import { regionalReading, shortPlace, sourceTitle } from '@/rios/cover'
-import { InlineChoice, ReadingSummary } from '@/explorer/ReadingControls'
+import { InlineChoice, ReadingSummary, ViewModes } from '@/explorer/ReadingControls'
 import {
   casePath,
   sectionPath,
@@ -49,6 +51,7 @@ import {
   readingText,
   type Result,
   type RiverCase,
+  type RiverOption,
   type RiverRecord,
   type Evidence,
 } from '@/rios/model'
@@ -163,15 +166,7 @@ function Stations({ stations }: Pick<RiverRecord, 'stations'>) {
   )
 }
 
-function ResultSummary({ sample }: { sample: Result }) {
-  const result = regionalReading(sample)
-  const { status, levels } = reference(sample)
-  const tone =
-    result.tone === 'ok'
-      ? 'within'
-      : result.tone === 'high'
-        ? 'above'
-        : 'neutral'
+function comparisonTitle({ status, levels }: ReturnType<typeof reference>) {
   const direction =
     status === 'above'
       ? 'Sobre el'
@@ -180,13 +175,24 @@ function ResultSummary({ sample }: { sample: Result }) {
         : levels.length === 2
           ? 'Dentro del'
           : 'En el'
-  const title =
-    status === 'unknown'
-      ? result.limit
-        ? 'Sin conclusión'
-        : 'Sin referencia'
-      : direction +
-        (levels.length === 2 ? ' rango de riego' : ' límite de riego')
+  if (status === 'unknown')
+    return levels.length ? 'Sin conclusión' : 'Sin referencia'
+  return (
+    direction + (levels.length === 2 ? ' rango de riego' : ' límite de riego')
+  )
+}
+
+function ResultSummary({ sample }: { sample: Result }) {
+  const result = regionalReading(sample)
+  const comparison = reference(sample)
+  const { levels } = comparison
+  const tone =
+    result.tone === 'ok'
+      ? 'within'
+      : result.tone === 'high'
+        ? 'above'
+        : 'neutral'
+  const title = comparisonTitle(comparison)
   const detail = !result.limit
     ? 'No hay un límite verificado para este resultado.'
     : levels.length === 2
@@ -283,6 +289,16 @@ function chooseDate(row: Result) {
     .join(' · ')
 }
 
+function TableReading({ row }: { row: Result }) {
+  const comparison = reference(row)
+  return (
+    <td data-tone={comparison.tone}>
+      {readingText(row)}
+      <small>{comparisonTitle(comparison)}</small>
+    </td>
+  )
+}
+
 function ResultsTable({
   rows,
   sample,
@@ -316,7 +332,7 @@ function ResultsTable({
                 {row.lugar}
               </button>
             </td>
-            <td>{readingText(row)}</td>
+            <TableReading row={row} />
           </tr>
         ))}
       </tbody>
@@ -427,7 +443,7 @@ function Measurements({
         </p>
         {studies.length > 1 && (
           <label className="ex-study">
-            Estudio<span> · {study(sample)}</span>
+            Estudio<span>{study(sample)}</span>
             <RiArrowDropDownLine aria-hidden />
             <select
               aria-label="Estudio"
@@ -540,11 +556,7 @@ function Measurements({
         </summary>
         <div className="ex-controls">
           <div className="ex-split ex-tools">
-            <div
-              className="ex-modes"
-              role="group"
-              aria-label="Vista de las mediciones"
-            >
+            <ViewModes label="Vista de las mediciones">
               {(
                 [
                   ['grafico', 'Gráfico', RiLineChartLine],
@@ -561,7 +573,7 @@ function Measurements({
                   {label}
                 </button>
               ))}
-            </div>
+            </ViewModes>
             {series.length > 7 && view !== 'comparar' && (
               <div className="ex-modes" role="group" aria-label="Período">
                 <button
@@ -656,7 +668,8 @@ function RiverSources({ data }: { data: RiverRecord }) {
   ] as const
   return (
     <section className="regionalSources">
-      <div className="sectionIntro regionalIntro">
+      <div className="sectionIntro regionalIntro illustratedIntro">
+        <SectionArt name="fuentes" />
         <span className="eyebrow">Fuentes</span>
         <h1>{current.nombre}</h1>
         <p>
@@ -721,6 +734,7 @@ function RiverSources({ data }: { data: RiverRecord }) {
         <summary>Fotografía de portada</summary>
         <div>
           <PhotoCredits river={current.id} />
+          <a href="/fuentes?seccion=recorrido-en-3d">Imágenes satelitales y relieve en 3D</a>
         </div>
       </details>
       <details className="caseEvidence">
@@ -733,23 +747,15 @@ function RiverSources({ data }: { data: RiverRecord }) {
   )
 }
 
-function Overview({ data, search }: { data: RiverRecord; search?: string }) {
+function Overview({ data, search, options, actualidad }: { data: RiverRecord; search?: string; options: RiverOption[]; actualidad?: Actualidad }) {
   const current = data.current!
-  const newest = data.news[0]
-  const photo = landscapes[current.id as keyof typeof landscapes]
   return (
     <>
-      <RegionalHero data={data} search={search} />
+      <RegionalHero data={data} search={search} rivers={options} />
       <div className="wrap riverCase">
-        {newest && (
-          <a className="latestStory" href={sectionPath(current.id, 'noticias')}>
-            <span>Noticias · {date(newest.fecha)}</span>
-            <strong>{newest.titulo}</strong>
-            <RiArrowRightLine aria-hidden />
-          </a>
-        )}
-        <p className="introSummary">{current.resumen}</p>
+        <RiverUpdates items={actualidad} />
         <Topics river={current} />
+        <p className="introSummary">{current.resumen}</p>
         <p className="caseNote">
           Cada resultado describe un parámetro en un punto y una fecha. Una sola
           muestra no acredita que el agua sea segura.{' '}
@@ -758,14 +764,6 @@ function Overview({ data, search }: { data: RiverRecord; search?: string }) {
           </a>
           .
         </p>
-        {photo && (
-          <p className="caseNote">
-            Foto de referencia · {photo.name}.{' '}
-            <a className="link" href={photo.url}>
-              {photo.credit}
-            </a>
-          </p>
-        )}
         <a
           className="link caseContact"
           href={scopedPath(current.id, 'contacto')}
@@ -777,7 +775,7 @@ function Overview({ data, search }: { data: RiverRecord; search?: string }) {
   )
 }
 
-const Rivers: PageComponent = ({ rivers, timeline, search, data: snapshot }) => {
+const Rivers: PageComponent = ({ rivers, actualidad, timeline, search, data: snapshot, options = [] }) => {
   const data = rivers!
   const { current, samples, section } = data
   if (!current)
@@ -786,13 +784,16 @@ const Rivers: PageComponent = ({ rivers, timeline, search, data: snapshot }) => 
     return <Timeline current={current} timeline={timeline} />
   if (section === 'noticias') return <News rivers={data} search={search} />
   if (section === 'fuentes') return <RiverSources data={data} />
-  if (section === 'rio') return <Overview data={data} search={search} />
+  if (section === 'rio') return <Overview data={data} search={search} options={options} actualidad={actualidad} />
   const params = new URLSearchParams(search)
   const sample = choose(samples, params.get('dato'))
   return (
     <section className="explorer riverMeasurements" id="mediciones">
       <div className="ex-split ex-intro">
-        <h1>Mediciones</h1>
+        <div className="illustratedIntro regionalReadingTitle">
+          <SectionArt name="mediciones" />
+          <h1>Mediciones</h1>
+        </div>
         <ShareCase current={current} sample={sample} />
       </div>
       {sample ? (

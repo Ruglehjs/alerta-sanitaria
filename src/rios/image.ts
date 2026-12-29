@@ -47,15 +47,10 @@ export async function caseImage(river: RiverCase, sample?: Result) {
   line(sample ? study(sample) : river.region.toUpperCase(), 225, 31, muted)
   line(river.nombre, 350, 112, ink, title, 700)
   if (sample) {
+    const comparison = reference(sample)
+    const resultColor = color('reading-' + comparison.tone)
     line(valueLabel(sample), 463, 48)
-    line(
-      readingText(sample),
-      627,
-      148,
-      color('reading-' + reference(sample).tone),
-      title,
-      700,
-    )
+    line(readingText(sample), 627, 148, resultColor, title, 700)
     line(
       date(sample.fecha) + (sample.hora ? ' · ' + sample.hora + ' h' : ''),
       703,
@@ -63,10 +58,15 @@ export async function caseImage(river: RiverCase, sample?: Result) {
     )
     const end = paragraph(sample.lugar, 785, 37)
     if (sample.muestra) line(sample.muestra, end + 54, 30, muted)
-    paragraph(
-      reference(sample).text +
-        ' Una muestra aislada no acredita que el agua sea segura.',
+    const comparisonEnd = paragraph(
+      comparison.text,
       978,
+      33,
+      comparison.tone === 'high' ? resultColor : muted,
+    )
+    paragraph(
+      'Una muestra aislada no acredita que el agua sea segura.',
+      comparisonEnd + 42,
       33,
       muted,
     )

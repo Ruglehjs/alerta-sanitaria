@@ -570,22 +570,27 @@ nav.pager a[data-slot] {
   font-size: 25px;
   display: block;
   margin: 14px 0;
-  color: var(--high);
+}
+.regional td[data-level='high'] {
+  color: var(--adverse);
+  font-weight: 650;
+}
+.regional td[data-level='high'] small {
+  font-size: 0.85em;
 }
 .barplot {
   position: relative;
   height: 19px;
 }
-.barplot i {
-  background: var(--high);
+.regionalGrid .barplot i {
+  background: var(--chart-first);
 }
 .barplot span {
   position: absolute;
   left: 1%;
   top: -4px;
   bottom: -4px;
-  width: 2px;
-  background: var(--ink);
+  border-left: 2px dashed var(--ink);
   outline: 1px solid var(--paper);
 }
 .scale {
@@ -723,8 +728,17 @@ main {
   margin: 6px 0;
   height: 6px;
 }
+.tapMetals .track i {
+  background: var(--chart-first);
+}
 .tapMetals strong {
   font-size: 20px;
+}
+.tapMetals button[data-level='high'] :is(strong, .tapMaximum) {
+  color: var(--adverse);
+}
+.tapMetals button[data-level='high'] .track i {
+  background: var(--adverse);
 }
 .tapMetals strong.noMax {
   grid-column: 1/-1;

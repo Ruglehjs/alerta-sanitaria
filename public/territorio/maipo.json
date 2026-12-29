@@ -1,0 +1,29 @@
+{
+  "bounds": [
+    -71.6588888888889,
+    -33.71805555555556,
+    -71.51666666666667,
+    -33.575833333333335
+  ],
+  "width": 513,
+  "height": 513,
+  "focus": [
+    -71.58777777777777,
+    -33.64694444444444
+  ],
+  "site": "Tramo bajo del río Maipo",
+  "heightMap": "maipo-altitud",
+  "tiles": [
+    {
+      "id": "maipo-color",
+      "bounds": [
+        -71.6588888888889,
+        -33.71805555555556,
+        -71.51666666666667,
+        -33.575833333333335
+      ]
+    }
+  ],
+  "date": "2026-09-14",
+  "source": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-c1-l2a/items/S2B_T19HBC_20260914T144413_L2A"
+}

@@ -60,6 +60,11 @@ async function checkSearchMotion(page, base, width) {
   await hit.click()
   await page.waitForURL(/\/rios\/loa\/mediciones\?dato=/)
   await panel.waitFor({ state: 'hidden' })
+  // La llegada tiene un retardo. Atrás puede desmontar la ficha antes
+  // del primer cuadro si solo esperamos a que se cierre el buscador.
+  await page.waitForFunction(() =>
+    globalThis.searchMotion.includes('searchArrival'),
+  )
   await page.goBack()
   await panel.locator('.searchHit:focus').waitFor()
   await settle()

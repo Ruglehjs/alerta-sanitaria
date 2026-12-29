@@ -220,10 +220,14 @@
 .foodStudy .foodMarks span {
   height: clamp(26px, 3vw, 36px);
 }
-.foodStudy .foodMarks span:first-child,
-.foodStudy .foodBalance li:first-child::before {
-  border-color: var(--food-accent);
-  background: var(--food-accent);
+.foodStudy .foodMarks [data-level='high'],
+.foodStudy .foodBalance li[data-level='high']::before {
+  border-color: var(--adverse);
+  background: var(--adverse);
+}
+.foodStudy .foodBalance li[data-level='high'] {
+  color: var(--adverse);
+  font-weight: 650;
 }
 .foodStudy .foodBalance :is(figcaption, ul) {
   display: flex;

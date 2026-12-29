@@ -1,48 +1,26 @@
-.timeline .caseIntro {
+.timeline .sectionIntro {
+  --calendar: clamp(48px, 5.6vw, 68px);
   position: relative;
+}
+.timeline .sectionArt {
+  width: var(--calendar);
+}
+.timeline .regionalIntro {
+  padding-right: calc(var(--calendar) + 18px);
+}
+.timeline .caseIntro {
   isolation: isolate;
   margin-block: 0 6px;
   padding: clamp(10px, 1.6vw, 23px) 0;
   overflow: hidden;
 }
-.caseIntro > img {
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 0 auto;
-  width: 61%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 56%;
-  /* El fundido más largo queda junto al título. Los otros bordes se
-     disuelven en el fondo de cada tema sin teñir el centro de la foto. */
-  mask-image:
-    linear-gradient(
-      to right,
-      transparent,
-      #0001 12%,
-      #000e 49%,
-      black 58% 72%,
-      #000d 82%,
-      #0001 96%,
-      transparent
-    ),
-    linear-gradient(
-      to bottom,
-      transparent,
-      #0001 6%,
-      #000d 31%,
-      black 40% 58%,
-      #000d 70%,
-      #0001 93%,
-      transparent
-    );
-  mask-composite: intersect;
-  animation: panorama 1.25s var(--ease) both;
+.caseIntro .sectionArt {
+  right: 0;
 }
 .caseIntro h2 {
   font-size: clamp(36px, 4.55vw, 62px);
   line-height: 1.02;
-  max-width: 57%;
+  max-width: min(73%, 700px);
   margin: 9px 0;
   text-wrap: balance;
 }
@@ -58,7 +36,7 @@
   font-weight: 680;
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
   gap: 8px;
 }
 .caseLinks button:hover {
@@ -66,7 +44,6 @@
   text-underline-offset: 4px;
 }
 :root:not(.dark) {
-  .caseIntro > img,
   .portraitFrame img {
     filter: grayscale(1);
   }
@@ -196,18 +173,46 @@
   min-width: 44px;
   width: fit-content;
   padding-inline: 12px;
+  border-radius: 11px;
 }
 .storyControls button:last-child {
   justify-self: end;
 }
 .storyProgress {
+  display: grid;
+  align-content: center;
+  width: 100%;
+  max-width: 260px;
+  min-height: 48px;
+  justify-self: center;
+  gap: 4px;
   text-align: center;
   font-weight: 570;
+  font-variant-numeric: tabular-nums;
+  color: var(--quiet);
+}
+.storyProgress strong,
+.indexHeading a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: var(--highlight);
+  font-weight: 630;
+}
+.storyProgress:hover {
+  text-decoration: none;
+}
+.storyProgress:is(:hover, :focus-visible) strong,
+.indexHeading a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .rail {
   background: var(--rule);
   height: 3px;
-  margin-top: 6px;
+  border-radius: 3px;
+  overflow: hidden;
 }
 .rail div {
   height: 100%;
@@ -459,11 +464,30 @@
   text-decoration: underline;
 }
 
-.eventIndex {
+.eventIndex,
+#indice-hitos {
   scroll-margin-top: 16px;
 }
-.eventIndex h3 {
-  padding-bottom: 5px;
+.indexHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+.indexHeading h3 {
+  padding: 0;
+}
+.indexHeading a {
+  min-height: 44px;
+  font-size: 14px;
+}
+.indexHeading :focus-visible,
+.reader:target:focus-visible .storyControls,
+.storyProgress:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 3px;
+  border-radius: 5px;
 }
 .eventIndex p {
   color: var(--quiet);
@@ -563,24 +587,22 @@
     font-size: 11px;
   }
 }
-@media (max-width: 710px) {
-  .caseLinks {
-    flex-direction: column;
-    align-items: start;
+@media (max-width: 700px) {
+  .timeline .sectionIntro {
+    --calendar: clamp(40px, 11vw, 52px);
   }
-  .caseLinks button {
-    min-height: 38px;
+  .caseIntro .sectionArt {
+    top: 12px;
+    right: 0;
+    translate: none;
   }
-}
-@media (max-width: 639px) {
   .caseIntro h2 {
-    max-width: 73%;
+    max-width: calc(100% - var(--calendar) - 12px);
     font-size: clamp(26px, 7vw, 37px);
   }
-  .caseIntro > img {
-    width: 49%;
-    object-position: 69% center;
-  }
+
+}
+@media (max-width: 639px) {
   .presidents small {
     display: none;
   }
@@ -633,6 +655,9 @@
   .eventIndex .eventLink {
     font-size: 13px;
   }
+  .indexHeading a {
+    font-size: 13px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -656,8 +681,8 @@
 }
 
 @media (max-width: 374px) {
-  .caseLinks button {
-    min-height: 34px;
+  .indexHeading h3 {
+    font-size: 22px;
   }
   .atlasLegend {
     display: none;

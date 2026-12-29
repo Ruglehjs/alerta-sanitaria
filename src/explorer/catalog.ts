@@ -1,6 +1,6 @@
 import type { Reading, Study } from './types'
 import { date, hour, sma, type Snapshot } from '../data'
-import { campaigns, magnitude } from '../irrigation'
+import { campaigns, magnitude, municipalCodes } from '../irrigation'
 import type archiveFile from '../../public/data/archivo/RM-LA-mn.json'
 import dga from '../../public/data/dga.json'
 import regional from '../../public/data/gore.json'
@@ -292,18 +292,6 @@ function mapochoLaboratory() {
     }
   }
   return target
-}
-
-const municipalCodes: Record<string, string> = {
-  Manganeso: 'mn',
-  Cobre: 'cu',
-  Cadmio: 'cd',
-  Hierro: 'fe',
-  Cobalto: 'co',
-  Aluminio: 'al',
-  Zinc: 'zn',
-  Níquel: 'ni',
-  pH: 'ph',
 }
 
 function localStudies() {

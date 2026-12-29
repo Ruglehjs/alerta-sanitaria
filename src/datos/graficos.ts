@@ -40,6 +40,7 @@ function bars(p: Painter, chart: Extract<Figure, { kind: 'bars' }>) {
     text(value, right - (limit && !four ? 24 : 0), baseline, 44, 298, {
       align: 'right',
       weight: 690,
+      color: limit ? color : c.ink,
     })
     const trackY = y + 11
     box(left, trackY, width, thickness, c.track, 5)
@@ -118,7 +119,7 @@ function labs(p: Painter, chart: Extract<Figure, { kind: 'labs' }>) {
           : c.ink
     text(name, x, 716, 49, 410, { ...middle, weight: 700 })
     text(value, x, 820, 103, 428, { ...key, color })
-    text(status, x, 913, 45, 429, { ...middle, weight: 600 })
+    text(status, x, 913, 45, 429, { ...middle, weight: 600, color })
   })
   limitKey(p, chart.limit.label, 1002)
 }
@@ -286,7 +287,7 @@ function samples(p: Painter, total: number, rows: Row[]) {
     ctx.translate(x, y)
     const scale = grouped ? 0.88 : 1.62
     ctx.scale(scale, scale)
-    ctx.fillStyle = c.accent
+    ctx.fillStyle = c.above
     ctx.fill(drop)
     ctx.restore()
   }
@@ -304,7 +305,7 @@ function samples(p: Painter, total: number, rows: Row[]) {
     rows.forEach(([name, value], i) => {
       const x = left + width * (i ? 0.75 : 0.25)
       text(name, x, top + 228, 42, 425, { ...middle, color: c.muted })
-      text(value, x, top + 288, 62, 424, key)
+      text(value, x, top + 288, 62, 424, { ...key, color: i ? c.ink : c.above })
     })
   }
 }

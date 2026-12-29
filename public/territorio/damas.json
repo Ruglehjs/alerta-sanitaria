@@ -1,0 +1,29 @@
+{
+  "bounds": [
+    -73.1686111111111,
+    -40.67166666666667,
+    -73.02638888888889,
+    -40.529444444444444
+  ],
+  "width": 513,
+  "height": 513,
+  "focus": [
+    -73.0975,
+    -40.60055555555556
+  ],
+  "site": "Ruta 5 y Tacamó",
+  "heightMap": "damas-altitud",
+  "tiles": [
+    {
+      "id": "damas-color",
+      "bounds": [
+        -73.1686111111111,
+        -40.67166666666667,
+        -73.02638888888889,
+        -40.529444444444444
+      ]
+    }
+  ],
+  "date": "2026-12-03",
+  "source": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-c1-l2a/items/S2B_T18GXA_20261203T145139_L2A"
+}

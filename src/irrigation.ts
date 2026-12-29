@@ -79,6 +79,20 @@ export function magnitude(value?: string | null) {
 export const irrigationSource =
   'https://repositoriodirplan.mop.gob.cl/biblioteca/server/api/core/bitstreams/bf8f20f3-e7e4-41e2-b7b4-da0640b97640/content#page=36'
 type Parameter = Report['parameters'][number]
+// El catálogo y la tabla del primer informe municipal comparten los códigos.
+// El segundo informe no identifica la fracción y queda fuera de esta lista.
+export const municipalCodes: Record<string, string> = {
+  Manganeso: 'mn',
+  Cobre: 'cu',
+  Cadmio: 'cd',
+  Hierro: 'fe',
+  Cobalto: 'co',
+  Aluminio: 'al',
+  Zinc: 'zn',
+  Níquel: 'ni',
+  pH: 'ph',
+}
+
 type Reference =
   | { kind: 'max'; max: number; label: string }
   | { kind: 'range'; min: number; max: number; label: string }

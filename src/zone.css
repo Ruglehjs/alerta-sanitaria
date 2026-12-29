@@ -271,8 +271,8 @@
   box-shadow: 0 0 0 6px var(--marker-halo);
 }
 .mapMarker {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   font-weight: 750;
   font-size: 15px;
 }
@@ -282,7 +282,27 @@
   height: 16px;
 }
 .mapMarker.stationDot {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+.mapMarker.stationDot::after,
+.mapLegend .stationKey {
+  content: '';
+  width: 16px;
+  height: 16px;
   background: var(--marker-station);
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px var(--terrain-dark);
+}
+.mapMarker.stationDot.active::after {
+  box-shadow: 0 0 0 3px var(--terrain-dark), 0 0 0 5px white;
+}
+.zoneFigure .serviceKey {
+  margin: 0 0 7px;
+  font-size: 14px;
+  font-weight: 550;
 }
 .mapMarker.dam {
   background: var(--marker-dam);
@@ -290,7 +310,7 @@
 .mapMarker.cluster {
   background: var(--marker-cluster);
 }
-.mapMarker.active {
+.mapMarker.active:not(.stationDot) {
   --marker-focus: var(--marker-active);
   outline: 2px solid var(--marker-active);
   outline-offset: 2px;
@@ -308,7 +328,7 @@
   font-size: 14px;
   text-align: left;
   padding: 8px;
-  min-height: 42px;
+  min-height: 44px;
   width: 100%;
 }
 .zonePopup button:hover {
@@ -332,6 +352,10 @@
 }
 .mapTools {
   gap: 4px;
+}
+.mapTools button {
+  width: 44px;
+  height: 44px;
 }
 .mapCredits {
   font-size: 11px;

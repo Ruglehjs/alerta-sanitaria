@@ -1,6 +1,6 @@
+import { SectionArt } from '@/components/TopicArt'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
-  RiMap2Fill,
   RiFocus3Line as LocateFixed,
   RiMapPin2Fill as MapPin,
   RiSearchLine as Search,
@@ -177,11 +177,12 @@ function SearchZone({
   return (
     <>
       <section className="zoneSearch">
-        <div className="kicker">
-          <RiMap2Fill /> Región Metropolitana
-        </div>
         <div className="zoneHeading">
-          <h2>El agua en tu comuna</h2>
+          <div className="illustratedIntro">
+            <SectionArt name="comuna" />
+            <div className="kicker">Región Metropolitana</div>
+            <h2>El agua en tu comuna</h2>
+          </div>
           <Button
             variant="outline"
             className="locate"

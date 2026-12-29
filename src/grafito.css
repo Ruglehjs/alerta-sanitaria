@@ -370,7 +370,7 @@ html[data-filtros]
   font-weight: 600;
 }
 .measureData [data-slot='table'] td[data-level='high'] {
-  color: var(--high);
+  color: var(--adverse);
 }
 .measureData [data-slot='table'] td[data-level='within'] {
   color: var(--within);
@@ -630,6 +630,9 @@ footer > div:last-child {
 }
 .intakeReading {
   color: var(--ink);
+}
+.intakeReport [data-level='high'] {
+  color: var(--adverse);
 }
 .intakeReading strong {
   display: inline-block;

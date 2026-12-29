@@ -18,12 +18,9 @@ import {
   RiInformationLine,
   RiMapPin2Line,
   RiEqualizerLine,
-  RiFloodLine,
-  RiPlantLine,
-  RiDropLine,
-  RiRestaurantLine,
-  RiMistLine,
+  RiArrowRightLine,
 } from '@remixicon/react'
+import { BasinArt, type BasinArea } from '@/components/BasinArt'
 import { visit, type PageComponent } from '@/navigation'
 import { findingPath } from '@/aportes/informe'
 import { MonitoringLinks, MonitoringSwitch } from '@/aportes/PlanMonitoreo'
@@ -45,7 +42,8 @@ import { date, num, ficha, hour } from '@/data'
 import { assemble, selectionFor } from '@/explorer/series'
 import { Pages } from '@/Pages'
 import { Share } from '@/explorer/Export'
-import { InlineChoice, ReadingSummary } from '@/explorer/ReadingControls'
+import { InlineChoice, ReadingSummary, ViewModes } from '@/explorer/ReadingControls'
+import { ViewJump } from '@/explorer/ViewJump'
 import { Plot } from '@/explorer/Plot'
 import {
   areas,
@@ -67,7 +65,7 @@ import {
   type Selection,
 } from '@/explorer/model'
 import { StudyDetails, Sources } from '@/explorer/Details'
-import type { Display, Reading, Study, Area, Series } from '@/explorer/types'
+import type { Display, Reading, Study, Series } from '@/explorer/types'
 import { FoodStudy } from '@/components/FoodStudy'
 import {
   GateDetails,
@@ -346,8 +344,17 @@ function Readings({
   )
   const fields: [string, (p: Reading) => ReactNode][] = [
     ['Hora', (p) => p.time || (p.slot ? p.slot + ' · Sin hora' : '—')],
-    ['Resultado', (p) => <strong>{p.raw}</strong>],
-    ['Referencia', (p) => verdict(model.display, p).title],
+    [
+      'Resultado',
+      (p) => <strong data-tone={verdict(model.display, p).tone}>{p.raw}</strong>,
+    ],
+    [
+      'Referencia',
+      (p) => {
+        const { title, tone } = verdict(model.display, p)
+        return <span data-tone={tone}>{title}</span>
+      },
+    ],
     [
       'Fuente',
       (p) => (
@@ -630,6 +637,10 @@ function Graph({
         </div>
       </div>
       <div aria-live="polite" aria-atomic="true">
+        <span className="sr-only">
+          {primary.label} · {display.parameter} · {date(selected.day)}{' '}
+          {selected.time || selected.slot}
+        </span>
         {notice && <p className="ex-notice">{notice}</p>}
         <Values key={readingKey} display={display} />
       </div>
@@ -678,7 +689,7 @@ function StudyChoice({
       : study.title
   return (
     <label className="ex-study">
-      Estudio<span key={title}> · {title}</span>
+      Estudio<span key={title}>{title}</span>
       <RiArrowDropDownLine aria-hidden />
       <select
         aria-label="Estudio y fuente"
@@ -735,7 +746,7 @@ function Controls({ model, change }: { model: Model; change: Change }) {
   return (
     <div className="ex-controls">
       <div className="ex-split ex-tools">
-        <div className="ex-modes" role="group" aria-label="Vista">
+        <ViewModes label="Vista">
           <button
             aria-pressed={view === 'grafico'}
             onClick={() => change({ view: 'grafico' })}
@@ -761,7 +772,7 @@ function Controls({ model, change }: { model: Model; change: Change }) {
             <RiTableView />
             Tabla
           </button>
-        </div>
+        </ViewModes>
         {!pair && days.length > 1 && (
           <div className="ex-range" role="group" aria-label="Período">
             <span>Período</span>
@@ -841,42 +852,49 @@ function Controls({ model, change }: { model: Model; change: Change }) {
   )
 }
 
-type Topic = Area | 'alimentos'
 const topics = {
   rio: {
     id: 'sma',
-    icon: RiMistLine,
-    text: 'Agua de ríos y esteros antes de cualquier tratamiento.',
+    text: 'Agua de ríos y esteros sin tratar.',
   },
   captacion: {
     id: 'peak',
-    icon: RiFloodLine,
     text: 'Agua que se capta antes de hacerla potable.',
   },
   riego: {
     id: 'anam',
-    icon: RiPlantLine,
     text: 'Agua de los canales que se usa para regar los cultivos.',
   },
   potable: {
     id: 'red',
-    icon: RiDropLine,
     text: 'Agua tratada que llega a las llaves de las casas.',
   },
   alimentos: {
     id: 'alimentos',
-    icon: RiRestaurantLine,
     text: 'Cobre en las verduras de la cuenca del Mapocho.',
   },
-} satisfies Record<Topic, { id: string; icon: typeof RiDropLine; text: string }>
+} satisfies Record<BasinArea, { id: string; text: string }>
 type Page = 'mediciones' | 'potable' | 'alimentos'
 
-function topicURL(topic: Topic, section: Page) {
+const topicName = (id: BasinArea) =>
+  id === 'alimentos' ? 'Alimentos' : areas[id]
+
+function topicURL(topic: BasinArea, section: Page, studies: Study[]) {
   if (section === 'alimentos') {
     if (topic === 'riego') return '/alimentos?tab=muestreos'
     if (topic === 'alimentos') return '/alimentos?tab=alimentos'
   }
-  return studyURL(topics[topic].id)
+  const id = topics[topic].id
+  if (topic === 'captacion') {
+    // El atajo abre la serie más reciente de San Enrique. Los máximos y
+    // las lecturas puntuales siguen teniendo fechas y enlaces propios.
+    const lastDay = (key: string) => {
+      const study = studies.find((s) => s.id === key)
+      return study ? studyDays(study).at(-1) ?? '' : ''
+    }
+    if (lastDay('siss') > lastDay(id)) return studyURL('siss')
+  }
+  return studyURL(id)
 }
 
 function routeFor(section: Page, state: Selection) {
@@ -914,7 +932,7 @@ export default function Measurements({
   )
   const { display, state, study } = model
   const { selected } = display
-  const topic: Topic = food ? 'alimentos' : study.area
+  const topic: BasinArea = food ? 'alimentos' : study.area
   const root = useRef<HTMLElement>(null)
   const [expanded, setExpanded] = useState(false)
   const [notice, setNotice] = useState<{ href: string; text: string }>()
@@ -978,7 +996,7 @@ export default function Measurements({
       : study.mode !== 'labs'
         ? study.id === 'anam' && selected.slot
           ? selected.time
-            ? 'Agua de riego en la bocatoma. La hora corresponde a la toma en Chile.'
+            ? 'Muestra en bocatoma, hora de Chile.'
             : 'Ronda de la ' +
               selected.slot.toLowerCase() +
               '. ACHIPIA no precisó la hora.'
@@ -992,82 +1010,66 @@ export default function Measurements({
             : 'La PUCV y la UPLA midieron metales en el río Maipo, provincia de San Antonio.'
   return (
     <section className="explorer" id="mediciones" ref={root}>
-      <div className="ex-split ex-intro">
-        {internal ? (
-          <>
-            <h1 className="sr-only">
-              {colina ? 'Rebalse en Colina' : 'Monitoreo del Mapocho'} · Los
-              Bronces
-            </h1>
-            <a
-              className="broncesBack"
-              href={findingPath(
-                colina ? 'colina' : 'monitoreo',
-                colina
-                  ? 'analisis'
-                  : paired
-                    ? 'manganeso'
-                    : state.metal === 'cu'
-                      ? 'cobre'
-                      : 'analisis',
-              )}
-            >
-              <RiArrowLeftLine aria-hidden /> Los Bronces
-            </a>
-          </>
-        ) : (
-          <h1>Mediciones</h1>
-        )}
-        {colina
-          ? archive.data && <ShareColina at={moment} data={archive.data} />
-          : !food && <Share display={display} url={url} />}
-      </div>
-      {!internal && (
-        <nav className="ex-nav" aria-label="Tipo de medición">
-          {(Object.keys(topics) as Topic[]).map((id) => {
-            const Icon = topics[id].icon
-            return (
+      <div className="ex-heading">
+        <div className="ex-split ex-intro">
+          {internal ? (
+            <>
+              <h1 className="sr-only">
+                {colina ? 'Rebalse en Colina' : 'Monitoreo del Mapocho'} · Los
+                Bronces
+              </h1>
+              <a
+                className="broncesBack"
+                href={findingPath(
+                  colina ? 'colina' : 'monitoreo',
+                  colina
+                    ? 'analisis'
+                    : paired
+                      ? 'manganeso'
+                      : state.metal === 'cu'
+                        ? 'cobre'
+                        : 'analisis',
+                )}
+              >
+                <RiArrowLeftLine aria-hidden /> Los Bronces
+              </a>
+            </>
+          ) : (
+            <h1>Mediciones</h1>
+          )}
+          {colina
+            ? archive.data && <ShareColina at={moment} data={archive.data} />
+            : !food && <Share display={display} url={url} />}
+        </div>
+        {!internal && (
+          <nav className="ex-nav" aria-label="Tipo de medición">
+            {(Object.keys(topics) as BasinArea[]).map((id) => (
               <a
                 key={id}
+                aria-label={topicName(id)}
                 aria-current={topic === id ? 'page' : undefined}
                 onClick={() => {
                   setExpanded(false)
                   setNotice(undefined)
                 }}
-                href={topicURL(id, section)}
+                href={topicURL(id, section, studies)}
               >
-                <Icon aria-hidden />
-                {id === 'alimentos' ? 'Alimentos' : areas[id]}
+                <BasinArt area={id} />
+                <span>{topicName(id)}</span>
               </a>
-            )
-          })}
-        </nav>
-      )}
+            ))}
+          </nav>
+        )}
+      </div>
       <div className="ex-explain">
         {colina ? (
           <p>Estación SAR 2 · 1 y 2 ene 2019</p>
         ) : (
-          <p key={study.id}>
-            {explanation}{' '}
-            {!food && !display.monitoring && study.id === 'sma' && (
-              <a className="ex-link" href={studyURL('maipo')}>
-                Ver Maipo · PUCV y UPLA
-              </a>
+          <p key={food ? topic : study.id}>
+            {!internal && (
+              <strong className="ex-activeTopic">{topicName(topic)} </strong>
             )}
-            {!food && study.id === 'peak' && (
-              <a className="ex-link" href={studyURL('cuncumen')}>
-                Ver pozo de Cuncumén
-              </a>
-            )}
-            {topic === 'rio' && !display.monitoring && (
-              <>
-                {' '}
-                ·{' '}
-                <a className="ex-link" href="/rios">
-                  Otros ríos de Chile
-                </a>
-              </>
-            )}
+            {explanation}
           </p>
         )}
         {!food && (
@@ -1179,12 +1181,20 @@ export default function Measurements({
                     document
                       .querySelector('.siteHeader')
                       ?.getBoundingClientRect().bottom ?? 0
-                  let top = Math.max(0, bounds.bottom - innerHeight + 16)
+                  // La barra inferior y el área segura del teléfono ocupan
+                  // parte de la ventana aunque innerHeight las incluya.
+                  const bottom =
+                    innerHeight -
+                    (parseFloat(
+                      getComputedStyle(document.documentElement)
+                        .scrollPaddingBottom,
+                    ) || 0)
+                  let top = Math.max(0, bounds.bottom - bottom + 16)
                   if (step && tools) {
                     // Mantener a la vista las flechas de fecha cuando caben
                     // junto a los botones de vista, incluso con cabecera fija.
                     const room = step.top - header - 8
-                    if (room >= tools.bottom - innerHeight + 8)
+                    if (room >= tools.bottom - bottom + 8)
                       top = Math.min(top, room)
                     else if (room < top)
                       top = Math.max(top, step.bottom - header + 8)
@@ -1207,6 +1217,7 @@ export default function Measurements({
               Opciones avanzadas
               <RiArrowDropDownLine aria-hidden />
             </summary>
+            <ViewJump model={model} />
             <Controls model={model} change={change} />
             <Insight key={link(state)} display={display} />
             {display.monitoring && <MonitoringLinks model={model} />}
@@ -1239,6 +1250,25 @@ export default function Measurements({
               </p>
             )}
           </details>
+          {!display.monitoring && (topic === 'rio' || study.id === 'peak') && (
+            <nav className="ex-relatedLinks" aria-label="Otros lugares">
+              {study.id === 'sma' && (
+                <a href={studyURL('maipo')}>
+                  Ver Maipo · PUCV y UPLA <RiArrowRightLine aria-hidden />
+                </a>
+              )}
+              {study.id === 'peak' && (
+                <a href={studyURL('cuncumen')}>
+                  Ver pozo de Cuncumén <RiArrowRightLine aria-hidden />
+                </a>
+              )}
+              {topic === 'rio' && (
+                <a href="/rios">
+                  Otros ríos de Chile <RiArrowRightLine aria-hidden />
+                </a>
+              )}
+            </nav>
+          )}
           {topic === 'riego' && (
             <details className="ex-fold">
               <summary>

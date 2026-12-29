@@ -2,6 +2,17 @@
 
 La portada abre en el Mapocho en modo oscuro y respeta el tema guardado por el visitante. En escritorio, el selector de la cabecera cambia el río y conserva la sección. En móvil se elige otro río desde el mapa. El Mapocho mantiene su gráfico semanal. Los demás ríos muestran hasta siete tomas de la misma serie con sus fechas reales. Si dos laboratorios informan resultados para un mismo punto y fecha, el gráfico identifica a cada uno. Los selectores cambian el lugar y el parámetro. El enlace y la imagen de **Compartir** reflejan la selección. Los tres accesos bajo la portada usan [ilustraciones adaptadas al tema](../src/components/TopicArt.tsx).
 
+## Recorrido por la cuenca
+
+En esta propuesta, Inicio abre en [Los Bronces](imagenes/inicio-movil-oscuro.png). Deslizar la página mueve la cámara entre 12 lugares del [recorrido](recorrido.md). **Paradas** permite ir a cualquiera. En las estaciones, el texto muestra la fecha de la muestra, el valor, la unidad, la comparación y su uso. **Saltar a datos** da paso al gráfico con un fundido desde cualquier parada. **Ver medición** abre la ficha de la estación en Mediciones. Las demás páginas muestran una foto de referencia detrás del título. En Mediciones la imagen cambia con la categoría o el río.
+
+- El punto se puede tocar. En computadora muestra el nombre del lugar al enfocarlo o al pasar el cursor. En las paradas con mediciones hay enlaces a los datos.
+- El cauce es azul. El rojo destaca los rebalses y la conducción declarados. Un punto rojo de muestreo corresponde a un resultado fuera de referencia. La animación no indica el aspecto del agua ni hasta dónde llegó la descarga.
+- El río continúa bajo los caminos con pasos registrados. Los afluentes se unen en sus nodos comunes. En Pérez Caldera la línea punteada conecta las dos bocas conocidas del túnel. [Cómo se unen los cauces](recorrido.md#cómo-se-unen-los-cauces).
+- Tocar el punto junto a la fecha pausa o reanuda la corriente. Se respeta la preferencia de movimiento reducido. **Explorar** permite girar, inclinar o acercar. Con el teclado se usan las flechas, +, − y 0. Escape vuelve al relato.
+- El enlace de una parada termina en `#recorrido/` y el nombre del lugar. El gráfico tiene el enlace `#resultado-rio`. Atrás recupera la parada. La imagen compartida desde el gráfico conserva la lectura seleccionada.
+- Sin WebGL se muestra el [render de Blender](../assets/territorio/README.md) del lugar, con el agua superpuesta. La foto del río queda de fondo en la lectura. **Más → Fuentes** reúne los créditos fotográficos y el apartado **Recorrido en 3D**, que explica la precisión de cada capa.
+
 ## Imágenes para compartir
 
 Las imágenes de **Compartir** usan el [marco común](../src/share/frame.ts). El logo y alertasanitaria.cl van juntos arriba a la izquierda, con el tema a la derecha. El pie identifica las fuentes de los datos. Los créditos fotográficos se conservan en Más → Fuentes y en los metadatos del archivo.
@@ -10,7 +21,7 @@ Ejemplos de descarga en [Inicio](imagenes/compartir-inicio.png) y [Mediciones](i
 
 ## Cambiar los colores
 
-La paleta activa es **Rojo**. Los atributos `data-paleta="rojo"` y `class="dark"` de [index.html](../index.html) activan el modo oscuro en todas las rutas, salvo si el visitante ya eligió el modo claro. Los colores se editan en [src/themes.css](../src/themes.css). La cabecera, el icono de la pestaña, las curvas y las descargas de **Compartir** siguen el modo claro u oscuro. La base de Petróleo pasa a blanco en claro y negro en oscuro. El rojo identifica la marca y las acciones. En los gráficos, la línea gris azulada une las muestras y la línea discontinua marca la referencia. En Inicio y su imagen para compartir, todas las muestras llevan círculos sin leyenda. Los resultados con «<» o «>» conservan el signo y se dibujan con un círculo hueco sin unirlo a la curva.
+La paleta activa es **Rojo**. Los atributos `data-paleta="rojo"` y `class="dark"` de [index.html](../index.html) activan el modo oscuro en todas las rutas, salvo si el visitante ya eligió el modo claro. Los colores se editan en [src/themes.css](../src/themes.css). La cabecera, el icono de la pestaña, las curvas y las descargas de **Compartir** siguen el modo claro u oscuro. La base de Petróleo pasa a blanco en claro y negro en oscuro. Las acciones usan rojo en claro y amarillo en oscuro. En ambos temas el rojo de `--adverse` indica un resultado fuera de referencia. En los gráficos, la línea gris azulada une las muestras y la línea discontinua marca la referencia. En Inicio y su imagen para compartir, todas las muestras llevan círculos sin leyenda. Los resultados con «<» o «>» conservan el signo y se dibujan con un círculo hueco sin unirlo a la curva.
 
 En Mediciones, la leyenda explica las formas. El rombo rojo indica que está fuera de la referencia. El círculo verde indica que está dentro, incluido el límite. Un círculo vacío en gris indica que no se puede concluir. Los triángulos huecos conservan la dirección de «<» y «>» y no se unen a la curva. Al comparar, un anillo discontinuo identifica las muestras de la segunda serie.
 
@@ -58,7 +69,9 @@ Prueba ambos modos con `npm run dev`. Para verificar el contraste de los control
 
 ## Mediciones
 
-En `/mediciones` hay cinco categorías. Antes del resultado aparece una explicación y, cuando hay varias fuentes, el selector de estudio. El enlace desde la portada conserva el lugar y el parámetro. El control de fecha muestra solo muestras disponibles.
+En `/mediciones` hay cinco categorías. En [móvil](imagenes/mediciones-movil.png) los cinco íconos ocupan el mismo ancho y la explicación comienza con el nombre de la categoría activa. Al [girar el teléfono](imagenes/mediciones-horizontal.png) la fila queda junto al título para dejar espacio a la lectura. En escritorio se ven también los cinco nombres junto a los íconos. Antes del resultado aparece una explicación y, cuando hay varias fuentes, el selector de estudio. El enlace desde la portada conserva el lugar y el parámetro. El control de fecha muestra solo muestras disponibles.
+
+**Captación** abre la serie de San Enrique con la fecha de medición más reciente. Si coinciden los días, se conserva el máximo diario como primera opción. El selector permite consultar las lecturas puntuales y los máximos por separado. Los enlaces a estudios específicos se mantienen.
 
 Las fichas `/rios/{id}/mediciones` comparten con el Mapocho los [selectores y la conclusión](../src/explorer/ReadingControls.tsx) y el [gráfico](../src/explorer/Plot.tsx). La cifra se acompaña de una frase sobre el uso del límite. Un máximo y un rango de pH se distinguen con una o dos líneas discontinuas. Los umbrales «<» y «>» llevan triángulos huecos en sentidos opuestos. La frase distingue un valor dentro de la referencia de uno que no se puede comparar. La [guía de comparación](referencias-riego.md) documenta cuándo corresponde un color neutro.
 
@@ -100,7 +113,9 @@ Si cambia el documento entre turnos, `samples[].source` identifica el original d
 
 ## Portada y búsqueda por palabras
 
-En Inicio, elige la estación y el parámetro bajo el nombre del río. La fecha corresponde a la última toma disponible de esa serie. En el teléfono, el gráfico aparece debajo de la lectura. En escritorio queda a la derecha. **Compartir** y **Ver mediciones** conservan la selección.
+En Inicio, elige la estación y el parámetro bajo el nombre del río. La fecha corresponde a la última toma disponible de esa serie. El gráfico ocupa todo el ancho bajo la lectura. Si falta una toma, se conserva la fecha y se interrumpe la serie. Cada día con muestra abre su ficha. **Compartir** y **Ver mediciones** conservan la selección.
+
+Después del gráfico, [las dos novedades](imagenes/novedades.png) identifican la publicación y la última medición de la cuenca con su propia fecha. Cada enlace lleva a la noticia o toma correspondiente. Las lecturas de San Enrique y los canales mantienen el detalle desplegable.
 
 La [barra inferior del teléfono](imagenes/mapocho-movil.png) permite ir a **Inicio**, **Mediciones**, **Cronología** y **Noticias**. [Más](imagenes/menu-movil.png) reúne Mi comuna, Datos importantes, Fuentes, Aportes ciudadanos y Contacto. En la cabecera están el mapa, la lupa y el cambio de tema.
 
@@ -112,7 +127,9 @@ Desde el campo, Enter o la flecha hacia abajo llevan al primer resultado. Escape
 
 | Pantalla | Modo claro | Modo oscuro |
 | --- | --- | --- |
-| Inicio en teléfono | [Ver captura](imagenes/inicio-movil-claro.png) | [Ver captura](imagenes/mapocho-movil.png) |
+| Inicio en teléfono | [Ver captura](imagenes/inicio-movil-claro.png) | [Ver captura](imagenes/inicio-movil-oscuro.png) |
+| Descarga informada | [Muro en escritorio](imagenes/cuenca-claro.png) | [Planta en teléfono](imagenes/cuenca-movil-oscuro.png) |
+| Gráfico semanal | [En teléfono](imagenes/mapocho-movil-claro.png) | [En teléfono](imagenes/mapocho-movil.png) |
 | Inicio en escritorio | [Ver captura](imagenes/inicio-claro.png) | [Ver captura](imagenes/inicio-oscuro.png) |
 | Buscador en teléfono | [Ver captura](imagenes/buscador-movil-claro.png) | [Ver captura](imagenes/buscador-movil-oscuro.png) |
 | Buscador en escritorio | [Ver captura](imagenes/buscador-claro.png) | [Ver captura](imagenes/buscador-oscuro.png) |
@@ -120,3 +137,25 @@ Desde el campo, Enter o la flecha hacia abajo llevan al primer resultado. Escape
 ## Navegación y accesibilidad
 
 Las fichas y los controles son accesibles con teclado o toque. Las transiciones respetan la preferencia de movimiento reducido. Si falla la descarga se ofrece reintento y acceso al expediente de la SMA. La consulta de dirección en Mi comuna se procesa en el dispositivo. La geolocalización es opcional y solo se solicita al activar Usar mi ubicación.
+
+## Cómo probar la edición pública
+
+El histórico de la SMA se actualiza por separado de Git. Al clonar el proyecto, Vite usa la copia de prueba de `public/data`. Para ver la edición pública en local se necesita el entorno de Python de la [guía de contribución](../CONTRIBUTING.md).
+
+```sh
+.venv/bin/python -m scripts.edicion_local
+npm run dev
+```
+
+El primer comando consulta la edición que ya sirve el sitio. Coteja el recibo al inicio y al final, comprueba el esquema, la versión, la fecha y el contenido del CSV. Guarda solo los tres archivos públicos del histórico en `.cache/edicion-local`. Si la edición cambia durante la descarga, el verificador avisa y conserva la copia anterior. Comprueba que el commit informado esté en la rama.
+
+Vite toma esa copia al arrancar si es tan reciente como la de Git. La usan el gráfico, Mediciones, la descarga CSV y el buscador. Para renovarla vuelve a ejecutar el primer comando. Para probar la copia de Git, arranca con `ALERTA_DATA=public/data npm run dev`. El recolector y sus horarios siguen siendo independientes.
+
+Para compilar y verificar el mismo corte local en Pages, ejecuta estos comandos desde la raíz.
+
+```sh
+npm run lint
+ALERTA_DATA="$PWD/.cache/edicion-local" npm run build:pages
+npm run qa:local
+npm run docs:images
+```

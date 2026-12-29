@@ -807,7 +807,7 @@ nav .long {
   color: inherit;
 }
 [data-level='high'] {
-  --measure: var(--high);
+  --measure: var(--adverse);
 }
 [data-level='within'] {
   --measure: var(--within);
@@ -821,6 +821,7 @@ nav .long {
 .evolution[data-level='within'] {
   --trace: var(--within);
 }
+.sampleValue[data-level='high'],
 .list b,
 .reading strong,
 td[data-level] {

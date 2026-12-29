@@ -1,0 +1,29 @@
+{
+  "bounds": [
+    -70.17,
+    -29.316111111111113,
+    -70.02777777777777,
+    -29.17388888888889
+  ],
+  "width": 513,
+  "height": 513,
+  "focus": [
+    -70.0988888888889,
+    -29.245
+  ],
+  "site": "Confluencia con la quebrada Los Barriales",
+  "heightMap": "estrecho-altitud",
+  "tiles": [
+    {
+      "id": "estrecho-color",
+      "bounds": [
+        -70.17,
+        -29.316111111111113,
+        -70.02777777777777,
+        -29.17388888888889
+      ]
+    }
+  ],
+  "date": "2026-12-28",
+  "source": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-c1-l2a/items/S2C_T19JCH_20261228T144149_L2A"
+}

@@ -1,3 +1,4 @@
+import { Credits } from '@/recorrido/Credits'
 import { slug } from '@/rios/model'
 import { useTarget } from '@/search/target'
 import { irrigationStandard } from '@/rios/measurements'
@@ -764,16 +765,17 @@ export function sourceSections(data: Snapshot): [string, React.ReactNode][] {
         ))}
       </>,
     ],
+    ['Recorrido en 3D', <Credits />],
     [
       'Créditos de fotografías',
       <>
         <h3>Ríos y esteros</h3>
         <p>
-          Las fotos de referencia muestran el río o su valle. Pueden
-          corresponder a otro punto o fecha.
+          El fondo del gráfico muestra el río o su valle.
+          La foto puede corresponder a otro punto o fecha.
         </p>
         <p>
-          La portada muestra una vista adaptada de Gran Torre Santiago, de
+          La foto del Mapocho es una adaptación de Gran Torre Santiago, de
           Deensel, con{' '}
           <a
             className="link"
@@ -801,6 +803,14 @@ export function sourceSections(data: Snapshot): [string, React.ReactNode][] {
         ))}
         <h3 className="mt-5">Portadas de otros ríos</h3>
         <PhotoCredits />
+        <h3>Captación, riego y agua potable</h3>
+        <p>Los fondos ilustran cada uso. Se ajustaron el tamaño y el encuadre. La compuerta que aparece en Captación está junto al puente Pelvín, en otro sector del Mapocho. No corresponde a San Enrique.</p>
+        <Source href="https://commons.wikimedia.org/wiki/File:Compuerta-toma_del_rio_Mapocho.JPG">Compuerta del Mapocho · Keysanger, 2015</Source>
+        <p>Encuadre adaptado bajo <a className="link" href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a>.</p>
+        <Source href="https://commons.wikimedia.org/wiki/File:Canal-mallarauco-5.jpg">Canal Mallarauco · Juan Villalobos, 2023</Source>
+        <p><a className="link" href="https://creativecommons.org/publicdomain/zero/1.0/deed.es">CC0 1.0</a>.</p>
+        <Source href="https://commons.wikimedia.org/wiki/File:Person_fills_a_glass_with_water_at_a_kitchen_sink_closeup.jpg">Vaso bajo la llave · Nenad Stojković, 2026</Source>
+        <p>Encuadre adaptado bajo <a className="link" href="https://creativecommons.org/licenses/by/2.0/deed.es">CC BY 2.0</a>.</p>
         <h3 className="mt-5">Alimentos y cronología</h3>
         <p>
           En Alimentos, la fotografía de un cultivo de lechugas en Yuma, Estados
@@ -900,12 +910,14 @@ export default function Sources({
               MapIcon,
               MapIcon,
               LibraryBig,
+              MapIcon,
               Images,
             ][i]
             // Los enlaces a las minutas y sus datos también deben estar en el HTML inicial.
             const archive =
               i === 0 ||
               i === items.length - 1 ||
+              title === 'Recorrido en 3D' ||
               title === 'Agua potable, riego y alimentos'
             return (
               <AccordionItem

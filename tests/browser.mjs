@@ -3,6 +3,9 @@ import { checkSearch } from './search-browser.mjs'
 import { checkBibliography } from './bibliografia-browser.mjs'
 import { checkRivers } from './rivers-browser.mjs'
 import { checkAtlas } from './atlas-browser.mjs'
+import { checkShortcuts } from './atajos-browser.mjs'
+import { checkAdverse } from './semantica-browser.mjs'
+import { checkBasin } from './cuenca-browser.mjs'
 import { checkSeries } from './series-browser.mjs'
 import { checkInsights } from './datos-importantes-browser.mjs'
 import { checkBronces } from './los-bronces-browser.mjs'
@@ -43,6 +46,33 @@ async function checkContrast(control) {
     })
   })
   assertContrast(text, background, control)
+}
+
+// La etiqueta del extremo derecho cae sobre la foto, donde axe no puede
+// medir el fondo. Leer el área sin las letras para incluir el degradado real.
+async function checkTopicLabel(page) {
+  const selector = '.ex-nav a[aria-label="Alimentos"] > span'
+  const label = page.locator(selector)
+  await page.locator('.sectionPhoto img').evaluate((photo) => photo.decode())
+  const shot = await page.screenshot({
+    clip: await label.boundingBox(),
+    scale: 'css',
+    style: selector + ' { visibility: hidden !important }',
+  })
+  const [ink, pixels] = await label.evaluate(async (el, src) => {
+    const image = new Image()
+    image.src = src
+    await image.decode()
+    const { width, height } = image
+    const ctx = new OffscreenCanvas(width, height).getContext('2d')
+    ctx.fillStyle = getComputedStyle(el).color
+    ctx.fillRect(0, 0, 1, 1)
+    const ink = Array.from(ctx.getImageData(0, 0, 1, 1).data)
+    ctx.drawImage(image, 0, 0)
+    return [ink, Array.from(ctx.getImageData(0, 0, width, height).data)]
+  }, 'data:image/png;base64,' + shot.toString('base64'))
+  for (let i = 0; i < pixels.length; i += 4)
+    assertContrast(ink, pixels.slice(i, i + 4), 'Alimentos sobre la foto')
 }
 
 function assertContrast(text, background, control) {
@@ -164,8 +194,14 @@ async function checkInterface() {
         'El logo de la portada y su miniatura deben coincidir',
       )
     }
+    await p.locator('.journeyStage .landscape').waitFor()
+    await shot('recorrido')
+    await p.locator('#resultado-rio').evaluate(el=>el.scrollIntoView({behavior:'instant'}))
     assert(
-      await p.locator('.picture img').evaluate((img) => img.naturalWidth > 0),
+      await p.locator('.heroBackdrop').evaluate(async (img) => {
+        await img.decode()
+        return img.naturalWidth > 0 && img.currentSrc.endsWith(globalThis.innerWidth <= 680 ? '/photos/mapocho-680.webp' : '/photos/mapocho.webp')
+      }),
     )
     assert.equal(
       await p.locator('footer a[href*=instagram]').getAttribute('href'),
@@ -227,10 +263,23 @@ async function checkInterface() {
         .evaluateAll((els) =>
           els.map((el) => getComputedStyle(el).borderTopWidth),
         ),
-      ['0px', '0px'],
+      ['0px', '1px'],
     )
+    assert.equal(await p.locator('.riverScene :is(button,a),.photoSheet').count(), 0)
+    assert.equal(await p.locator('.heroBackdrop').getAttribute('alt'), '')
+    assert.deepEqual(await p.locator('.riverUpdate h2').allTextContents(), [
+      'Lo último del caso',
+      'Última medición',
+    ])
+    assert(await p.locator('.riverUpdates').evaluate((e) =>
+      e.getBoundingClientRect().top >= document.querySelector('.weekPlot').getBoundingClientRect().bottom &&
+      e.getBoundingClientRect().bottom <= document.querySelector('.topics').getBoundingClientRect().top
+    ))
+    assert.equal(await p.locator('details.intakeHistory[open]').count(), 0)
+    const weeklySamples = await p.locator('button.weekDay time').allTextContents()
     const amount = await p.locator('.weekDay b').last().innerText()
-    const headline = await p.locator('.heroNumber').innerText()
+    const headline = await p.locator('.heroReading').innerText()
+    assert.equal(await p.locator('.heroNumber').textContent(), amount + ' mg/L')
     assert.equal(await p.locator('.weekDay').count(), 7)
     assert.equal(await p.getByRole('switch').isChecked(), true)
     const lastTick = await p.locator('.weekDay time').last().textContent()
@@ -693,12 +742,14 @@ async function checkInterface() {
         assert.equal(color, action)
       }
       const darkChart = await chartColors()
+      if (width === 1440) await checkTopicLabel(p)
       await p.getByRole('switch').click()
       const lightChart = await chartColors()
       await p.locator('.explorerShare').hover()
       await checkContrast(p.locator('.explorerShare'))
       assert(lightChart.every((color, i) => color !== darkChart[i]))
       await checkContrast(p.locator('.ex-graph'))
+      if (width === 1440) await checkTopicLabel(p)
       await shot('mediciones-claro')
       if (width === 390) await audit('gráfico claro')
       await p.getByRole('switch').click()
@@ -735,9 +786,15 @@ async function checkInterface() {
         const arrow = await btn('Medición anterior').boundingBox()
         assert(arrow.y >= header.y + header.height, 'La cabecera tapa la fecha')
       }
+      // Un estudio anterior puede haber ampliado el período. Comparar
+      // las fechas reales de la semana, incluidos los días sin muestreo.
+      await p.locator('.ex-range').getByText('7 días', { exact: true }).click()
       await mode('Tabla')
       await p.locator('.ex-table').waitFor()
-      assert.equal(await p.locator('.ex-table tbody tr').count(), 7)
+      assert.deepEqual(
+        await p.locator('.ex-table table button.ex-link').allTextContents(),
+        weeklySamples.toReversed(),
+      )
       await mode('Comparar')
       await mode('Gráfico')
       await p.locator('.ex-range').getByText('Todo', { exact: true }).click()
@@ -1898,6 +1955,9 @@ async function checkInterface() {
 }
 
 async function checkSections(target) {
+  await checkBasin(base, target)
+  await checkAdverse(base, target)
+  await checkShortcuts(base, target)
   await checkAtlas(base, target)
   await checkRivers(base, target)
   await checkSeries(base, target)

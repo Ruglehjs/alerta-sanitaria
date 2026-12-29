@@ -1,0 +1,24 @@
+{
+  "bounds": [
+    -70.33875,
+    -33.17965,
+    -70.3215,
+    -33.16575
+  ],
+  "width": 2048,
+  "height": 2048,
+  "crs": "EPSG:4326",
+  "northUp": true,
+  "channel": "r",
+  "units": "0 = luz, 1 = oclusión máxima",
+  "sun": [
+    -0.59,
+    0.43,
+    0.65
+  ],
+  "sources": [
+    "mina.json",
+    "bronces-altitud.webp",
+    "mapocho.json"
+  ]
+}

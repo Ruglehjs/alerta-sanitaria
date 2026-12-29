@@ -1,0 +1,258 @@
+/* Las secciones comparten proporciones y pictogramas. */
+:root {
+  --radius-control: 12px;
+  --radius-sheet: 20px;
+}
+body
+  :is(
+    [data-slot='button'],
+    [data-slot='select-trigger'][data-size],
+    input,
+    textarea
+  ) {
+  border-radius: var(--radius-control);
+}
+body [data-slot='dialog-content'],
+body .shareSheet[data-slot],
+body [data-slot='select-content'],
+body [data-slot='popover-content'] {
+  border-radius: var(--radius-sheet);
+}
+body [data-slot='select-item'] {
+  border-radius: 10px;
+}
+body [data-slot='select-content'] {
+  padding: 3px;
+}
+body [data-slot='dialog-content'] > [data-slot='dialog-close'] {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: var(--lift);
+  color: var(--ink);
+  right: 8px;
+  top: 8px;
+  opacity: 1;
+}
+body [data-slot='dialog-content'] > [data-slot='dialog-close']:hover {
+  background-color: var(--dim);
+}
+body
+  [data-slot='dialog-content']:has(> [data-slot='dialog-close'])
+  [data-slot='dialog-title'] {
+  margin-right: 36px;
+}
+body .bar .sections .sectionMenu {
+  border-radius: 16px;
+}
+.bar .sectionMenu a {
+  border-radius: 10px;
+}
+.siteHeader .bar .theme,
+.siteHeader .bar .riverAtlasLink {
+  border-radius: 12px;
+}
+.siteHeader .bar .theme:focus-visible,
+.siteHeader .bar .riverAtlasLink:focus-visible,
+.siteHeader .bar .theme:hover {
+  color: var(--highlight);
+  background: var(--lift);
+}
+.bar .sections :is(li > a[aria-current], summary[data-current='true']):after {
+  height: 3px;
+  border-radius: 4px 4px 0 0;
+}
+.bar .mobileTabs a[aria-current]::after {
+  height: 3px;
+  border-radius: 4px;
+}
+@media (max-width: 680px) and (scripting: enabled) {
+  .siteTools .mobileTabs a[aria-current],
+  .siteTools .menuButton:is([aria-expanded='true'], [data-current='true']) {
+    background: color-mix(in srgb, var(--highlight) 9%, var(--night));
+  }
+  .siteTools .mobileTabs a[aria-current]::after {
+    display: none;
+  }
+  .siteTools .mobileTabs a:focus-visible,
+  .siteTools .sections .menuButton:focus-visible {
+    outline-offset: -3px;
+  }
+  .siteTools .sections li > a {
+    min-height: 54px;
+  }
+  .siteTools .sections li + li {
+    border-top: 1px solid var(--rule);
+  }
+}
+.illustratedIntro {
+  --size: clamp(48px, 5.2vw, 68px);
+  position: relative;
+  padding-inline-start: calc(var(--size) + clamp(13px, 1.7vw, 26px));
+  min-height: var(--size);
+  align-content: center;
+  min-width: 0;
+}
+.illustratedIntro .sectionArt {
+  width: var(--size);
+  left: 0;
+  right: auto;
+}
+.illustratedIntro p {
+  text-wrap: pretty;
+}
+.illustratedIntro h2,
+.illustratedIntro h1 {
+  text-wrap: balance;
+}
+.illustratedIntro.regionalReadingTitle {
+  --size: 50px;
+}
+.zoneHeading .illustratedIntro .kicker {
+  margin-bottom: 4px;
+}
+.contact.sectionIntro {
+  max-width: none;
+  align-items: start;
+}
+.contact .illustratedIntro {
+  --size: clamp(48px, 5vw, 62px);
+}
+.contact .link,
+.intakeReport a,
+.studyFold > summary,
+.intakeReport summary {
+  min-height: 44px;
+  align-content: center;
+}
+.contact .link {
+  display: inline-flex;
+}
+.contact .codeContributions {
+  color: var(--quiet);
+  font-size: 14px;
+}
+.contact .codeContributions p {
+  font-size: inherit;
+}
+.contact form :is(input, textarea) {
+  font-size: 16px;
+}
+.contact form label {
+  line-height: 1.35;
+}
+@media (min-width: 760px) {
+  .contact.sectionIntro {
+    grid-template-rows: auto 1fr;
+    row-gap: 4px;
+  }
+  .contact form {
+    grid-area: 1 / 2 / span 2;
+    padding: clamp(18px, 2.25vw, 28px);
+    border-radius: var(--radius-sheet);
+    background: var(--panel);
+    border: 1px solid var(--rule);
+  }
+}
+@media (max-width: 759px) {
+  .contact.sectionIntro {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-block: 20px;
+  }
+  .contact .codeContributions {
+    border-top: 1px solid var(--rule);
+  }
+  .contact.sectionIntro p {
+    margin: 8px 0;
+  }
+  .contact.sectionIntro h2 {
+    margin-block: 5px;
+  }
+  .contact form button {
+    width: 100%;
+  }
+  .illustratedIntro,
+  .contact .illustratedIntro {
+    --size: clamp(40px, 11vw, 52px);
+    padding-inline-start: calc(var(--size) + 12px);
+  }
+  .illustratedIntro.regionalReadingTitle {
+    --size: clamp(34px, 9vw, 46px);
+    padding-inline-start: calc(var(--size) + 7px);
+  }
+  :is(.station.sectionIntro, .studyNotes, .regionalSources) .illustratedIntro {
+    display: grid;
+    grid-template-columns: var(--size) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 12px;
+    padding-inline-start: 0;
+  }
+  :is(.station.sectionIntro, .studyNotes, .regionalSources)
+    .illustratedIntro
+    .sectionArt {
+    position: static;
+    translate: none;
+  }
+  .illustratedIntro .sectionArt:has(+ .eyebrow) {
+    grid-row: span 2;
+  }
+  .illustratedIntro > p {
+    grid-column: 1 / -1;
+  }
+  .station .illustratedIntro > p + p {
+    margin-top: 0;
+  }
+  .illustratedIntro .eyebrow {
+    font-size: 11px;
+  }
+  .zoneHeading .illustratedIntro .kicker {
+    font-size: 11px;
+    letter-spacing: 0.07em;
+  }
+  .illustratedIntro p,
+  .sectionIntro .illustratedIntro p {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+}
+
+.bar .sections :is(.sectionMenu a, li > a:has(.sectionArt)) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  min-height: 50px;
+}
+.bar .sections .sectionArt {
+  position: static;
+  translate: none;
+  width: 23px;
+  background: none;
+  color: inherit;
+  flex: none;
+}
+.bar .sections .sectionArt > svg {
+  width: 100%;
+  height: 100%;
+}
+.bar .sections .sectionMenu {
+  min-width: min(260px, 100%);
+}
+.bar .sectionMenu a {
+  white-space: nowrap;
+  width: max-content;
+  min-width: 100%;
+}
+@media (min-width: 1016px) {
+  .bar .sections .sectionMenu {
+    min-width: 242px;
+  }
+}
+@media (max-width: 680px) {
+  .bar .sections li > a:has(.sectionArt) {
+    min-height: 54px;
+  }
+}

@@ -5,7 +5,7 @@
   --salmon: var(--chart-limit);
   --steel: var(--chart-grid);
   --silver: var(--chart-muted);
-  --ex-radius: 6px;
+  --ex-radius: 11px;
   --ex-panel: 470px;
   overflow-anchor: none;
   width: 100%;
@@ -18,12 +18,18 @@
   outline-offset: 2px;
 }
 .explorer
-  svg:not(.ex-plot svg, .foodStudy svg, .ex-network svg, .ex-canals svg) {
+  svg:not(
+    .ex-plot svg,
+    .foodStudy svg,
+    .ex-network svg,
+    .ex-canals svg,
+    .basinArt,
+    .sectionArt svg
+  ) {
   width: 18px;
   height: 18px;
 }
 .ex-split,
-.ex-nav,
 .ex-action,
 .ex-links,
 .ex-links > div,
@@ -55,6 +61,14 @@
   font: 700 clamp(40px, 4vw, 54px)/1.05 var(--font-display);
   letter-spacing: -0.025em;
 }
+/* Alimentos no lleva el botón Compartir. Conservar la posición de la fila. */
+.ex-heading .ex-intro h1:not(.sr-only) {
+  min-height: 44px;
+  align-content: center;
+}
+.ex-intro button.explorerShare {
+  min-height: 44px;
+}
 .explorer .ex-note,
 .ex-insight p,
 .ex-provenance p {
@@ -62,32 +76,81 @@
   margin-top: 5px;
   font: 400 14px/1.42 var(--font-sans);
 }
+.ex-activeTopic {
+  display: none;
+}
 .ex-nav {
-  gap: clamp(24px, 4vw, 50px);
-  border-bottom: 1px solid var(--rule);
+  display: grid;
+  align-items: stretch;
+  overflow: visible;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(6px, 1vw, 14px);
+  margin-top: 6px;
 }
 .ex-nav a {
   display: flex;
   position: relative;
   align-items: center;
-  height: 52px;
-  gap: 7px;
-  font-weight: 560;
-  color: var(--quiet);
-  font-size: 15px;
+  justify-content: center;
+  height: auto;
+  gap: clamp(4px, 0.8vw, 10px);
+  min-height: 56px;
+  border-radius: 12px;
+  font-weight: 570;
+  font-size: clamp(15px, 1.25vw, 17px);
+  line-height: 1.2;
+  text-align: center;
 }
-.ex-nav [aria-current] {
+/* Las últimas opciones quedan sobre la zona más luminosa de algunas fotos. */
+.explorer .ex-nav a {
   color: var(--ink);
-  font-weight: 670;
+  background: color-mix(in srgb, var(--paper) 28%, transparent);
+}
+.ex-nav .basinArt {
+  width: clamp(24px, 2vw, 28px);
+  height: clamp(24px, 2vw, 28px);
+  flex: none;
+}
+.ex-nav a:is(:hover, :focus-visible) {
+  background: var(--lift);
+  color: var(--ink);
+  text-decoration: none;
+}
+.explorer .ex-nav a[aria-current] {
+  color: var(--highlight);
+  background: color-mix(in srgb, var(--highlight) 8%, var(--paper));
+  font-weight: 700;
 }
 .ex-nav [aria-current]::after {
   content: '';
   position: absolute;
-  bottom: -1px;
-  left: 0;
-  right: 0;
+  bottom: 0;
+  inset-inline: 26%;
+  width: auto;
   height: 3px;
-  background: var(--primary);
+  border-radius: 3px;
+  background: var(--highlight);
+}
+.ex-relatedLinks {
+  display: flex;
+  overflow: visible;
+  flex-wrap: wrap;
+  gap: 0 28px;
+  border-top: 1px solid var(--rule);
+}
+.explorer .ex-relatedLinks a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: auto;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--highlight);
+}
+.ex-relatedLinks a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .ex-dates {
   display: grid;
@@ -150,8 +213,8 @@
   color: var(--quiet);
   font-size: 14px;
   gap: 7px;
-  min-height: 40px;
-  min-width: 40px;
+  min-height: 44px;
+  min-width: 44px;
   justify-content: center;
   padding: 6px 14px;
   font-weight: 590;
@@ -193,6 +256,7 @@
 .ex-graph {
   display: flex;
   flex-direction: column;
+  scroll-margin-top: 8px;
 }
 .ex-graph:has(+ .ex-advanced[open]) {
   min-height: var(--ex-panel);
@@ -207,11 +271,11 @@
 .ex-graph {
   background: var(--graph);
   padding: clamp(16px, 2vw, 26px);
-  border-radius: 10px;
+  border-radius: 18px;
   color: var(--ink);
 }
-.ex-graph :focus-visible {
-  outline-color: var(--sky);
+.explorer :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--highlight);
 }
 .ex-head {
   color: var(--silver);
@@ -226,14 +290,17 @@
 }
 .ex-step button,
 .ex-step label > span {
-  min-height: 42px;
+  min-height: 44px;
   justify-content: center;
   border: 1px solid var(--chart-control);
-  border-radius: 5px;
-  width: 42px;
+  border-radius: var(--ex-radius);
+  width: 44px;
 }
-.ex-step button:hover,
-.ex-step label:hover {
+.ex-step button {
+  flex: none;
+}
+.ex-step button:enabled:not([aria-disabled='true']):hover,
+.ex-step label:hover > span {
   background: var(--steel);
 }
 .ex-step button[aria-disabled='true'],
@@ -249,10 +316,13 @@
   width: auto;
   padding: 5px 10px;
   gap: 5px;
+  white-space: normal;
+  text-align: center;
 }
 .ex-step label:focus-within {
-  outline: 2px solid var(--sky);
-  border-radius: 5px;
+  outline: 2px solid var(--highlight);
+  outline-offset: 2px;
+  border-radius: var(--ex-radius);
 }
 .ex-step select {
   position: absolute;
@@ -263,6 +333,7 @@
   background: var(--graph);
   color: var(--ink);
   max-width: 100%;
+  font-size: 16px;
 }
 
 .ex-explain {
@@ -270,8 +341,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 42px;
-  margin: 11px 0 14px;
+  margin: 16px 0;
   font-size: 16px;
   line-height: 1.4;
   color: var(--quiet);
@@ -286,9 +356,10 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 4px;
-  flex: none;
-  min-height: 42px;
+  gap: 10px;
+  flex-shrink: 0;
+  max-width: 48%;
+  min-height: 44px;
   padding: 4px 10px 4px 14px;
   background: var(--lift);
   color: var(--ink);
@@ -299,6 +370,9 @@
 .ex-study span {
   color: var(--quiet);
   font-weight: 500;
+  padding-inline-start: 10px;
+  border-left: 1px solid var(--line2);
+  overflow-wrap: anywhere;
 }
 .ex-study select {
   position: absolute;
@@ -311,13 +385,16 @@
   color: var(--ink);
 }
 .ex-study svg {
+  margin-left: auto;
+  flex: none;
+  color: var(--highlight);
   transform: scale(1.3);
 }
 .ex-study:hover {
   background: var(--dim);
 }
 .ex-study:focus-within {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--highlight);
   outline-offset: 3px;
 }
 .ex-where,
@@ -356,22 +433,25 @@
 }
 .ex-choice {
   position: relative;
-  min-height: 40px;
+  min-height: 44px;
+  min-width: 0;
   gap: 2px;
   cursor: pointer;
 }
 .ex-choice svg {
   color: var(--highlight);
+  flex: none;
   transform: scale(1.32);
 }
 .ex-choice > span {
+  overflow-wrap: anywhere;
   text-decoration: underline;
   text-decoration-color: var(--chart-control);
   text-underline-offset: 5px;
   text-decoration-thickness: 1px;
 }
 .ex-choice:focus-within {
-  outline: 2px solid var(--sky);
+  outline: 2px solid var(--highlight);
   outline-offset: 3px;
   border-radius: 2px;
 }
@@ -415,8 +495,10 @@
   height: 1em;
 }
 [data-tone='above'] .ex-verdict strong,
+.ex-table [data-tone='above'],
+.ex-fold.measureData td[data-tone='above'],
 .ex-pair-status[data-tone='above'] {
-  color: var(--chart-warning);
+  color: var(--adverse);
 }
 [data-tone='within'] .ex-verdict strong,
 .ex-pair-status[data-tone='within'] {
@@ -424,6 +506,28 @@
 }
 .ex-advanced {
   margin: 4px 0 20px;
+}
+.ex-advanced:has(> .ex-viewJump:not([hidden])) {
+  position: relative;
+}
+.ex-advanced[open]:has(> .ex-viewJump:not([hidden])) > summary {
+  width: fit-content;
+  margin-bottom: 0;
+  border-bottom-color: transparent;
+}
+.ex-viewJump:not([hidden]) + .ex-controls {
+  border-top: 1px solid var(--rule);
+  padding-top: 13px;
+}
+.ex-advanced .ex-viewJump:not([hidden]) {
+  position: absolute;
+  inset: 2px 0 auto auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 46px;
+  color: var(--highlight);
 }
 .ex-advanced > summary {
   list-style: none;
@@ -839,11 +943,25 @@
   margin-bottom: 16px;
 }
 
+@media (max-width: 899px) {
+  .ex-nav a {
+    flex-direction: column;
+    gap: 5px;
+    padding-block: 7px 10px;
+    border-radius: 12px;
+    font-size: 14px;
+  }
+  .ex-nav .basinArt {
+    width: 25px;
+    height: 25px;
+  }
+}
+
 @media (max-width: 760px) {
   .ex-picker select {
     font-size: 14px;
     padding: 6px 24px 6px 9px;
-    height: 42px;
+    height: 44px;
   }
   .ex-picker > span svg {
     right: 5px;
@@ -864,18 +982,6 @@
   .ex-legend {
     font-size: 12px;
   }
-  .ex-nav {
-    justify-content: space-between;
-    gap: 4px;
-    white-space: nowrap;
-  }
-  .ex-nav a {
-    font-size: clamp(11px, 3.35vw, 14px);
-  }
-
-  .ex-choice {
-    min-height: 38px;
-  }
   .ex-site {
     font-size: 17px;
   }
@@ -885,17 +991,20 @@
   .ex-where {
     gap: 0 10px;
   }
-  .ex-study {
+  .ex-explain .ex-study {
     font-size: 13px;
-    padding: 6px 8px 6px 12px;
-    gap: 2px;
+    padding: 6px 10px 6px 12px;
+    max-width: 100%;
   }
-  .ex-study span {
-    display: none;
+  .ex-explain .ex-study span {
+    white-space: normal;
   }
   .ex-explain {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
     font-size: 14px;
-    margin: 12px 0 14px;
+    margin: 10px 0;
   }
   .ex-reading {
     gap: 4px 16px;
@@ -910,16 +1019,6 @@
   .ex-number {
     font-size: 52px;
   }
-  .ex-nav a {
-    flex-direction: column;
-    gap: 3px;
-    justify-content: center;
-    height: 58px;
-  }
-  .ex-nav a svg {
-    width: 20px;
-    height: 20px;
-  }
   .ex-table table,
   .ex-fold.measureData table {
     font-size: 13px;
@@ -928,11 +1027,46 @@
   .ex-fold.measureData :is(td, th) {
     padding: 9px 4px;
   }
+  .ex-table button.ex-link {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .ex-table td a {
+    overflow-wrap: anywhere;
+  }
+}
+/* El nombre del tipo elegido comparte una línea con la explicación.
+   En la fila, los cinco enlaces conservan su nombre accesible y su ancho. */
+@media (max-width: 760px),
+  (max-width: 960px) and (max-height: 500px) and (pointer: coarse) {
+  .ex-nav {
+    gap: clamp(4px, 1.55vw, 10px);
+  }
+  .ex-nav a {
+    padding: 0;
+    min-height: 48px;
+  }
+  .ex-nav a > span {
+    display: none;
+  }
+  .ex-nav .basinArt {
+    width: 26px;
+    height: 26px;
+  }
+  .ex-nav a:focus-visible {
+    outline-offset: -2px;
+  }
+  .ex-activeTopic {
+    display: inline;
+    font-weight: 650;
+    color: var(--ink);
+  }
+  .ex-activeTopic::after {
+    content: ' · ';
+    font-weight: 450;
+  }
 }
 @media (max-width: 560px) {
-  .ex-plot {
-    flex-basis: 181px;
-  }
   .explorer {
     padding-top: 16px;
   }
@@ -943,9 +1077,6 @@
     font-size: 36px;
   }
 
-  .ex-nav a {
-    height: 58px;
-  }
   .ex-tools {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -974,7 +1105,7 @@
 
   .ex-head {
     font-size: 13px;
-    gap: 7px;
+    gap: 5px;
   }
   .ex-where {
     width: 100%;
@@ -982,10 +1113,6 @@
   }
   .ex-where:has(.ex-site > span) .ex-element {
     width: 100%;
-  }
-  .ex-step button,
-  .ex-step label > span {
-    min-height: 40px;
   }
   .ex-number {
     font-size: 50px;
@@ -997,6 +1124,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 6px;
+    margin-top: 10px;
   }
   .ex-reading .ex-number {
     padding: 0;
@@ -1036,6 +1164,7 @@
   }
   .ex-plot {
     margin-top: 5px;
+    flex-basis: clamp(148px, 20svh, 181px);
   }
   .ex-call {
     padding: 14px;
@@ -1055,6 +1184,23 @@
   }
 }
 @media (max-width: 370px) {
+  .ex-advanced[open]:has(> .ex-viewJump:not([hidden]))
+    > summary
+    svg:first-child {
+    display: none;
+  }
+  .ex-advanced .ex-viewJump:not([hidden]) {
+    font-size: 13px;
+  }
+  .ex-table :is(td, th) {
+    padding-inline: 2px;
+  }
+  .ex-table tr[data-active] td:last-child {
+    min-width: 64px;
+  }
+  .ex-table td a {
+    font-size: 13px;
+  }
   .explorer {
     --ex-panel: 528px;
   }
@@ -1097,9 +1243,6 @@
   .ex-intro h1 {
     font-size: 32px;
   }
-  .ex-nav a {
-    height: 49px;
-  }
   .ex-explain {
     margin: 10px 0;
     font-size: 13px;
@@ -1122,6 +1265,125 @@
   .ex-step label > span {
     font-size: 13px;
     padding-inline: 3px;
+  }
+}
+
+@media (max-width: 560px) and (max-height: 700px) {
+  .explorer {
+    padding-top: 6px;
+  }
+  .ex-nav {
+    margin-top: 2px;
+  }
+  .ex-explain {
+    gap: 4px;
+    margin-block: 6px;
+  }
+  .ex-head {
+    gap: 3px;
+  }
+  .ex-reading {
+    margin-top: 8px;
+    gap: 3px;
+  }
+}
+
+/* Al girar el teléfono, título, categorías y Compartir caben en una fila.
+   El espacio de Compartir se reserva también al pasar a Alimentos. */
+@media (min-width: 561px) and (max-width: 960px) and (max-height: 500px) and (pointer: coarse) {
+  .explorer {
+    padding-top: clamp(4px, 6svh - 16px, 8px);
+  }
+  .ex-heading:has(.ex-nav) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 124px;
+    align-items: center;
+    gap: 12px;
+  }
+  .ex-heading:has(.ex-nav) .ex-intro {
+    display: contents;
+  }
+  .ex-heading .ex-intro h1 {
+    font-size: clamp(26px, 4vw, 34px);
+  }
+  .ex-nav {
+    grid-area: 1 / 2;
+    margin: 0;
+    gap: 5px;
+  }
+  .ex-explain {
+    margin-block: clamp(4px, 6svh - 16px, 8px);
+    flex-direction: row;
+    align-items: center;
+    font-size: 14px;
+  }
+  .ex-explain .ex-study {
+    max-width: 46%;
+  }
+  .ex-graph {
+    padding: 10px 14px;
+  }
+  .ex-head {
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .ex-where {
+    gap: 0 7px;
+    flex-wrap: nowrap;
+  }
+  .ex-site > svg,
+  .ex-step {
+    flex: none;
+  }
+  .ex-choice > span {
+    text-underline-offset: 3px;
+    text-wrap: balance;
+  }
+  .ex-step label > span {
+    font-size: 13px;
+    padding-inline: 6px;
+    white-space: nowrap;
+  }
+  .ex-site {
+    font-size: 16px;
+  }
+  .ex-element {
+    font-size: 14px;
+  }
+  .ex-reading {
+    margin-top: 7px;
+  }
+  .ex-number {
+    font-size: 46px;
+  }
+  @media (max-width: 760px) {
+    .ex-explain {
+      font-size: 13px;
+    }
+    .ex-explain .ex-study {
+      max-width: 44%;
+      gap: 6px;
+      padding: 3px 8px;
+    }
+    .ex-graph {
+      padding: 6px 10px 12px;
+    }
+    .ex-reading {
+      margin-top: 4px;
+    }
+    .ex-number {
+      font-size: 40px;
+    }
+    .ex-site {
+      font-size: 15px;
+    }
+    .ex-step {
+      gap: 3px;
+    }
+    .ex-step label > span {
+      padding-inline: 3px;
+      gap: 3px;
+    }
   }
 }
 
@@ -1163,6 +1425,20 @@
   }
   .ex-nav [aria-current]::after {
     animation: exUnderline var(--move) var(--ease);
+  }
+  .ex-nav .basinArt {
+    transition: transform var(--move) var(--ease);
+  }
+  .ex-nav a:is(:focus-visible, [aria-current]) .basinArt {
+    transform: translateY(-2px) scale(1.05);
+  }
+  @media (hover: hover) {
+    .ex-nav a:hover .basinArt {
+      transform: translateY(-3px) scale(1.08);
+    }
+  }
+  .ex-nav a:active .basinArt {
+    transform: scale(0.96);
   }
   .ex-reading,
   .ex-pair,

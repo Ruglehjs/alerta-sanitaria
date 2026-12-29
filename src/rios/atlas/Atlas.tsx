@@ -1,5 +1,9 @@
 import { useMemo, useRef, useState, type MouseEvent } from 'react'
-import { RiArrowRightLine, RiFocus3Line } from '@remixicon/react'
+import {
+  RiArrowRightLine,
+  RiFocus3Line,
+  RiListUnordered,
+} from '@remixicon/react'
 import type { Snapshot } from '@/data'
 import { visit } from '@/navigation'
 import { riverReport } from '@/riverReport'
@@ -68,7 +72,7 @@ function Reading({ item }: { item: Item }) {
       <span className="atlasValue">
         {parameter} <b data-tone={result.tone}>{result.measured}</b>
       </span>
-      <span>{status}</span>
+      <span data-tone={result.tone}>{status}</span>
     </span>
   )
 }
@@ -125,8 +129,11 @@ export function Atlas({
   return (
     <section className="atlas">
       <div className="atlasIntro">
-        <div>
+        <div className="atlasHeading">
           <h1>Ríos de Chile</h1>
+          <a href="#lista-rios" className="atlasJump">
+            <RiListUnordered size={18} aria-hidden /> Ver lista
+          </a>
           <p>Elige un río para ver sus mediciones y conocer su historia.</p>
         </div>
         <label className="caseSelect">
@@ -152,7 +159,12 @@ export function Atlas({
           reset={() => setCentered('')}
         />
         <div className="atlasDirectory">
-          <div className="atlasCaption" aria-live="polite">
+          <div
+            className="atlasCaption"
+            id="lista-rios"
+            tabIndex={-1}
+            aria-live="polite"
+          >
             <span>
               {visible.length} {visible.length === 1 ? 'río' : 'ríos'} ·{' '}
               {region || 'De norte a sur'}

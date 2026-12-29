@@ -139,10 +139,12 @@ export function NetworkDetails() {
           const item = report.metales[k]
           const stats = summary?.[k] ?? item
           const max = stats.maximoCuantificado
+          const high = max !== null && max > item.referencia
           return (
             <Button
               key={k}
               variant="ghost"
+              data-level={high ? 'high' : undefined}
               aria-pressed={metal === k}
               onClick={() => {
                 select(k)
@@ -161,7 +163,9 @@ export function NetworkDetails() {
               ) : (
                 <>
                   <strong>{num(max)} mg/L</strong>
-                  <span className="tapMeta">Máximo cuantificado</span>
+                  <span className="tapMeta tapMaximum">
+                    Máximo cuantificado{high && ' · Sobre el límite'}
+                  </span>
                   <span className="track" aria-hidden="true">
                     <i
                       style={{
@@ -239,27 +243,32 @@ export function NetworkDetails() {
               </TableRow>
             </TableHeader>
             <TableBody key={town + metal + current.page}>
-              {current.rows.map((r) => (
-                <TableRow key={r.row}>
-                  <TableCell>{r.town}</TableCell>
-                  <TableCell>
-                    {date(r.date.slice(0, 10), false)} · {r.date.slice(11)}
-                  </TableCell>
-                  <TableCell>
-                    {r.op === '<' ? '< ' : ''}
-                    {num(r.value)}
-                  </TableCell>
-                  <TableCell>
-                    <a
-                      className="link"
-                      aria-label={report.hoja + ', fila ' + r.row}
-                      href={waterSheet}
-                    >
-                      {r.row}
-                    </a>
-                  </TableCell>
-                </TableRow>
-              ))}
+              {current.rows.map((r) => {
+                const high =
+                  r.op === '=' && r.value > report.metales[r.metal].referencia
+                return (
+                  <TableRow key={r.row}>
+                    <TableCell>{r.town}</TableCell>
+                    <TableCell>
+                      {date(r.date.slice(0, 10), false)} · {r.date.slice(11)}
+                    </TableCell>
+                    <TableCell data-level={high ? 'high' : undefined}>
+                      {r.op === '<' ? '< ' : ''}
+                      {num(r.value)}
+                      {high && <small className="block">Sobre el límite</small>}
+                    </TableCell>
+                    <TableCell>
+                      <a
+                        className="link"
+                        aria-label={report.hoja + ', fila ' + r.row}
+                        href={waterSheet}
+                      >
+                        {r.row}
+                      </a>
+                    </TableCell>
+                  </TableRow>
+                )
+              })}
             </TableBody>
           </Table>
           <Pages

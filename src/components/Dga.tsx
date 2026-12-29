@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { date } from '@/data'
 import { dgaLab } from '@/sources'
+import { referenceFor } from '@/irrigation'
+import { IrrigationCell } from './IrrigationCell'
 import archive from '../../public/data/dga.json'
 
 const parameters = {
@@ -22,6 +24,10 @@ const almendros = samples.find((s) => /Los Almendros/i.test(s.station))!
 
 export function Dga() {
   const [parameter, select] = useState<Parameter>('Mn')
+  const guide = referenceFor({
+    code: parameter,
+    unit: parameter === 'ph' ? '' : archive.metalUnit,
+  })
   return (
     <section className="extra regional" id="dga">
       <h3>Mediciones de la Dirección General de Aguas</h3>
@@ -51,6 +57,7 @@ export function Dga() {
           </select>
         </label>
         <p className="note">
+          Riego · {guide.label}.{' '}
           {parameter === 'ph'
             ? 'Medición en terreno, sin unidad.'
             : 'Resultados en mg/L. «<» significa que la concentración es inferior al límite indicado.'}
@@ -93,9 +100,7 @@ export function Dga() {
                 <tr key={sample.number} className="border-b">
                   <td className="py-2">{sample.station}</td>
                   <td className="px-2">{sample.time}</td>
-                  <td className="text-right font-semibold">
-                    {sample.values[parameter] ?? 'Sin cifra'}
-                  </td>
+                  <IrrigationCell code={parameter} value={sample.values[parameter]} />
                 </tr>
               ))}
             </tbody>

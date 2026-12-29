@@ -167,7 +167,9 @@ function Numbers({
                     const state = assess(ref, s.values[j])
                     return (
                       <TableCell key={s.time}>
-                        <b>{s.values[j] ?? 'Sin dato'}</b>
+                        <b data-level={state.level}>
+                          {s.values[j] ?? 'Sin dato'}
+                        </b>
                         <small className="verdict" data-level={state.level}>
                           {state.label}
                         </small>

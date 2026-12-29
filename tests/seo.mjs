@@ -147,7 +147,7 @@ test('La portada conserva los días sin muestra y no compara cifras sin cuantifi
   // Omitir la muestra de hace dos días corta otros dos segmentos.
   data.batches.splice(-3, 1)
   const partial = cover()
-  assert.match(partial, /&lt; 0,01 mg\/L/)
+  assert.match(partial, /&lt; 0,01<small> mg\/L<\/small>/)
   assert(!partial.includes('×'))
   assert(partial.includes('Sin muestra'))
   assert.equal(partial.match(/class="weekDay"/g).length, 7)
@@ -190,6 +190,12 @@ test('La portada incluye tres accesos ilustrados y mantiene los retratos de Cron
   for (const id of ['lagos', 'pinera', 'boric', 'kast'])
     assert(shortcuts.includes('href="/photos/' + id + '.jpg"'))
   assert(shortcuts.includes('href="/photos/bachelet-2006.webp"'))
+  assert(home.includes('src="/photos/mapocho.jpg"'))
+  assert(home.includes('srcSet="/photos/mapocho-680.webp"'))
+  assert.doesNotMatch(home, /href="\/photos\/mapocho\.jpg"|#foto-lugar|Ampliar fotografía/)
+  assert(home.includes('src="/territorio/vistas/bronces.webp"'))
+  assert(home.includes('href="#resultado-rio"'))
+  assert(!home.includes('/territorio/vistas/muro.webp'))
   assert.doesNotMatch(home, /Fuente de la fotografía/)
 })
 

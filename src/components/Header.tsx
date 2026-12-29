@@ -13,6 +13,7 @@ import {
 } from '@remixicon/react'
 import { Button } from '@/components/ui/button'
 import { Search } from '@/search/Search'
+import { SectionArt } from './TopicArt'
 import { logoUrl } from '@/logo'
 import { socialPath } from '@/share/identity'
 import {
@@ -36,13 +37,14 @@ type NavigationProps = {
 }
 
 const phoneWidth = '(max-width: 680px)'
-const more: Section[] = [
-  'zona',
-  'datos-importantes',
-  'fuentes',
-  'aportes-ciudadanos',
-  'contacto',
-]
+const menuArt = {
+  zona: 'comuna',
+  'datos-importantes': 'mediciones',
+  fuentes: 'fuentes',
+  'aportes-ciudadanos': 'aportes',
+  contacto: 'contacto',
+} as const
+const more = Object.keys(menuArt) as (keyof typeof menuArt)[]
 
 function keyboard(event: KeyboardEvent<HTMLDetailsElement>) {
   const group = event.currentTarget
@@ -126,14 +128,19 @@ function Sections({ page, station, metal, river, reading }: NavigationProps) {
       </a>
     )
   }
-  function group(title: string, items: Section[]) {
+  function group(title: string, items: typeof more) {
     return (
-      <details name="secciones" onKeyDown={keyboard}>
-        <summary role="button" data-current={items.includes(current)}>
+      <details name="secciones" onKeyDown={keyboard}
+        onToggle={(event) => {
+          if (event.currentTarget.open && menu === 'tablet')
+            event.currentTarget.querySelector('.sectionMenu')?.scrollIntoView({block: 'nearest'})
+        }}
+      >
+        <summary role="button" data-current={items.some((id) => id === current)}>
           {title}
           <RiArrowDownSLine size={16} />
         </summary>
-        <div className="sectionMenu">{items.map((id) => link(id))}</div>
+        <div className="sectionMenu">{items.map((id) => link(id, <SectionArt name={menuArt[id]} />))}</div>
       </details>
     )
   }
@@ -168,7 +175,7 @@ function Sections({ page, station, metal, river, reading }: NavigationProps) {
           className="menuButton"
           aria-expanded={open}
           aria-controls="siteMenu"
-          data-current={more.includes(current)}
+          data-current={current in menuArt}
           onClick={() => {
             if (open) close()
             else setMenu(matchMedia(phoneWidth).matches ? 'phone' : 'tablet')
@@ -183,7 +190,7 @@ function Sections({ page, station, metal, river, reading }: NavigationProps) {
         )}
         <ul id="siteMenu" data-open={open}>
           {menu === 'phone' ? (
-            more.map((id) => <li key={id}>{link(id)}</li>)
+            more.map((id) => <li key={id}>{link(id, <SectionArt name={menuArt[id]} />)}</li>)
           ) : (
             <>
               <li>{link('rio')}</li>

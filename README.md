@@ -4,9 +4,19 @@
 
 [**Abrir el sitio**](https://alertasanitaria.cl/) · [Ríos de Chile](https://alertasanitaria.cl/rios) · [Mediciones](https://alertasanitaria.cl/mediciones) · [Cronología](https://alertasanitaria.cl/cronologia) · [Noticias](https://alertasanitaria.cl/noticias) · [Aportes ciudadanos](https://alertasanitaria.cl/aportes-ciudadanos)
 
+![Vista en relieve de Los Bronces y el inicio del recorrido por la cuenca](docs/imagenes/inicio-oscuro.png)
+
+**De Los Bronces al Mapocho** sigue 12 lugares desde el rajo hasta San Enrique. Desliza la página para bajar por el valle o elige una parada. **Explorar** permite girar, inclinar y acercar la vista. **Saltar a datos** abre el gráfico desde cualquier parada. Atrás te devuelve al punto donde estabas.
+
+El azul identifica cauces. En rojo se muestran los rebalses y la conducción informados por la empresa. Un punto rojo en una estación identifica una muestra fuera de su referencia. No se conoce la extensión exacta de la descarga. Consulta [qué se sabe de cada lugar](docs/recorrido.md) y [cómo se construyeron las escenas](assets/territorio/README.md).
+
 [![Portada en modo oscuro con la última muestra del río Mapocho en Los Almendros y el gráfico de siete días](docs/imagenes/mapocho.png)](https://alertasanitaria.cl/)
 
-El sitio abre en el Mapocho. En el teléfono, toca el mapa de la cabecera para elegir otro río. En escritorio, el selector permite cambiar de río sin salir de la sección. En la portada puedes cambiar el punto de muestreo y el parámetro. **Compartir** genera una imagen y un enlace a la selección. Las capturas usan el último corte incluido en el repositorio. El sitio muestra la fecha de cada muestra y la hora de la última revisión.
+En el teléfono, toca el mapa de la cabecera para elegir otro río. En escritorio, el selector permite cambiar de río sin salir de la sección. En la portada puedes cambiar el punto de muestreo y el parámetro. **Compartir** genera una imagen y un enlace a la selección. Las capturas se hicieron con la [edición pública verificada](docs/interfaz.md#cómo-probar-la-edición-pública). El sitio muestra la fecha de cada muestra y la hora de la última revisión.
+
+Bajo el gráfico se muestran la última noticia del caso y la medición más reciente de la cuenca. Sus fechas pueden ser distintas. Una lectura en la captación de San Enrique describe el agua antes del tratamiento. La serie del río en Los Almendros conserva su propia fecha.
+
+![Última noticia y última medición con lugar, fecha y fuente](docs/imagenes/novedades.png)
 
 [![Accesos ilustrados a Mediciones, Cronología y Aportes ciudadanos](docs/imagenes/accesos.png)](https://alertasanitaria.cl/)
 
@@ -17,7 +27,7 @@ Una concentración puede tener significados distintos según dónde se tomó la 
 | Categoría | Qué puedes consultar |
 | --- | --- |
 | [Ríos](https://alertasanitaria.cl/mediciones) | Muestras de ríos y esteros antes de cualquier tratamiento, por estación y fecha. |
-| [Captación](https://alertasanitaria.cl/mediciones?estudio=peak) | Agua cruda en San Enrique. El selector permite alternar entre máximos diarios y [lecturas puntuales](https://alertasanitaria.cl/mediciones?estudio=siss). |
+| [Captación](https://alertasanitaria.cl/mediciones?estudio=siss) | Agua cruda en San Enrique. El selector permite alternar entre máximos diarios y [lecturas puntuales](https://alertasanitaria.cl/mediciones?estudio=siss). |
 | [Riego](https://alertasanitaria.cl/mediciones?estudio=anam) | Mediciones de agua en canales, con el lugar y la hora de cada toma. |
 | [Agua potable](https://alertasanitaria.cl/mediciones?estudio=red) | Controles de la red de distribución por comuna, muestra y parámetro. |
 | [Alimentos](https://alertasanitaria.cl/mediciones?estudio=alimentos) | Cultivos analizados, alcance de las medidas y documentos originales. |

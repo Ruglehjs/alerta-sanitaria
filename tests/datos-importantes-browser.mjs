@@ -113,6 +113,9 @@ export async function checkInsights(base, browser) {
       await button('Más').click()
       await link('Datos importantes').click()
       await current('aviso-los-bronces')
+      const art = await page.locator('.insightIntro .sectionArt').boundingBox()
+      const title = await page.locator('#insightHeading').boundingBox()
+      assert(art.x + art.width <= title.x && art.y < title.y + title.height)
       assert.equal(await page.locator('.insightSources[open]').count(), 0)
       assert.equal(await page.locator('.insightIndex a').count(), 20)
       assert.equal(

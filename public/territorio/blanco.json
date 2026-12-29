@@ -1,0 +1,29 @@
+{
+  "bounds": [
+    -70.3575,
+    -33.01555555555556,
+    -70.21527777777777,
+    -32.873333333333335
+  ],
+  "width": 513,
+  "height": 513,
+  "focus": [
+    -70.2863888888889,
+    -32.94444444444444
+  ],
+  "site": "Río Blanco y central hidroeléctrica",
+  "heightMap": "blanco-altitud",
+  "tiles": [
+    {
+      "id": "blanco-color",
+      "bounds": [
+        -70.3575,
+        -33.01555555555556,
+        -70.21527777777777,
+        -32.873333333333335
+      ]
+    }
+  ],
+  "date": "2026-12-28",
+  "source": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-c1-l2a/items/S2C_T19HCD_20261228T144149_L2A"
+}
