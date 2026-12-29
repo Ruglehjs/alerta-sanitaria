@@ -69,6 +69,24 @@ async function bitmap(id: string, signal: AbortSignal) {
   return image
 }
 
+function detailAt(sector: Sector, [lon, lat]: Coord) {
+  return sector.tiles.find(
+    ({ bounds: [x0, y0, x1, y1] }, i) =>
+      i > 0 && lon > x0 && lon < x1 && lat > y0 && lat < y1,
+  )
+}
+
+// Si falla una máscara o el color de detalle, siguen disponibles la luz
+// del terreno y el mosaico general. Nunca se superponen a mitad de la entrada.
+function detailLayers({ id }: Tile, signal: AbortSignal) {
+  return Promise.all([
+    bitmap(id + '-altitud', signal),
+    id === 'bronces' ? json<Installation>('mina', signal) : null,
+    bitmap(id, signal).catch(() => null),
+    id === 'bronces' ? bitmap('sombras', signal).catch(() => null) : null,
+  ])
+}
+
 function heights(image: ImageBitmap): Terrain {
   const ctx = document
     .createElement('canvas')
@@ -240,6 +258,7 @@ export async function createWorld(
   id: string,
   onDraw: Render,
   signal: AbortSignal,
+  start?: Coord,
 ): Promise<World> {
   const context = canvas.getContext('webgl2', {
     antialias: false,
@@ -255,12 +274,18 @@ export async function createWorld(
   const buildings = program(gl, shader.meshVertex, shader.meshFragment)
   const sector = await json<Sector>(id, signal)
   const main = id === 'mapocho'
-  const [dem, baseImage, courses, works] = await Promise.all([
+  // El primer plano se descarga junto al panorama. Las demás teselas se
+  // piden al avanzar y los enlaces a otra parada parten en su propia cuenca.
+  const first = start && detailAt(sector, start)
+  const [dem, baseImage, courses, works, light, initial] = await Promise.all([
     bitmap(sector.heightMap, signal),
     sector.tiles[0] && bitmap(sector.tiles[0].id, signal).catch(() => null),
     json<{ lines: Course[] }>(main ? 'cauces' : id + '-cauces', signal),
     main ? json<{ lines: Course[] }>('obras', signal) : null,
+    bitmap(main ? 'cielo' : id + '-cielo', signal).catch(() => null),
+    first && detailLayers(first, signal),
   ])
+  signal.throwIfAborted()
   if (
     !courses.lines.some(
       (line) => line.role === 'main' && line.points.length > 1,
@@ -397,7 +422,7 @@ export async function createWorld(
   let lines: Feature[] = []
   let mine: Feature | undefined
   let shadows: WebGLTexture | undefined
-  let sky: WebGLTexture | undefined
+  const sky = light ? texture(light, true) : null
   let last: [View, Coord, boolean, string] | undefined
   let visible = false,
     running = false
@@ -461,15 +486,6 @@ export async function createWorld(
   const rivers = network(
     works ? [...courses.lines, ...works.lines] : courses.lines,
   )
-  bitmap(main ? 'cielo' : id + '-cielo', signal)
-    .then((image) => {
-      if (disposed) return image.close()
-      sky = texture(image, true)
-      refresh()
-    })
-    .catch(() => {
-      /* El relieve también se ilumina sin esta máscara. */
-    })
   let stop = 0
   function refresh() {
     if (disposed || signal.aborted || !last || stop) return
@@ -569,11 +585,7 @@ export async function createWorld(
     gl.clearColor(...mist, 1)
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
     gl.enable(gl.DEPTH_TEST)
-    const [lon, lat] = view.center
-    const tile = sector.tiles.find(
-      ({ bounds: [x0, y0, x1, y1] }, i) =>
-        i > 0 && lon > x0 && lon < x1 && lat > y0 && lat < y1,
-    )
+    const tile = detailAt(sector, view.center)
     if (tile && !started.has(tile.id)) loadDetail(tile)
     const high = !tile || ready.has(tile.id)
     const image = tile && imagery.get(tile.id)
@@ -670,50 +682,44 @@ export async function createWorld(
       pixels,
     )
   }
-  function loadDetail(tile: Tile) {
-    const name = tile.id
-    started.add(name)
-    if (name === 'bronces') {
-      bitmap('sombras', signal)
-        .then((image) => {
-          if (disposed) return image.close()
-          shadows = texture(image, true)
-          refresh()
-        })
-        .catch(() => {
-          /* Las sombras son una capa opcional. */
-        })
+  function applyDetail(
+    tile: Tile,
+    [img, file, tint, shade]: Awaited<ReturnType<typeof detailLayers>>,
+  ) {
+    if (disposed) {
+      img.close()
+      tint?.close()
+      shade?.close()
+      return
     }
-    bitmap(name, signal)
-      .then((img) => {
-        if (disposed) return img.close()
-        imagery.set(name, texture(img))
-        refresh()
-      })
+    patch(img, tile.origin!)
+    if (tint) imagery.set(tile.id, texture(tint))
+    if (shade) shadows = texture(shade, true)
+    if (file) {
+      const { data, triangles } = meshData(region, file)
+      mine = prepare(data, triangles, [3, 3])
+    }
+    ready.add(tile.id)
+    addLines(rivers)
+  }
+  function loadDetail(tile: Tile) {
+    started.add(tile.id)
+    detailLayers(tile, signal)
+      .then((layers) => applyDetail(tile, layers))
       .catch(() => {
-        /* El mosaico general sigue visible. */
-      })
-    Promise.all([
-      bitmap(name + '-altitud', signal),
-      name === 'bronces' ? json<Installation>('mina', signal) : null,
-    ])
-      .then(([img, file]) => {
-        if (disposed) return img.close()
-        patch(img, tile.origin!)
-        if (file) {
-          const { data, triangles } = meshData(region, file)
-          mine = prepare(data, triangles, [3, 3])
-        }
-        ready.add(name)
-        if (rivers.length) addLines(rivers)
-        refresh()
-      })
-      .catch(() => {
-        failed.add(name)
+        failed.add(tile.id)
         refresh()
       })
   }
-  addLines(rivers)
+  try {
+    if (first && initial) {
+      started.add(first.id)
+      applyDetail(first, initial)
+    } else addLines(rivers)
+  } catch (error) {
+    dispose()
+    throw error
+  }
 
   function dispose() {
     disposed = true

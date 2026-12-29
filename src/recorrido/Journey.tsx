@@ -11,7 +11,6 @@ import {
   RiArrowDownSLine,
   RiArrowLeftSLine,
   RiArrowRightSLine,
-  RiBarChartLine,
   RiCheckLine,
   RiCloseLine,
   RiFocus3Line,
@@ -32,6 +31,7 @@ import { regionalReport } from '@/rios/cover'
 import { Corriente, useFlow } from './Corriente'
 import { Landscape } from './Landscape'
 import { fragment, useItinerary } from './itinerario'
+import { JumpToData, Opening } from './Apertura'
 import { reading, Skip, toReading } from './Atajo'
 import { stops, type Place, type Stop } from './tramos'
 import type { Sector } from './geografia'
@@ -274,6 +274,7 @@ export default function Journey(props: TerritoryProps) {
     }
     if (
       !main ||
+      status === 'loading' ||
       free ||
       event.target instanceof HTMLSelectElement ||
       event.target instanceof HTMLInputElement
@@ -310,6 +311,7 @@ export default function Journey(props: TerritoryProps) {
       <section
         ref={stage}
         className="journeyStage"
+        data-opening={status === 'loading' || undefined}
         data-position={stop.id}
         data-secondary={second}
         data-alert={incident || adverse}
@@ -333,6 +335,7 @@ export default function Journey(props: TerritoryProps) {
           onReady={updateStatus}
           onPin={focusPin}
         />
+        <Opening active={status === 'loading'} />
         <div className="wrap tourLayout">
           <div className="tourTop">
             {main ? (
@@ -344,10 +347,7 @@ export default function Journey(props: TerritoryProps) {
             )}
             <div className="tourShortcuts">
               <CopyLink title={label} link={jumpLink} />
-              <Skip>
-                <RiBarChartLine size={18} aria-hidden />
-                Saltar a datos
-              </Skip>
+              <JumpToData />
             </div>
           </div>
           {!free && (

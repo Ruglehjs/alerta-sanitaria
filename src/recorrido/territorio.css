@@ -1,9 +1,9 @@
 /* El eje de lectura es el desplazamiento del documento, incluido en móvil. */
-.journeyTrack,
-.journeyCover {
+.journeyTrack {
   --stage: calc(100svh - var(--header) - var(--dock, 0px));
+  height: var(--stage);
 }
-.journeyTrack.guided {
+.journeyTrack:is(.guided, [data-guided='true']) {
   height: calc(var(--stage) + 682svh);
 }
 .journeyStage {
@@ -13,16 +13,93 @@
   background: var(--terrain-dark);
   color: var(--terrain-ink);
   --glass-rule: 1px solid var(--terrain-line);
-}
-.journeyStage {
   height: var(--stage);
 }
-.guided .journeyStage {
+:is(.guided, [data-guided='true']) .journeyStage {
   position: sticky;
   top: var(--header);
 }
-.journeyTrack:not(.guided) {
-  height: var(--stage);
+/* La capa de espera cubre la vista completa hasta que el primer fotograma
+   esté compuesto. Los controles ocultos ya ocupan su espacio al medir. */
+.journeyOpening {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse at 50% 46%,
+      color-mix(in srgb, var(--current-deep) 30%, var(--terrain-dark)),
+      transparent 65%
+    ),
+    var(--terrain-dark);
+  font-size: 15px;
+  font-weight: 500;
+  opacity: 0;
+  visibility: hidden;
+}
+.openingBrand svg {
+  display: block;
+  width: clamp(54px, 9svh, 78px);
+  height: auto;
+  margin: 0 auto 18px;
+  fill: var(--logo-fill);
+  color: var(--logo-ink);
+}
+.journeyStage[data-opening] .journeyOpening,
+.journeyStage[data-leaving='opening'] .journeyOpening {
+  opacity: 1;
+  visibility: visible;
+}
+main[data-ready='true'] .journeyStage[data-opening] {
+  touch-action: pinch-zoom;
+}
+.journeyStage[data-opening] .journeyJump {
+  border: var(--glass-rule);
+}
+.journeyCover .tourTop {
+  justify-content: flex-end;
+}
+.journeyCover .mapRound,
+.journeyStage:is([data-opening], [data-leaving='opening'])
+  :is(.tourStory, .tourFloor, .tourProgress, .choosePlace, .copyRoute) {
+  visibility: hidden;
+  opacity: 0;
+}
+@keyframes preparing {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .journeyStage[data-opening] .openingBrand::after {
+    content: '…';
+    position: absolute;
+    animation: preparing 1.6s steps(4, jump-none) infinite;
+  }
+  .journeyStage:not([data-opening], [data-leaving='opening']) .openingBrand {
+    opacity: 0;
+    transition: opacity 140ms ease-out;
+  }
+  .journeyStage:not([data-opening]) .journeyOpening {
+    transition:
+      opacity 400ms ease-in-out 60ms,
+      visibility 0s 460ms;
+  }
+  .journeyStage:not([data-opening])
+    :is(.tourStory, .tourFloor, .tourProgress, .choosePlace, .copyRoute) {
+    transition: opacity 320ms ease-out 120ms;
+  }
+}
+@media (scripting: none) {
+  .journeyTrack[data-guided] {
+    display: none;
+  }
 }
 .journeyStage[data-leaving] {
   position: fixed;
@@ -48,7 +125,7 @@
 .geoposter,
 .landscape canvas,
 .terrainTags,
-.journeyCover::after,
+.journeyStill::after,
 .landscape::after {
   position: absolute;
   inset: 0;
@@ -63,7 +140,6 @@
 .landscape canvas {
   touch-action: pan-y pinch-zoom;
   cursor: grab;
-  transition: opacity 0.32s var(--ease);
 }
 .landscape canvas:active {
   cursor: grabbing;
@@ -80,11 +156,11 @@
 }
 .terrainTags,
 .landscape::after,
-.journeyCover::after,
+.journeyStill::after,
 .tourLayout {
   pointer-events: none;
 }
-.journeyCover::after,
+.journeyStill::after,
 .landscape::after {
   content: '';
   background:
@@ -116,7 +192,7 @@
   z-index: 1;
 }
 .tourLayout,
-.journeyCover .wrap {
+.journeyStill .wrap {
   position: relative;
   height: 100%;
   z-index: 2;
@@ -138,7 +214,7 @@
   pointer-events: auto;
 }
 .journeyStage .journeyTitle,
-.journeyCover .journeyTitle {
+.journeyStill .journeyTitle {
   font: 700 clamp(52px, 6.3vw, 93px)/0.94 var(--font-display);
   letter-spacing: -0.017em;
   color: var(--terrain-ink);
@@ -209,7 +285,7 @@
     .journeyJump,
     .tourNext,
     .tourExplore,
-    :where(.tourFree, .worldTools, .worldState) button
+    :where(.tourFree, .worldTools) button
   ) {
   display: inline-flex;
   justify-content: center;
@@ -336,18 +412,6 @@
 .worldTools .north {
   transform: rotate(var(--bearing));
 }
-.worldState {
-  position: absolute;
-  z-index: 1;
-  top: 15%;
-  right: max((100vw - 1160px)/2, 5.5vw);
-}
-.worldState span {
-  padding: 5px 10px;
-  border-radius: 18px;
-  background: var(--terrain-glass);
-  font-size: 13px;
-}
 .tourFree {
   position: absolute;
   left: 0;
@@ -369,7 +433,7 @@
   min-height: 44px;
   font-size: 14px;
 }
-.journeyCover .wrap {
+.journeyStill .wrap {
   display: flex;
   gap: 18px;
   flex-direction: column;
@@ -401,7 +465,7 @@
 @media (max-width: 759px) and (max-aspect-ratio: 6/5),
   (max-width: 960px) and (orientation: portrait) {
   .journeyStage .landscape::after,
-  .journeyStage.journeyCover::after {
+  .journeyStage.journeyStill::after {
     background: linear-gradient(
       0deg,
       #02121dfc 0%,
@@ -511,10 +575,6 @@
   }
   .terrainPin span {
     font-size: 13px;
-  }
-  .worldState {
-    top: 72px;
-    right: 4%;
   }
   .copyRoute [role='status']:not(:empty) {
     right: 0;
@@ -668,11 +728,6 @@
     transform: translateY(3px);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .landscape canvas {
-    transition: none;
-  }
-}
 /* Con poco alto útil, controles y texto usan columnas independientes. */
 @media (min-width: 480px) and (max-width: 760px) and (max-height: 450px) {
   .journeyStage .tourLayout {
@@ -742,10 +797,6 @@
     right: 4%;
     top: 49%;
     grid-template-columns: 44px 44px;
-  }
-  .journeyStage .worldState {
-    top: 30%;
-    right: 5%;
   }
   .journeyStage .worldTools button,
   .journeyStage .mapRound {

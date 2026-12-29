@@ -13,16 +13,28 @@ export function Poster({
   name,
   failed,
   onError,
+  onReady,
   second,
   otherHigh,
 }: {
   name: string
   failed: boolean
   onError: () => void
+  onReady: (status: 'static') => void
   second: boolean
   otherHigh: boolean
 }) {
-  const [lines, setLines] = useState<Tracing>()
+  const [lines, setLines] = useState<Tracing | null>()
+  const [painted, setPainted] = useState(false)
+  useEffect(() => {
+    if (failed || (painted && lines !== undefined)) {
+      onReady('static')
+      return
+    }
+    // Incluso con la conexión interrumpida se puede avanzar y reintentar.
+    const timeout = window.setTimeout(() => onReady('static'), 5000)
+    return () => clearTimeout(timeout)
+  }, [failed, painted, lines, onReady])
   const id = useId()
   useEffect(() => {
     const controller = new AbortController()
@@ -31,15 +43,15 @@ export function Poster({
     })
       .then((res) => (res.ok ? res.json() : undefined))
       .then((value?: Tracing) => {
-        if (
-          Array.isArray(value?.paths) &&
-          Array.isArray(value.pins) &&
-          !controller.signal.aborted
-        )
-          setLines(value)
+        if (!controller.signal.aborted)
+          setLines(
+            Array.isArray(value?.paths) && Array.isArray(value.pins)
+              ? value
+              : null,
+          )
       })
       .catch(() => {
-        /* Ante un corte de red sigue disponible el render. */
+        if (!controller.signal.aborted) setLines(null)
       })
     return () => controller.abort()
   }, [name])
@@ -52,6 +64,7 @@ export function Poster({
         fetchPriority="high"
         src={'/territorio/vistas/' + name + '.webp'}
         onError={onError}
+        onLoad={() => setPainted(true)}
       />
       {lines && (
         <svg

@@ -4,6 +4,8 @@ La portada abre en el Mapocho en modo oscuro y respeta el tema guardado por el v
 
 ## Recorrido por la cuenca
 
+Durante la [carga inicial](imagenes/inicio-carga-movil.png) se ve el ícono de Alerta Sanitaria. **Saltar a datos** está disponible desde el principio y permanece en su lugar. La primera escena aparece con el relieve, el agua y la iluminación ya preparados. Un enlace a otra parada abre directamente ese lugar.
+
 En esta propuesta, Inicio abre en [Los Bronces](imagenes/inicio-movil-oscuro.png). Deslizar la página mueve la cámara entre 12 lugares del [recorrido](recorrido.md). **Paradas** permite ir a cualquiera. En las estaciones, el texto muestra la fecha de la muestra, el valor, la unidad, la comparación y su uso. **Saltar a datos** da paso al gráfico con un fundido desde cualquier parada. **Ver medición** abre la ficha de la estación en Mediciones. Las demás páginas muestran una foto de referencia detrás del título. En Mediciones la imagen cambia con la categoría o el río.
 
 - El punto se puede tocar. En computadora muestra el nombre del lugar al enfocarlo o al pasar el cursor. En las paradas con mediciones hay enlaces a los datos.

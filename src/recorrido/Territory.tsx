@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react'
 import type { RiverRecord } from '@/rios/model'
 import type { Metal, Station, Snapshot } from '@/data'
-import { Skip } from './Atajo'
+import { JumpToData, Opening } from './Apertura'
 
 export type TerritoryProps = {
   river: string
@@ -14,7 +14,7 @@ export type TerritoryProps = {
 }
 
 const Journey = lazy(async () => {
-  const result = await import('./Journey').catch(() => ({ default: Cover }))
+  const result = await import('./Journey').catch(() => ({ default: Still }))
   // Una descarga lenta puede terminar mientras ya se está usando el atajo.
   // Mantener el render inicial hasta que el fundido llegue al gráfico.
   const intro = document.querySelector('.journeyCover[data-leaving]')
@@ -23,30 +23,52 @@ const Journey = lazy(async () => {
   return result
 })
 
-function Cover({ river, title }: TerritoryProps) {
+function Still({ river, title }: TerritoryProps) {
   const main = river === 'mapocho'
   return (
     <div className="journeyTrack">
-      <section className="journeyStage journeyCover">
+      <section className="journeyStage journeyStill">
         <img
           className="geoposter"
           alt=""
-          fetchPriority="high"
           src={'/territorio/vistas/' + (main ? 'bronces' : river) + '.webp'}
         />
         <div className="wrap">
           <p className="journeyTitle">
             {main ? 'De Los Bronces al Mapocho' : title}
           </p>
-          <Skip>Saltar a datos</Skip>
+          <JumpToData />
         </div>
       </section>
     </div>
   )
 }
 
-// La portada estática conserva la lectura, el gráfico y la fotografía aunque
-// el navegador no pueda descargar el módulo del recorrido interactivo.
+// Reservar desde el HTML la altura del viaje y el espacio de Compartir.
+// Incluso si el módulo tarda en llegar, el atajo queda en su lugar definitivo.
+function Cover(props: TerritoryProps) {
+  return (
+    <>
+      <div className="journeyTrack" data-guided={props.river === 'mapocho'}>
+        <section className="journeyStage journeyCover" data-opening>
+          <Opening />
+          <div className="wrap tourLayout">
+            <div className="tourTop">
+              <div className="tourShortcuts">
+                <span className="mapRound" aria-hidden />
+                <JumpToData />
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <noscript>
+        <Still {...props} />
+      </noscript>
+    </>
+  )
+}
+
 export function Territory({
   mounted,
   ...props

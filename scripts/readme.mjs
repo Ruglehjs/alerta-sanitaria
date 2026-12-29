@@ -249,8 +249,30 @@ try {
     path: dir + '/cronologia-indice-movil.png',
     animations: 'disabled',
   })
+  // Reproducir una primera visita mientras llega la luz del relieve.
+  const light = Promise.withResolvers()
+  await page.route(
+    '**/territorio/sombras.webp',
+    async (route) => {
+      await light.promise
+      await route.continue()
+    },
+    { times: 1 },
+  )
+  try {
+    await page.goto(base.href, { waitUntil: 'domcontentloaded' })
+    await page
+      .locator('[data-position=bronces][data-opening] .openingBrand')
+      .waitFor()
+    await page.evaluate(() => document.fonts.ready)
+    await page.screenshot({
+      path: dir + '/inicio-carga-movil.png',
+      animations: 'disabled',
+    })
+  } finally {
+    light.resolve()
+  }
   await page.setViewportSize({ width: 1200, height: 2800 })
-  await page.goto(base.href)
   await waitForLandscape()
   for (const dark of [true, false]) {
     if ((await theme.getAttribute('aria-checked')) !== String(dark))

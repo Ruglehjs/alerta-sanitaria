@@ -27,7 +27,12 @@ export function toReading(
     '--departure',
     scene.getBoundingClientRect().top + 'px',
   )
-  scene.setAttribute('data-leaving', '')
+  // Si el motor termina durante el atajo, conservar la pantalla que el
+  // lector eligió dejar hasta completar el fundido.
+  scene.setAttribute(
+    'data-leaving',
+    scene.hasAttribute('data-opening') ? 'opening' : '',
+  )
   if (location.hash !== reading) history.pushState(history.state, '', reading)
   target.style.setProperty('--arrival', '1')
   target.focus({ preventScroll: true })

@@ -249,6 +249,9 @@ export function Landscape({
     const el = canvas.current!
     const controller = new AbortController()
     let timeout: number | undefined
+    let reveal = 0
+    let loaded = false
+    let measured = false
     function state(value: Status) {
       setStatus(value)
       onReady(value)
@@ -259,7 +262,9 @@ export function Landscape({
       controller.abort()
       world.current?.dispose()
       world.current = null
-      state('static')
+      cancelAnimationFrame(reveal)
+      setStatus('static')
+      if (loaded) onReady('static')
     }
     function lost(event: Event) {
       event.preventDefault()
@@ -267,7 +272,6 @@ export function Landscape({
     }
     state('loading')
     el.addEventListener('webglcontextlost', lost)
-    let loaded = false
     const visible = whenVisible(el, (active) => {
       if (!active || controller.signal.aborted) return
       visible.disconnect()
@@ -278,31 +282,43 @@ export function Landscape({
         (info) => {
           if (info.missing) return fallback()
           project.current(info)
-          if (info.detail && info.streams && !loaded) {
+          if (!measured || loaded || reveal || !info.detail || !info.streams)
+            return
+          // Dejar que el navegador componga el primer fotograma con su
+          // encuadre definitivo antes de descubrir la escena.
+          reveal = requestAnimationFrame(() => {
+            reveal = 0
+            if (el.dataset.detail !== 'true' || el.dataset.streams !== 'true')
+              return
             loaded = true
             clearTimeout(timeout)
             state('ready')
-          }
+          })
         },
         controller.signal,
+        home ? travel(progress.current).center : undefined,
       )
-        .then((engine) => {
+        .then(async (engine) => {
           if (controller.signal.aborted) return engine.dispose()
           world.current = engine
           onSector(engine.sector)
+          await document.fonts.ready
+          if (controller.signal.aborted) return
+          measured = true
           redraw.current()
         })
         .catch(fallback)
     })
     return () => {
       visible.disconnect()
+      cancelAnimationFrame(reveal)
       clearTimeout(timeout)
       controller.abort()
       el.removeEventListener('webglcontextlost', lost)
       world.current?.dispose()
       world.current = null
     }
-  }, [river, onReady, onSector])
+  }, [river, home, progress, onReady, onSector])
 
   function change(rotation = 0, pitch = 0, zoom = 1) {
     const old = manual.current
@@ -384,12 +400,13 @@ export function Landscape({
   const missing = imageError === image
   return (
     <div className="landscape" data-state={status}>
-      {!ready && (
+      {status === 'static' && (
         <Poster
           name={image}
           key={image}
           failed={missing}
           onError={() => failImage(image)}
+          onReady={onReady}
           second={second}
           otherHigh={otherHigh}
         />
@@ -469,11 +486,6 @@ export function Landscape({
           </div>
         )}
       </div>
-      {status === 'loading' && (
-        <div className="worldState" role="status">
-          <span>Cargando relieve…</span>
-        </div>
-      )}
       {status === 'static' && (
         <span className="sr-only" role="status">
           {missing

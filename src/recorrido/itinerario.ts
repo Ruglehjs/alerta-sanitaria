@@ -155,7 +155,15 @@ export function useItinerary(long: boolean, station: string, search = '') {
       }
       update(true)
     }
-    if (location.hash) restore()
+    // Al recargar sin ancla algunos navegadores recuperan los píxeles del
+    // último gesto, incluso entre dos paradas. Abrir en el origen del viaje
+    // sin alterar la lectura, los enlaces ni la posición guardada con Atrás.
+    const entry = performance.getEntriesByType('navigation')[0] as
+      PerformanceNavigationTiming | undefined
+    const inside =
+      scrollY > geometry.top && scrollY < geometry.top + last * geometry.step
+    if (location.hash || (long && inside && entry?.type !== 'back_forward'))
+      restore()
     else update(true)
     window.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', resize)

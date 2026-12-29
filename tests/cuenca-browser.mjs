@@ -484,17 +484,111 @@ async function passage(base, browser) {
   }
 }
 
+const modulePath =
+  /\/(?:assets\/Journey-[^/]+\.js|src\/recorrido\/Journey\.tsx)(?:\?.*)?$/
+
+// Ni el módulo ni los mapas están en caché. Detener la última capa permite
+// observar el estado intermedio sin depender de la velocidad del equipo.
+async function opening(base, browser, width, height, theme, motion) {
+  const page = await open(browser, width, height, theme, motion)
+  const code = Promise.withResolvers()
+  const shade = Promise.withResolvers()
+  const requests = []
+  page.on('request', (r) => requests.push(new URL(r.url()).pathname))
+  const geometry = () =>
+    page.locator(stage).evaluate((el) => {
+      const box = (node) => {
+        const { x, y, width, height } = node.getBoundingClientRect()
+        return [x, y, width, height].map(Math.round)
+      }
+      return {
+        scroll: globalThis.scrollY,
+        track: box(el.parentElement),
+        scene: box(el),
+        skip: box(el.querySelector('.journeyJump')),
+        data: Math.round(
+          globalThis.document
+            .getElementById('resultado-rio')
+            .getBoundingClientRect().top,
+        ),
+      }
+    })
+  try {
+    await page.route(modulePath, async (route) => {
+      await code.promise
+      await route.fallback()
+    })
+    await page.route('**/territorio/sombras.webp', async (route) => {
+      await shade.promise
+      await route.fallback()
+    })
+    await page.goto(new URL('/', base).href, { waitUntil: 'domcontentloaded' })
+    const jump = page.locator('.journeyJump')
+    const logo = page.locator('.openingBrand svg')
+    await page.locator('main[data-ready=true] .journeyCover').waitFor()
+    await page.evaluate(() => globalThis.document.fonts.ready)
+    await logo.waitFor()
+    assert.equal(await logo.locator('title').textContent(), 'Alerta Sanitaria')
+    const mark = await logo.boundingBox()
+    const start = await geometry()
+    assert.equal(start.scroll, 0)
+    await jump.focus()
+    const elevation = page.waitForResponse('**/territorio/bronces-altitud.webp')
+    code.resolve()
+    await elevation
+    await page.locator(stop('bronces')).waitFor()
+    await page.locator('.journeyJump:focus').waitFor()
+    assert.deepEqual(await logo.boundingBox(), mark)
+    assert.deepEqual(await geometry(), start)
+    assert(await page.locator('.tourStory').isHidden())
+    assert.equal(await page.locator(canvas).count(), 0)
+    assert(!requests.some((path) => path.startsWith('/territorio/vistas/')))
+    await page.evaluate(() => {
+      globalThis.openingFrames = []
+      const layer = globalThis.document.querySelector('.journeyOpening')
+      function observe() {
+        const { opacity, visibility } = globalThis.getComputedStyle(layer)
+        globalThis.openingFrames.push(Number(opacity))
+        if (visibility !== 'hidden') globalThis.requestAnimationFrame(observe)
+      }
+      observe()
+    })
+    shade.resolve()
+    await page.locator(canvas).waitFor()
+    await page.locator('.journeyOpening').waitFor({ state: 'hidden' })
+    const frames = await page.evaluate(() => globalThis.openingFrames)
+    assert.equal(
+      frames.some((value) => value > 0 && value < 1),
+      motion,
+    )
+    assert.deepEqual(await geometry(), start)
+    assert(await page.locator(stop('bronces') + ' .tourStory').isVisible())
+    assert.equal(new URL(page.url()).hash, '')
+    if (motion) {
+      // Una recarga a mitad del primer gesto conserva una URL sin parada.
+      await page.evaluate(() =>
+        globalThis.scrollBy({ top: 140, behavior: 'instant' }),
+      )
+      await page.waitForFunction(() => globalThis.scrollY === 140)
+      await page.reload()
+      await page.locator(canvas).waitFor()
+      assert.deepEqual(await geometry(), start)
+    }
+  } finally {
+    shade.resolve()
+    code.resolve()
+    await page.context().close()
+  }
+}
+
 async function earlySkip(base, browser) {
   const page = await open(browser, 390, 844, 'dark', true)
   const gate = Promise.withResolvers()
   try {
-    await page.route(
-      /\/(?:assets\/Journey-[^/]+\.js|src\/recorrido\/Journey\.tsx)(?:\?.*)?$/,
-      async (request) => {
-        await gate.promise
-        await request.continue()
-      },
-    )
+    await page.route(modulePath, async (request) => {
+      await gate.promise
+      await request.continue()
+    })
     await page.goto(new URL('/', base).href, { waitUntil: 'domcontentloaded' })
     const quick = page.locator(
       'main[data-ready=true] .journeyCover .journeyJump',
@@ -581,6 +675,8 @@ export async function checkBasin(base, browser) {
   ]) {
     await responsive(base, browser, ...viewport)
   }
+  await opening(base, browser, 390, 844, 'dark', true)
+  await opening(base, browser, 1440, 900, 'light', false)
   await moving(base, browser)
   await passage(base, browser)
   await earlySkip(base, browser)
