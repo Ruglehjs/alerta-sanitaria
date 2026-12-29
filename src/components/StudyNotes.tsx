@@ -273,13 +273,15 @@ export function StudyNotes() {
                 gráfico del 26 muestra 1,6 mg/L para el 22. Falta confirmar si
                 corresponde al máximo de ese día. El gráfico del 27 distingue
                 las lecturas puntuales desde el 23. La última es de{' '}
-                {mapocho.reading} mg/L a las {mapocho.time} h del 28.
+                {mapocho.reading} mg/L a las {mapocho.time} h del{' '}
+                {date(mapocho.day, false)}, según {mapocho.provider}.
               </p>
               <div className="studyLinks">
                 <Source href={ficha}>SMA · Ficha 536</Source>
                 <Source href={studyDocuments.annex}>Anexo del 11 dic</Source>
                 <Source href={mapocho.chart}>Gráfico del 24 dic</Source>
                 <Source href={mapocho.figure}>Gráfico del 25 dic</Source>
+                <Source href={mapocho.figure29}>Gráfico del 29 dic</Source>
                 <Source href={mapocho.figure28}>Gráfico del 28 dic</Source>
                 <Source href={mapocho.figure27}>Gráfico del 27 dic</Source>
                 <Source href={mapocho.balance27}>Hora de la toma del 27</Source>

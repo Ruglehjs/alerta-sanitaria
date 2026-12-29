@@ -4,8 +4,9 @@ import { Source } from '@/components/Source'
 import december24 from '@/explorer/data/gob-2026-12-24.json'
 import december25 from '@/explorer/data/gob-2026-12-25.json'
 import december26 from '@/explorer/data/gob-2026-12-26.json' with { type: 'json' }
-import current from '@/explorer/data/gob-2026-12-28.json' with { type: 'json' }
 import december27 from '@/explorer/data/gob-2026-12-27.json' with { type: 'json' }
+import december28 from '@/explorer/data/gob-2026-12-28.json' with { type: 'json' }
+import current from '@/explorer/data/gob-2026-12-29.json' with { type: 'json' }
 import previous from '../../public/data/reporte-mapocho.json'
 
 // La edición del 23 permanece disponible con su noticia y su descarga original.
@@ -36,7 +37,10 @@ export const mapocho = {
   chart: december24.peak.url,
   figure: december25.figure,
   figure26: december26.figure,
-  figure28: current.figure,
+  provider: current.provider,
+  figure29: current.figure,
+  figure28: december28.figure,
+  balance28: current.previousBulletin,
   intake27: december27.intake,
   figure27: december27.figure,
   balance27: december27.bulletin,
@@ -88,7 +92,7 @@ export function IntakeReport() {
           </strong>
         </p>
         <p>
-          SISS · Lectura puntual a las{' '}
+          {mapocho.provider} · Lectura puntual a las{' '}
           <ReportTime on={mapocho.day} at={mapocho.time} /> h
         </p>
         <details>
@@ -117,11 +121,12 @@ export function IntakeReport() {
             {status} de {intake.intakeLimit} {unit}
           </strong>
           <br />
-          Para captar, el manganeso debe mantenerse bajo ese límite. Una toma
-          aislada no confirma la reanudación.
+          Para captar, el manganeso debe mantenerse bajo ese límite operativo.
+          Una lectura aislada no confirma la reanudación.
         </p>
         <details>
           <summary>Lecturas anteriores y fuentes</summary>
+          <p>{mapocho.balance28.note}</p>
           <p>
             El {date(mapocho.intake27.day, false)} a las {mapocho.intake27.time}{' '}
             h, la SISS informó {mapocho.intake27.value} {unit}.
@@ -163,6 +168,10 @@ export function IntakeReport() {
           </p>
           <div className="flex flex-wrap gap-x-4">
             <Source href={mapocho.url}>Reporte Mapocho · Gob.cl</Source>
+            <Source href={mapocho.figure29}>Gráfico del 29 dic</Source>
+            <Source href={mapocho.balance28.url}>
+              Gobierno · Balance del 28 dic
+            </Source>
             <Source href={mapocho.figure28}>Gráfico del 28 dic · 07:00</Source>
             <Source href={mapocho.balance27}>Gobierno · 27 dic, 07:00</Source>
             <Source href={mapocho.figure27}>Gráfico del 27 dic</Source>

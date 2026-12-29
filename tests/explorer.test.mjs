@@ -221,7 +221,7 @@ test('El 11 de diciembre se distinguen el cauce, la captación y los datos pendi
     open('?estudio=siss&fecha=2026-12-24').display.selected.raw,
     '0,795',
   )
-  const latestIntake = open('?estudio=siss').display.selected
+  const latestIntake = open('?estudio=siss&fecha=2026-12-28').display.selected
   assert.equal(
     open('?estudio=siss&fecha=2026-12-27').display.selected.raw,
     '0,470',
@@ -276,7 +276,33 @@ test('San Enrique conserva las dos horas del 25 sin inventar lecturas ni fusiona
   assert.equal(reference.value, 0.6)
   assert.match(selected.note, /hora del dato.*17:00 y 18:00.*sin dar cifras/)
   assert.equal(open(link(evening.state)).display.selected.time, '19:00')
-  assert.equal(open('?estudio=siss').display.selected.day, '2026-12-28')
+  assert.equal(open('?estudio=siss').display.selected.day, '2026-12-29')
+})
+
+test('San Enrique incorpora una lectura del 29 y conserva la fuente de cada día', () => {
+  const { display, state } = open('?estudio=siss')
+  const { selected, primary, reference } = display
+  assert.deepEqual(
+    primary.points.filter(p => p.day >= '2026-12-28').map(
+      p => [p.day, p.time, p.raw, p.source],
+    ),
+    [
+      ['2026-12-28', '07:00', '0,391', 'SISS vía Gob.cl'],
+      ['2026-12-29', '07:00', '0,582', 'Aguas Andinas vía Gob.cl'],
+    ],
+  )
+  assert.equal(selected.site, 'Bocatoma San Enrique')
+  assert.equal(selected.published, '2026-12-29')
+  assert.equal(display.unit, 'mg/L')
+  assert.equal(selected.parameter, 'mnx')
+  assert.equal(selected.method, 'Sin informar')
+  assert.equal(selected.sample, undefined)
+  assert.match(selected.url, /gr-29dic\.png$/)
+  assert.match(selected.note, /mantenerse bajo 0,6 mg.L.*17:06 h de Chile/)
+  assert.equal(reference.use, 'captación')
+  assert.equal(reference.value, 0.6)
+  assert.equal(open(link(state)).display.selected.raw, '0,582')
+  assert.equal(open('?estudio=peak').display.selected.day, '2026-12-24')
 })
 
 test('Los Almendros conserva las tomas y los métodos de ambos estudios', () => {

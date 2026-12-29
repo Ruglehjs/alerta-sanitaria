@@ -172,7 +172,7 @@ export function measurements(edition: Publication, source: AddSource) {
       title: category ?? s.title,
       meta:
         s.id === 'anam' || s.id === 'red'
-          ? stamp(bulletin.published) +
+          ? stamp(s.id === 'anam' ? mapocho.day : bulletin.published) +
             ' · Río Mapocho · ' +
             (s.id === 'anam' ? 'Gobierno de Chile' : 'SISS')
           : category

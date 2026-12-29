@@ -51,6 +51,10 @@ import {
   order,
   charges,
   caseTwo,
+  order3562,
+  notice3562,
+  order3563,
+  renewalCourt,
   sag,
   waterReport,
   waterSheet,
@@ -422,6 +426,83 @@ export function sourceSections(data: Snapshot): [string, React.ReactNode][] {
             <Source href={url}>{label}</Source>
           </div>
         ))}
+        <h3 className="mt-5">Qué ordenó la SMA el 28 de diciembre</h3>
+        <p>
+          La paralización productiva de Los Bronces se extendió hasta el 15 de
+          enero de 2027 inclusive. El tribunal la autorizó el 26 y la SMA dictó
+          la Resolución 3562 el 28. El expediente registra el despacho de la
+          notificación el 28 a las 22:31. No verificamos un acuse de recibo.
+          Las demás medidas de control y monitoreo tienen un plazo de 30 días
+          corridos.
+        </p>
+        <p>
+          La SMA contó al menos 17 episodios de derrames o aportes al San
+          Francisco desde el 25 de noviembre hasta el 28 de diciembre. El 29,
+          el Gobierno informó que no había nuevas descargas y que persistían
+          aportes residuales. Los 10 L/s que estimó Anglo American corresponden
+          al agua que circulaba dentro de la trampa de piedras. Se desconoce
+          cuánto de ese flujo era solución minera.
+        </p>
+        <details>
+          <summary>Qué se debe medir y cuándo se informa</summary>
+          <p>
+            El 28, la Resolución 3563 puso fin a las medidas urgentes del
+            expediente MP-016. La SMA explicó que el riesgo persistía y que
+            las medidas de MP-018 cubrían los mismos objetivos. Quedó pendiente
+            evaluar el cumplimiento de las medidas anteriores. La empresa debe
+            entregar un informe consolidado dentro de cinco días hábiles desde
+            la notificación.
+          </p>
+          <p>
+            La tabla 1 ubica 14 estaciones fluviales con coordenadas UTM WGS84,
+            huso 19 Sur. Incluye Puente Naltahua, Cabimbao y la desembocadura
+            del Maipo. La empresa debe proponer dos estaciones urbanas entre E10
+            y E11. La orden de monitorear esos lugares no acredita que ya haya
+            muestras ni demuestra contaminación en todo el río.
+          </p>
+          <p>
+            En las estaciones fluviales y bocatomas expuestas, el programa
+            exige controles diarios de agua y sedimentos mientras haya
+            descargas o aportes activos, una señal de alerta o una tendencia al
+            alza. Siguen a diario siete días después de acreditar el cese.
+            Luego pasan a ser semanales. Desde la notificación se controlan
+            semanalmente los pozos del área de Los Bronces y de la franja de
+            1 km a su alrededor, y los suelos asociados a bocatomas.
+          </p>
+          <p>
+            La empresa debe enviar los resultados de este programa a la SMA
+            cada lunes, con planillas e informes de terreno y laboratorio.
+            Por separado, mantiene el reporte diario de la planta de
+            neutralización y de los controles previos del San Francisco.
+            Cada seis horas debe informar las operaciones para impedir descargas
+            y el caudal descargado al estero. Esos plazos de entrega no fijan
+            una fecha de publicación.
+          </p>
+          <Source href={order3563 + '#page=3'}>Resolución 3563 · Cambio de medidas, p. 3</Source>
+          <br />
+          <Source href={order3563 + '#page=4'}>Informe consolidado y partes operativos, p. 4</Source>
+          <br />
+          <Source href={order3563 + '#page=5'}>Alcance del cierre de MP-016, p. 5</Source>
+          <br />
+          <Source href={order3562 + '#page=16'}>Controles diarios, p. 16</Source>
+          <br />
+          <Source href={order3562 + '#page=17'}>Estaciones y bocatomas, p. 17</Source>
+          <br />
+          <Source href={order3562 + '#page=21'}>Frecuencia, tabla 5, p. 21</Source>
+          <br />
+          <Source href={order3562 + '#page=22'}>Entrega de resultados, p. 22</Source>
+          <br />
+          <Source href={order3562 + '#page=23'}>Partes operativos, p. 23</Source>
+        </details>
+        <Source href={order3562 + '#page=11'}>SMA · Aportes al estero, p. 11</Source>
+        <br />
+        <Source href={order3562 + '#page=13'}>SMA · Plazos de la Resolución 3562, p. 13</Source>
+        <br />
+        <Source href={notice3562}>SMA · Despacho de la notificación</Source>
+        <br />
+        <Source href={renewalCourt}>Tribunal · Comunicado del 28 dic</Source>
+        <br />
+        <Source href={mapocho.url}>Gob.cl · Estado del día, apartado 2</Source>
       </>,
     ],
     [
@@ -429,12 +510,16 @@ export function sourceSections(data: Snapshot): [string, React.ReactNode][] {
       <>
         <h3 className="mt-2">Bocatoma San Enrique</h3>
         <p>
-          El {date(mapocho.day)} a las {mapocho.time} h, la captación registró{' '}
-          {mapocho.reading} mg/L de manganeso en agua cruda. Gob.cl atribuye la
-          lectura a la SISS. El gráfico de Aguas Andinas del 28 consigna la
-          hora. El 27 a las {mapocho.intake27.time} h se informaron{' '}
-          {mapocho.intake27.value} mg/L. Ambas lecturas están bajo 0,6 mg/L. Para
-          captar debe mantenerse bajo ese valor. El 26 a las{' '}
+          El {date(mapocho.day)} a las {mapocho.time} h, {mapocho.provider}{' '}
+          informó {mapocho.reading} mg/L de manganeso en agua cruda antes del
+          tratamiento. Gob.cl precisa la hora de la lectura en el apartado 3.
+          Para captar, la concentración debe mantenerse bajo 0,6 mg/L. La
+          lectura por sí sola no confirma que se haya retomado la captación.
+        </p>
+        <p>{mapocho.balance28.note}</p>
+        <p>
+          El 27 a las {mapocho.intake27.time} h se informaron{' '}
+          {mapocho.intake27.value} mg/L. El 26 a las{' '}
           {mapocho.intake26.time} h se registraron {mapocho.intake26.value}{' '}
           mg/L. La SISS informó el 27 que las plantas que tratan agua del
           Mapocho seguían cerradas.
@@ -467,8 +552,8 @@ export function sourceSections(data: Snapshot): [string, React.ReactNode][] {
           mismo día.
         </p>
         <p>
-          Gob.cl no publica la fracción, el método ni el identificador de la
-          muestra de la SISS. La consulta se realizó a las{' '}
+          Gob.cl no precisa la hora de toma, la fracción, el método ni el
+          identificador de la muestra del 29. La consulta se realizó a las{' '}
           {hour(mapocho.checkedAt)} h del {date(mapocho.checkedAt)}. La edición
           del {date(report.day)} registra {report.intake.value} mg/L a las{' '}
           {report.intake.time} h.
@@ -479,6 +564,10 @@ export function sourceSections(data: Snapshot): [string, React.ReactNode][] {
           norma de agua potable NCh409/1.
         </p>
         <Source href={mapocho.url}>Gob.cl · Reporte Mapocho</Source>
+        <br />
+        <Source href={mapocho.figure29}>Aguas Andinas · Gráfico del 29 dic</Source>
+        <br />
+        <Source href={mapocho.balance28.url}>Gob.cl · Balance del 28 dic</Source>
         <br />
         <Source href={mapocho.balance27}>Gob.cl · Balance del 27 dic</Source>
         <br />
@@ -913,11 +1002,12 @@ export default function Sources({
               MapIcon,
               Images,
             ][i]
-            // Los enlaces a las minutas y sus datos también deben estar en el HTML inicial.
+            // Mantener los originales en el HTML aunque su sección esté cerrada.
             const archive =
               i === 0 ||
               i === items.length - 1 ||
               title === 'Recorrido en 3D' ||
+              title === 'Los Bronces y la fiscalización' ||
               title === 'Agua potable, riego y alimentos'
             return (
               <AccordionItem

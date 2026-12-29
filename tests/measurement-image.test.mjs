@@ -161,7 +161,7 @@ test('La ronda sin hora mantiene el turno en el PNG y el enlace de riego', async
   assert.match(copper.parameter, /Fracción sin informar/)
   assert.equal(copper.norm, 'Sin límite aplicado')
   await draw(display('siss', 'mnx'))
-  check('0,391 mg/L', 'ok')
+  check('0,582 mg/L', 'ok')
   const preliminary = await draw(display('dga', 'mn', 'RM-LA'))
   check('32,400 mg/L', 'high')
   assert.match(

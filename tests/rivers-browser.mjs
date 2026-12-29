@@ -808,11 +808,29 @@ export async function checkRivers(base, browser) {
     for (const width of [
       320, 335, 360, 364, 365, 375, 390, 415, 416, 430, 540, 541, 680, 681, 768,
       819, 820, 1015, 1016, 1100, 1101, 1160, 1161, 1199, 1200, 1269, 1270,
-      1440,
+      1300, 1440, 1536, 1920,
     ]) {
       await phone.setViewportSize({ width, height: 680 })
       await checkHeader(phone)
     }
+    // Anchos medidos en Chromium de Linux sin las fuentes web. El selector
+    // de Aconcagua debe conservar su texto completo al aparecer «Buscar».
+    const fallback = await phone.addStyleTag({
+      content: `
+        .siteHeader .brand { min-width: 245px }
+        .siteHeader .sections ul { min-width: 389px }
+        .siteHeader .openSearch { min-width: 111px }
+        .siteHeader .riverPicker span::before { content: ''; display: block; width: 133px }
+        @media (min-width: 1270px) {
+          .siteHeader .riverAtlasLink { min-width: 126px }
+        }
+      `,
+    })
+    for (const width of [1200, 1270, 1440]) {
+      await phone.setViewportSize({ width, height: 680 })
+      await checkHeader(phone)
+    }
+    await fallback.evaluate((style) => style.remove())
     await phone.setViewportSize({ width: 320, height: 680 })
     await phone
       .locator('.mobileTabs a[href="' + path(longest.id, '/cronologia') + '"]')

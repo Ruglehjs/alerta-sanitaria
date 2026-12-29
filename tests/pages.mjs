@@ -18,6 +18,7 @@ import {
 
 const dist = resolve(process.env.ALERTA_WORK || '.pages/site', 'dist')
 const file = (name) => readFileSync(join(dist, name), 'utf8')
+const words = (html) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ')
 const parse = (name) => JSON.parse(file(name))
 const { default: worker } = await import(
   pathToFileURL(join(dist, '_worker.js'))
@@ -256,6 +257,24 @@ test('Los hallazgos del ZIP solo aparecen en Aportes y se abren a pedido', () =>
 const edition = publication(parse('data/snapshot.json'))
 const cases = [undefined, ...edition.rivers.cases]
 const chronology = (river) => (river ? '/rios/' + river.id : '') + '/cronologia'
+
+test('La orden de monitorear no agrega muestras ni fija una frecuencia de publicación', () => {
+  const html = file('fuentes.html')
+  const text = words(html)
+  assert.match(text, /14 estaciones fluviales.*Puente Naltahua.*Cabimbao.*desembocadura.*dos estaciones urbanas/)
+  assert.match(text, /aportes activos.*señal de alerta.*siete días.*semanales.*pozos.*1 km.*suelos asociados a bocatomas/)
+  assert.match(text, /cada lunes.*reporte diario.*no fijan una fecha de publicación/)
+  for (const page of [11, 13, 16, 17, 21, 22, 23]) {
+    assert(html.includes('2070600009450#page=' + page))
+  }
+  assert(html.includes('2070100009453'))
+  assert.match(text, /Resolución 3563.*MP-016.*riesgo persistía.*MP-018.*evaluar el cumplimiento.*cinco días hábiles/)
+  for (const page of [3, 4, 5]) {
+    assert(html.includes('2070900009454#page=' + page))
+  }
+  assert(html.includes('gr-29dic.png'))
+  assert.match(text, /0,582 mg.L de manganeso en agua cruda.*0,390 mg.L.*0,391 mg.L/)
+})
 
 test('Cada hito abre su ficha y solo su página del índice, también sin JavaScript', async () => {
   for (const river of cases) {
@@ -838,7 +857,6 @@ test('San Enrique mantiene su fuente y sus horas fuera de las series de laborato
     [intake.fraction, intake.method, intake.sampleId],
     [null, null, null],
   )
-  const words = (html) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ')
   const home = file('index.html')
   const intakeCard = home.match(
     /<section class="intakeReport".*?<\/section>/s,
@@ -847,8 +865,11 @@ test('San Enrique mantiene su fuente y sus horas fuera de las series de laborato
   const details = words(intakeCard)
   assert.match(
     details,
-    /Bocatoma San Enrique.*Agua cruda.*28 dic 2026.*0,391 mg\/L.*SISS.*07:00/,
+    /Bocatoma San Enrique.*Agua cruda.*29 dic 2026.*0,582 mg\/L.*Aguas Andinas.*07:00/,
   )
+  assert.match(details, /28 a las 07:00.*0,390 mg.L.*0,391 mg.L.*una sola vez/)
+  assert.match(intakeCard, /gr-29dic\.png/)
+  assert.match(intakeCard, /gr-28dic\.jpeg/)
   assert.match(
     details,
     /Máximo parcial del 24 dic.*0,938 mg\/L.*Máximo hasta las 12:00.*Bajo el límite de 0,6 mg\/L/,

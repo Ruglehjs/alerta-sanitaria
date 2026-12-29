@@ -1,0 +1,29 @@
+{
+  "checkedAt": "2026-12-29T17:06:36-03:00",
+  "url": "https://www.gob.cl/reportemapocho/",
+  "section": "Estado del día, apartado 3. Gob.cl identifica el punto, la fuente y la hora de la lectura. El gráfico rotula el valor del 29.",
+  "reportSha256": "6feaac3a2c0d2aaf998c5674e15f0adc75921e6d49340c773ea7bba1d1681bfa",
+  "published": "2026-12-29",
+  "provider": "Aguas Andinas",
+  "timeZone": "America/Santiago",
+  "matrix": "Agua cruda de captación",
+  "intake": {
+    "day": "2026-12-29",
+    "time": "07:00",
+    "value": "0,582",
+    "unit": "mg/L",
+    "fraction": null,
+    "method": null,
+    "sampleId": null
+  },
+  "figure": "https://d3902enfq7h2m2.cloudfront.net/public_files/Campa%C3%B1as/Contingencia-Mapocho/gr-29dic.png",
+  "sha256": "13e80c719b912e6d6596fd3d7ce753dab84a45401d7687b305954295deff2730",
+  "figureCheckedAt": "2026-12-29T17:07:17-03:00",
+  "note": "Gob.cl atribuye el dato a Aguas Andinas. Las 07:00 son la hora informada para la lectura. Falta el acta de muestreo. Para captar, el manganeso debe mantenerse bajo 0,6 mg/L. Una lectura aislada no confirma la reanudación.",
+  "previousBulletin": {
+    "url": "https://www.gob.cl/noticias/actualizacion-los-bronces-comienza-la-extraccion-permanente-de-s/",
+    "checkedAt": "2026-12-29T17:08:57-03:00",
+    "published": "2026-12-28",
+    "note": "Para el 28 a las 07:00, el balance de Gobierno indica 0,390 mg/L. El Reporte Mapocho y los gráficos del 28 y 29 indican 0,391 mg/L. Conservamos esa lectura una sola vez. La diferencia sigue sin explicación."
+  }
+}

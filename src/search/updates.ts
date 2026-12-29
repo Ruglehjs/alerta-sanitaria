@@ -2,6 +2,6 @@
 export const plantUpdate =
   'El 27 de diciembre la SISS informó que las plantas que tratan agua del Mapocho seguían cerradas.'
 export const gateUpdate = (open: number) =>
-  'El Gobierno informó el 28 de diciembre que las ' +
+  'El Gobierno informó el 29 de diciembre que las ' +
   open +
   ' bocatomas de riego seguían abiertas.'

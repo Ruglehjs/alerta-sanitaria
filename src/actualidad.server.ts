@@ -75,7 +75,7 @@ function medicion(estudios: Study[], p: Reading): Novedad {
       study.area === 'riego' && 'Agua de riego.',
       comparacion,
       captacion &&
-        'Una lectura aislada no confirma la reanudación de la captación.',
+        'El nivel debe mantenerse bajo esa referencia operativa. Una lectura aislada no confirma la reanudación de la captación.',
     ]
       .filter(Boolean)
       .join(' '),

@@ -46,6 +46,20 @@ test('La captación tiene fecha, referencia y enlace propios, independientes del
   assert.equal(display.selected.day, medicion.fecha)
   assert.equal(display.selected.time, '07:00')
   assert.equal(display.selected.raw, '0,391')
+
+  const actual = actualidadMapocho(estudios).medicion
+  assert.equal(actual.fecha, '2026-12-29')
+  assert.match(actual.titulo, /Bocatoma San Enrique.*Manganeso 0,582 mg\/L/)
+  assert.match(actual.fuente, /Aguas Andinas vía Gob.cl.*07:00/)
+  assert.match(
+    actual.detalle,
+    /Agua cruda.*captación.*no confirma la reanudación/,
+  )
+  assert.doesNotMatch(actual.fuente, /SISS/)
+  const ruta = url(actual.href)
+  assert.equal(ruta.searchParams.get('estudio'), 'siss')
+  assert.equal(ruta.searchParams.get('fecha'), actual.fecha)
+  assert.equal(ruta.searchParams.get('hora'), '07:00')
 })
 
 test('Se elige la lectura puntual más reciente sin confundir un máximo, otro río o el día de publicación', () => {
