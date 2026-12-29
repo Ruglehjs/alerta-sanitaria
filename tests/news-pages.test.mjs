@@ -74,6 +74,42 @@ test('El anuncio de la SMA y el ingreso de la solicitud son hitos distintos', as
   assert.match(request.scope, /Sernageomin/)
 })
 
+test('La prórroga, la orden de la SMA y el estado del estero tienen fechas y alcances propios', async () => {
+  const { events } = await vite.ssrLoadModule('/src/events.ts')
+  const { order3562, notice3562, order3563, renewalCourt } =
+    await vite.ssrLoadModule('/src/sources.ts')
+  const orders = events.filter((e) =>
+    e.refs.some(([, url]) => url === order3562 + '#page=13'),
+  )
+  assert.equal(orders.length, 1)
+  const [order] = orders
+  assert.equal(order.date, '28 dic 2026')
+  assert.match(
+    order.text,
+    /29 de diciembre al 15 de enero de 2027 inclusive.*autorizó.*26/,
+  )
+  assert.match(
+    order.scope,
+    /30 días corridos.*al menos 17 episodios.*desde el 25 de noviembre/,
+  )
+  const refs = order.refs.map(([, url]) => url)
+  assert(refs.includes(renewalCourt) && refs.includes(notice3562))
+  assert(refs.includes(order3563 + '#page=3'))
+  assert.match(order.scope, /Resolución 3563.*MP-016.*MP-018.*riesgo persistía/)
+  const report = events.find(
+    (e) => e.date === '29 dic 2026' && e.place === 'Estero San Francisco',
+  )
+  assert.match(report.text, /07:00.*no había nuevas descargas.*filtraciones/)
+  assert.match(
+    report.scope,
+    /Anglo American estimó.*10 litros de agua por segundo/,
+  )
+  assert(report.refs.some(([, url]) => url === order3562 + '#page=11'))
+  assert(
+    report.refs.some(([, url]) => url === 'https://www.gob.cl/reportemapocho/'),
+  )
+})
+
 test('La evaluación del tranque es una declaración de la empresa, con fecha de análisis propia', () => {
   const statement = newsRows('Todas').filter((row) =>
     row[5].endsWith('/pr-2026/2026-12-26'),

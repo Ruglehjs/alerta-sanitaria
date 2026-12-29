@@ -413,9 +413,9 @@ test('Novedades usa el día de Chile, incluye la portada y avisa si falta un dí
   assert.equal(today.mode, 'resumen')
   assert(today.options.every((e) => e.document && e.day === '2026-12-27'))
   assert(today.options.some((e) => e.measure?.area === 'captacion'))
-  const updated = questionPlan(index, q, undefined, '2026-12-28')
+  const updated = questionPlan(index, q, undefined, '2026-12-29')
   assert(
-    updated.options.some((e) => e.title === 'Riego' && e.day === '2026-12-28'),
+    updated.options.some((e) => e.title === 'Riego' && e.day === '2026-12-29'),
   )
   assert(updated.options.some((e) => e.measure?.area === 'captacion'))
   assert(!updated.options.some((e) => e.title === 'Agua potable'))
@@ -546,7 +546,7 @@ test('La continuación respeta lugar, fracción y serie aunque la IA confunda co
 
 test('La consulta de portada admite el nombre completo del río sin perder los reportes del día', () => {
   const q = '¿Qué hay de nuevo sobre el Mapocho hoy?'
-  const day = '2026-12-28'
+  const day = '2026-12-29'
   const reply = questionPlan(
     index,
     q,

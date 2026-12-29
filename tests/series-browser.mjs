@@ -159,6 +159,9 @@ export async function checkSeries(base, browser) {
         'main[data-ready=true] .ex-step label > span',
       )
       const earlier = page.getByRole('button', { name: 'Medición anterior' })
+      await current.filter({ hasText: '29 dic · 07:00' }).waitFor()
+      await page.locator('.ex-reading').filter({ hasText: '0,582' }).waitFor()
+      await earlier.press('Enter')
       await current.filter({ hasText: '28 dic · 07:00' }).waitFor()
       await page.locator('.ex-reading').filter({ hasText: '0,391' }).waitFor()
       await earlier.press('Enter')

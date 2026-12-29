@@ -7,6 +7,11 @@ export const order =
 export const charges =
   'https://portal.sma.gob.cl/index.php/sma-formula-cargos-a-anglo-american-los-bronces-por-descargas-al-estero-san-francisco-que-habrian-causado-dano-ambiental-y-por-el-reporte-tardio-e-incompleto-de-la-contingencia/'
 export const caseTwo = 'https://snifa.sma.gob.cl/MedidaProvisional/Ficha/538'
+export const order3562 = sma + '2070600009450'
+export const notice3562 = sma + '2070100009453'
+export const order3563 = sma + '2070900009454'
+export const renewalCourt =
+  'https://tribunalambiental.cl/tribunal-renovo-hasta-el-15-de-enero-de-2027-la-paralizacion-de-los-bronces/'
 export const renewalRequest =
   'https://pbs.twimg.com/media/Hadm193XMAA5F9Z.jpg?name=orig'
 export const renewalScope =

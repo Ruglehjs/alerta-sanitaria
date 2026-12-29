@@ -18,6 +18,7 @@ import update from './data/gob-2026-12-25.json'
 import update26 from './data/gob-2026-12-26.json' with { type: 'json' }
 import update27 from './data/gob-2026-12-27.json' with { type: 'json' }
 import update28 from './data/gob-2026-12-28.json' with { type: 'json' }
+import update29 from './data/gob-2026-12-29.json' with { type: 'json' }
 
 const archive = import.meta.glob<typeof archiveFile>(
   '../../public/data/archivo/*.json',
@@ -479,6 +480,7 @@ function intakeStudies() {
   )
   const readings: (Pick<Reading, 'day' | 'time' | 'url' | 'note'> & {
     value: string
+    source?: string
   })[] = [
     { day: report.day, ...earlier },
     {
@@ -487,7 +489,11 @@ function intakeStudies() {
       value: intake.value,
       url: report.url,
     },
-    { ...update.previous, url: update.figure },
+    {
+      ...update.previous,
+      url: update.figure,
+      source: 'Aguas Andinas vía Gob.cl',
+    },
     { ...government.intake, url: government.url },
     { ...update.intake, url: update.url },
     { ...update.evening, url: update.url },
@@ -514,18 +520,27 @@ function intakeStudies() {
         hour(update28.figureCheckedAt) +
         ' h de Chile.',
     },
+    {
+      ...update29.intake,
+      source: update29.provider + ' vía Gob.cl',
+      url: update29.figure,
+      note:
+        update29.note +
+        ' Consulta del ' +
+        date(update29.checkedAt) +
+        ' a las ' +
+        hour(update29.checkedAt) +
+        ' h de Chile.',
+    },
   ]
-  for (const { day, time, value, url, note } of readings) {
+  for (const { day, time, value, url, note, source } of readings) {
     add(
       siss,
       {
         site,
         day,
         time,
-        source:
-          url === update.figure
-            ? 'Aguas Andinas vía Gob.cl'
-            : 'SISS vía Gob.cl',
+        source: source ?? 'SISS vía Gob.cl',
         url,
         published:
           url === update.figure

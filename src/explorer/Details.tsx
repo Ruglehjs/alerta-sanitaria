@@ -19,6 +19,7 @@ import maipo from './data/maipo-2026-12-20.json'
 import government from './data/gob-2026-12-24.json'
 import readings from './data/gob-2026-12-25.json'
 import report28 from './data/gob-2026-12-28.json' with { type: 'json' }
+import report29 from './data/gob-2026-12-29.json' with { type: 'json' }
 import report27 from './data/gob-2026-12-27.json' with { type: 'json' }
 import report26 from './data/gob-2026-12-26.json' with { type: 'json' }
 import { assemble, loadSeries, type Explorer } from './series'
@@ -334,6 +335,8 @@ export function Sources({
         )}
         {['siss', 'peak'].includes(study.id) && (
           <aside className="ex-call">
+            <h2>Dos cifras para la misma hora · 28 dic</h2>
+            <p>{report29.previousBulletin.note}</p>
             <h2>Dos cifras por aclarar · 23 dic</h2>
             <p>
               La SISS informó {earliest.value} mg/L a las {earliest.time}. Aguas
@@ -348,6 +351,12 @@ export function Sources({
               tipo de medición es.
             </p>
             <div className="ex-links">
+              <Original url={report29.url} label="Gob.cl · Estado del día" />
+              <Original url={report29.figure} label="Gráfico del 29" />
+              <Original
+                url={report29.previousBulletin.url}
+                label="Balance del 28"
+              />
               <Original
                 url={report27.bulletin}
                 label="Lectura del 27 a las 07:00"

@@ -168,8 +168,10 @@ header.siteHeader {
     gap: 16px;
   }
 }
-/* Con fuentes del sistema en Linux, reservar el ancho del nombre del río. */
-@media (min-width: 1016px) and (max-width: 1100px) {
+/* Dejar espacio al nombre del río con fuentes del sistema, también cuando
+   aparecen las etiquetas de Buscar (1200 px) y Ríos (1270 px). */
+@media (min-width: 1016px) and (max-width: 1100px),
+  (min-width: 1200px) {
   .siteHeader .bar {
     gap: 6px;
   }

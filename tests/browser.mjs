@@ -1618,7 +1618,9 @@ async function checkInterface() {
       )
       return portraits
     }
-    await atStep('26 dic 2026', total)
+    // La ficha más reciente debe coincidir con la primera fecha del índice.
+    const latestDate = await archive.locator('.eventLink time').first().innerText()
+    await atStep(latestDate, total)
     await btn('Hito anterior').press('Enter')
     await progress.getByText('Hito ' + (total - 1) + ' de ' + total).waitFor()
     await btn('Hito siguiente').press('Enter')
@@ -1659,7 +1661,7 @@ async function checkInterface() {
     await btn('Ir al hito de San Francisco').click()
     await atStep('7 dic 2026')
     await btn(/José Antonio Kast/).click()
-    const lastPositions = await atStep('26 dic 2026')
+    const lastPositions = await atStep(latestDate, total)
     assert(lastPositions[2].x < firstPositions[2].x)
     await goPage(1)
     await archive.getByText('12 mar 2026').click()
@@ -1695,7 +1697,7 @@ async function checkInterface() {
     )
     if (width === 390) await audit('cronologia')
     await goPage(pages)
-    await atStep('26 dic 2026', total)
+    await atStep(latestDate, total)
     await btn('Ir al derrame de 2026').click()
     await atStep('25 nov 2026')
     await btn('Ver los tres cargos').click()
