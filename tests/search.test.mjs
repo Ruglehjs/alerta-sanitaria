@@ -50,6 +50,11 @@ test('La búsqueda cubre las secciones, documentos, hitos, noticias y todos los 
     ),
   )
   assert(
+    find('DEIS', 'fuentes').some(
+      (e) => e.href === '/fuentes?seccion=consulta-historica-del-minsal-y-la-dga',
+    ),
+  )
+  assert(
     find('DGA 423/26', 'fuentes').some((r) => r.href.includes('423-26.pdf')),
   )
   assert(

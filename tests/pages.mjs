@@ -283,6 +283,31 @@ const edition = publication(parse('data/snapshot.json'))
 const cases = [undefined, ...edition.rivers.cases]
 const chronology = (river) => (river ? '/rios/' + river.id : '') + '/cronologia'
 
+test('El histórico del Minsal se consulta aparte y conserva el origen de los resultados', () => {
+  const route = 'consulta-historica-del-minsal-y-la-dga'
+  assert(file('mediciones.html').includes('href="/fuentes?seccion=' + route + '"'))
+  const sources = file('fuentes.html')
+  const block = sources.split('id="fuente-' + route + '"')[1].split('id="fuente-')[0]
+  const text = words(block)
+  assert.match(text, /255\.002 resultados.*2\.555.*139 muestras.*26 de noviembre.*27 de diciembre/)
+  assert.match(text, /1\.614 resultados.*22 de diciembre.*Metropolitana y de Valparaíso.*941.*741 resultados.*&lt;/)
+  assert.match(text, /62 resultados.*Cabimbao y Puente Lo Gallardo.*hora, el laboratorio y el certificado.*alcalinidad/)
+  const url = 'https://repositoriodeis.minsal.cl/Publicaciones/vigilancia_calidad_de_aguas.html'
+  for (const href of [
+    url,
+    url + '#graficas',
+    url + '#descargas',
+    'https://snia.mop.gob.cl/calidad-de-las-aguas/',
+    'https://dga.mop.gob.cl/datos-publicos-de-monitoreos-de-calidad-de-aguas-de-la-dga-permiten-comparar-niveles-actuales-e-historicos-de-rio-mapocho/',
+    'https://www.minsal.cl/minsal-habilita-plataforma-de-datos-intersectoriales-estandarizados-con-la-calidad-del-agua-del-rio-mapocho/',
+  ]) assert(block.includes('href="' + href + '"'), href)
+  assert(block.includes('433-26.pdf#page=1'))
+  assert(block.includes('423-26.pdf#page=1'))
+  assert.match(text, /8\.646,0 NTU.*11:05.*86,46 NTU sin hora.*DGA-M14991.*rectificación/)
+  assert(sources.includes('Copia-de-res-ex-2469.pdf#page=2'))
+  assert.doesNotMatch(file('data/mediciones.csv'), /repositoriodeis|DGA-M1500[78]|VAL-M0(19|20)/)
+})
+
 test('La orden de monitorear no agrega muestras ni fija una frecuencia de publicación', () => {
   const html = file('fuentes.html')
   const text = words(html)

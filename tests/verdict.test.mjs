@@ -11,6 +11,16 @@ const studies = catalog(snapshot)
 const display = (study, metal, site, day) =>
   selectData(studies, { study, metal, site, day, period: 'todo' }).display
 
+test('La diferencia con DEIS solo afecta la turbiedad de Los Almendros del 17', () => {
+  const turb = (day) => display('laboratorio', 'turb', 'RM-LA', day)
+  const status = verdict(turb('2026-12-17'))
+  assert.equal(status.tone, 'neutral')
+  assert.equal(status.disputed, true)
+  assert.match(status.detail, /423\/26.*86,46 NTU.*sin hora/)
+  assert(!verdict(turb('2026-12-10')).disputed)
+  assert(!verdict(display('laboratorio', 'ce', 'RM-LA', '2026-12-17')).disputed)
+})
+
 test('El gráfico usa la selección y cada fila usa su propia toma', () => {
   const river = display('sma', 'mn', 'RM-LA', '2026-12-11')
   assert.deepEqual(verdict(river), {

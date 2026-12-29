@@ -9,6 +9,7 @@ interface Verdict {
   tone: 'above' | 'within' | 'neutral'
   title: string
   detail: string
+  disputed?: boolean
 }
 
 // Redondear solo la comparación, sin presentar una diferencia como igualdad.
@@ -72,6 +73,22 @@ export function verdict(
       tone: 'neutral',
       title: 'Sin referencia',
       detail: 'La toma no corresponde a esta serie.',
+    }
+
+  if (
+    reading.study === 'laboratorio' &&
+    reading.site === 'RM-LA' &&
+    reading.day === '2026-12-17' &&
+    reading.parameter === 'turb' &&
+    reading.url.endsWith('423-26.pdf') &&
+    reading.value === 8646
+  )
+    return {
+      tone: 'neutral',
+      disputed: true,
+      title: 'La DGA y el Minsal difieren',
+      detail:
+        'Mostramos la turbiedad del informe 423/26. El Minsal indica 86,46 NTU para ese día, sin hora. No se ha confirmado que sea la misma muestra.',
     }
 
   if (unconfirmedFraction(reading))

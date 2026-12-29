@@ -322,6 +322,7 @@ function qualifier(
   { selected, reference }: Display,
   result: ReturnType<typeof verdict>,
 ) {
+  if (result.disputed) return result.title
   if (selected.limit !== null)
     return result.title + ' · Valor exacto desconocido'
   if (result.tone === 'above' && reference && selected.value !== null) {
