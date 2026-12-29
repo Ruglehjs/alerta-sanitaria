@@ -1,0 +1,69 @@
+#!/bin/bash
+# Called by the reviewer over SSH, never by the web-search process.
+set -euo pipefail
+umask 077
+export PATH=/usr/bin:/bin LC_ALL=C GIT_TERMINAL_PROMPT=0
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+unset SSH_AUTH_SOCK GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY
+export GIT_SSH_COMMAND='ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ForwardAgent=no -o IdentitiesOnly=yes -o ConnectTimeout=10 -i /root/.ssh/id_rsa'
+repo=git@github.com:Ruglehjs/alerta-sanitaria.git
+publish=false
+if [[ ${1:-} == --validated ]]; then
+  read -r branch base main tree extra < "$CREDENTIALS_DIRECTORY/meta"
+  if [[ $branch == skip ]]; then echo "Sin propuestas nuevas"; exit 0; fi
+  [[ -z $extra && "$branch" == "noticias/linux-${tree:0:16}" && "$base" == "$main" ]] || exit 2
+  [[ $(cat "$CREDENTIALS_DIRECTORY/approval") == "$branch $base $main $tree" ]] || { echo "Falta dictamen de Astra para este árbol" >&2; exit 1; }
+  publish=true
+  set -- "$branch" "$base" "$main" "$tree"
+  exec < "$CREDENTIALS_DIRECTORY/delta"
+fi
+[[ $# == 4 ]] || { echo 'Uso: entregar-editorial rama base main arbol < cambios.diff' >&2; exit 2; }
+branch=$1 base=$2 main=$3 tree=$4
+[[ "$branch" =~ ^noticias/[a-z0-9][a-z0-9-]{1,80}$ ]] || exit 2
+for oid in "$base" "$main" "$tree"; do [[ "$oid" =~ ^[a-f0-9]{40}$ ]] || exit 2; done
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+cd "$work"
+head -c 262145 > patch
+[[ -s patch && $(wc -c < patch) -le 262144 ]] || exit 2
+identity=$($GIT_SSH_COMMAND -T git@github.com 2>&1 || true)
+[[ "$identity" == "Hi Ruglehjs! You've successfully authenticated,"* ]] || { echo 'Se requiere Ruglehjs' >&2; exit 1; }
+git init --quiet --template= repo
+cd repo
+git remote add origin "$repo"
+git fetch -q --no-tags origin refs/heads/main:refs/remotes/origin/main
+[[ $(git rev-parse origin/main) == "$main" ]] || { echo 'main cambió. Repetir las pruebas.' >&2; exit 1; }
+ref=refs/heads/$branch
+remote=$(git ls-remote --heads origin "$ref")
+if [[ -n "$remote" ]]; then
+  [[ "${remote%%[[:space:]]*}" == "$base" ]] || exit 1
+  git fetch -q --no-tags origin "$ref"
+  [[ $(git rev-parse FETCH_HEAD) == "$base" ]] || exit 1
+else
+  [[ "$base" == "$main" ]] || exit 1
+fi
+git merge-base --is-ancestor "$main" "$base"
+git read-tree "$base"
+git apply --cached --whitespace=error ../patch
+[[ $(git write-tree) == "$tree" ]] || { echo 'El árbol difiere del revisado' >&2; exit 1; }
+git diff --cached --check "$main"
+git diff --cached --quiet "$base" && exit 1
+while IFS= read -r -d '' file; do
+  if [[ -n ${CREDENTIALS_DIRECTORY:-} && "$file" != src/reports.ts ]]; then exit 1; fi
+  case "$file" in
+    src/reports.ts|src/events.ts|src/sources.ts|docs/fuentes.md) ;;
+    *) echo 'Archivo fuera del alcance editorial' >&2; exit 1 ;;
+  esac
+  [[ $(git ls-files --stage -- "$file") == "100644 "* ]] || exit 1
+done < <(git diff --cached --no-renames --name-only -z "$main")
+commit=$(git -c user.name=Ruglehjs -c user.email=98336104+Ruglehjs@users.noreply.github.com \
+  commit-tree "$tree" -p "$base" -m "Actualiza noticias verificadas de Alerta Sanitaria (${branch#noticias/})")
+git push origin "$commit:$ref"
+[[ $(git ls-remote --heads origin "$ref" | cut -f1) == "$commit" ]]
+git log -1 --format='%H %an %T' "$commit"
+if [[ "$publish" == true ]]; then
+  # Only a fast-forward of the exact reviewed tree, with existing GitHub protections.
+  [[ $(git ls-remote origin refs/heads/main | cut -f1) == "$base" ]] || { echo "main cambió, se conserva $ref" >&2; exit 1; }
+  git push origin "$commit:refs/heads/main" || { echo "GitHub bloqueó main, se conserva $ref" >&2; exit 1; }
+  [[ $(git ls-remote origin refs/heads/main | cut -f1) == "$commit" ]]
+fi

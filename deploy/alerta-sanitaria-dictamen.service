@@ -1,0 +1,33 @@
+[Unit]
+Description=Revisar el parche editorial probado con Astra 6.3 high
+Wants=network-online.target
+After=network-online.target
+OnSuccess=alerta-sanitaria-entrega.service
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+StateDirectory=alerta-sanitaria-editorial
+StateDirectoryMode=0700
+Environment=HOME=/var/lib/alerta-sanitaria-editorial
+Environment=CODEX_HOME=/var/lib/alerta-sanitaria-editorial/codex
+Environment=LC_ALL=C.UTF-8
+UnsetEnvironment=OPENAI_API_KEY CODEX_API_KEY OPENAI_BASE_URL OPENAI_ORG_ID OPENAI_PROJECT_ID
+InaccessiblePaths=-/var/lib/alerta-sanitaria -/etc/alerta-sanitaria
+User=alerta-sanitaria-editorial
+LoadCredential=meta:/var/lib/alerta-sanitaria-pruebas/meta
+LoadCredential=delta:/var/lib/alerta-sanitaria-pruebas/delta
+ExecStart=/usr/bin/flock -n /var/lib/alerta-sanitaria-editorial/codex.lock /usr/bin/python3 -I /opt/alerta-sanitaria-editorial/editorial_signoff.py
+UMask=0077
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryMax=768M
+TasksMax=96
+TimeoutStartSec=6min
