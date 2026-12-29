@@ -63,6 +63,7 @@ import {
   gatesResolution,
   governmentUpdate26,
   healthUpdate26,
+  dgaDecember29,
   dgaLab,
   dgaCampaigns,
   dgaReport2025,
@@ -204,9 +205,8 @@ export function sourceSections(data: Snapshot): [string, React.ReactNode][] {
           reporte del 27 mantiene el recuento del 26 de 14 campañas. La descarga
           original reúne siete informes con 25 muestras de ríos, esteros y
           canales entre el 26 de noviembre y el 10 de diciembre. A esos informes
-          se suman el 418/26, el 423/26 y los dos preliminares del 19 y 20 en
-          Mediciones. Cada PDF se coteja por separado de la serie que entregó la
-          empresa.
+          se suman el 418/26, el 423/26 y ocho preliminares con muestras del
+          18 al 22. Las mediciones de la empresa están en otra serie.
         </p>
         <p>
           En doce informes de la DGA se cotejaron 288 resultados de 13 tomas en
@@ -214,6 +214,39 @@ export function sourceSections(data: Snapshot): [string, React.ReactNode][] {
           de 2026. Cada resultado enlaza a su certificado. Las mediciones que ya
           estaban en otro estudio se conservan allí.
         </p>
+        <p>
+          El 22 de diciembre a las 14:28 h la DGA midió 1,370 mg/L de manganeso
+          total en el río Mapocho en Los Almendros. Supera la referencia de
+          riego de 0,20 mg/L. El manganeso disuelto fue 1,350 mg/L. Son dos
+          fracciones de la misma muestra.
+        </p>
+        <a
+          className="link"
+          href="/mediciones?estudio=dga&punto=RM-LA&parametro=mn&fecha=2026-12-22&hora=14%3A28"
+        >
+          Ver el resultado preliminar de Los Almendros
+        </a>
+        <p>
+          El índice del 29 a las 18:32 h tenía 41 informes. Lo revisamos a las
+          19:14 h de Chile. Los seis preliminares nuevos reúnen 18 muestras del
+          18, 21 y 22 de diciembre. La DGA emitió el 428/26 el 24 y los otros
+          cinco el 28. Falta la fecha de publicación de cada PDF.
+        </p>
+        <p>
+          De 586 resultados, 184 llevan «&lt;». Quedaron fuera del gráfico 114
+          análisis pendientes o suspendidos y 18 alcalinidades sin unidad.
+          El 432/26 llama al punto MA-06 sin indicar el cauce. En el 432/26,
+          433/26 y 440/26 falta completar la cabecera de la página 3. Las filas
+          coinciden con los números de muestra y los valores del índice.
+        </p>
+        {dgaDecember29.map((r) => (
+          <div key={r.report}>
+            <Source href={r.pdf}>DGA · {r.report} preliminar</Source>
+          </div>
+        ))}
+        <Source href="/data/dga-2026-12-29.json">
+          Seis informes y exclusiones del 29 · JSON
+        </Source>
         <p>
           El índice del 28 de diciembre a las 13:12 h de Chile tenía 35
           informes. Lo consultamos a las 13:13 h. En el seguimiento del derrame,

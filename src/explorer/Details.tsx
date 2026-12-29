@@ -501,7 +501,7 @@ export function Sources({
                     {src.id === 'nsca'
                       ? ' · Informe 423/26'
                       : src.id === 'dga'
-                        ? ' · Incluye 418/26, 429/26 y 430/26'
+                        ? ' · Incluye los preliminares del 18 al 22'
                         : ''}
                   </small>
                 </span>

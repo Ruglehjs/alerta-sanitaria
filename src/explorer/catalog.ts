@@ -10,6 +10,7 @@ import report from '../../public/data/reporte-mapocho.json'
 import irrigation from '../../public/data/riego.json'
 import schema from '../../public/data/schema.json'
 import preliminaryDga from '../../public/data/dga-2026-12-28.json'
+import followUpDga from '../../public/data/dga-2026-12-29.json'
 import additionalReports from './data/dga-2026-12-22.json'
 import laboratory from './data/laboratorio-mapocho-2026.json'
 import maipo from './data/maipo-2026-12-20.json'
@@ -132,7 +133,19 @@ function daily(snapshot: Snapshot) {
 
 function dgaSite(name: string, id: string) {
   if (/Los Almendros/i.test(name)) return 'RM-LA'
-  if (/^P cabimbao /.test(name)) return 'Maipo en Cabimbao'
+  if (/^P cabimbao /i.test(name)) return 'Maipo en Cabimbao'
+  // Los informes del 22 abrevian los puntos de las rondas del 18 y el 21.
+  // fullSite conserva siempre la denominación que figura en el PDF.
+  if (/^MP-2\.2\b|^RIO MAPOCHO DESPUES DE JUNTA E\. COLINA$/.test(name))
+    return 'MP-CO'
+  if (/^MP-2\.3\b|^RIO MAPOCHO D\/JUNTA CON ZANJON DE LA AGUADA$/.test(name))
+    return 'MP-ZA'
+  if (/^MP-2[- ]|^RIO MAPOCHO EN EL MONTE$/.test(name)) return 'MP-EM'
+  if (name === 'MP-2.1 Mapocho en las Hualtatas')
+    return 'MP-2.1 Mapocho en Las Hualtatas'
+  if (name === 'Confluencia/La Disputada') return 'Confluencia / La Disputada'
+  if (name === 'P PUENTE(PUENTE LO GALLARDO)') return 'Puente Lo Gallardo'
+  if (name === 'RIO MAIPO EN NALTAHUA') return 'Maipo en Naltahua'
   if (/^P desemboca /.test(name)) return 'Desembocadura del Maipo'
   if (/San Francisco antes|^FRA NSCA OBS/i.test(name) || id === '391/26')
     return 'DGA-SF'
@@ -203,7 +216,7 @@ function dgaStudies() {
       }
     }
   }
-  for (const r of preliminaryDga.reports) {
+  for (const r of [...preliminaryDga.reports, ...followUpDga.reports]) {
     const columns: Partial<
       Record<
         string,
@@ -236,7 +249,13 @@ function dgaStudies() {
               date(r.checkedAt) +
               ' a las ' +
               hour(r.checkedAt) +
-              ' h de Chile. No consta la primera publicación.',
+              ' h de Chile. No consta la primera publicación.' +
+              (s.station === 'MA-06'
+                ? ' La DGA identifica el punto solo como MA-06. No precisa el cauce.'
+                : '') +
+              (p.page === 3 && ['432/26', '433/26', '440/26'].includes(r.report)
+                ? ' La página 3 tiene la cabecera incompleta. Los valores y números de muestra coinciden con el índice de la DGA.'
+                : ''),
           },
           key,
           value.raw,

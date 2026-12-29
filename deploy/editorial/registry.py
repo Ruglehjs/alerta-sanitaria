@@ -71,10 +71,15 @@ def registry(catalog=None):
                 if study['id'] == 'sma' and point['site'] == 'RM-LA':
                     last['mapocho'] = max(last.get('mapocho', ''), point['day'])
                 if point['url'].startswith('https://'):
-                    # El seguimiento del derrame incluye el bajo Maipo en el 430/26.
+                    # Los informes del derrame pueden incluir más de un río.
+                    if study['id'] == 'dga' and point['site'] == 'MA-06':
+                        # El 432/26 no identifica el cauce. Se sigue en el catálogo DGA.
+                        continue
                     maipo = study['id'] in {'maipo', 'cuncumen'} or (
-                        study['id'] == 'dga' and point['site'] in
-                        {'Maipo en Cabimbao', 'Desembocadura del Maipo'})
+                        study['id'] == 'dga' and point['site'] in {
+                            'Maipo en Cabimbao', 'Desembocadura del Maipo',
+                            'Maipo en Naltahua', 'Puente Lo Gallardo',
+                        })
                     refs[public(point['url'])].add('maipo' if maipo else 'mapocho')
     return {'references': {url: sorted(ids) for url, ids in sorted(refs.items())},
             'lastSample': last, 'rivers': rivers}

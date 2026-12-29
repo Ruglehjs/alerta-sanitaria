@@ -31,6 +31,20 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual(result['references'][b['pdf']], ['maipo'])
         self.assertNotIn('mapocho', result['lastSample'])
 
+    def test_dga_mixed_report_and_unknown_station(self):
+        path = Path(__file__).resolve().parents[1] / 'public/data/dga-2026-12-29.json'
+        reports = {r['report']: r['pdf'] for r in json.loads(path.read_bytes())['reports']}
+        points = [{'site': site, 'url': reports[report] + '#page=3'} for report, site in [
+            ('432/26', 'MA-06'), ('433/26', 'Puente Lo Gallardo'),
+            ('440/26', 'MP-EM'), ('440/26', 'Maipo en Naltahua'),
+        ]]
+        catalog = self.root / 'catalog.json'
+        catalog.write_text(json.dumps(dict(reports=[], events=[], studies=[dict(id='dga', points=points)])))
+        references = registry(catalog)['references']
+        self.assertNotIn(reports['432/26'], references)
+        self.assertEqual(references[reports['433/26']], ['maipo'])
+        self.assertEqual(references[reports['440/26']], ['maipo', 'mapocho'])
+
     def test_homepage_keeps_each_station_and_the_intake_separate(self):
         def batch(day, *stations):
             return dict(day=day, document='doc-' + day, samples=[

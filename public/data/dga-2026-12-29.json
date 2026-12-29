@@ -1,0 +1,5268 @@
+{
+  "index": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/datos/informes.json",
+  "generated": "2026-12-29T21:32:20+00:00",
+  "checkedAt": "2026-12-29T19:14:17-03:00",
+  "indexSha256": "981eef6689c9785f200cb61721dd3d75f3b26b4fecf949a5f944d48427d398b3",
+  "matrix": "Agua superficial",
+  "status": "Preliminar",
+  "timeZone": "America/Santiago",
+  "reports": [
+    {
+      "report": "428/26",
+      "control": "20261310",
+      "issued": "2026-12-24",
+      "published": null,
+      "checkedAt": "2026-12-29T19:14:43-03:00",
+      "pdf": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/informes/Informe%20de%20ensayo%20428-26.pdf",
+      "sha256": "67df40cb24df2a9888536441a7b5e0dc80bfd4efd2f3e7041dd73c481d4d155a",
+      "parameters": {
+        "temperatura": {
+          "page": 1,
+          "unit": "°C",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "ph": {
+          "page": 1,
+          "unit": "a 25 °C",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "conductividad": {
+          "page": 1,
+          "unit": "µS/cm a 25 °C",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "od": {
+          "page": 1,
+          "unit": "mg/L",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "od-sat": {
+          "page": 1,
+          "unit": "% Sat",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "turbiedad": {
+          "page": 1,
+          "unit": "NTU",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "Ca+2": {
+          "page": 1,
+          "unit": "mg/L",
+          "group": "Iones mayores",
+          "method": "SM 3120B",
+          "ld": 0.4,
+          "start": "22-12-2026",
+          "end": "22-12-2026"
+        },
+        "K+": {
+          "page": 1,
+          "unit": "mg/L",
+          "group": "Iones mayores",
+          "method": "SM 3120B",
+          "ld": 0.6,
+          "start": "22-12-2026",
+          "end": "22-12-2026"
+        },
+        "Mg+2": {
+          "page": 1,
+          "unit": "mg/L",
+          "group": "Iones mayores",
+          "method": "SM 3120B",
+          "ld": 0.03,
+          "start": "22-12-2026",
+          "end": "22-12-2026"
+        },
+        "Na+": {
+          "page": 1,
+          "unit": "mg/L",
+          "group": "Iones mayores",
+          "method": "SM 3120B",
+          "ld": 0.7,
+          "start": "22-12-2026",
+          "end": "22-12-2026"
+        },
+        "Al": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.03,
+          "start": "21-12-2026",
+          "end": "21-12-2026"
+        },
+        "Al-d": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.03,
+          "start": "21-12-2026",
+          "end": "21-12-2026"
+        },
+        "Cd": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "21-12-2026",
+          "end": "21-12-2026"
+        },
+        "Cd-d": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "21-12-2026",
+          "end": "21-12-2026"
+        },
+        "Co": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "21-12-2026",
+          "end": "21-12-2026"
+        },
+        "Co-d": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "21-12-2026",
+          "end": "21-12-2026"
+        },
+        "Cr": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "21-12-2026",
+          "end": "21-12-2026"
+        },
+        "Cr-d": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "21-12-2026",
+          "end": "21-12-2026"
+        },
+        "Cu": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "21-12-2026",
+          "end": "21-12-2026"
+        },
+        "Cu-d": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "21-12-2026",
+          "end": "21-12-2026"
+        },
+        "As": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "LADGA-ITM-17",
+          "ld": 0.001,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "As-d": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "LADGA-ITM-17",
+          "ld": 0.001,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Fe": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.03,
+          "start": "21-12-2026",
+          "end": "21-12-2026"
+        },
+        "Fe-d": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.03,
+          "start": "21-12-2026",
+          "end": "21-12-2026"
+        },
+        "Mn": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "21-12-2026",
+          "end": "21-12-2026"
+        },
+        "Mn-d": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "21-12-2026",
+          "end": "21-12-2026"
+        },
+        "Mo": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "21-12-2026",
+          "end": "21-12-2026"
+        },
+        "Mo-d": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "21-12-2026",
+          "end": "21-12-2026"
+        },
+        "Ni": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "21-12-2026",
+          "end": "21-12-2026"
+        },
+        "Ni-d": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "21-12-2026",
+          "end": "21-12-2026"
+        },
+        "Pb": {
+          "page": 4,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120 B",
+          "ld": 0.006,
+          "start": "21-12-2026",
+          "end": "21-12-2026"
+        },
+        "Pb-d": {
+          "page": 4,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120 B",
+          "ld": 0.006,
+          "start": "21-12-2026",
+          "end": "21-12-2026"
+        },
+        "Zn": {
+          "page": 4,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "21-12-2026",
+          "end": "21-12-2026"
+        },
+        "Zn-d": {
+          "page": 4,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "21-12-2026",
+          "end": "21-12-2026"
+        },
+        "Cl-": {
+          "page": 4,
+          "unit": "mg/L",
+          "group": "Iones mayores",
+          "method": "SM 4500-Cl C",
+          "ld": 0.4,
+          "start": "22-12-2026 7:50",
+          "end": "22-12-2026"
+        },
+        "SO4-2": {
+          "page": 4,
+          "unit": "mg/L",
+          "group": "Iones mayores",
+          "method": "4500-SO4-2 E",
+          "ld": 2.2,
+          "start": "22-12-2026 12:00",
+          "end": "22-12-2026"
+        }
+      },
+      "samples": [
+        {
+          "number": 1,
+          "station": "MP-2.2 Despues de Junta Estero Colina",
+          "day": "2026-12-18",
+          "time": "10:56",
+          "values": {
+            "temp": {
+              "raw": "13,20",
+              "column": "temperatura"
+            },
+            "ph": {
+              "raw": "7,67",
+              "column": "ph"
+            },
+            "ce": {
+              "raw": "561,0",
+              "column": "conductividad"
+            },
+            "od": {
+              "raw": "9,18",
+              "column": "od"
+            },
+            "sat": {
+              "raw": "92,6",
+              "column": "od-sat"
+            },
+            "turb": {
+              "raw": "211,5",
+              "column": "turbiedad"
+            },
+            "ca": {
+              "raw": "73,30",
+              "column": "Ca+2"
+            },
+            "k": {
+              "raw": "2,22",
+              "column": "K+"
+            },
+            "mg": {
+              "raw": "8,74",
+              "column": "Mg+2"
+            },
+            "na": {
+              "raw": "15,20",
+              "column": "Na+"
+            },
+            "al": {
+              "raw": "3,040",
+              "column": "Al"
+            },
+            "ald": {
+              "raw": "0,033",
+              "column": "Al-d"
+            },
+            "cd": {
+              "raw": "<0,007",
+              "column": "Cd"
+            },
+            "cdd": {
+              "raw": "<0,007",
+              "column": "Cd-d"
+            },
+            "co": {
+              "raw": "<0,007",
+              "column": "Co"
+            },
+            "cod": {
+              "raw": "<0,007",
+              "column": "Co-d"
+            },
+            "cr": {
+              "raw": "<0,007",
+              "column": "Cr"
+            },
+            "crd": {
+              "raw": "<0,007",
+              "column": "Cr-d"
+            },
+            "cu": {
+              "raw": "0,244",
+              "column": "Cu"
+            },
+            "cud": {
+              "raw": "0,012",
+              "column": "Cu-d"
+            },
+            "as": {
+              "raw": "0,007",
+              "column": "As"
+            },
+            "asd": {
+              "raw": "0,002",
+              "column": "As-d"
+            },
+            "fe": {
+              "raw": "2,800",
+              "column": "Fe"
+            },
+            "fed": {
+              "raw": "<0,030",
+              "column": "Fe-d"
+            },
+            "mn": {
+              "raw": "0,478",
+              "column": "Mn"
+            },
+            "mnd": {
+              "raw": "0,283",
+              "column": "Mn-d"
+            },
+            "mo": {
+              "raw": "<0,007",
+              "column": "Mo"
+            },
+            "mod": {
+              "raw": "<0,007",
+              "column": "Mo-d"
+            },
+            "ni": {
+              "raw": "<0,007",
+              "column": "Ni"
+            },
+            "nid": {
+              "raw": "<0,007",
+              "column": "Ni-d"
+            },
+            "pb": {
+              "raw": "0,006",
+              "column": "Pb"
+            },
+            "pbd": {
+              "raw": "<0,006",
+              "column": "Pb-d"
+            },
+            "zn": {
+              "raw": "0,065",
+              "column": "Zn"
+            },
+            "znd": {
+              "raw": "<0,007",
+              "column": "Zn-d"
+            },
+            "cl": {
+              "raw": "45,6",
+              "column": "Cl-"
+            },
+            "so4": {
+              "raw": "130,7",
+              "column": "SO4-2"
+            }
+          }
+        },
+        {
+          "number": 2,
+          "station": "MP-2.3 Despues de junta Zanjón de la Aguada",
+          "day": "2026-12-18",
+          "time": "11:55",
+          "values": {
+            "temp": {
+              "raw": "18,30",
+              "column": "temperatura"
+            },
+            "ph": {
+              "raw": "7,69",
+              "column": "ph"
+            },
+            "ce": {
+              "raw": "1024,0",
+              "column": "conductividad"
+            },
+            "od": {
+              "raw": "8,25",
+              "column": "od"
+            },
+            "sat": {
+              "raw": "92,3",
+              "column": "od-sat"
+            },
+            "turb": {
+              "raw": "210,7",
+              "column": "turbiedad"
+            },
+            "ca": {
+              "raw": "101,00",
+              "column": "Ca+2"
+            },
+            "k": {
+              "raw": "8,91",
+              "column": "K+"
+            },
+            "mg": {
+              "raw": "11,90",
+              "column": "Mg+2"
+            },
+            "na": {
+              "raw": "32,90",
+              "column": "Na+"
+            },
+            "al": {
+              "raw": "3,180",
+              "column": "Al"
+            },
+            "ald": {
+              "raw": "0,039",
+              "column": "Al-d"
+            },
+            "cd": {
+              "raw": "<0,007",
+              "column": "Cd"
+            },
+            "cdd": {
+              "raw": "<0,007",
+              "column": "Cd-d"
+            },
+            "co": {
+              "raw": "<0,007",
+              "column": "Co"
+            },
+            "cod": {
+              "raw": "<0,007",
+              "column": "Co-d"
+            },
+            "cr": {
+              "raw": "<0,007",
+              "column": "Cr"
+            },
+            "crd": {
+              "raw": "<0,007",
+              "column": "Cr-d"
+            },
+            "cu": {
+              "raw": "0,223",
+              "column": "Cu"
+            },
+            "cud": {
+              "raw": "0,039",
+              "column": "Cu-d"
+            },
+            "as": {
+              "raw": "0,007",
+              "column": "As"
+            },
+            "asd": {
+              "raw": "0,003",
+              "column": "As-d"
+            },
+            "fe": {
+              "raw": "2,940",
+              "column": "Fe"
+            },
+            "fed": {
+              "raw": "0,030",
+              "column": "Fe-d"
+            },
+            "mn": {
+              "raw": "0,436",
+              "column": "Mn"
+            },
+            "mnd": {
+              "raw": "0,196",
+              "column": "Mn-d"
+            },
+            "mo": {
+              "raw": "<0,007",
+              "column": "Mo"
+            },
+            "mod": {
+              "raw": "<0,007",
+              "column": "Mo-d"
+            },
+            "ni": {
+              "raw": "<0,007",
+              "column": "Ni"
+            },
+            "nid": {
+              "raw": "<0,007",
+              "column": "Ni-d"
+            },
+            "pb": {
+              "raw": "<0,006",
+              "column": "Pb"
+            },
+            "pbd": {
+              "raw": "<0,006",
+              "column": "Pb-d"
+            },
+            "zn": {
+              "raw": "0,076",
+              "column": "Zn"
+            },
+            "znd": {
+              "raw": "0,013",
+              "column": "Zn-d"
+            },
+            "cl": {
+              "raw": "120,0",
+              "column": "Cl-"
+            },
+            "so4": {
+              "raw": "173,1",
+              "column": "SO4-2"
+            }
+          }
+        },
+        {
+          "number": 3,
+          "station": "MP-2 El Monte",
+          "day": "2026-12-18",
+          "time": "12:33",
+          "values": {
+            "temp": {
+              "raw": "18,80",
+              "column": "temperatura"
+            },
+            "ph": {
+              "raw": "7,92",
+              "column": "ph"
+            },
+            "ce": {
+              "raw": "901,0",
+              "column": "conductividad"
+            },
+            "od": {
+              "raw": "7,68",
+              "column": "od"
+            },
+            "sat": {
+              "raw": "85,5",
+              "column": "od-sat"
+            },
+            "turb": {
+              "raw": "163,5",
+              "column": "turbiedad"
+            },
+            "ca": {
+              "raw": "104,00",
+              "column": "Ca+2"
+            },
+            "k": {
+              "raw": "5,57",
+              "column": "K+"
+            },
+            "mg": {
+              "raw": "12,60",
+              "column": "Mg+2"
+            },
+            "na": {
+              "raw": "25,50",
+              "column": "Na+"
+            },
+            "al": {
+              "raw": "3,090",
+              "column": "Al"
+            },
+            "ald": {
+              "raw": "<0,030",
+              "column": "Al-d"
+            },
+            "cd": {
+              "raw": "<0,007",
+              "column": "Cd"
+            },
+            "cdd": {
+              "raw": "<0,007",
+              "column": "Cd-d"
+            },
+            "co": {
+              "raw": "<0,007",
+              "column": "Co"
+            },
+            "cod": {
+              "raw": "<0,007",
+              "column": "Co-d"
+            },
+            "cr": {
+              "raw": "<0,007",
+              "column": "Cr"
+            },
+            "crd": {
+              "raw": "<0,007",
+              "column": "Cr-d"
+            },
+            "cu": {
+              "raw": "0,239",
+              "column": "Cu"
+            },
+            "cud": {
+              "raw": "0,029",
+              "column": "Cu-d"
+            },
+            "as": {
+              "raw": "0,007",
+              "column": "As"
+            },
+            "asd": {
+              "raw": "0,003",
+              "column": "As-d"
+            },
+            "fe": {
+              "raw": "2,760",
+              "column": "Fe"
+            },
+            "fed": {
+              "raw": "<0,030",
+              "column": "Fe-d"
+            },
+            "mn": {
+              "raw": "0,427",
+              "column": "Mn"
+            },
+            "mnd": {
+              "raw": "0,194",
+              "column": "Mn-d"
+            },
+            "mo": {
+              "raw": "<0,007",
+              "column": "Mo"
+            },
+            "mod": {
+              "raw": "<0,007",
+              "column": "Mo-d"
+            },
+            "ni": {
+              "raw": "<0,007",
+              "column": "Ni"
+            },
+            "nid": {
+              "raw": "<0,007",
+              "column": "Ni-d"
+            },
+            "pb": {
+              "raw": "<0,006",
+              "column": "Pb"
+            },
+            "pbd": {
+              "raw": "<0,006",
+              "column": "Pb-d"
+            },
+            "zn": {
+              "raw": "0,074",
+              "column": "Zn"
+            },
+            "znd": {
+              "raw": "0,008",
+              "column": "Zn-d"
+            },
+            "cl": {
+              "raw": "95,4",
+              "column": "Cl-"
+            },
+            "so4": {
+              "raw": "188,7",
+              "column": "SO4-2"
+            }
+          }
+        }
+      ],
+      "excluded": [
+        {
+          "number": 1,
+          "page": 1,
+          "column": "alcalinidad",
+          "raw": "65,0",
+          "reason": "Falta unidad"
+        },
+        {
+          "number": 2,
+          "page": 1,
+          "column": "alcalinidad",
+          "raw": "148,0",
+          "reason": "Falta unidad"
+        },
+        {
+          "number": 3,
+          "page": 1,
+          "column": "alcalinidad",
+          "raw": "119,0",
+          "reason": "Falta unidad"
+        },
+        {
+          "number": 1,
+          "page": 4,
+          "column": "Hg",
+          "raw": "*",
+          "reason": "Suspendido"
+        },
+        {
+          "number": 1,
+          "page": 4,
+          "column": "Se",
+          "raw": "**",
+          "reason": "Pendiente"
+        },
+        {
+          "number": 2,
+          "page": 4,
+          "column": "Hg",
+          "raw": "*",
+          "reason": "Suspendido"
+        },
+        {
+          "number": 2,
+          "page": 4,
+          "column": "Se",
+          "raw": "**",
+          "reason": "Pendiente"
+        },
+        {
+          "number": 3,
+          "page": 4,
+          "column": "Hg",
+          "raw": "*",
+          "reason": "Suspendido"
+        },
+        {
+          "number": 3,
+          "page": 4,
+          "column": "Se",
+          "raw": "**",
+          "reason": "Pendiente"
+        }
+      ]
+    },
+    {
+      "report": "431/26",
+      "control": "20261311",
+      "issued": "2026-12-28",
+      "published": null,
+      "checkedAt": "2026-12-29T19:14:51-03:00",
+      "pdf": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/informes/Informe%20de%20ensayo%20431-26.pdf",
+      "sha256": "3ea2f0f4963a29a6c47967f88db41b095e625db32e3a117ff52844443539dfc2",
+      "parameters": {
+        "temperatura": {
+          "page": 1,
+          "unit": "°C",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "ph": {
+          "page": 1,
+          "unit": "a 25 °C",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "conductividad": {
+          "page": 1,
+          "unit": "µS/cm a 25 °C",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "od": {
+          "page": 1,
+          "unit": "mg/L",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "od-sat": {
+          "page": 1,
+          "unit": "% Sat",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "turbiedad": {
+          "page": 1,
+          "unit": "NTU",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "Ca+2": {
+          "page": 1,
+          "unit": "mg/L",
+          "group": "Iones mayores",
+          "method": "SM 3120B",
+          "ld": 0.4,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "K+": {
+          "page": 1,
+          "unit": "mg/L",
+          "group": "Iones mayores",
+          "method": "SM 3120B",
+          "ld": 0.6,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Mg+2": {
+          "page": 1,
+          "unit": "mg/L",
+          "group": "Iones mayores",
+          "method": "SM 3120B",
+          "ld": 0.03,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Na+": {
+          "page": 1,
+          "unit": "mg/L",
+          "group": "Iones mayores",
+          "method": "SM 3120B",
+          "ld": 0.7,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Al": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.03,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Al-d": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.03,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Cd": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Cd-d": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Co": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Co-d": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Cr": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Cr-d": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Cu": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Cu-d": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Fe": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.03,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Fe-d": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.03,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Mn": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Mn-d": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Mo": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Mo-d": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Ni": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Ni-d": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Pb": {
+          "page": 4,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120 B",
+          "ld": 0.006,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Pb-d": {
+          "page": 4,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120 B",
+          "ld": 0.006,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Zn": {
+          "page": 4,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Zn-d": {
+          "page": 4,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        }
+      },
+      "samples": [
+        {
+          "number": 1,
+          "station": "MP-2.2-RIO MAPOCHO DESPUES DE JUNTA ESTERO COLINA",
+          "day": "2026-12-21",
+          "time": "12:36",
+          "values": {
+            "temp": {
+              "raw": "13,90",
+              "column": "temperatura"
+            },
+            "ph": {
+              "raw": "6,55",
+              "column": "ph"
+            },
+            "ce": {
+              "raw": "815,0",
+              "column": "conductividad"
+            },
+            "od": {
+              "raw": "9,26",
+              "column": "od"
+            },
+            "sat": {
+              "raw": "94,8",
+              "column": "od-sat"
+            },
+            "turb": {
+              "raw": "62,4",
+              "column": "turbiedad"
+            },
+            "ca": {
+              "raw": "89,00",
+              "column": "Ca+2"
+            },
+            "k": {
+              "raw": "2,65",
+              "column": "K+"
+            },
+            "mg": {
+              "raw": "28,80",
+              "column": "Mg+2"
+            },
+            "na": {
+              "raw": "18,10",
+              "column": "Na+"
+            },
+            "al": {
+              "raw": "13,600",
+              "column": "Al"
+            },
+            "ald": {
+              "raw": "<0,030",
+              "column": "Al-d"
+            },
+            "cd": {
+              "raw": "<0,007",
+              "column": "Cd"
+            },
+            "cdd": {
+              "raw": "<0,007",
+              "column": "Cd-d"
+            },
+            "co": {
+              "raw": "0,082",
+              "column": "Co"
+            },
+            "cod": {
+              "raw": "0,081",
+              "column": "Co-d"
+            },
+            "cr": {
+              "raw": "<0,007",
+              "column": "Cr"
+            },
+            "crd": {
+              "raw": "<0,007",
+              "column": "Cr-d"
+            },
+            "cu": {
+              "raw": "5,960",
+              "column": "Cu"
+            },
+            "cud": {
+              "raw": "0,266",
+              "column": "Cu-d"
+            },
+            "fe": {
+              "raw": "5,660",
+              "column": "Fe"
+            },
+            "fed": {
+              "raw": "<0,030",
+              "column": "Fe-d"
+            },
+            "mn": {
+              "raw": "3,790",
+              "column": "Mn"
+            },
+            "mnd": {
+              "raw": "3,590",
+              "column": "Mn-d"
+            },
+            "mo": {
+              "raw": "<0,007",
+              "column": "Mo"
+            },
+            "mod": {
+              "raw": "<0,007",
+              "column": "Mo-d"
+            },
+            "ni": {
+              "raw": "0,046",
+              "column": "Ni"
+            },
+            "nid": {
+              "raw": "0,042",
+              "column": "Ni-d"
+            },
+            "pb": {
+              "raw": "0,006",
+              "column": "Pb"
+            },
+            "pbd": {
+              "raw": "<0,006",
+              "column": "Pb-d"
+            },
+            "zn": {
+              "raw": "0,965",
+              "column": "Zn"
+            },
+            "znd": {
+              "raw": "0,662",
+              "column": "Zn-d"
+            }
+          }
+        },
+        {
+          "number": 2,
+          "station": "MP-2.3-RIO MAPOCHO DESPUES DE JUNTA ZANJON DE LA AGUADA",
+          "day": "2026-12-21",
+          "time": "14:19",
+          "values": {
+            "temp": {
+              "raw": "18,60",
+              "column": "temperatura"
+            },
+            "ph": {
+              "raw": "7,47",
+              "column": "ph"
+            },
+            "ce": {
+              "raw": "1202,0",
+              "column": "conductividad"
+            },
+            "od": {
+              "raw": "8,43",
+              "column": "od"
+            },
+            "sat": {
+              "raw": "94,9",
+              "column": "od-sat"
+            },
+            "turb": {
+              "raw": "124,9",
+              "column": "turbiedad"
+            },
+            "ca": {
+              "raw": "108,00",
+              "column": "Ca+2"
+            },
+            "k": {
+              "raw": "9,88",
+              "column": "K+"
+            },
+            "mg": {
+              "raw": "22,50",
+              "column": "Mg+2"
+            },
+            "na": {
+              "raw": "33,50",
+              "column": "Na+"
+            },
+            "al": {
+              "raw": "7,450",
+              "column": "Al"
+            },
+            "ald": {
+              "raw": "0,036",
+              "column": "Al-d"
+            },
+            "cd": {
+              "raw": "<0,007",
+              "column": "Cd"
+            },
+            "cdd": {
+              "raw": "<0,007",
+              "column": "Cd-d"
+            },
+            "co": {
+              "raw": "0,038",
+              "column": "Co"
+            },
+            "cod": {
+              "raw": "0,033",
+              "column": "Co-d"
+            },
+            "cr": {
+              "raw": "<0,007",
+              "column": "Cr"
+            },
+            "crd": {
+              "raw": "<0,007",
+              "column": "Cr-d"
+            },
+            "cu": {
+              "raw": "2,650",
+              "column": "Cu"
+            },
+            "cud": {
+              "raw": "0,238",
+              "column": "Cu-d"
+            },
+            "fe": {
+              "raw": "3,460",
+              "column": "Fe"
+            },
+            "fed": {
+              "raw": "<0,030",
+              "column": "Fe-d"
+            },
+            "mn": {
+              "raw": "1,980",
+              "column": "Mn"
+            },
+            "mnd": {
+              "raw": "1,770",
+              "column": "Mn-d"
+            },
+            "mo": {
+              "raw": "<0,007",
+              "column": "Mo"
+            },
+            "mod": {
+              "raw": "<0,007",
+              "column": "Mo-d"
+            },
+            "ni": {
+              "raw": "0,023",
+              "column": "Ni"
+            },
+            "nid": {
+              "raw": "0,019",
+              "column": "Ni-d"
+            },
+            "pb": {
+              "raw": "<0,006",
+              "column": "Pb"
+            },
+            "pbd": {
+              "raw": "<0,006",
+              "column": "Pb-d"
+            },
+            "zn": {
+              "raw": "0,463",
+              "column": "Zn"
+            },
+            "znd": {
+              "raw": "0,065",
+              "column": "Zn-d"
+            }
+          }
+        },
+        {
+          "number": 3,
+          "station": "MP-2-RIO MAPOCHO EN EL MONTE",
+          "day": "2026-12-21",
+          "time": "15:10",
+          "values": {
+            "temp": {
+              "raw": "18,10",
+              "column": "temperatura"
+            },
+            "ph": {
+              "raw": "7,64",
+              "column": "ph"
+            },
+            "ce": {
+              "raw": "1077,0",
+              "column": "conductividad"
+            },
+            "od": {
+              "raw": "8,42",
+              "column": "od"
+            },
+            "sat": {
+              "raw": "92,6",
+              "column": "od-sat"
+            },
+            "turb": {
+              "raw": "177,0",
+              "column": "turbiedad"
+            },
+            "ca": {
+              "raw": "116,00",
+              "column": "Ca+2"
+            },
+            "k": {
+              "raw": "5,49",
+              "column": "K+"
+            },
+            "mg": {
+              "raw": "32,90",
+              "column": "Mg+2"
+            },
+            "na": {
+              "raw": "25,40",
+              "column": "Na+"
+            },
+            "al": {
+              "raw": "14,800",
+              "column": "Al"
+            },
+            "ald": {
+              "raw": "0,037",
+              "column": "Al-d"
+            },
+            "cd": {
+              "raw": "<0,007",
+              "column": "Cd"
+            },
+            "cdd": {
+              "raw": "<0,007",
+              "column": "Cd-d"
+            },
+            "co": {
+              "raw": "0,073",
+              "column": "Co"
+            },
+            "cod": {
+              "raw": "0,065",
+              "column": "Co-d"
+            },
+            "cr": {
+              "raw": "<0,007",
+              "column": "Cr"
+            },
+            "crd": {
+              "raw": "<0,007",
+              "column": "Cr-d"
+            },
+            "cu": {
+              "raw": "4,580",
+              "column": "Cu"
+            },
+            "cud": {
+              "raw": "0,143",
+              "column": "Cu-d"
+            },
+            "fe": {
+              "raw": "6,360",
+              "column": "Fe"
+            },
+            "fed": {
+              "raw": "<0,030",
+              "column": "Fe-d"
+            },
+            "mn": {
+              "raw": "3,840",
+              "column": "Mn"
+            },
+            "mnd": {
+              "raw": "3,510",
+              "column": "Mn-d"
+            },
+            "mo": {
+              "raw": "<0,007",
+              "column": "Mo"
+            },
+            "mod": {
+              "raw": "<0,007",
+              "column": "Mo-d"
+            },
+            "ni": {
+              "raw": "0,042",
+              "column": "Ni"
+            },
+            "nid": {
+              "raw": "0,033",
+              "column": "Ni-d"
+            },
+            "pb": {
+              "raw": "0,006",
+              "column": "Pb"
+            },
+            "pbd": {
+              "raw": "<0,006",
+              "column": "Pb-d"
+            },
+            "zn": {
+              "raw": "0,898",
+              "column": "Zn"
+            },
+            "znd": {
+              "raw": "0,189",
+              "column": "Zn-d"
+            }
+          }
+        }
+      ],
+      "excluded": [
+        {
+          "number": 1,
+          "page": 1,
+          "column": "alcalinidad",
+          "raw": "68,0",
+          "reason": "Falta unidad"
+        },
+        {
+          "number": 2,
+          "page": 1,
+          "column": "alcalinidad",
+          "raw": "116,0",
+          "reason": "Falta unidad"
+        },
+        {
+          "number": 3,
+          "page": 1,
+          "column": "alcalinidad",
+          "raw": "55,0",
+          "reason": "Falta unidad"
+        },
+        {
+          "number": 1,
+          "page": 3,
+          "column": "As",
+          "raw": "*",
+          "reason": "Pendiente"
+        },
+        {
+          "number": 1,
+          "page": 3,
+          "column": "As-d",
+          "raw": "*",
+          "reason": "Pendiente"
+        },
+        {
+          "number": 2,
+          "page": 3,
+          "column": "As",
+          "raw": "*",
+          "reason": "Pendiente"
+        },
+        {
+          "number": 2,
+          "page": 3,
+          "column": "As-d",
+          "raw": "*",
+          "reason": "Pendiente"
+        },
+        {
+          "number": 3,
+          "page": 3,
+          "column": "As",
+          "raw": "*",
+          "reason": "Pendiente"
+        },
+        {
+          "number": 3,
+          "page": 3,
+          "column": "As-d",
+          "raw": "*",
+          "reason": "Pendiente"
+        },
+        {
+          "number": 1,
+          "page": 4,
+          "column": "Hg",
+          "raw": "**",
+          "reason": "Suspendido"
+        },
+        {
+          "number": 1,
+          "page": 4,
+          "column": "Se",
+          "raw": "*",
+          "reason": "Pendiente"
+        },
+        {
+          "number": 1,
+          "page": 4,
+          "column": "Cl-",
+          "raw": "*",
+          "reason": "Pendiente"
+        },
+        {
+          "number": 1,
+          "page": 4,
+          "column": "SO4-2",
+          "raw": "*",
+          "reason": "Pendiente"
+        },
+        {
+          "number": 2,
+          "page": 4,
+          "column": "Hg",
+          "raw": "**",
+          "reason": "Suspendido"
+        },
+        {
+          "number": 2,
+          "page": 4,
+          "column": "Se",
+          "raw": "*",
+          "reason": "Pendiente"
+        },
+        {
+          "number": 2,
+          "page": 4,
+          "column": "Cl-",
+          "raw": "*",
+          "reason": "Pendiente"
+        },
+        {
+          "number": 2,
+          "page": 4,
+          "column": "SO4-2",
+          "raw": "*",
+          "reason": "Pendiente"
+        },
+        {
+          "number": 3,
+          "page": 4,
+          "column": "Hg",
+          "raw": "**",
+          "reason": "Suspendido"
+        },
+        {
+          "number": 3,
+          "page": 4,
+          "column": "Se",
+          "raw": "*",
+          "reason": "Pendiente"
+        },
+        {
+          "number": 3,
+          "page": 4,
+          "column": "Cl-",
+          "raw": "*",
+          "reason": "Pendiente"
+        },
+        {
+          "number": 3,
+          "page": 4,
+          "column": "SO4-2",
+          "raw": "*",
+          "reason": "Pendiente"
+        }
+      ]
+    },
+    {
+      "report": "432/26",
+      "control": "20261313",
+      "issued": "2026-12-28",
+      "published": null,
+      "checkedAt": "2026-12-29T19:14:56-03:00",
+      "pdf": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/informes/Informe%20de%20ensayo%20432-26.pdf",
+      "sha256": "75eae2d1dfa153df901c59c170415510afb1da1e2020191d8bfb25e79f7b1c01",
+      "parameters": {
+        "temperatura": {
+          "page": 1,
+          "unit": "°C",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "ph": {
+          "page": 1,
+          "unit": "a 25 °C",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "conductividad": {
+          "page": 1,
+          "unit": "µS/cm a 25 °C",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "od": {
+          "page": 1,
+          "unit": "mg/L",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "od-sat": {
+          "page": 1,
+          "unit": "% Sat",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "turbiedad": {
+          "page": 1,
+          "unit": "NTU",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "Ca+2": {
+          "page": 1,
+          "unit": "mg/L",
+          "group": "Iones mayores",
+          "method": "SM 3120B",
+          "ld": 0.4,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "K+": {
+          "page": 1,
+          "unit": "mg/L",
+          "group": "Iones mayores",
+          "method": "SM 3120B",
+          "ld": 0.6,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Mg+2": {
+          "page": 1,
+          "unit": "mg/L",
+          "group": "Iones mayores",
+          "method": "SM 3120B",
+          "ld": 0.03,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Na+": {
+          "page": 1,
+          "unit": "mg/L",
+          "group": "Iones mayores",
+          "method": "SM 3120B",
+          "ld": 0.7,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Al": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.03,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Al-d": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.03,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Cd": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Cd-d": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Co": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Co-d": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Cr": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Cr-d": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Cu": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Cu-d": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Fe": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.03,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Fe-d": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.03,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Mn": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Mn-d": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Mo": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Mo-d": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Ni": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Ni-d": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Pb": {
+          "page": 4,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120 B",
+          "ld": 0.006,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Pb-d": {
+          "page": 4,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120 B",
+          "ld": 0.006,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Zn": {
+          "page": 4,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Zn-d": {
+          "page": 4,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        }
+      },
+      "samples": [
+        {
+          "number": 1,
+          "station": "MA-06",
+          "day": "2026-12-21",
+          "time": "10:09",
+          "values": {
+            "temp": {
+              "raw": "17,04",
+              "column": "temperatura"
+            },
+            "ph": {
+              "raw": "7,10",
+              "column": "ph"
+            },
+            "ce": {
+              "raw": "1069,0",
+              "column": "conductividad"
+            },
+            "od": {
+              "raw": "8,24",
+              "column": "od"
+            },
+            "sat": {
+              "raw": "85,5",
+              "column": "od-sat"
+            },
+            "turb": {
+              "raw": "365,0",
+              "column": "turbiedad"
+            },
+            "ca": {
+              "raw": "150,00",
+              "column": "Ca+2"
+            },
+            "k": {
+              "raw": "4,59",
+              "column": "K+"
+            },
+            "mg": {
+              "raw": "24,50",
+              "column": "Mg+2"
+            },
+            "na": {
+              "raw": "27,50",
+              "column": "Na+"
+            },
+            "al": {
+              "raw": "11,100",
+              "column": "Al"
+            },
+            "ald": {
+              "raw": "0,055",
+              "column": "Al-d"
+            },
+            "cd": {
+              "raw": "<0,007",
+              "column": "Cd"
+            },
+            "cdd": {
+              "raw": "<0,007",
+              "column": "Cd-d"
+            },
+            "co": {
+              "raw": "0,014",
+              "column": "Co"
+            },
+            "cod": {
+              "raw": "<0,007",
+              "column": "Co-d"
+            },
+            "cr": {
+              "raw": "<0,007",
+              "column": "Cr"
+            },
+            "crd": {
+              "raw": "<0,007",
+              "column": "Cr-d"
+            },
+            "cu": {
+              "raw": "0,863",
+              "column": "Cu"
+            },
+            "cud": {
+              "raw": "0,033",
+              "column": "Cu-d"
+            },
+            "fe": {
+              "raw": "9,610",
+              "column": "Fe"
+            },
+            "fed": {
+              "raw": "<0,030",
+              "column": "Fe-d"
+            },
+            "mn": {
+              "raw": "1,340",
+              "column": "Mn"
+            },
+            "mnd": {
+              "raw": "0,835",
+              "column": "Mn-d"
+            },
+            "mo": {
+              "raw": "<0,007",
+              "column": "Mo"
+            },
+            "mod": {
+              "raw": "<0,007",
+              "column": "Mo-d"
+            },
+            "ni": {
+              "raw": "0,013",
+              "column": "Ni"
+            },
+            "nid": {
+              "raw": "<0,007",
+              "column": "Ni-d"
+            },
+            "pb": {
+              "raw": "0,009",
+              "column": "Pb"
+            },
+            "pbd": {
+              "raw": "<0,006",
+              "column": "Pb-d"
+            },
+            "zn": {
+              "raw": "0,218",
+              "column": "Zn"
+            },
+            "znd": {
+              "raw": "0,019",
+              "column": "Zn-d"
+            }
+          }
+        }
+      ],
+      "excluded": [
+        {
+          "number": 1,
+          "page": 1,
+          "column": "alcalinidad",
+          "raw": "109,0",
+          "reason": "Falta unidad"
+        },
+        {
+          "number": 1,
+          "page": 3,
+          "column": "As",
+          "raw": "*",
+          "reason": "Pendiente"
+        },
+        {
+          "number": 1,
+          "page": 3,
+          "column": "As-d",
+          "raw": "*",
+          "reason": "Pendiente"
+        },
+        {
+          "number": 1,
+          "page": 4,
+          "column": "Hg",
+          "raw": "**",
+          "reason": "Suspendido"
+        },
+        {
+          "number": 1,
+          "page": 4,
+          "column": "Se",
+          "raw": "*",
+          "reason": "Pendiente"
+        },
+        {
+          "number": 1,
+          "page": 4,
+          "column": "Cl-",
+          "raw": "*",
+          "reason": "Pendiente"
+        },
+        {
+          "number": 1,
+          "page": 4,
+          "column": "SO4-2",
+          "raw": "*",
+          "reason": "Pendiente"
+        }
+      ]
+    },
+    {
+      "report": "433/26",
+      "control": "20261313",
+      "issued": "2026-12-28",
+      "published": null,
+      "checkedAt": "2026-12-29T19:15:03-03:00",
+      "pdf": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/informes/Informe%20de%20ensayo%20433-26.pdf",
+      "sha256": "81cff935880c1a39bdb0a0b21b3bf54256c5e33da68ec17bd0854c2a2ec33ce9",
+      "parameters": {
+        "temperatura": {
+          "page": 1,
+          "unit": "°C",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "ph": {
+          "page": 1,
+          "unit": "a 25 °C",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "conductividad": {
+          "page": 1,
+          "unit": "µS/cm a 25 °C",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "od": {
+          "page": 1,
+          "unit": "mg/L",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "od-sat": {
+          "page": 1,
+          "unit": "% Sat",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "Ca+2": {
+          "page": 1,
+          "unit": "mg/L",
+          "group": "Iones mayores",
+          "method": "SM 3120B",
+          "ld": 0.4,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "K+": {
+          "page": 1,
+          "unit": "mg/L",
+          "group": "Iones mayores",
+          "method": "SM 3120B",
+          "ld": 0.6,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Mg+2": {
+          "page": 1,
+          "unit": "mg/L",
+          "group": "Iones mayores",
+          "method": "SM 3120B",
+          "ld": 0.03,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Na+": {
+          "page": 1,
+          "unit": "mg/L",
+          "group": "Iones mayores",
+          "method": "SM 3120B",
+          "ld": 0.7,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Al": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.03,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Al-d": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.03,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Cd": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Cd-d": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Co": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Co-d": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Cr": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Cr-d": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Cu": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Cu-d": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Fe": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.03,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Fe-d": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.03,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Mn": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Mn-d": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Mo": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Mo-d": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Ni": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Ni-d": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Pb": {
+          "page": 4,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120 B",
+          "ld": 0.006,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Pb-d": {
+          "page": 4,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120 B",
+          "ld": 0.006,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Zn": {
+          "page": 4,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Zn-d": {
+          "page": 4,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        }
+      },
+      "samples": [
+        {
+          "number": 1,
+          "station": "P CABIMBAO (ESTACION DGA RIO MAIPO EN CABIMBAO)",
+          "day": "2026-12-22",
+          "time": "10:55",
+          "values": {
+            "temp": {
+              "raw": "17,30",
+              "column": "temperatura"
+            },
+            "ph": {
+              "raw": "7,92",
+              "column": "ph"
+            },
+            "ce": {
+              "raw": "1065,0",
+              "column": "conductividad"
+            },
+            "od": {
+              "raw": "14,50",
+              "column": "od"
+            },
+            "sat": {
+              "raw": "147,0",
+              "column": "od-sat"
+            },
+            "ca": {
+              "raw": "146,00",
+              "column": "Ca+2"
+            },
+            "k": {
+              "raw": "4,89",
+              "column": "K+"
+            },
+            "mg": {
+              "raw": "21,70",
+              "column": "Mg+2"
+            },
+            "na": {
+              "raw": "29,50",
+              "column": "Na+"
+            },
+            "al": {
+              "raw": "8,450",
+              "column": "Al"
+            },
+            "ald": {
+              "raw": "0,096",
+              "column": "Al-d"
+            },
+            "cd": {
+              "raw": "<0,007",
+              "column": "Cd"
+            },
+            "cdd": {
+              "raw": "<0,007",
+              "column": "Cd-d"
+            },
+            "co": {
+              "raw": "0,009",
+              "column": "Co"
+            },
+            "cod": {
+              "raw": "<0,007",
+              "column": "Co-d"
+            },
+            "cr": {
+              "raw": "<0,007",
+              "column": "Cr"
+            },
+            "crd": {
+              "raw": "<0,007",
+              "column": "Cr-d"
+            },
+            "cu": {
+              "raw": "0,643",
+              "column": "Cu"
+            },
+            "cud": {
+              "raw": "0,042",
+              "column": "Cu-d"
+            },
+            "fe": {
+              "raw": "7,760",
+              "column": "Fe"
+            },
+            "fed": {
+              "raw": "0,069",
+              "column": "Fe-d"
+            },
+            "mn": {
+              "raw": "0,864",
+              "column": "Mn"
+            },
+            "mnd": {
+              "raw": "0,454",
+              "column": "Mn-d"
+            },
+            "mo": {
+              "raw": "<0,007",
+              "column": "Mo"
+            },
+            "mod": {
+              "raw": "<0,007",
+              "column": "Mo-d"
+            },
+            "ni": {
+              "raw": "0,009",
+              "column": "Ni"
+            },
+            "nid": {
+              "raw": "<0,007",
+              "column": "Ni-d"
+            },
+            "pb": {
+              "raw": "0,006",
+              "column": "Pb"
+            },
+            "pbd": {
+              "raw": "<0,006",
+              "column": "Pb-d"
+            },
+            "zn": {
+              "raw": "0,136",
+              "column": "Zn"
+            },
+            "znd": {
+              "raw": "0,010",
+              "column": "Zn-d"
+            }
+          }
+        },
+        {
+          "number": 2,
+          "station": "P PUENTE(PUENTE LO GALLARDO)",
+          "day": "2026-12-22",
+          "time": "12:20",
+          "values": {
+            "temp": {
+              "raw": "18,50",
+              "column": "temperatura"
+            },
+            "ph": {
+              "raw": "7,93",
+              "column": "ph"
+            },
+            "ce": {
+              "raw": "1061,0",
+              "column": "conductividad"
+            },
+            "od": {
+              "raw": "14,10",
+              "column": "od"
+            },
+            "sat": {
+              "raw": "145,5",
+              "column": "od-sat"
+            },
+            "ca": {
+              "raw": "143,00",
+              "column": "Ca+2"
+            },
+            "k": {
+              "raw": "4,81",
+              "column": "K+"
+            },
+            "mg": {
+              "raw": "21,60",
+              "column": "Mg+2"
+            },
+            "na": {
+              "raw": "29,20",
+              "column": "Na+"
+            },
+            "al": {
+              "raw": "7,870",
+              "column": "Al"
+            },
+            "ald": {
+              "raw": "0,053",
+              "column": "Al-d"
+            },
+            "cd": {
+              "raw": "<0,007",
+              "column": "Cd"
+            },
+            "cdd": {
+              "raw": "<0,007",
+              "column": "Cd-d"
+            },
+            "co": {
+              "raw": "0,008",
+              "column": "Co"
+            },
+            "cod": {
+              "raw": "<0,007",
+              "column": "Co-d"
+            },
+            "cr": {
+              "raw": "<0,007",
+              "column": "Cr"
+            },
+            "crd": {
+              "raw": "<0,007",
+              "column": "Cr-d"
+            },
+            "cu": {
+              "raw": "0,671",
+              "column": "Cu"
+            },
+            "cud": {
+              "raw": "0,036",
+              "column": "Cu-d"
+            },
+            "fe": {
+              "raw": "6,990",
+              "column": "Fe"
+            },
+            "fed": {
+              "raw": "<0,030",
+              "column": "Fe-d"
+            },
+            "mn": {
+              "raw": "0,855",
+              "column": "Mn"
+            },
+            "mnd": {
+              "raw": "0,484",
+              "column": "Mn-d"
+            },
+            "mo": {
+              "raw": "<0,007",
+              "column": "Mo"
+            },
+            "mod": {
+              "raw": "<0,007",
+              "column": "Mo-d"
+            },
+            "ni": {
+              "raw": "0,009",
+              "column": "Ni"
+            },
+            "nid": {
+              "raw": "<0,007",
+              "column": "Ni-d"
+            },
+            "pb": {
+              "raw": "<0,006",
+              "column": "Pb"
+            },
+            "pbd": {
+              "raw": "<0,006",
+              "column": "Pb-d"
+            },
+            "zn": {
+              "raw": "0,141",
+              "column": "Zn"
+            },
+            "znd": {
+              "raw": "0,010",
+              "column": "Zn-d"
+            }
+          }
+        }
+      ],
+      "excluded": [
+        {
+          "number": 1,
+          "page": 1,
+          "column": "alcalinidad",
+          "raw": "124,0",
+          "reason": "Falta unidad"
+        },
+        {
+          "number": 2,
+          "page": 1,
+          "column": "alcalinidad",
+          "raw": "117,0",
+          "reason": "Falta unidad"
+        },
+        {
+          "number": 1,
+          "page": 3,
+          "column": "As",
+          "raw": "*",
+          "reason": "Pendiente"
+        },
+        {
+          "number": 1,
+          "page": 3,
+          "column": "As-d",
+          "raw": "*",
+          "reason": "Pendiente"
+        },
+        {
+          "number": 2,
+          "page": 3,
+          "column": "As",
+          "raw": "*",
+          "reason": "Pendiente"
+        },
+        {
+          "number": 2,
+          "page": 3,
+          "column": "As-d",
+          "raw": "*",
+          "reason": "Pendiente"
+        },
+        {
+          "number": 1,
+          "page": 4,
+          "column": "Hg",
+          "raw": "**",
+          "reason": "Suspendido"
+        },
+        {
+          "number": 1,
+          "page": 4,
+          "column": "Se",
+          "raw": "*",
+          "reason": "Pendiente"
+        },
+        {
+          "number": 1,
+          "page": 4,
+          "column": "Cl-",
+          "raw": "*",
+          "reason": "Pendiente"
+        },
+        {
+          "number": 1,
+          "page": 4,
+          "column": "SO4-2",
+          "raw": "*",
+          "reason": "Pendiente"
+        },
+        {
+          "number": 2,
+          "page": 4,
+          "column": "Hg",
+          "raw": "**",
+          "reason": "Suspendido"
+        },
+        {
+          "number": 2,
+          "page": 4,
+          "column": "Se",
+          "raw": "*",
+          "reason": "Pendiente"
+        },
+        {
+          "number": 2,
+          "page": 4,
+          "column": "Cl-",
+          "raw": "*",
+          "reason": "Pendiente"
+        },
+        {
+          "number": 2,
+          "page": 4,
+          "column": "SO4-2",
+          "raw": "*",
+          "reason": "Pendiente"
+        }
+      ]
+    },
+    {
+      "report": "439/26",
+      "control": "20261313",
+      "issued": "2026-12-28",
+      "published": null,
+      "checkedAt": "2026-12-29T19:15:07-03:00",
+      "pdf": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/informes/Informe%20de%20ensayo%20439-26.pdf",
+      "sha256": "8ca195b5182a1353a633be36bff2be6bb22853205765d16457aa9d47c495d7e0",
+      "parameters": {
+        "temperatura": {
+          "page": 1,
+          "unit": "°C",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "ph": {
+          "page": 1,
+          "unit": "a 25 °C",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "conductividad": {
+          "page": 1,
+          "unit": "µS/cm a 25 °C",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "od": {
+          "page": 1,
+          "unit": "mg/L",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "od-sat": {
+          "page": 1,
+          "unit": "% Sat",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "turbiedad": {
+          "page": 1,
+          "unit": "NTU",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "Ca+2": {
+          "page": 1,
+          "unit": "mg/L",
+          "group": "Iones mayores",
+          "method": "SM 3120B",
+          "ld": 0.4,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "K+": {
+          "page": 1,
+          "unit": "mg/L",
+          "group": "Iones mayores",
+          "method": "SM 3120B",
+          "ld": 0.6,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Mg+2": {
+          "page": 1,
+          "unit": "mg/L",
+          "group": "Iones mayores",
+          "method": "SM 3120B",
+          "ld": 0.03,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Na+": {
+          "page": 1,
+          "unit": "mg/L",
+          "group": "Iones mayores",
+          "method": "SM 3120B",
+          "ld": 0.7,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Al": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.03,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Al-d": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.03,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Cd": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Cd-d": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Co": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Co-d": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Cr": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Cr-d": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Cu": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Cu-d": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Fe": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.03,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Fe-d": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.03,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Mn": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Mn-d": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Mo": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Mo-d": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Ni": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Ni-d": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Pb": {
+          "page": 4,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120 B",
+          "ld": 0.006,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Pb-d": {
+          "page": 4,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120 B",
+          "ld": 0.006,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Zn": {
+          "page": 4,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Zn-d": {
+          "page": 4,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        }
+      },
+      "samples": [
+        {
+          "number": 1,
+          "station": "Estero Plomito",
+          "day": "2026-12-22",
+          "time": "12:14",
+          "values": {
+            "temp": {
+              "raw": "4,80",
+              "column": "temperatura"
+            },
+            "ph": {
+              "raw": "6,40",
+              "column": "ph"
+            },
+            "ce": {
+              "raw": "166,4",
+              "column": "conductividad"
+            },
+            "od": {
+              "raw": "9,00",
+              "column": "od"
+            },
+            "sat": {
+              "raw": "98,3",
+              "column": "od-sat"
+            },
+            "turb": {
+              "raw": "3,2",
+              "column": "turbiedad"
+            },
+            "ca": {
+              "raw": "17,50",
+              "column": "Ca+2"
+            },
+            "k": {
+              "raw": "1,07",
+              "column": "K+"
+            },
+            "mg": {
+              "raw": "3,74",
+              "column": "Mg+2"
+            },
+            "na": {
+              "raw": "2,78",
+              "column": "Na+"
+            },
+            "al": {
+              "raw": "0,211",
+              "column": "Al"
+            },
+            "ald": {
+              "raw": "0,047",
+              "column": "Al-d"
+            },
+            "cd": {
+              "raw": "<0,007",
+              "column": "Cd"
+            },
+            "cdd": {
+              "raw": "<0,007",
+              "column": "Cd-d"
+            },
+            "co": {
+              "raw": "<0,007",
+              "column": "Co"
+            },
+            "cod": {
+              "raw": "<0,007",
+              "column": "Co-d"
+            },
+            "cr": {
+              "raw": "<0,007",
+              "column": "Cr"
+            },
+            "crd": {
+              "raw": "<0,007",
+              "column": "Cr-d"
+            },
+            "cu": {
+              "raw": "0,015",
+              "column": "Cu"
+            },
+            "cud": {
+              "raw": "0,009",
+              "column": "Cu-d"
+            },
+            "fe": {
+              "raw": "0,118",
+              "column": "Fe"
+            },
+            "fed": {
+              "raw": "<0,030",
+              "column": "Fe-d"
+            },
+            "mn": {
+              "raw": "0,149",
+              "column": "Mn"
+            },
+            "mnd": {
+              "raw": "0,144",
+              "column": "Mn-d"
+            },
+            "mo": {
+              "raw": "<0,007",
+              "column": "Mo"
+            },
+            "mod": {
+              "raw": "<0,007",
+              "column": "Mo-d"
+            },
+            "ni": {
+              "raw": "<0,007",
+              "column": "Ni"
+            },
+            "nid": {
+              "raw": "<0,007",
+              "column": "Ni-d"
+            },
+            "pb": {
+              "raw": "<0,006",
+              "column": "Pb"
+            },
+            "pbd": {
+              "raw": "<0,006",
+              "column": "Pb-d"
+            },
+            "zn": {
+              "raw": "0,086",
+              "column": "Zn"
+            },
+            "znd": {
+              "raw": "0,086",
+              "column": "Zn-d"
+            }
+          }
+        },
+        {
+          "number": 2,
+          "station": "Confluencia/La Disputada",
+          "day": "2026-12-22",
+          "time": "12:49",
+          "values": {
+            "temp": {
+              "raw": "5,80",
+              "column": "temperatura"
+            },
+            "ph": {
+              "raw": "5,10",
+              "column": "ph"
+            },
+            "ce": {
+              "raw": "449,0",
+              "column": "conductividad"
+            },
+            "od": {
+              "raw": "8,90",
+              "column": "od"
+            },
+            "sat": {
+              "raw": "98,0",
+              "column": "od-sat"
+            },
+            "turb": {
+              "raw": "9,0",
+              "column": "turbiedad"
+            },
+            "ca": {
+              "raw": "33,20",
+              "column": "Ca+2"
+            },
+            "k": {
+              "raw": "1,66",
+              "column": "K+"
+            },
+            "mg": {
+              "raw": "27,30",
+              "column": "Mg+2"
+            },
+            "na": {
+              "raw": "7,65",
+              "column": "Na+"
+            },
+            "al": {
+              "raw": "8,440",
+              "column": "Al"
+            },
+            "ald": {
+              "raw": "7,140",
+              "column": "Al-d"
+            },
+            "cd": {
+              "raw": "<0,007",
+              "column": "Cd"
+            },
+            "cdd": {
+              "raw": "<0,007",
+              "column": "Cd-d"
+            },
+            "co": {
+              "raw": "0,093",
+              "column": "Co"
+            },
+            "cod": {
+              "raw": "0,093",
+              "column": "Co-d"
+            },
+            "cr": {
+              "raw": "<0,007",
+              "column": "Cr"
+            },
+            "crd": {
+              "raw": "<0,007",
+              "column": "Cr-d"
+            },
+            "cu": {
+              "raw": "6,890",
+              "column": "Cu"
+            },
+            "cud": {
+              "raw": "6,730",
+              "column": "Cu-d"
+            },
+            "fe": {
+              "raw": "0,612",
+              "column": "Fe"
+            },
+            "fed": {
+              "raw": "0,113",
+              "column": "Fe-d"
+            },
+            "mn": {
+              "raw": "4,150",
+              "column": "Mn"
+            },
+            "mnd": {
+              "raw": "4,150",
+              "column": "Mn-d"
+            },
+            "mo": {
+              "raw": "<0,007",
+              "column": "Mo"
+            },
+            "mod": {
+              "raw": "<0,007",
+              "column": "Mo-d"
+            },
+            "ni": {
+              "raw": "0,051",
+              "column": "Ni"
+            },
+            "nid": {
+              "raw": "0,051",
+              "column": "Ni-d"
+            },
+            "pb": {
+              "raw": "<0,006",
+              "column": "Pb"
+            },
+            "pbd": {
+              "raw": "<0,006",
+              "column": "Pb-d"
+            },
+            "zn": {
+              "raw": "1,270",
+              "column": "Zn"
+            },
+            "znd": {
+              "raw": "1,270",
+              "column": "Zn-d"
+            }
+          }
+        },
+        {
+          "number": 3,
+          "station": "FRA NSCA OBS",
+          "day": "2026-12-22",
+          "time": "13:52",
+          "values": {
+            "temp": {
+              "raw": "10,50",
+              "column": "temperatura"
+            },
+            "ph": {
+              "raw": "4,90",
+              "column": "ph"
+            },
+            "ce": {
+              "raw": "825,0",
+              "column": "conductividad"
+            },
+            "od": {
+              "raw": "9,20",
+              "column": "od"
+            },
+            "sat": {
+              "raw": "99,1",
+              "column": "od-sat"
+            },
+            "turb": {
+              "raw": "22,0",
+              "column": "turbiedad"
+            },
+            "ca": {
+              "raw": "60,40",
+              "column": "Ca+2"
+            },
+            "k": {
+              "raw": "2,46",
+              "column": "K+"
+            },
+            "mg": {
+              "raw": "51,30",
+              "column": "Mg+2"
+            },
+            "na": {
+              "raw": "10,70",
+              "column": "Na+"
+            },
+            "al": {
+              "raw": "10,400",
+              "column": "Al"
+            },
+            "ald": {
+              "raw": "6,810",
+              "column": "Al-d"
+            },
+            "cd": {
+              "raw": "0,011",
+              "column": "Cd"
+            },
+            "cdd": {
+              "raw": "0,011",
+              "column": "Cd-d"
+            },
+            "co": {
+              "raw": "0,138",
+              "column": "Co"
+            },
+            "cod": {
+              "raw": "0,134",
+              "column": "Co-d"
+            },
+            "cr": {
+              "raw": "<0,007",
+              "column": "Cr"
+            },
+            "crd": {
+              "raw": "<0,007",
+              "column": "Cr-d"
+            },
+            "cu": {
+              "raw": "9,510",
+              "column": "Cu"
+            },
+            "cud": {
+              "raw": "9,150",
+              "column": "Cu-d"
+            },
+            "fe": {
+              "raw": "1,460",
+              "column": "Fe"
+            },
+            "fed": {
+              "raw": "0,268",
+              "column": "Fe-d"
+            },
+            "mn": {
+              "raw": "6,610",
+              "column": "Mn"
+            },
+            "mnd": {
+              "raw": "6,400",
+              "column": "Mn-d"
+            },
+            "mo": {
+              "raw": "<0,007",
+              "column": "Mo"
+            },
+            "mod": {
+              "raw": "<0,007",
+              "column": "Mo-d"
+            },
+            "ni": {
+              "raw": "0,086",
+              "column": "Ni"
+            },
+            "nid": {
+              "raw": "0,084",
+              "column": "Ni-d"
+            },
+            "pb": {
+              "raw": "<0,006",
+              "column": "Pb"
+            },
+            "pbd": {
+              "raw": "<0,006",
+              "column": "Pb-d"
+            },
+            "zn": {
+              "raw": "2,300",
+              "column": "Zn"
+            },
+            "znd": {
+              "raw": "2,210",
+              "column": "Zn-d"
+            }
+          }
+        },
+        {
+          "number": 4,
+          "station": "MP-1 Mapocho en Los Almendros",
+          "day": "2026-12-22",
+          "time": "14:28",
+          "values": {
+            "temp": {
+              "raw": "13,10",
+              "column": "temperatura"
+            },
+            "ph": {
+              "raw": "7,10",
+              "column": "ph"
+            },
+            "ce": {
+              "raw": "315,7",
+              "column": "conductividad"
+            },
+            "od": {
+              "raw": "9,40",
+              "column": "od"
+            },
+            "sat": {
+              "raw": "99,9",
+              "column": "od-sat"
+            },
+            "turb": {
+              "raw": "23,7",
+              "column": "turbiedad"
+            },
+            "ca": {
+              "raw": "33,40",
+              "column": "Ca+2"
+            },
+            "k": {
+              "raw": "0,92",
+              "column": "K+"
+            },
+            "mg": {
+              "raw": "11,40",
+              "column": "Mg+2"
+            },
+            "na": {
+              "raw": "4,23",
+              "column": "Na+"
+            },
+            "al": {
+              "raw": "2,850",
+              "column": "Al"
+            },
+            "ald": {
+              "raw": "0,053",
+              "column": "Al-d"
+            },
+            "cd": {
+              "raw": "<0,007",
+              "column": "Cd"
+            },
+            "cdd": {
+              "raw": "<0,007",
+              "column": "Cd-d"
+            },
+            "co": {
+              "raw": "0,029",
+              "column": "Co"
+            },
+            "cod": {
+              "raw": "0,029",
+              "column": "Co-d"
+            },
+            "cr": {
+              "raw": "<0,007",
+              "column": "Cr"
+            },
+            "crd": {
+              "raw": "<0,007",
+              "column": "Cr-d"
+            },
+            "cu": {
+              "raw": "1,990",
+              "column": "Cu"
+            },
+            "cud": {
+              "raw": "0,225",
+              "column": "Cu-d"
+            },
+            "fe": {
+              "raw": "0,959",
+              "column": "Fe"
+            },
+            "fed": {
+              "raw": "<0,030",
+              "column": "Fe-d"
+            },
+            "mn": {
+              "raw": "1,370",
+              "column": "Mn"
+            },
+            "mnd": {
+              "raw": "1,350",
+              "column": "Mn-d"
+            },
+            "mo": {
+              "raw": "<0,007",
+              "column": "Mo"
+            },
+            "mod": {
+              "raw": "<0,007",
+              "column": "Mo-d"
+            },
+            "ni": {
+              "raw": "0,019",
+              "column": "Ni"
+            },
+            "nid": {
+              "raw": "0,018",
+              "column": "Ni-d"
+            },
+            "pb": {
+              "raw": "<0,006",
+              "column": "Pb"
+            },
+            "pbd": {
+              "raw": "<0,006",
+              "column": "Pb-d"
+            },
+            "zn": {
+              "raw": "0,428",
+              "column": "Zn"
+            },
+            "znd": {
+              "raw": "0,314",
+              "column": "Zn-d"
+            }
+          }
+        },
+        {
+          "number": 5,
+          "station": "MP-2.1 Mapocho en las Hualtatas",
+          "day": "2026-12-22",
+          "time": "15:09",
+          "values": {
+            "temp": {
+              "raw": "14,40",
+              "column": "temperatura"
+            },
+            "ph": {
+              "raw": "7,60",
+              "column": "ph"
+            },
+            "ce": {
+              "raw": "283,7",
+              "column": "conductividad"
+            },
+            "od": {
+              "raw": "9,30",
+              "column": "od"
+            },
+            "sat": {
+              "raw": "99,7",
+              "column": "od-sat"
+            },
+            "turb": {
+              "raw": "22,7",
+              "column": "turbiedad"
+            },
+            "ca": {
+              "raw": "31,20",
+              "column": "Ca+2"
+            },
+            "k": {
+              "raw": "0,84",
+              "column": "K+"
+            },
+            "mg": {
+              "raw": "9,50",
+              "column": "Mg+2"
+            },
+            "na": {
+              "raw": "3,85",
+              "column": "Na+"
+            },
+            "al": {
+              "raw": "2,280",
+              "column": "Al"
+            },
+            "ald": {
+              "raw": "0,055",
+              "column": "Al-d"
+            },
+            "cd": {
+              "raw": "<0,007",
+              "column": "Cd"
+            },
+            "cdd": {
+              "raw": "<0,007",
+              "column": "Cd-d"
+            },
+            "co": {
+              "raw": "0,020",
+              "column": "Co"
+            },
+            "cod": {
+              "raw": "0,020",
+              "column": "Co-d"
+            },
+            "cr": {
+              "raw": "<0,007",
+              "column": "Cr"
+            },
+            "crd": {
+              "raw": "<0,007",
+              "column": "Cr-d"
+            },
+            "cu": {
+              "raw": "1,320",
+              "column": "Cu"
+            },
+            "cud": {
+              "raw": "0,132",
+              "column": "Cu-d"
+            },
+            "fe": {
+              "raw": "0,954",
+              "column": "Fe"
+            },
+            "fed": {
+              "raw": "<0,030",
+              "column": "Fe-d"
+            },
+            "mn": {
+              "raw": "1,010",
+              "column": "Mn"
+            },
+            "mnd": {
+              "raw": "0,978",
+              "column": "Mn-d"
+            },
+            "mo": {
+              "raw": "<0,007",
+              "column": "Mo"
+            },
+            "mod": {
+              "raw": "<0,007",
+              "column": "Mo-d"
+            },
+            "ni": {
+              "raw": "0,014",
+              "column": "Ni"
+            },
+            "nid": {
+              "raw": "0,013",
+              "column": "Ni-d"
+            },
+            "pb": {
+              "raw": "<0,006",
+              "column": "Pb"
+            },
+            "pbd": {
+              "raw": "<0,006",
+              "column": "Pb-d"
+            },
+            "zn": {
+              "raw": "0,290",
+              "column": "Zn"
+            },
+            "znd": {
+              "raw": "0,190",
+              "column": "Zn-d"
+            }
+          }
+        }
+      ],
+      "excluded": [
+        {
+          "number": 1,
+          "page": 1,
+          "column": "alcalinidad",
+          "raw": "0,0",
+          "reason": "Falta unidad"
+        },
+        {
+          "number": 2,
+          "page": 1,
+          "column": "alcalinidad",
+          "raw": "0,0",
+          "reason": "Falta unidad"
+        },
+        {
+          "number": 3,
+          "page": 1,
+          "column": "alcalinidad",
+          "raw": "2,0",
+          "reason": "Falta unidad"
+        },
+        {
+          "number": 4,
+          "page": 1,
+          "column": "alcalinidad",
+          "raw": "54,0",
+          "reason": "Falta unidad"
+        },
+        {
+          "number": 5,
+          "page": 1,
+          "column": "alcalinidad",
+          "raw": "50,0",
+          "reason": "Falta unidad"
+        },
+        {
+          "number": 1,
+          "page": 2,
+          "column": "As~sm-3120b",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 1,
+          "page": 2,
+          "column": "As-d~sm-3120b",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 2,
+          "page": 2,
+          "column": "As~sm-3120b",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 2,
+          "page": 2,
+          "column": "As-d~sm-3120b",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 3,
+          "page": 2,
+          "column": "As~sm-3120b",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 3,
+          "page": 2,
+          "column": "As-d~sm-3120b",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 4,
+          "page": 2,
+          "column": "As~sm-3120b",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 4,
+          "page": 2,
+          "column": "As-d~sm-3120b",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 5,
+          "page": 2,
+          "column": "As~sm-3120b",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 5,
+          "page": 2,
+          "column": "As-d~sm-3120b",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 1,
+          "page": 3,
+          "column": "As",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 1,
+          "page": 3,
+          "column": "As-d",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 2,
+          "page": 3,
+          "column": "As",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 2,
+          "page": 3,
+          "column": "As-d",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 3,
+          "page": 3,
+          "column": "As",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 3,
+          "page": 3,
+          "column": "As-d",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 4,
+          "page": 3,
+          "column": "As",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 4,
+          "page": 3,
+          "column": "As-d",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 5,
+          "page": 3,
+          "column": "As",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 5,
+          "page": 3,
+          "column": "As-d",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 1,
+          "page": 4,
+          "column": "Hg",
+          "raw": "**",
+          "reason": "Suspendido"
+        },
+        {
+          "number": 1,
+          "page": 4,
+          "column": "Se",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 1,
+          "page": 4,
+          "column": "Cl-",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 1,
+          "page": 4,
+          "column": "SO4-2",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 2,
+          "page": 4,
+          "column": "Hg",
+          "raw": "**",
+          "reason": "Suspendido"
+        },
+        {
+          "number": 2,
+          "page": 4,
+          "column": "Se",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 2,
+          "page": 4,
+          "column": "Cl-",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 2,
+          "page": 4,
+          "column": "SO4-2",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 3,
+          "page": 4,
+          "column": "Hg",
+          "raw": "**",
+          "reason": "Suspendido"
+        },
+        {
+          "number": 3,
+          "page": 4,
+          "column": "Se",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 3,
+          "page": 4,
+          "column": "Cl-",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 3,
+          "page": 4,
+          "column": "SO4-2",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 4,
+          "page": 4,
+          "column": "Hg",
+          "raw": "**",
+          "reason": "Suspendido"
+        },
+        {
+          "number": 4,
+          "page": 4,
+          "column": "Se",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 4,
+          "page": 4,
+          "column": "Cl-",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 4,
+          "page": 4,
+          "column": "SO4-2",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 5,
+          "page": 4,
+          "column": "Hg",
+          "raw": "**",
+          "reason": "Suspendido"
+        },
+        {
+          "number": 5,
+          "page": 4,
+          "column": "Se",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 5,
+          "page": 4,
+          "column": "Cl-",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 5,
+          "page": 4,
+          "column": "SO4-2",
+          "raw": "*",
+          "reason": "En proceso"
+        }
+      ]
+    },
+    {
+      "report": "440/26",
+      "control": "20261313",
+      "issued": "2026-12-28",
+      "published": null,
+      "checkedAt": "2026-12-29T19:15:10-03:00",
+      "pdf": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/informes/Informe%20de%20ensayo%20440-26.pdf",
+      "sha256": "d2aedfc7d693126de4ac70d5cb814ac4b88a954a06c24f0ad8a4686c0b067efd",
+      "parameters": {
+        "temperatura": {
+          "page": 1,
+          "unit": "°C",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "ph": {
+          "page": 1,
+          "unit": "a 25 °C",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "conductividad": {
+          "page": 1,
+          "unit": "µS/cm a 25 °C",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "od": {
+          "page": 1,
+          "unit": "mg/L",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "od-sat": {
+          "page": 1,
+          "unit": "% Sat",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "turbiedad": {
+          "page": 1,
+          "unit": "NTU",
+          "group": "Parámetros de terreno",
+          "method": null,
+          "ld": null,
+          "start": null,
+          "end": null
+        },
+        "Ca+2": {
+          "page": 1,
+          "unit": "mg/L",
+          "group": "Iones mayores",
+          "method": "SM 3120B",
+          "ld": 0.4,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "K+": {
+          "page": 1,
+          "unit": "mg/L",
+          "group": "Iones mayores",
+          "method": "SM 3120B",
+          "ld": 0.6,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Mg+2": {
+          "page": 1,
+          "unit": "mg/L",
+          "group": "Iones mayores",
+          "method": "SM 3120B",
+          "ld": 0.03,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Na+": {
+          "page": 1,
+          "unit": "mg/L",
+          "group": "Iones mayores",
+          "method": "SM 3120B",
+          "ld": 0.7,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Al": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.03,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Al-d": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.03,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Cd": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Cd-d": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Co": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Co-d": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Cr": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Cr-d": {
+          "page": 2,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Cu": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Cu-d": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Fe": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120B",
+          "ld": 0.03,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Fe-d": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120B",
+          "ld": 0.03,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Mn": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Mn-d": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Mo": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Mo-d": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Ni": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Ni-d": {
+          "page": 3,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Pb": {
+          "page": 4,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120 B",
+          "ld": 0.006,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Pb-d": {
+          "page": 4,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120 B",
+          "ld": 0.006,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Zn": {
+          "page": 4,
+          "unit": "mg/L",
+          "group": "Metales y metaloides totales",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        },
+        "Zn-d": {
+          "page": 4,
+          "unit": "mg/L",
+          "group": "Metales y metaloides disueltos",
+          "method": "SM 3120 B",
+          "ld": 0.007,
+          "start": "23-12-2026",
+          "end": "23-12-2026"
+        }
+      },
+      "samples": [
+        {
+          "number": 1,
+          "station": "RIO MAPOCHO DESPUES DE JUNTA E. COLINA",
+          "day": "2026-12-22",
+          "time": "11:35",
+          "values": {
+            "temp": {
+              "raw": "13,10",
+              "column": "temperatura"
+            },
+            "ph": {
+              "raw": "7,62",
+              "column": "ph"
+            },
+            "ce": {
+              "raw": "694,0",
+              "column": "conductividad"
+            },
+            "od": {
+              "raw": "9,71",
+              "column": "od"
+            },
+            "sat": {
+              "raw": "97,7",
+              "column": "od-sat"
+            },
+            "turb": {
+              "raw": "122,9",
+              "column": "turbiedad"
+            },
+            "ca": {
+              "raw": "86,30",
+              "column": "Ca+2"
+            },
+            "k": {
+              "raw": "2,50",
+              "column": "K+"
+            },
+            "mg": {
+              "raw": "12,90",
+              "column": "Mg+2"
+            },
+            "na": {
+              "raw": "18,90",
+              "column": "Na+"
+            },
+            "al": {
+              "raw": "4,470",
+              "column": "Al"
+            },
+            "ald": {
+              "raw": "0,131",
+              "column": "Al-d"
+            },
+            "cd": {
+              "raw": "<0,007",
+              "column": "Cd"
+            },
+            "cdd": {
+              "raw": "<0,007",
+              "column": "Cd-d"
+            },
+            "co": {
+              "raw": "0,009",
+              "column": "Co"
+            },
+            "cod": {
+              "raw": "<0,007",
+              "column": "Co-d"
+            },
+            "cr": {
+              "raw": "<0,007",
+              "column": "Cr"
+            },
+            "crd": {
+              "raw": "<0,007",
+              "column": "Cr-d"
+            },
+            "cu": {
+              "raw": "0,519",
+              "column": "Cu"
+            },
+            "cud": {
+              "raw": "0,032",
+              "column": "Cu-d"
+            },
+            "fe": {
+              "raw": "3,850",
+              "column": "Fe"
+            },
+            "fed": {
+              "raw": "0,031",
+              "column": "Fe-d"
+            },
+            "mn": {
+              "raw": "0,649",
+              "column": "Mn"
+            },
+            "mnd": {
+              "raw": "0,495",
+              "column": "Mn-d"
+            },
+            "mo": {
+              "raw": "<0,007",
+              "column": "Mo"
+            },
+            "mod": {
+              "raw": "<0,007",
+              "column": "Mo-d"
+            },
+            "ni": {
+              "raw": "0,007",
+              "column": "Ni"
+            },
+            "nid": {
+              "raw": "<0,007",
+              "column": "Ni-d"
+            },
+            "pb": {
+              "raw": "<0,006",
+              "column": "Pb"
+            },
+            "pbd": {
+              "raw": "<0,006",
+              "column": "Pb-d"
+            },
+            "zn": {
+              "raw": "0,106",
+              "column": "Zn"
+            },
+            "znd": {
+              "raw": "0,016",
+              "column": "Zn-d"
+            }
+          }
+        },
+        {
+          "number": 2,
+          "station": "RIO MAPOCHO D/JUNTA CON ZANJON DE LA AGUADA",
+          "day": "2026-12-22",
+          "time": "13:17",
+          "values": {
+            "temp": {
+              "raw": "17,90",
+              "column": "temperatura"
+            },
+            "ph": {
+              "raw": "7,53",
+              "column": "ph"
+            },
+            "ce": {
+              "raw": "1081,0",
+              "column": "conductividad"
+            },
+            "od": {
+              "raw": "8,89",
+              "column": "od"
+            },
+            "sat": {
+              "raw": "98,7",
+              "column": "od-sat"
+            },
+            "turb": {
+              "raw": "138,8",
+              "column": "turbiedad"
+            },
+            "ca": {
+              "raw": "107,00",
+              "column": "Ca+2"
+            },
+            "k": {
+              "raw": "8,49",
+              "column": "K+"
+            },
+            "mg": {
+              "raw": "15,70",
+              "column": "Mg+2"
+            },
+            "na": {
+              "raw": "33,90",
+              "column": "Na+"
+            },
+            "al": {
+              "raw": "4,560",
+              "column": "Al"
+            },
+            "ald": {
+              "raw": "0,163",
+              "column": "Al-d"
+            },
+            "cd": {
+              "raw": "<0,007",
+              "column": "Cd"
+            },
+            "cdd": {
+              "raw": "<0,007",
+              "column": "Cd-d"
+            },
+            "co": {
+              "raw": "0,007",
+              "column": "Co"
+            },
+            "cod": {
+              "raw": "<0,007",
+              "column": "Co-d"
+            },
+            "cr": {
+              "raw": "<0,007",
+              "column": "Cr"
+            },
+            "crd": {
+              "raw": "<0,007",
+              "column": "Cr-d"
+            },
+            "cu": {
+              "raw": "0,482",
+              "column": "Cu"
+            },
+            "cud": {
+              "raw": "0,109",
+              "column": "Cu-d"
+            },
+            "fe": {
+              "raw": "4,010",
+              "column": "Fe"
+            },
+            "fed": {
+              "raw": "0,096",
+              "column": "Fe-d"
+            },
+            "mn": {
+              "raw": "0,614",
+              "column": "Mn"
+            },
+            "mnd": {
+              "raw": "0,408",
+              "column": "Mn-d"
+            },
+            "mo": {
+              "raw": "<0,007",
+              "column": "Mo"
+            },
+            "mod": {
+              "raw": "<0,007",
+              "column": "Mo-d"
+            },
+            "ni": {
+              "raw": "0,007",
+              "column": "Ni"
+            },
+            "nid": {
+              "raw": "<0,007",
+              "column": "Ni-d"
+            },
+            "pb": {
+              "raw": "0,006",
+              "column": "Pb"
+            },
+            "pbd": {
+              "raw": "<0,006",
+              "column": "Pb-d"
+            },
+            "zn": {
+              "raw": "0,107",
+              "column": "Zn"
+            },
+            "znd": {
+              "raw": "0,021",
+              "column": "Zn-d"
+            }
+          }
+        },
+        {
+          "number": 3,
+          "station": "RIO MAPOCHO EN EL MONTE",
+          "day": "2026-12-22",
+          "time": "14:23",
+          "values": {
+            "temp": {
+              "raw": "18,70",
+              "column": "temperatura"
+            },
+            "ph": {
+              "raw": "7,85",
+              "column": "ph"
+            },
+            "ce": {
+              "raw": "947,0",
+              "column": "conductividad"
+            },
+            "od": {
+              "raw": "8,70",
+              "column": "od"
+            },
+            "sat": {
+              "raw": "97,1",
+              "column": "od-sat"
+            },
+            "turb": {
+              "raw": "120,5",
+              "column": "turbiedad"
+            },
+            "ca": {
+              "raw": "109,00",
+              "column": "Ca+2"
+            },
+            "k": {
+              "raw": "5,31",
+              "column": "K+"
+            },
+            "mg": {
+              "raw": "16,90",
+              "column": "Mg+2"
+            },
+            "na": {
+              "raw": "27,00",
+              "column": "Na+"
+            },
+            "al": {
+              "raw": "5,060",
+              "column": "Al"
+            },
+            "ald": {
+              "raw": "0,094",
+              "column": "Al-d"
+            },
+            "cd": {
+              "raw": "<0,007",
+              "column": "Cd"
+            },
+            "cdd": {
+              "raw": "<0,007",
+              "column": "Cd-d"
+            },
+            "co": {
+              "raw": "0,009",
+              "column": "Co"
+            },
+            "cod": {
+              "raw": "<0,007",
+              "column": "Co-d"
+            },
+            "cr": {
+              "raw": "<0,007",
+              "column": "Cr"
+            },
+            "crd": {
+              "raw": "<0,007",
+              "column": "Cr-d"
+            },
+            "cu": {
+              "raw": "0,599",
+              "column": "Cu"
+            },
+            "cud": {
+              "raw": "0,073",
+              "column": "Cu-d"
+            },
+            "fe": {
+              "raw": "4,330",
+              "column": "Fe"
+            },
+            "fed": {
+              "raw": "0,035",
+              "column": "Fe-d"
+            },
+            "mn": {
+              "raw": "0,746",
+              "column": "Mn"
+            },
+            "mnd": {
+              "raw": "0,542",
+              "column": "Mn-d"
+            },
+            "mo": {
+              "raw": "<0,007",
+              "column": "Mo"
+            },
+            "mod": {
+              "raw": "<0,007",
+              "column": "Mo-d"
+            },
+            "ni": {
+              "raw": "0,008",
+              "column": "Ni"
+            },
+            "nid": {
+              "raw": "<0,007",
+              "column": "Ni-d"
+            },
+            "pb": {
+              "raw": "<0,006",
+              "column": "Pb"
+            },
+            "pbd": {
+              "raw": "<0,006",
+              "column": "Pb-d"
+            },
+            "zn": {
+              "raw": "0,122",
+              "column": "Zn"
+            },
+            "znd": {
+              "raw": "0,014",
+              "column": "Zn-d"
+            }
+          }
+        },
+        {
+          "number": 4,
+          "station": "RIO MAIPO EN NALTAHUA",
+          "day": "2026-12-22",
+          "time": "15:47",
+          "values": {
+            "temp": {
+              "raw": "17,20",
+              "column": "temperatura"
+            },
+            "ph": {
+              "raw": "8,17",
+              "column": "ph"
+            },
+            "ce": {
+              "raw": "962,0",
+              "column": "conductividad"
+            },
+            "od": {
+              "raw": "9,16",
+              "column": "od"
+            },
+            "sat": {
+              "raw": "99,2",
+              "column": "od-sat"
+            },
+            "turb": {
+              "raw": "188,9",
+              "column": "turbiedad"
+            },
+            "ca": {
+              "raw": "139,00",
+              "column": "Ca+2"
+            },
+            "k": {
+              "raw": "3,36",
+              "column": "K+"
+            },
+            "mg": {
+              "raw": "15,60",
+              "column": "Mg+2"
+            },
+            "na": {
+              "raw": "27,70",
+              "column": "Na+"
+            },
+            "al": {
+              "raw": "6,660",
+              "column": "Al"
+            },
+            "ald": {
+              "raw": "0,061",
+              "column": "Al-d"
+            },
+            "cd": {
+              "raw": "<0,007",
+              "column": "Cd"
+            },
+            "cdd": {
+              "raw": "<0,007",
+              "column": "Cd-d"
+            },
+            "co": {
+              "raw": "<0,007",
+              "column": "Co"
+            },
+            "cod": {
+              "raw": "<0,007",
+              "column": "Co-d"
+            },
+            "cr": {
+              "raw": "<0,007",
+              "column": "Cr"
+            },
+            "crd": {
+              "raw": "<0,007",
+              "column": "Cr-d"
+            },
+            "cu": {
+              "raw": "0,020",
+              "column": "Cu"
+            },
+            "cud": {
+              "raw": "<0,007",
+              "column": "Cu-d"
+            },
+            "fe": {
+              "raw": "6,700",
+              "column": "Fe"
+            },
+            "fed": {
+              "raw": "<0,030",
+              "column": "Fe-d"
+            },
+            "mn": {
+              "raw": "0,339",
+              "column": "Mn"
+            },
+            "mnd": {
+              "raw": "0,047",
+              "column": "Mn-d"
+            },
+            "mo": {
+              "raw": "<0,007",
+              "column": "Mo"
+            },
+            "mod": {
+              "raw": "<0,007",
+              "column": "Mo-d"
+            },
+            "ni": {
+              "raw": "<0,007",
+              "column": "Ni"
+            },
+            "nid": {
+              "raw": "<0,007",
+              "column": "Ni-d"
+            },
+            "pb": {
+              "raw": "<0,006",
+              "column": "Pb"
+            },
+            "pbd": {
+              "raw": "<0,006",
+              "column": "Pb-d"
+            },
+            "zn": {
+              "raw": "0,030",
+              "column": "Zn"
+            },
+            "znd": {
+              "raw": "<0,007",
+              "column": "Zn-d"
+            }
+          }
+        }
+      ],
+      "excluded": [
+        {
+          "number": 1,
+          "page": 1,
+          "column": "alcalinidad",
+          "raw": "81,0",
+          "reason": "Falta unidad"
+        },
+        {
+          "number": 2,
+          "page": 1,
+          "column": "alcalinidad",
+          "raw": "154,0",
+          "reason": "Falta unidad"
+        },
+        {
+          "number": 3,
+          "page": 1,
+          "column": "alcalinidad",
+          "raw": "118,0",
+          "reason": "Falta unidad"
+        },
+        {
+          "number": 4,
+          "page": 1,
+          "column": "alcalinidad",
+          "raw": "115,0",
+          "reason": "Falta unidad"
+        },
+        {
+          "number": 1,
+          "page": 2,
+          "column": "As~sm-3120b",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 1,
+          "page": 2,
+          "column": "As-d~sm-3120b",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 2,
+          "page": 2,
+          "column": "As~sm-3120b",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 2,
+          "page": 2,
+          "column": "As-d~sm-3120b",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 3,
+          "page": 2,
+          "column": "As~sm-3120b",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 3,
+          "page": 2,
+          "column": "As-d~sm-3120b",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 4,
+          "page": 2,
+          "column": "As~sm-3120b",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 4,
+          "page": 2,
+          "column": "As-d~sm-3120b",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 1,
+          "page": 3,
+          "column": "As",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 1,
+          "page": 3,
+          "column": "As-d",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 2,
+          "page": 3,
+          "column": "As",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 2,
+          "page": 3,
+          "column": "As-d",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 3,
+          "page": 3,
+          "column": "As",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 3,
+          "page": 3,
+          "column": "As-d",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 4,
+          "page": 3,
+          "column": "As",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 4,
+          "page": 3,
+          "column": "As-d",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 1,
+          "page": 4,
+          "column": "Hg",
+          "raw": "**",
+          "reason": "Suspendido"
+        },
+        {
+          "number": 1,
+          "page": 4,
+          "column": "Se",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 1,
+          "page": 4,
+          "column": "Cl-",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 1,
+          "page": 4,
+          "column": "SO4-2",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 2,
+          "page": 4,
+          "column": "Hg",
+          "raw": "**",
+          "reason": "Suspendido"
+        },
+        {
+          "number": 2,
+          "page": 4,
+          "column": "Se",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 2,
+          "page": 4,
+          "column": "Cl-",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 2,
+          "page": 4,
+          "column": "SO4-2",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 3,
+          "page": 4,
+          "column": "Hg",
+          "raw": "**",
+          "reason": "Suspendido"
+        },
+        {
+          "number": 3,
+          "page": 4,
+          "column": "Se",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 3,
+          "page": 4,
+          "column": "Cl-",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 3,
+          "page": 4,
+          "column": "SO4-2",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 4,
+          "page": 4,
+          "column": "Hg",
+          "raw": "**",
+          "reason": "Suspendido"
+        },
+        {
+          "number": 4,
+          "page": 4,
+          "column": "Se",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 4,
+          "page": 4,
+          "column": "Cl-",
+          "raw": "*",
+          "reason": "En proceso"
+        },
+        {
+          "number": 4,
+          "page": 4,
+          "column": "SO4-2",
+          "raw": "*",
+          "reason": "En proceso"
+        }
+      ]
+    }
+  ]
+}

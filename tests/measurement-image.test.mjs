@@ -163,10 +163,10 @@ test('La ronda sin hora mantiene el turno en el PNG y el enlace de riego', async
   await draw(display('siss', 'mnx'))
   check('0,582 mg/L', 'ok')
   const preliminary = await draw(display('dga', 'mn', 'RM-LA'))
-  check('32,400 mg/L', 'high')
+  check('1,370 mg/L', 'high')
   assert.match(
     preliminary.text,
-    /Preliminar.*14:50 h.*32,400.*Muestra 2.*429\/26/,
+    /Preliminar.*14:28 h.*1,370.*Muestra 4.*439\/26/,
   )
 })
 

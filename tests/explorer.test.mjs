@@ -469,7 +469,7 @@ test('Los preliminares 429 y 430 conservan los siete puntos, el método y la cen
   const { verdict } = await vite.ssrLoadModule('/src/explorer/verdict.ts')
   const points = studies
     .find((s) => s.id === 'dga')
-    .points.filter((p) => p.preliminary)
+    .points.filter((p) => p.preliminary && /DGA (429|430)\/26 /.test(p.source))
   assert.equal(points.length, 241)
   assert.equal(points.filter((p) => p.limit !== null).length, 57)
   assert.equal(
@@ -537,11 +537,58 @@ test('Los preliminares 429 y 430 conservan los siete puntos, el método y la cen
     ],
   )
   assert.equal(arsenic[1].value, null)
-  const display = open('?estudio=dga&punto=RM-LA&parametro=mn').display
+  const display = open(
+    '?estudio=dga&punto=RM-LA&parametro=mn&fecha=2026-12-19',
+  ).display
   assert.equal(display.selected.raw, '32,400')
   assert.match(verdict(display).detail, /Preliminar/)
   assert.equal(
     open('?estudio=nsca&punto=RM-LA').display.selected.day,
     '2026-12-17',
   )
+})
+
+test('La DGA suma 18 muestras sin mezclar la toma, la emisión ni las fracciones', () => {
+  const dga = studies.find((s) => s.id === 'dga')
+  const rows = dga.points.filter(
+    (p) => p.preliminary && /DGA (428|43[1239]|440)\/26 /.test(p.source),
+  )
+  assert.equal(rows.length, 586)
+  assert.equal(rows.filter((p) => p.limit !== null).length, 184)
+  assert.equal(new Set(rows.map((p) => p.url.split('#')[0] + p.sample)).size, 18)
+  assert(rows.every((p) => p.dateLabel === 'Emitido' && p.day < p.published))
+  assert(rows.every((p) => !p.raw.includes('*') && p.parameter !== 'alcalinidad'))
+  const latest = open('?estudio=dga&punto=RM-LA&parametro=mn').display
+  assert.equal(latest.selected.raw, '1,370')
+  assert.equal(latest.selected.time, '14:28')
+  assert.equal(latest.selected.sample, 'Muestra 4')
+  assert.equal(latest.selected.published, '2026-12-28')
+  assert.equal(latest.reference.value, 0.2)
+  assert.match(latest.selected.url, /439-26\.pdf#page=3$/)
+  const dissolved = open('?estudio=dga&punto=RM-LA&parametro=mnd').display
+  assert.equal(dissolved.selected.raw, '1,350')
+  assert.equal(dissolved.reference, undefined)
+  for (const [site, dates, total] of [
+    ['MP-CO', [18, 21, 22], ['0,478', '3,790', '0,649']],
+    ['MP-ZA', [18, 21, 22], ['0,436', '1,980', '0,614']],
+    ['MP-EM', [18, 21, 22], ['0,427', '3,840', '0,746']],
+    ['MA-06', [21], ['1,340']],
+    ['Puente Lo Gallardo', [22], ['0,855']],
+    ['Maipo en Naltahua', [22], ['0,339']],
+    ['DGA-SF', [22], ['6,610']],
+  ]) {
+    const mn = rows.filter((p) => p.site === site && p.parameter === 'mn')
+    assert.deepEqual(mn.map((p) => p.day), dates.map((day) => '2026-12-' + day))
+    assert.deepEqual(mn.map((p) => p.raw), total)
+    assert(mn.every((p) => p.ld === 0.007 && p.url.endsWith('#page=3')))
+  }
+  const at = (site, param) =>
+    rows.find((p) => p.site === site && p.parameter === param && p.day === '2026-12-22')
+  assert.equal(at('MP-ZA', 'co').value, 0.007)
+  assert.equal(at('MP-ZA', 'cod').value, null)
+  assert.equal(at('MP-ZA', 'cod').limit, 0.007)
+  assert.match(at('MP-ZA', 'mn').note, /cabecera incompleta/)
+  assert.match(rows.find((p) => p.site === 'MA-06').note, /No precisa el cauce/)
+  assert.match(rows.find((p) => p.source.includes('428/26') && p.parameter === 'cu').url, /#page=2$/)
+  assert.match(at('MP-CO', 'cu').url, /#page=3$/)
 })
