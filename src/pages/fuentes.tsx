@@ -63,6 +63,11 @@ import {
   gatesResolution,
   governmentUpdate26,
   healthUpdate26,
+  deisWater,
+  deisAnnouncement,
+  dgaHistory,
+  dgaHistoryNote,
+  gatesReopening,
   dgaDecember29,
   dgaLab,
   dgaCampaigns,
@@ -307,6 +312,83 @@ export function sourceSections(data: Snapshot): [string, React.ReactNode][] {
         <Source href={dgaLab}>DGA · Informes de laboratorio</Source>
         <br />
         <Source href="/data/dga.json">DGA hasta el 10 dic · JSON</Source>
+      </>,
+    ],
+    [
+      'Consulta histórica del Minsal y la DGA',
+      <>
+        <p>
+          En el tablero del Minsal puedes comparar la calidad del agua antes y
+          después del 25 de noviembre de 2026. Elige el lugar, el tipo de agua y
+          el parámetro. Los resultados son preliminares.
+        </p>
+        <Source href={deisWater}>Abrir el tablero del Minsal · DEIS</Source>
+        <br />
+        <Source href={deisWater + '#graficas'}>Ver gráficos por parámetro</Source>
+        <br />
+        <Source href={deisWater + '#descargas'}>
+          Descargar el CSV en el tablero
+        </Source>
+        <h3 className="mt-5">¿Qué incluye el tablero?</h3>
+        <p>
+          Lo consultamos el 29 de diciembre de 2026 a las 20:11 h de Chile.
+          De 255.002 resultados históricos, 2.555 corresponden al período que
+          comienza el 25 de noviembre. Son 139 muestras tomadas entre el 26 de
+          noviembre y el 27 de diciembre. Una muestra puede tener varios
+          análisis.
+        </p>
+        <p>
+          La DGA aporta 1.614 resultados hasta el 22 de diciembre. Las seremis
+          de Salud de las regiones Metropolitana y de Valparaíso aportan 941
+          hasta el 27. Separa el agua superficial y de riego del agua potable y
+          del agua de mar. En 741 resultados, «&lt;» significa que el valor está
+          por debajo del límite informado. El valor exacto se desconoce.
+        </p>
+        <h3 className="mt-5">¿Por qué no los sumamos a Mediciones?</h3>
+        <p>
+          Parte de esos datos ya está en el sitio. En el río Maipo coinciden
+          62 resultados del 22 de diciembre en Cabimbao y Puente Lo Gallardo.
+          El tablero usa identificadores propios y omite la hora, el laboratorio
+          y el certificado. Sin esos datos podríamos contar dos veces la misma
+          muestra. La alcalinidad sigue pendiente porque falta la unidad en el
+          informe de la DGA.
+        </p>
+        <Source
+          href={
+            dgaLab + 'api/informes/Informe%20de%20ensayo%20433-26.pdf#page=1'
+          }
+        >
+          DGA · Informe preliminar 433/26, pp. 1 a 4
+        </Source>
+        <h3 className="mt-5">Una diferencia en Los Almendros</h3>
+        <p>
+          Para el 17 de diciembre en el río Mapocho, la DGA publicó una
+          turbiedad de 8.646,0 NTU a las 11:05 h. El tablero del Minsal indica
+          86,46 NTU sin hora (DGA-M14991). No consta una rectificación ni
+          sabemos si es la misma toma. Conservamos el valor del informe de la DGA.
+        </p>
+        <a
+          className="link"
+          href="/mediciones?estudio=laboratorio&punto=RM-LA&parametro=turb&fecha=2026-12-17&hora=11%3A05"
+        >
+          Ver la turbiedad en Los Almendros
+        </a>
+        <br />
+        <Source
+          href={
+            dgaLab + 'api/informes/Informe%20de%20ensayo%20423-26.pdf#page=1'
+          }
+        >
+          DGA · Informe 423/26, p. 1
+        </Source>
+        <h3 className="mt-5">Otras fuentes oficiales</h3>
+        <Source href={deisAnnouncement}>
+          Minsal · Presentación del tablero, 29 dic
+        </Source>
+        <br />
+        <Source href={dgaHistory}>DGA · Visor histórico de calidad del agua</Source>
+        <br />
+        <Source href={dgaHistoryNote}>DGA · Monitoreo del Mapocho, 29 dic</Source>
       </>,
     ],
     [
@@ -752,6 +834,14 @@ export function sourceSections(data: Snapshot): [string, React.ReactNode][] {
         </Source>
         <br />
         <Source href={gates}>DGA · Comunicado del 20 dic 2026</Source>
+        <p>
+          La resolución 2469 dejó sin efecto la orden de cierre desde el 25 de
+          diciembre. Esa fecha no precisa cuándo abrió cada compuerta ni
+          acredita que se haya retomado la captación de agua para potabilizar.
+        </p>
+        <Source href={gatesReopening}>
+          DGA RMS · Resolución exenta N.º 2469, p. 2, puntos 1 y 2
+        </Source>
         <h3 className="mt-5">Alimentos y otras redes de monitoreo</h3>
         <p>
           El pH, caudal y color no sustituyen los análisis de metales. La
@@ -1024,6 +1114,7 @@ export default function Sources({
           {items.map(([title, content], i) => {
             const Icon = [
               LibraryBig,
+              FileClock,
               Scale,
               FileClock,
               ScrollText,
@@ -1039,6 +1130,7 @@ export default function Sources({
             const archive =
               i === 0 ||
               i === items.length - 1 ||
+              title === 'Consulta histórica del Minsal y la DGA' ||
               title === 'Recorrido en 3D' ||
               title === 'Los Bronces y la fiscalización' ||
               title === 'Agua potable, riego y alimentos'

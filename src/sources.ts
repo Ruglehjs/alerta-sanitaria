@@ -34,6 +34,15 @@ export const waterCharts =
   'https://www.siss.gob.cl/589/articles-24075_GraficosAA.pdf?ts=1798379871'
 export const dgaCampaigns =
   'https://dga.mop.gob.cl/direccion-general-de-aguas-del-mop-ha-estado-desplegada-en-terreno-por-contingencia-de-los-bronces/'
+export const deisWater =
+  'https://repositoriodeis.minsal.cl/Publicaciones/vigilancia_calidad_de_aguas.html'
+export const deisAnnouncement =
+  'https://www.minsal.cl/minsal-habilita-plataforma-de-datos-intersectoriales-estandarizados-con-la-calidad-del-agua-del-rio-mapocho/'
+export const dgaHistory = 'https://snia.mop.gob.cl/calidad-de-las-aguas/'
+export const dgaHistoryNote =
+  'https://dga.mop.gob.cl/datos-publicos-de-monitoreos-de-calidad-de-aguas-de-la-dga-permiten-comparar-niveles-actuales-e-historicos-de-rio-mapocho/'
+export const gatesReopening =
+  'https://dga.mop.gob.cl/uploads/sites/13/2026/12/Copia-de-res-ex-2469.pdf#page=2'
 export const dgaLab = 'https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/'
 // En el cliente solo se necesitan los enlaces a los originales.
 export const dgaDecember29 = [428, 431, 432, 433, 439, 440].map((number) => ({

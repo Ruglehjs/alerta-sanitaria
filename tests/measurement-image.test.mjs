@@ -137,6 +137,15 @@ function check(text, tone) {
   )
 }
 
+test('La turbiedad del informe 423 conserva la discrepancia al compartir', async () => {
+  const d = display('laboratorio', 'turb', 'RM-LA')
+  assert.equal(d.selected.day, '2026-12-17')
+  assert.equal(d.selected.raw, '8646,0')
+  const labels = await draw(d)
+  assert.match(labels.text, /La DGA y el Minsal difieren/)
+  assert(calls.some((c) => c.text === 'La DGA y el Minsal difieren'))
+})
+
 test('La ronda sin hora mantiene el turno en el PNG y el enlace de riego', async () => {
   const d = selectData(studies, {
     study: 'anam',

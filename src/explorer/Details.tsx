@@ -460,6 +460,11 @@ export function Sources({
         )}
         <div className="ex-links">
           <a href="/cronologia">Cronología</a>
+          {study.area !== 'captacion' && (
+            <a href="/fuentes?seccion=consulta-historica-del-minsal-y-la-dga">
+              Consulta histórica del Minsal y la DGA
+            </a>
+          )}
           <a href="/fuentes">Fuentes y datos pendientes →</a>
         </div>
       </details>

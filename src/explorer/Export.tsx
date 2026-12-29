@@ -180,6 +180,7 @@ export function measurementSummary(display: Display) {
         ? 'El límite de riego corresponde al total'
         : (guide ?? 'Sin límite aplicado')
   const result = (p: Reading) => {
+    const status = verdict(display, p)
     return [
       p.time ? p.time + ' h' : p.slot && p.slot + ' sin hora publicada',
       agencyPair(display) &&
@@ -187,7 +188,7 @@ export function measurementSummary(display: Display) {
           ? agencyColumn(p.parameter)
           : parameterName(p.parameter)),
       pretty(p),
-      guide && verdict(display, p).title,
+      (guide || status.disputed) && status.title,
       p.limit !== null && 'Valor exacto desconocido',
       p.sample,
       p.source,

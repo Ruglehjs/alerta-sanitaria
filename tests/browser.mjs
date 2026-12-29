@@ -1463,9 +1463,13 @@ async function checkInterface() {
         await p
           .getByRole('link', { name: 'SISS · Planilla original XLSX' })
           .waitFor()
-        await p
-          .getByRole('link', { name: /DGA RMS · Resolución exenta/ })
-          .waitFor()
+        for (const number of [2425, 2469]) {
+          const name = new RegExp('DGA RMS · Resolución exenta N.º ' + number)
+          await p.getByRole('link', { name }).waitFor()
+        }
+        await btn('Consulta histórica del Minsal y la DGA').press('Enter')
+        await p.getByRole('link', { name: /Abrir el tablero del Minsal/ }).waitFor()
+        await p.getByRole('link', { name: /Ver la turbiedad/ }).waitFor()
       }
       if (name === 'Noticias') {
         await p.emulateMedia({ reducedMotion: 'no-preference' })
