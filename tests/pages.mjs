@@ -976,6 +976,11 @@ test('San Enrique mantiene su fuente y sus horas fuera de las series de laborato
   )
   assert.match(sources, /B014_[^"]+pdf#page=1"/)
   assert.match(words(sources), /dos enlaces de Las Condes.*muestras distintas/)
+  assert.match(words(sources), /41 informes.*18 muestras.*586 resultados.*184 llevan/)
+  const latestDga = parse('data/dga-2026-12-29.json')
+  assert.equal(latestDga.reports.length, 6)
+  for (const r of latestDga.reports) assert(sources.includes(r.pdf))
+  assert(sources.includes('/data/dga-2026-12-29.json'))
   assert.match(words(sources), /35 informes.*429.26.*430.26.*241 resultados.*57 llevan el signo/)
   assert.match(words(food), /36 productores.*18 hectáreas/)
   assert.match(

@@ -5,6 +5,7 @@ import { mapocho } from '@/components/MapochoReport'
 import { date, ficha, health, hour, sma, standard } from '@/data'
 import {
   alertDecree,
+  dgaDecember29,
   dgaLab,
   governmentUpdate25,
   governmentUpdate26,
@@ -301,9 +302,15 @@ export function StudyNotes() {
             <article>
               <h3>DGA · Seguimiento del derrame y control de la norma</h3>
               <p>
-                La DGA agregó siete muestras al seguimiento del derrame. Tomó
-                cinco el 19 de diciembre en la cuenca del Mapocho y dos el 20 en
-                el Maipo. Los informes son preliminares.
+                En Los Almendros, la DGA midió 1,370 mg/L de manganeso total
+                el 22 de diciembre a las 14:28 h. Supera los 0,20 mg/L de
+                referencia para riego. Es una muestra del río. El informe
+                439/26 es preliminar.
+              </p>
+              <p>
+                Los seis informes nuevos del índice consultado el 29 reúnen 18
+                muestras del 18, 21 y 22. Se conservan las cinco del 19 en la
+                cuenca del Mapocho y las dos del 20 en el Maipo.
               </p>
               <p>
                 El informe 418/26 contiene siete muestras del 15 de diciembre
@@ -313,11 +320,17 @@ export function StudyNotes() {
                 toma.
               </p>
               <div className="studyLinks">
-                {preliminaryDga.reports.map((r) => (
+                {[...dgaDecember29, ...preliminaryDga.reports].map((r) => (
                   <Source key={r.report} href={r.pdf}>
                     Informe {r.report}
                   </Source>
                 ))}
+                <a
+                  className="link"
+                  href="/mediciones?estudio=dga&punto=RM-LA&parametro=mn&fecha=2026-12-22&hora=14%3A28"
+                >
+                  Ver la toma del 22 en Los Almendros
+                </a>
                 <Source href={studyDocuments.spill}>Informe 418/26</Source>
                 <Source href={studyDocuments.maipo}>Informe 423/26</Source>
                 <Source href={dgaLab}>Laboratorio Ambiental DGA</Source>

@@ -35,6 +35,11 @@ export const waterCharts =
 export const dgaCampaigns =
   'https://dga.mop.gob.cl/direccion-general-de-aguas-del-mop-ha-estado-desplegada-en-terreno-por-contingencia-de-los-bronces/'
 export const dgaLab = 'https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/'
+// En el cliente solo se necesitan los enlaces a los originales.
+export const dgaDecember29 = [428, 431, 432, 433, 439, 440].map((number) => ({
+  report: number + '/26',
+  pdf: dgaLab + 'api/informes/Informe%20de%20ensayo%20' + number + '-26.pdf',
+}))
 export const letter21 = sma + '2071300009408'
 export const gates =
   'https://dga.mop.gob.cl/dga-ordena-el-cierre-de-bocatomas-del-rio-san-francisco-y-de-cauces-canales-o-sistemas-que-reciben-sus-aportes/'
