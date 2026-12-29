@@ -48,6 +48,8 @@ def registry(catalog=None):
     for river in cases:
         for hito in river['hitos']:
             refs[public(hito['url'])].add(river['id'])
+    for url in rules['journey']:
+        refs[public(url)].add('mapocho')
     for name in ['pending', 'followup']:
         for url, ids in rules[name].items():
             refs[public(url)].update(ids)

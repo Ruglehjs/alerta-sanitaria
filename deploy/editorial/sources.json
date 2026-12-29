@@ -39,6 +39,11 @@
       "mapocho",
       "los bronces",
       "estero san francisco",
+      "rio san francisco",
+      "quebrada la disputada",
+      "plomito y dolores",
+      "paso marchant",
+      "planta de catodos san francisco",
       "yerba loca",
       "los almendros",
       "san enrique",
@@ -105,6 +110,15 @@
       "planta valdivia",
       "humedal carlos anwandter"
     ]
+  },
+  "journey": {
+    "https://snifa.sma.gob.cl/General/Descargar/1104458097": ["bronces", "catodos", "muro", "camara", "neutralizacion"],
+    "https://firma.sea.gob.cl/publicaciones/a2/56/2155784408": ["confluencia"],
+    "https://snifa.sma.gob.cl/General/Descargar/1107458100": ["muro", "camara", "neutralizacion"],
+    "https://snifa.sma.gob.cl/General/Descargar/2071200009400": ["san-francisco", "perez-caldera", "paso-marchant", "yerba-loca", "mapocho", "san-enrique"],
+    "https://snifa.sma.gob.cl/General/DescargarInformeSeguimiento/1090365": ["san-francisco", "paso-marchant", "yerba-loca", "mapocho"],
+    "https://services1.arcgis.com/OyjvVdFTl5hfSdX3/arcgis/rest/services/Catastro_Relaves_Dashboard/FeatureServer/31": ["perez-caldera"],
+    "https://www.diariooficial.interior.gob.cl/publicaciones/2026/01/16/44350/01/2752608.pdf": ["mapocho"]
   },
   "monitors": {
     "https://mapas2.mop.gob.cl/calidad_agua_historico.zip": "zip",

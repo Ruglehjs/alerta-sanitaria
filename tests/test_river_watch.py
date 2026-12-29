@@ -5,7 +5,7 @@ from datetime import date
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 
 from deploy.editorial import river_watch as watch
@@ -30,6 +30,58 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual(result['references'][a['pdf']], ['mapocho'])
         self.assertEqual(result['references'][b['pdf']], ['maipo'])
         self.assertNotIn('mapocho', result['lastSample'])
+
+    def test_homepage_keeps_each_station_and_the_intake_separate(self):
+        def batch(day, *stations):
+            return dict(day=day, document='doc-' + day, samples=[
+                dict(station=station, sample=day + station) for station in stations])
+
+        edition = {
+            'path': '/',
+            'actualidad': {
+                'caso': dict(fecha='2026-12-26', titulo='Caso', fuente='Medio'),
+                'medicion': dict(fecha='2026-12-28', titulo='Bocatoma San Enrique',
+                                fuente='SISS', href='https://example.org/ignorar'),
+            },
+            'journeyData': {'batches': [
+                batch('2026-12-27', 'SF-AYL', 'RM-LA'),
+                batch('2026-12-23', 'YL-ASF', 'SF-AYL', 'otro'),
+            ]},
+        }
+        ed = Mock()
+        ed.get.return_value = ('<script id="initial" type="application/json">'
+                               + json.dumps(edition) + '</script>', {})
+        actual = watch.check_home(ed)
+        ed.get.assert_called_once_with(ed.listing_opener.return_value, watch.HOME, 2 * watch.MB)
+        self.assertEqual(actual['estado'], 'ok')
+        self.assertEqual(actual['caso']['fecha'], '2026-12-26')
+        self.assertEqual(actual['medicion']['fecha'], '2026-12-28')
+        self.assertNotIn('href', actual['medicion'])
+        stations = actual['estaciones']
+        self.assertEqual(stations['RM-LA']['fecha'], '2026-12-27')
+        self.assertEqual(stations['SF-AYL']['documento'], 'doc-2026-12-27')
+        self.assertEqual(stations['YL-ASF']['fecha'], '2026-12-23')
+        self.assertNotEqual(stations['SF-AYL']['parada'], stations['YL-ASF']['parada'])
+        self.assertNotIn('otro', stations)
+        self.assertEqual(actual['faltantes'], ['SF-PMS', 'SF-VTO'])
+        ed.get.return_value = ('<html>sin edición</html>', {})
+        self.assertEqual(watch.check_home(ed)['estado'], 'pendiente')
+        ed.get.side_effect = TimeoutError()
+        self.assertNotIn('estaciones', watch.check_home(ed))
+
+    def test_sources_cover_the_tour_and_leave_the_portal_out_of_originals(self):
+        root = Path(__file__).resolve().parents[1]
+        cameras = json.loads((root / 'src/recorrido/encuadres.json').read_bytes())
+        index = registry()
+        data = dict(turn=[], updates=[], failed=[], queued=0, inicio={'estado': 'pendiente'})
+        context = watch.context(data, index, {})
+        documents = context['fuentesDelRecorrido']
+        self.assertEqual({name for names in documents.values() for name in names}, set(cameras))
+        self.assertTrue(all(index['references'][url] == ['mapocho'] for url in documents))
+        self.assertNotIn(watch.HOME, index['references'])
+        self.assertEqual(context['inicio'], data['inicio'])
+        self.assertEqual(watch.rivers('Conducción desde la quebrada La Disputada'), ['mapocho'])
+        self.assertEqual(watch.rivers('Muestra en Paso Marchant'), ['mapocho'])
 
     def test_registry_contains_only_reviewed_river_ids(self):
         index = registry()

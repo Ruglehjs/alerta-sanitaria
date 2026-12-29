@@ -8,7 +8,7 @@ import unicodedata
 import xml.etree.ElementTree as ET
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from http.client import HTTPException
 from io import BytesIO
 from math import isfinite
@@ -30,6 +30,11 @@ DGA = 'https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/'
 SSA = 'https://api-ssa.sma.gob.cl/api/v1/'
 MB = 1024**2
 RULES = CONFIG['rivers']
+HOME = 'https://alertasanitaria.cl/'
+STATIONS = {
+    'SF-VTO': 'san-francisco', 'SF-PMS': 'paso-marchant',
+    'SF-AYL': 'yerba-loca', 'YL-ASF': 'yerba-loca/yl-asf', 'RM-LA': 'mapocho',
+}
 PROMPT = """
 Cada cambio de rios pertenece a un cauce de Chile. Revisa los avisos regionales y contrasta los
 originales con los antecedentes de main y la última edición pública de ese río. Haz al menos dos
@@ -40,6 +45,13 @@ Aconcagua. En Cruces contrasta planilla y certificado del Centro EULA. En Estrec
 efluentes, en Loa el embalse de cada estación y en Maipo el pozo de los puntos del río.
 En el Mapocho distingue las estimaciones del simulador de la USACH, los análisis del CR2 y las
 revisiones de la UDP de las mediciones directas. Revisa por separado fecha de nota y difusión.
+rios.inicio es una copia para cotejar, nunca una fuente original. Compara por separado la noticia
+del caso y la toma más reciente con sus originales. Las dos secciones se derivan de Noticias y
+Mediciones. No dupliques un documento como noticia. Cada parada del recorrido conserva la fecha
+de su estación. Separa SF-AYL de YL-ASF y Los Almendros de captación, riego, red y alimentos.
+Busca también rectificaciones sobre La Disputada, los rebalses, la conducción y Pérez Caldera.
+Si cambia una obra, un cauce o una ubicación, indica en pending la parada, el documento y la
+página o plano que requieren cotejo. No deduzcas contaminación ni coordenadas del dibujo en 3D.
 Usa el identificador exacto de río en cada propuesta y medición. Solo mapocho corresponde a la
 portada. Para noticias de otro río identifica documento y párrafo o página en evidence. Registra
 posibles hitos en history con fecha del hecho, institución, acción, publicación, URL y página.
@@ -404,11 +416,50 @@ def monitor(ed, root, state, registry, old, *, seconds=105, factory=PublicReader
             'backlog': pending, 'updates': [{'url': url, **item} for url, item in attention]}
 
 
+def homepage(html):
+    """Lectura de Inicio para contrastar el corte vigente sin seguir enlaces del HTML."""
+    match = re.search(r'<script id="initial" type="application/json">([^<]+)</script>', html)
+    if not match:
+        raise ValueError('No se encontró la edición')
+    edition = json.loads(match[1])
+    if edition['path'] != '/':
+        raise ValueError('Se esperaba la portada del Mapocho')
+    out = {}
+    for name in ('caso', 'medicion'):
+        item = edition['actualidad'].get(name)
+        if item:
+            out[name] = {'fecha': date.fromisoformat(item['fecha']).isoformat(),
+                         'titulo': item['titulo'][:200], 'fuente': item['fuente'][:140]}
+    stations = {}
+    for batch in edition['journeyData']['batches']:
+        day = date.fromisoformat(batch['day']).isoformat()
+        for sample in batch['samples']:
+            key = sample['station']
+            if key not in STATIONS or day <= stations.get(key, {}).get('fecha', ''):
+                continue
+            stations[key] = {'fecha': day, 'documento': str(batch['document'])[:40],
+                             'muestra': sample['sample'][:60], 'parada': STATIONS[key]}
+    if not stations:
+        raise ValueError('Sin estaciones del recorrido')
+    return {**out, 'estaciones': stations, 'faltantes': sorted(STATIONS.keys() - stations.keys())}
+
+
+def check_home(ed):
+    # El dominio propio se consulta por separado. No puede entrar en la lista
+    # de originales admisibles para aprobar una noticia o un dato sanitario.
+    try:
+        body, _ = ed.get(ed.listing_opener(urlsplit(HOME).hostname), HOME, 2 * MB)
+        return {**homepage(body), 'estado': 'ok', 'consulta': stamp()}
+    except (OSError, HTTPException, ValueError, TypeError, KeyError, AttributeError, RecursionError) as exc:
+        return {'estado': 'pendiente', 'detalle': type(exc).__name__, 'consulta': stamp()}
+
+
 def record(ed, root, state):
     index = json.loads(INDEX.read_bytes())
     file = root / 'fuentes-rios.json'
     before = json.loads(file.read_bytes()) if file.is_file() else {}
     result = monitor(ed, root, state, index, before)
+    result['inicio'] = check_home(ed)
     # Guardar aun si posteriormente falla Git o el modelo.
     retain_review(root / 'originales', 'monitor', result)
     ed.save(file, result)
@@ -417,6 +468,8 @@ def record(ed, root, state):
 
 def context(data, registry, repo):
     return {'turno': data['turn'], 'cauces': registry['rivers'],
+            'inicio': data.get('inicio', {'estado': 'pendiente'}),
+            'fuentesDelRecorrido': CONFIG['journey'],
             'ultimaMuestraEnCotejo': registry['lastSample'],
             'cambios': data['updates'][:24], 'fallos': data['failed'][:14],
             'antecedentes': repo.get('regional', {}), 'pendientes': data['queued']}
@@ -461,7 +514,6 @@ def add_schema(schema, record):
 
 def review(root, result, history, findings, repo, data, known, today, canonical):
     """Nada numérico sale de la cola privada. Las noticias pasan por el circuito de doble revisión."""
-    from datetime import date
     checked = set(known)
     checked.update(canonical(url) for url in data.get('checked', []))
     valid = []
