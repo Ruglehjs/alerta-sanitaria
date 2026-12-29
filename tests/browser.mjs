@@ -1776,9 +1776,15 @@ async function checkInterface() {
       const countAnimations = () =>
         hero.evaluate((el) => el.getAnimations({ subtree: true }).length)
       assert.equal(await countAnimations(), 0)
+      await hero.evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
       const position = await p.locator('.weekPlot').boundingBox()
+      // En equipos con renderizado por software la animación puede terminar
+      // entre las dos llamadas a Chrome. Conservar el primer cuadro para medirlo.
+      const pause = await p.addStyleTag({
+        content: '.hero * { animation-play-state: paused !important }',
+      })
       await p.emulateMedia({ reducedMotion: 'no-preference' })
-      const entry = await hero.evaluate(async (el) => {
+      const entry = await hero.evaluate(async (el, pause) => {
         const reading = el.querySelector('.heroReading')
         const start = Number(getComputedStyle(reading).opacity)
         const items = el.getAnimations({ subtree: true })
@@ -1791,11 +1797,14 @@ async function checkInterface() {
           return Math.abs(box.top + box.height / 2 - base) < 1
         })
         const durations = items.map((a) => a.effect.getComputedTiming().endTime)
+        pause.remove()
         if (durations.every(Number.isFinite))
           await Promise.all(items.map((a) => a.finished))
-        return { start, durations, onAxis, points: points.length }
-      })
+        const trace = items.some((a) => a.animationName === 'riseTrace')
+        return { start, durations, onAxis, points: points.length, trace }
+      }, pause)
       assert(entry.start >= 0.8)
+      assert(entry.trace)
       assert(entry.onAxis)
       assert.equal(entry.points, await hero.locator('.weekGuide i').count())
       assert(entry.durations.length && entry.durations.every(Number.isFinite))
