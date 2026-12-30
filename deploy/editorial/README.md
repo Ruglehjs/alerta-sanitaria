@@ -42,6 +42,12 @@ journalctl -u alerta-sanitaria-editorial.service -n 8 --no-pager
 
 En el directorio privado del servicio, `fuentes-rios.json` registra las consultas y `revision-rios.json` conserva el cotejo. La cola `originales` se incorpora al [archivo de PostgreSQL](../database/README.md) en el turno de la base. Si falla una fuente, revisar su última copia, la fecha del documento y cualquier diferencia de edición. Solo una descarga íntegra sustituye a otra como último original disponible.
 
+## Pruebas de la interfaz
+
+La [selección de pruebas](../../scripts/qa-scope.mjs) mantiene el recorrido completo en la solicitud y en el desarrollo local. Al integrar en `main`, solo se abrevia el recorrido del navegador si GitHub confirma que la última ejecución de la solicitud aprobó el mismo árbol de archivos para el segundo padre del merge. Si la consulta falla, la ejecución fue distinta o el cambio llegó directamente a `main`, se ejecuta el recorrido completo.
+
+En el turno editorial de Linux se aplica el [recorrido breve](../../tests/quick-browser.mjs) únicamente si el servicio de pruebas tiene preparado un cambio exclusivo de `src/reports.ts`. Cubre paginación de noticias, Atrás, Mediciones y Fuentes en móvil y escritorio. La revisión editorial, el análisis estático, la compilación, las pruebas de datos y la comprobación de lo publicado se mantienen.
+
 ## Tiempo de entrega de noticias aprobadas
 
 El 27 de diciembre de 2026 a las 13:26 de Chile, systemd interrumpió la entrega tras dos minutos. El dictamen y las pruebas habían terminado bien. La descarga de un repositorio nuevo puede superar ese tiempo. El registro de esa ejecución no identifica el comando interrumpido.

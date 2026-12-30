@@ -56,6 +56,9 @@ if (
 )
   throw Error('El servidor devolvió otra revisión')
 const live = { ...JSON.parse(snapshot), checkedAt: revision.checkedAt }
+// El resumen del tablero es independiente del catálogo de mediciones de la SMA.
+if (release && process.env.ALERTA_DEIS)
+  live.deis = JSON.parse(process.env.ALERTA_DEIS)
 if (
   createHash('sha256').update(snapshot).digest('hex') !== revision.version ||
   !Number.isFinite(Date.parse(live.checkedAt)) ||

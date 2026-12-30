@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from urllib.error import HTTPError, URLError
 from pathlib import Path
 from unittest.mock import patch
 
@@ -44,6 +45,43 @@ class Pages(unittest.TestCase):
                 pages.cycle(self.home)
             publish.assert_not_called()
         self.assertEqual(pages.checked(self.data)[1], self.revision)
+
+    def test_offline_source_defers_the_turn_without_upload_or_fresh_timestamp(self):
+        for error in [URLError(TimeoutError()), HTTPError('https://snifa.sma.gob.cl/', 404, '', {}, None)]:
+            with self.subTest(error=error), patch.object(pages, 'fetch', side_effect=error), \
+                    patch.object(pages.deis, 'review') as review, patch.object(pages, 'publish') as publish:
+                pages.cycle(self.home)
+                review.assert_called_once_with(self.state)
+                publish.assert_not_called()
+                self.assertEqual(pages.checked(self.data)[1], self.revision)
+
+    def test_invalid_source_does_not_pass_as_a_network_timeout(self):
+        for error in (URLError('certificate error'), ValueError('invalid zip')):
+            with patch.object(pages, 'fetch', side_effect=error), patch.object(pages, 'publish') as publish:
+                with self.assertRaises(type(error)):
+                    pages.cycle(self.home)
+                publish.assert_not_called()
+
+    def test_secondary_source_can_fail_independently_of_snifa(self):
+        with patch.object(pages, 'run'), patch.object(pages.deis, 'download', side_effect=TimeoutError()), \
+                patch.object(pages, 'publish') as publish:
+            pages.cycle(self.home)
+            publish.assert_called_once()
+            self.assertIsNone(pages.deis.previous(self.state))
+
+    def test_parallel_verification_still_rejects_an_inconsistent_csv(self):
+        dist = self.home / 'dist'
+        shutil.copytree(self.data, dist / 'data')
+        (dist / 'api').mkdir()
+        (dist / 'api/revisar').write_bytes(b'api')
+        (dist / 'index.html').write_bytes(b'html')
+
+        def read(site, name, limit):
+            return b'wrong' if name.endswith('.csv') else (dist / (name or 'index.html')).read_bytes()
+
+        with patch.object(pages, 'public_file', side_effect=read):
+            with self.assertRaisesRegex(ValueError, 'mediciones.csv'):
+                pages.verify(dist)
 
     def test_mixed_versions_are_rejected(self):
         revision = {**self.revision, 'version': '0' * 64}

@@ -155,6 +155,7 @@ export function render(
       page === 'zona' ? 1 : page === 'rio' ? 12 : snapshot.batches.length
     props.data = {
       checkedAt: snapshot.checkedAt,
+      ...(page === 'fuentes' && snapshot.deis ? { deis: snapshot.deis } : {}),
       batches: snapshot.batches.slice(-count).map((b) => ({
         ...b,
         samples:

@@ -329,21 +329,43 @@ export function sourceSections(data: Snapshot): [string, React.ReactNode][] {
         <Source href={deisWater + '#descargas'}>
           Descargar el CSV en el tablero
         </Source>
-        <h3 className="mt-5">¿Qué incluye el tablero?</h3>
-        <p>
-          Lo consultamos el 29 de diciembre de 2026 a las 20:11 h de Chile.
-          De 255.002 resultados históricos, 2.555 corresponden al período que
-          comienza el 25 de noviembre. Son 139 muestras tomadas entre el 26 de
-          noviembre y el 27 de diciembre. Una muestra puede tener varios
-          análisis.
-        </p>
-        <p>
-          La DGA aporta 1.614 resultados hasta el 22 de diciembre. Las seremis
-          de Salud de las regiones Metropolitana y de Valparaíso aportan 941
-          hasta el 27. Separa el agua superficial y de riego del agua potable y
-          del agua de mar. En 741 resultados, «&lt;» significa que el valor está
-          por debajo del límite informado. El valor exacto se desconoce.
-        </p>
+        {data.deis && (
+          <>
+            <h3 className="mt-5">Última consulta automática</h3>
+            <p>
+              {date(data.deis.checkedAt)} a las {hour(data.deis.checkedAt)} h de
+              Chile. El tablero incluye {data.deis.historical.toLocaleString('es-CL')}{' '}
+              resultados históricos. Desde el 25 de noviembre de 2026 hay{' '}
+              {data.deis.results.toLocaleString('es-CL')} resultados de{' '}
+              {data.deis.samples.toLocaleString('es-CL')} muestras. De esos
+              resultados, {data.deis.below.toLocaleString('es-CL')} llevan «&lt;».
+            </p>
+            <p>
+              DGA · {data.deis.dga.toLocaleString('es-CL')} resultados con
+              tomas hasta el {date(data.deis.lastDga)}. Seremis de Salud ·{' '}
+              {data.deis.seremi.toLocaleString('es-CL')} hasta el{' '}
+              {date(data.deis.lastSeremi)}. Las mediciones se revisan por
+              separado antes de incorporarlas al sitio.
+            </p>
+          </>
+        )}
+        <details>
+          <summary>Cotejo del 29 de diciembre de 2026</summary>
+          <p>
+            Lo consultamos el 29 de diciembre de 2026 a las 20:11 h de Chile.
+            De 255.002 resultados históricos, 2.555 corresponden al período que
+            comienza el 25 de noviembre. Son 139 muestras tomadas entre el 26 de
+            noviembre y el 27 de diciembre. Una muestra puede tener varios
+            análisis.
+          </p>
+          <p>
+            La DGA aporta 1.614 resultados hasta el 22 de diciembre. Las seremis
+            de Salud de las regiones Metropolitana y de Valparaíso aportan 941
+            hasta el 27. Separa el agua superficial y de riego del agua potable y
+            del agua de mar. En 741 resultados, «&lt;» significa que el valor está
+            por debajo del límite informado. El valor exacto se desconoce.
+          </p>
+        </details>
         <h3 className="mt-5">¿Por qué no los sumamos a Mediciones?</h3>
         <p>
           Parte de esos datos ya está en el sitio. En el río Maipo coinciden
@@ -363,9 +385,10 @@ export function sourceSections(data: Snapshot): [string, React.ReactNode][] {
         <h3 className="mt-5">Una diferencia en Los Almendros</h3>
         <p>
           Para el 17 de diciembre en el río Mapocho, la DGA publicó una
-          turbiedad de 8.646,0 NTU a las 11:05 h. El tablero del Minsal indica
-          86,46 NTU sin hora (DGA-M14991). No consta una rectificación ni
-          sabemos si es la misma toma. Conservamos el valor del informe de la DGA.
+          turbiedad de 8.646,0 NTU a las 11:05 h. El 29 de diciembre, el tablero
+          del Minsal indicaba 86,46 NTU sin hora (DGA-M14991). No consta una
+          rectificación ni sabemos si es la misma toma. Conservamos el valor del
+          informe de la DGA.
         </p>
         <a
           className="link"

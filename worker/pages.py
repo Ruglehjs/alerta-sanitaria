@@ -1,5 +1,6 @@
 """Publish one validated review to Pages. The server never handles public requests."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import fcntl
 import hashlib
 import json
@@ -7,15 +8,17 @@ import logging
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, build_opener
 
-from worker import edition, refresh
+from worker import deis, edition, refresh
 from worker.originals import snifa_reader
 from worker.refresh import (
     BASE, FILES, PUBLIC, LocalOnly, atomic, check, encode, event, failure, fetch, run, save, to_csv, validate,
@@ -136,12 +139,18 @@ def verify(dist, site=SITE):
     if (dist / 'series/edicion.json').exists():
         files.extend(['series/edicion.json', 'mediciones', 'rios'])
         files.append(probe_file(json.loads((dist / 'series/edicion.json').read_bytes())))
-    for name in files:
+
+    def verify_file(name):
         expected = (dist / (name + '.html' if name in ('mediciones', 'rios') else name)).read_bytes()
         path = '' if name == 'index.html' else name
         allowance = 1024 if site == DOMAIN and name in HTML_CHECKS else 0
         received = public_file(site, path, len(expected) + allowance)
         check(matches_public(site, name, expected, received), name)
+
+    # Primero confirmar el corte. Si sigue en caché, no pedir todos los archivos.
+    verify_file(files[0])
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        list(pool.map(verify_file, files[1:]))
 
 
 def render(data, stage, sha, revision, *, prepare=None):
@@ -152,6 +161,9 @@ def render(data, stage, sha, revision, *, prepare=None):
     env = {key: os.environ[key] for key in ('PATH', 'LANG', 'LC_ALL', 'TZ') if key in os.environ}
     env.update(HOME=str(stage), NODE_ENV='production', ALERTA_COMMIT=sha,
                ALERTA_DATA=str(data), ALERTA_WORK=str(stage), ALERTA_POSTGRES=str(path))
+    report = deis.previous(data.parent)
+    if report:
+        env['ALERTA_DEIS'] = json.dumps(report)
     for command in (['node', 'scripts/pages.mjs'], ['node', '--test', 'tests/pages.mjs']):
         subprocess.run(command, cwd=BASE, env=env, stdin=subprocess.DEVNULL, check=True, timeout=150)
     path.unlink()
@@ -245,6 +257,27 @@ def publish(data, work, state):
         failure('database_confirmation_pending', error)
 
 
+class SourceUnavailable(Exception):
+    pass
+
+
+def scheduled_fetch(document=None):
+    # Solo se aplazan fallos de transporte al leer SNIFA. Mantener como errores
+    # los certificados TLS inválidos, los cambios de formato y las descargas truncadas.
+    try:
+        return fetch(document)
+    except (URLError, TimeoutError, ConnectionError) as exc:
+        if isinstance(exc, HTTPError):
+            if exc.code not in (404, 408, 410, 429, 500, 502, 503, 504):
+                raise
+            exc.close()
+        elif not isinstance(getattr(exc, 'reason', exc), (TimeoutError, ConnectionError, socket.gaierror)):
+            raise
+        event('snifa_deferred', document=document, kind=type(getattr(exc, 'reason', exc)).__name__,
+              status=getattr(exc, 'code', None))
+        raise SourceUnavailable from exc
+
+
 def cycle(home, *, existing=False):
     state = home / 'state'
     data = state / 'data'
@@ -258,7 +291,12 @@ def cycle(home, *, existing=False):
         if existing:
             resume(data, state)
         else:
-            run(data, state, get=snifa_reader(state / "originales", fetch))
+            try:
+                run(data, state, get=snifa_reader(state / "originales", scheduled_fetch))
+            except SourceUnavailable:
+                deis.review(state)
+                return
+            deis.review(state)
         publish(data, home / 'site', state)
 
 

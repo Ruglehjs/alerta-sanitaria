@@ -48,7 +48,21 @@ type Batch = {
   samples: Sample[]
 }
 export type Point = Omit<Batch, 'samples'> & Sample
-export type Snapshot = { batches: Batch[]; checkedAt: string }
+export type Snapshot = {
+  batches: Batch[]
+  checkedAt: string
+  deis?: {
+    checkedAt: string
+    historical: number
+    results: number
+    samples: number
+    below: number
+    dga: number
+    lastDga: string
+    seremi: number
+    lastSeremi: string
+  }
+}
 export const ficha = 'https://snifa.sma.gob.cl/MedidaProvisional/Ficha/536'
 export const sma = 'https://snifa.sma.gob.cl/General/Descargar/'
 export const health =

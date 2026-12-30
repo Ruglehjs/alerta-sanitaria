@@ -11,6 +11,7 @@ import {
   origin,
   paths,
   selectNews,
+  render,
   timelineEntries,
   timelinePageSize,
   publication,
@@ -282,6 +283,21 @@ test('Los hallazgos del ZIP solo aparecen en Aportes y se abren a pedido', () =>
 const edition = publication(parse('data/snapshot.json'))
 const cases = [undefined, ...edition.rivers.cases]
 const chronology = (river) => (river ? '/rios/' + river.id : '') + '/cronologia'
+
+test('Fuentes fecha el resumen automático sin cambiar la hora de la SMA ni la muestra', () => {
+  const snapshot = parse('data/snapshot.json')
+  const checkedAt = parse('data/revision.json').checkedAt
+  const deis = {
+    checkedAt: '2026-12-30T02:21:01Z', historical: 255002, results: 2555, samples: 139,
+    below: 741, dga: 1614, lastDga: '2026-12-22', seremi: 941, lastSeremi: '2026-12-27',
+  }
+  const template = readFileSync('.pages/public/index.html', 'utf8')
+  const html = render(origin + '/fuentes', { ...snapshot, checkedAt, deis }, template, edition)
+  const actual = state(html).data
+  assert.deepEqual(actual.deis, deis)
+  assert.equal(actual.checkedAt, checkedAt)
+  assert.match(words(html), /Última consulta automática.*29 dic 2026 a las 23:21.*DGA.*22 dic 2026.*Seremis de Salud.*27 dic 2026/)
+})
 
 test('El histórico del Minsal se consulta aparte y conserva el origen de los resultados', () => {
   const route = 'consulta-historica-del-minsal-y-la-dga'
