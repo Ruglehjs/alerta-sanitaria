@@ -6,8 +6,35 @@ import { governmentUpdate26, healthUpdate26, renewalRequest } from './sources'
 import { gore, health, ficha } from './data'
 import { categories, newsPageSize, paginate } from './newsPages'
 import type { Article } from './rios/model'
-const editionDate = '2026-12-27'
+const editionDate = '2026-12-30'
 const reports = [
+  [
+    "2026-12-29",
+    "Oficial",
+    "Ministerio del Medio Ambiente",
+    "Medio Ambiente anuncia un plan de recuperación para la cuenca del Mapocho y el Maipo",
+    "El ministerio anunció el martes que reforzará el seguimiento del agua, los sedimentos y la biodiversidad desde el estero San Francisco hasta la desembocadura del Maipo. También habilitará un repositorio público y prevé presentar una evaluación de los impactos a fines de marzo.",
+    "https://mma.gob.cl/ministra-toledo-anuncia-plan-de-monitoreo-y-recuperacion-ambiental-para-la-cuenca-mapocho-maipo-tras-derrames-de-los-bronces/",
+  ],
+  [
+    "2026-12-29",
+    "Oficial",
+    "Gobierno de Santiago",
+    "El Gobierno de Santiago reúne a especialistas para preparar la recuperación del Mapocho",
+    "En Santiago, el martes, universidades, organizaciones ambientales y servicios públicos trabajaron en una propuesta para reconstruir las condiciones del río antes de las descargas y establecer un seguimiento independiente de las empresas.",
+    "https://www.gobiernosantiago.cl/2026/12/29/gobernador-orrego-convoca-a-mas-100-expertos-para-elaborar-plan-de-recuperacion-ambiental-del-rio-mapocho/",
+  ],
+  [
+    "2026-12-29",
+    "Oficial",
+    "Ministerio del Medio Ambiente · Región de Valparaíso",
+    "Servicios ambientales de Valparaíso coordinan el seguimiento del río Maipo",
+    "La Seremi del Medio Ambiente informó el martes que reunió a la SMA y al Servicio de Biodiversidad y Áreas Protegidas para coordinar el seguimiento preventivo del Maipo y reunir antecedentes sobre una posible afectación del río.",
+    "https://mma.gob.cl/seremi-del-medio-ambiente-sbap-y-sma-constituyen-mesa-de-trabajo-para-cuenca-del-rio-maipo/",
+    "maipo",
+    "2026-12-30",
+    "Comunicado regional del 29 de diciembre, bajada y párrafos primero a cuarto. La mesa coordina acciones que complementan la investigación nacional.",
+  ],
   [
     "2026-12-26",
     "Prensa",
