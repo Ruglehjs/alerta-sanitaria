@@ -5,7 +5,6 @@ import json
 from datetime import date, datetime, timezone
 from urllib.request import Request, build_opener
 
-from scripts.cotejo_deis import event_rows
 from worker import refresh
 from worker.originals import retain
 
@@ -47,6 +46,10 @@ def validate(report):
 
 
 def summarize(raw, checked_at):
+    # Solo el turno de consulta necesita el lector. El validador de PostgreSQL
+    # comprueba el corte en un entorno sin los scripts de auditoría.
+    from scripts.cotejo_deis import event_rows
+
     cut, total, rows = event_rows(raw.decode('utf-8-sig'))
     refresh.check(cut.isoformat() == CUT, 'Cambió el inicio del seguimiento DEIS')
     days = {'DGA': [], 'SEREMI': []}

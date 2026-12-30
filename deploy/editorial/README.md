@@ -44,7 +44,7 @@ En el directorio privado del servicio, `fuentes-rios.json` registra las consulta
 
 ## Pruebas de la interfaz
 
-La [selección de pruebas](../../scripts/qa-scope.mjs) mantiene el recorrido completo en la solicitud y en el desarrollo local. Al integrar en `main`, solo se abrevia el recorrido del navegador si GitHub confirma que la última ejecución de la solicitud aprobó el mismo árbol de archivos para el segundo padre del merge. Si la consulta falla, la ejecución fue distinta o el cambio llegó directamente a `main`, se ejecuta el recorrido completo.
+La [selección de pruebas](../../scripts/qa-scope.mjs) mantiene el recorrido completo en la solicitud y en el desarrollo local. Al integrar en `main`, se abrevia el recorrido del navegador si GitHub confirma que la solicitud aprobó el mismo árbol de archivos. Si la API no responde o devuelve un error HTTP, se coteja la referencia pública de la solicitud por Git. Este respaldo exige un único commit sobre la misma base y un árbol idéntico al integrado. Comprueba los archivos y no certifica el resultado de la ejecución previa. Si la API indica una prueba fallida o pendiente, falta una coincidencia o el cambio llegó directamente a `main`, se ejecuta el recorrido completo. Se mantiene la validación obligatoria de GitHub antes de publicar.
 
 En el turno editorial de Linux se aplica el [recorrido breve](../../tests/quick-browser.mjs) únicamente si el servicio de pruebas tiene preparado un cambio exclusivo de `src/reports.ts`. Cubre paginación de noticias, Atrás, Mediciones y Fuentes en móvil y escritorio. La revisión editorial, el análisis estático, la compilación, las pruebas de datos y la comprobación de lo publicado se mantienen.
 
