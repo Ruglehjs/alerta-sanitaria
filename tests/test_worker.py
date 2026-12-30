@@ -131,6 +131,16 @@ class Worker(unittest.TestCase):
                 if isinstance(error, HTTPError):
                     error.close()
 
+    @patch("worker.refresh.time.sleep")
+    @patch("worker.refresh.build_opener")
+    def test_small_index_has_one_short_retry(self, opener, pause):
+        get = opener.return_value.open
+        get.side_effect = URLError(TimeoutError())
+        with self.assertRaises(URLError):
+            fetch()
+        self.assertEqual([c.kwargs["timeout"] for c in get.call_args_list], [8, 8])
+        pause.assert_called_once_with(1)
+
     def test_method_and_limits(self):
         row=dict(C="Puntual",D="Manganeso Total",E="88",F="0.0001",G="Menor a",J="mg/L",K="017-01",L="017-01",M="017-01")
         text="Manganeso total < 0,0001 mg/L 0,00004 0,0001 DI-212 versión 2, Metales totales y disueltos (ICP-MS)."

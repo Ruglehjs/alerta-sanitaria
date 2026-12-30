@@ -35,6 +35,14 @@ La coincidencia numérica no prueba identidad de muestra. El tablero omite la co
 
 Para vincular registros faltan el informe o anexo original y una correspondencia entre claves. Revisar institución, lugar, matriz, fecha y hora, laboratorio, muestra, parámetro, fracción, método, unidad, signo y límites de detección y cuantificación. Conservar las réplicas. Un registro sin correspondencia queda pendiente.
 
+## Seguimiento en Linux
+
+El [recolector del tablero](../worker/deis.py) reutiliza el turno de la SMA de las 03:17, 09:17, 15:17 y 21:17 h de Chile. Comprueba el corte, los campos, las claves de muestra, los signos y la coherencia de los recuentos. Conserva el HTML cuando cambia su huella. En Fuentes se muestra la última consulta válida, las cantidades y las fechas de toma por institución. El cotejo del 29 sigue disponible como antecedente.
+
+Si DEIS no responde, cambia de formato o retroceden los recuentos totales o las fechas, se mantiene la última consulta válida. El registro del servicio distingue `deis_checked`, `deis_deferred` y `deis_review_required`. Los cambios de mediciones y las discrepancias siguen sujetos a cotejo independiente. El resumen no se agrega al CSV ni al catálogo.
+
+Si la SMA no está disponible, el servicio registra `snifa_deferred`, revisa DEIS y aplaza la publicación. Se conserva la hora pública de la SMA. La próxima publicación válida usa el resumen disponible. Una entrega de código reutiliza los datos ya revisados y conserva sus horas.
+
 ## Otros originales y reproducción
 
 La [nota de la DGA del 29](https://dga.mop.gob.cl/datos-publicos-de-monitoreos-de-calidad-de-aguas-de-la-dga-permiten-comparar-niveles-actuales-e-historicos-de-rio-mapocho/) enlaza el [visor histórico](https://snia.mop.gob.cl/calidad-de-las-aguas/). Los [informes de laboratorio](https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/) permiten revisar la muestra original. La [resolución 2469, página 2, puntos 1 y 2](https://dga.mop.gob.cl/uploads/sites/13/2026/12/Copia-de-res-ex-2469.pdf#page=2) deja sin efecto la orden 2425 desde el 25 de diciembre. Su vigencia no determina la hora de apertura física de cada compuerta.

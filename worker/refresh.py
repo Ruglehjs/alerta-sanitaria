@@ -58,7 +58,8 @@ class LocalOnly(HTTPRedirectHandler):
 def fetch(document=None):
     check(document is None or re.fullmatch("207(?:12|13|14|21)[0-9]{8}", document), "document")
     path = DOWNLOAD+document if document else INDEX
-    timeout = 40
+    # El índice es pequeño. Conserva un plazo mayor para las cartas y los ZIP.
+    timeout = 40 if document else 8
     if not document:
         limit, types = 2*MB, ("text/html",)
     elif document.startswith("20713"):
@@ -87,7 +88,7 @@ def fetch(document=None):
         if isinstance(error, HTTPError) or not isinstance(cause, (TimeoutError, ConnectionResetError)):
             raise
         event("retry_download", document=document, kind=type(cause).__name__, timeout=timeout)
-    time.sleep(10)
+    time.sleep(10 if document else 1)
     return download()
 
 

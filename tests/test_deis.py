@@ -2,6 +2,11 @@
 from decimal import Decimal
 import json
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from worker import deis
 
 from scripts.cotejo_deis import COLUMNS, START, compare_433, event_rows, summary, turbidity_423
 
@@ -21,6 +26,36 @@ class DeisTests(unittest.TestCase):
 
     def read(self):
         return event_rows('<script>' + START + json.dumps(self.data) + ';throw Error()</script>')
+
+    def test_automatic_summary_keeps_only_counts_and_uses_sampling_dates(self):
+        self.data['M'][0][0] = 'SEREMI'
+        self.data['M'][0][-1] = '2026-11-26'
+        raw = (START + json.dumps(self.data)).encode()
+        first, second = '2026-11-27T00:00:00Z', '2026-11-27T06:00:00Z'
+        with TemporaryDirectory() as temp, patch.object(deis, 'download') as get, \
+                patch.object(deis.refresh, 'now') as now:
+            folder = Path(temp)
+            get.return_value, now.return_value = raw, first
+            deis.review(folder)
+            result = deis.previous(folder)
+            self.assertEqual((result['samples'], result['results'], result['below']), (2, 4, 1))
+            self.assertEqual((result['dga'], result['seremi']), (3, 1))
+            self.assertEqual((result['lastDga'], result['lastSeremi']), ('2026-11-25', '2026-11-26'))
+            self.assertNotIn('Lugar', str(result))
+            now.return_value = second
+            deis.review(folder)
+            last = deis.previous(folder)
+            self.assertEqual(last, dict(result, checkedAt=second))
+            self.assertEqual(len(list((folder / 'originales').glob('*.capture'))), 1)
+            now.return_value = '2026-11-28T00:00:00Z'
+            self.data['R'].pop()
+            get.return_value = (START + json.dumps(self.data)).encode()
+            deis.review(folder)
+            self.assertEqual(deis.previous(folder), last)
+            for error in (b'incomplete', TimeoutError(), raw.replace(b'SEREMI', b'other')):
+                get.side_effect = [error]
+                deis.review(folder)
+                self.assertEqual(deis.previous(folder), last)
 
     def test_inclusive_cut_and_analytical_limits(self):
         cut, total, rows = self.read()

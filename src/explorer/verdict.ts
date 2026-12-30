@@ -88,7 +88,7 @@ export function verdict(
       disputed: true,
       title: 'La DGA y el Minsal difieren',
       detail:
-        'Mostramos la turbiedad del informe 423/26. El Minsal indica 86,46 NTU para ese día, sin hora. No se ha confirmado que sea la misma muestra.',
+        'Mostramos la turbiedad del informe 423/26. El 29, el Minsal indicaba 86,46 NTU para el 17 de diciembre, sin hora. No se ha confirmado que sea la misma muestra.',
     }
 
   if (unconfirmedFraction(reading))
