@@ -3,6 +3,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from urllib.error import HTTPError, URLError
@@ -23,6 +24,18 @@ class Pages(unittest.TestCase):
         self.data.mkdir(parents=True)
         snap, self.revision = pages.checked(PUBLIC)
         save(snap, self.data, self.state, self.revision['checkedAt'])
+
+    def test_database_can_check_the_cut_without_the_audit_scripts(self):
+        # El puente de PostgreSQL monta worker y los datos, sin los scripts de cotejo.
+        (self.home / 'worker').mkdir()
+        for module in Path(pages.__file__).parent.glob('*.py'):
+            shutil.copyfile(module, self.home / 'worker' / module.name)
+        (self.home / 'public').mkdir()
+        (self.home / 'public/data').symlink_to(PUBLIC, target_is_directory=True)
+        subprocess.run([sys.executable, '-I', '-B', '-c',
+                        "import sys; sys.path.insert(0, '.'); from pathlib import Path; "
+                        "from worker.pages import checked; checked(Path('state/data'))"],
+                       cwd=self.home, check=True)
 
     def test_deploy_existing_preserves_clock_and_current_data(self):
         with patch.object(pages, 'run') as fetch, patch.object(pages, 'publish') as publish, \

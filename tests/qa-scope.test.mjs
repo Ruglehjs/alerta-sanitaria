@@ -87,3 +87,55 @@ test('El turno de noticias solo acorta la interfaz con la inserción preparada p
   }
   assert.equal(await qaScope({}, () => staged), 'completa')
 })
+
+test('Con la API caída, Git debe confirmar la solicitud, su base y el árbol integrado', async () => {
+  const unavailable = async () => new Response('', { status: 403 })
+  const subject = head + '\n\nCambio del recolector (#29)\n'
+  const parent = 'tree ' + sha('d') + '\nparent ' + sha('b') + '\nauthor A'
+  const checkout =
+    (ref = sha('c'), commit = parent) =>
+    (cmd, ...args) => {
+      if (cmd === 'rev-parse') return sha('a')
+      if (cmd === 'cat-file') return subject
+      assert.equal(cmd, '-C')
+      switch (args[1]) {
+        case 'init':
+          return ''
+        case 'fetch':
+          assert.equal(args.at(-1), 'refs/pull/29/head')
+          return ''
+        case 'rev-parse':
+          return ref
+        case 'cat-file':
+          return commit
+      }
+      throw new Error('Git inesperado')
+    }
+  assert.equal(await qaScope(env, checkout(), unavailable), 'integracion-git')
+  assert.equal(
+    await qaScope(env, checkout(), async () => {
+      throw new Error('timeout')
+    }),
+    'integracion-git',
+  )
+  for (const read of [
+    checkout(sha('a')),
+    checkout(sha('c'), parent.replace(sha('d'), sha('e'))),
+    checkout(sha('c'), parent.replace(sha('b'), sha('e'))),
+    checkout(sha('c'), parent.replace('author A', 'parent ' + sha('a'))),
+    () => {
+      throw new Error('Git no disponible')
+    },
+  ]) {
+    assert.equal(await qaScope(env, read, unavailable), 'completa')
+  }
+  for (const changes of [
+    { conclusion: 'failure' },
+    { status: 'in_progress' },
+  ]) {
+    assert.equal(
+      await qaScope(env, checkout(), response({ ...approved, ...changes })),
+      'completa',
+    )
+  }
+})
